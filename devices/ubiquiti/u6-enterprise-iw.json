@@ -3,7 +3,7 @@
   "model": "U6-Enterprise-IW",
   "label": "UniFi U6 Enterprise In-Wall",
   "category": "wireless",
-  "description": "UniFi U6 Enterprise In-Wall (U6-Enterprise-IW) - 1x 2.5G RJ45 + 4x 1G RJ45. 802.3at PoE-in; WiFi 6E; up to 4.8 Gbps PHY rate; 21 W max.",
+  "description": "UniFi U6 Enterprise In-Wall (U6-Enterprise-IW) - 1x 2.5G RJ45 PoE+ inlet + 4x 1G RJ45 data-out ports. WiFi 6E; up to 4.8 Gbps per 5/6 GHz radio; 21 W max excluding PoE output. One of the four data-out ports can source 802.3af (15.4 W at the PSE), which needs a PoE++ (802.3bt) input.",
   "capabilities": [
     "l2-forward",
     "wireless",
@@ -11,7 +11,8 @@
     "http-server",
     "dhcp-client",
     "poe-pd",
-    "802.3at"
+    "802.3at",
+    "802.3bt"
   ],
   "interfaces": [
     {
@@ -22,31 +23,36 @@
       "speedCaps": [
         "2.5G",
         "1G"
-      ]
+      ],
+      "poeIn": 21
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth2",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth4",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -66,5 +72,6 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/u6-enterprise-iw"
+  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/u6-enterprise-iw",
+  "notes": "Vendor figures read 2026-12-06 from https://techspecs.ui.com/unifi/wifi/u6-enterprise-iw and its datasheet https://dl.ui.com/ds/u6-enterprise-iw_ds.pdf: \"Networking interface (1) 2.5GbE RJ45 port (Data in) (4) GbE RJ45 ports (Data out)\"; \"PoE interface (1) PoE+ in (1) PoE out\"; \"Power method PoE+ PoE++ (Required for PoE output)\"; \"Max. power consumption 21W (Excluding PoE output)\"; \"Max. PoE wattage per port by PSE 15.4W* / *Requires a PoE++ switch\". So eth0 is the only inlet and draws the 21 W board ceiling; eth1-eth4 declare poeIn: false because they are data-out ports of the built-in switch, fed by the box, not by the cable. The five silent sockets had been inheriting the 12.95 W guess from the poe-pd capability: 64.75 W from a 21 W access point whose inlet is one socket. The one PoE-out port is recorded here in prose rather than as a poeOut socket: Ubiquiti prints \"(1) PoE out\" and the 15.4 W per-port PSE ceiling, but neither the tech specs page nor the installation guide (https://dl.ui.com/qig/u6-enterprise-iw/) names which of the four data-out ports carries it, so picking one would be a guess."
 }
