@@ -5363,17 +5363,30 @@ class CliSession {
   // serialisation + store-and-forward), and falls back to the hop count if a link has no length.
   _ping(tokens) {
     const out = [];
-    const ip = tokens[0];
+    // The grammar this console takes, in the words it prints when it refuses something. IOS documents the
+    // protocol keyword (`ping ip ...`, `ping ipv6 ...`) and spells the count `repeat <n>`; this console read only
+    // `ping <address> [<count>]` and refused both documented spellings (#1759). One usage line, because a refusal
+    // that quotes a grammar the parser does not take is the defect #1501 the other way round.
+    const USAGE = 'ping <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>]';
+    // `ip` and `ipv6` are the family, not the target. On real gear a host called `ip` is unreachable the same
+    // way: the keyword wins.
+    const head = tokens.length ? String(tokens[0]).toLowerCase() : '';
+    const family = (head === 'ip' || head === 'ipv6') ? head : null;
+    const ip = tokens[family ? 1 : 0];
     // The repeat count the box itself uses when nobody names one: five, the vendor's own default, so a bare
     // `ping <address>` here and on real gear send the same number of echoes (research/ping-default-repeat-count.md).
     let count = require('./simulator').PING_COUNT_DEFAULT;
     let requestedCount = null;
+    let countTyped = null;   // the spelling that named it, so a second count can be quoted back rather than dropped
+    let countTwice = null;
     let atMs = null;
     let strayToken = null;
     let atProblem = null;
-    for (let i = 1; i < tokens.length; i++) {
+    let repeatProblem = null;
+    for (let i = (family ? 2 : 1); i < tokens.length; i++) {
       const tok = String(tokens[i]);
-      if (tok.toLowerCase() === 'at') {
+      const low = tok.toLowerCase();
+      if (low === 'at') {
         const when = tokens[i + 1];
         if (when === undefined) { atProblem = 'Invalid instant: "at" needs a time in milliseconds'; i++; continue; }
         const t = Number(when);
@@ -5382,7 +5395,46 @@ class CliSession {
         i++;
         continue;
       }
-      if (/^[0-9]+$/.test(tok)) { requestedCount = Number(tok); count = requestedCount; continue; }
+      // `repeat [repeat-count]` is the vendor's own spelling, and its count is the same count: it goes through the
+      // one 1-50 rule below, not a second one (#1379). Its word is not the target, and a word where the number
+      // goes is a stray like any other.
+      if (low === 'repeat') {
+        const when = tokens[i + 1];
+        if (when === undefined) {
+          repeatProblem = 'Incomplete command: "repeat" needs a count from 1 to 50 (' + USAGE + ')';
+          i++;
+          continue;
+        }
+        const typed = String(when);
+        if (!/^[0-9]+$/.test(typed)) {
+          if (strayToken === null) strayToken = typed;
+          i++;
+          continue;
+        }
+        if (requestedCount !== null) {
+          if (countTwice === null) {
+            countTwice = 'Count given twice: "' + countTyped + '" and "repeat ' + typed + '" (' + USAGE + ')';
+          }
+        } else {
+          requestedCount = Number(typed);
+          count = requestedCount;
+          countTyped = 'repeat ' + typed;
+        }
+        i++;
+        continue;
+      }
+      if (/^[0-9]+$/.test(tok)) {
+        if (requestedCount !== null) {
+          if (countTwice === null) {
+            countTwice = 'Count given twice: "' + countTyped + '" and "' + tok + '" (' + USAGE + ')';
+          }
+        } else {
+          requestedCount = Number(tok);
+          count = requestedCount;
+          countTyped = tok;
+        }
+        continue;
+      }
       if (strayToken === null) strayToken = tok;
     }
     // A hostname is a target. `Simulator.ping()` has resolved names through the lab's DNS servers since
@@ -5390,16 +5442,27 @@ class CliSession {
     // refused the name before the engine ever saw it, so the one command everybody reaches for first could
     // not use the resolver the product already has (#1375).
     const target = String(ip === undefined || ip === null ? '' : ip);
-    if (!target) return ['% Invalid ping target: (none)'];
+    // `ping ip` on its own is a keyword with nothing to send to, not a ping to a host called `ip`: name the half
+    // that is missing, the way every other handler here does.
+    if (!target) {
+      return [family
+        ? '% Incomplete command: ping ' + family + ' needs an address or a name (' + USAGE + ')'
+        : '% Invalid ping target: (none)'];
+    }
     // The count was whatever the number after the address happened to be, so `ping 10.0.0.1 5000` sent 5000
     // echoes, `ping 10.0.0.1 0` silently sent four, and a stray word was ignored. Name the rule instead (#1379):
-    // one syntax, one message per mistake.
+    // one syntax, one message per mistake - and one rule, whether the count was typed positionally or after
+    // `repeat`, because two ceilings for one loop bound is how they drift apart.
     if (strayToken !== null) {
-      return ['% Unrecognized "' + strayToken + '" (ping <address|name> [<count 1-50>] [at <ms>])'];
+      return ['% Unrecognized "' + strayToken + '" (' + USAGE + ')'];
     }
     if (requestedCount !== null && (requestedCount < 1 || requestedCount > 50)) {
       return ['% Count must be a whole number from 1 to 50 (asked for ' + requestedCount + ')'];
     }
+    // Two counts in one command used to mean the last one silently won, so a typed 3 could answer as 2 echoes.
+    // Refuse, and quote both spellings: the operator has to see which number the box would have used.
+    if (countTwice !== null) return ['% ' + countTwice];
+    if (repeatProblem !== null) return ['% ' + repeatProblem];
     if (atProblem !== null) return ['% ' + atProblem];
     // A literal IPv6 address is an address, not a name (#1461). The IPv4 test above cannot see one, so
     // `ping 2001:db8:1::1` went to the resolver and came back as a DNS failure about a "name" that is an address -
@@ -5415,6 +5478,15 @@ class CliSession {
       literal6 = parsed6;
     }
     const namedTarget = !isIpv4Literal(target) && !literal6;
+    // The keyword is a promise about the family. `ping ip` is IPv4 (or a name, which this lab resolves through A
+    // records), `ping ipv6` is an IPv6 address - the vendor's own two grammars. An address of the other family
+    // answers a question the operator did not ask, so it is refused by name instead of quietly re-routed (#1759).
+    if (family === 'ipv6' && !literal6) {
+      return ['% Invalid ping target: ' + target + ' (ping ipv6 takes an IPv6 address)'];
+    }
+    if (family === 'ip' && literal6) {
+      return ['% Invalid ping target: ' + target + ' (ping ip takes an IPv4 address or a name)'];
+    }
     // Digits and dots that are not an address are a typo, not a hostname: resolving 10.0.0.999 as a name would
     // answer NXDOMAIN and send the operator looking in the wrong place.
     if (namedTarget && /^[0-9.]+$/.test(target)) {
@@ -9261,7 +9333,10 @@ class CliSession {
       '  show ip ospf [neighbour | interface] [<port>]  the process, its adjacencies and what each port costs',
       '  show ip dhcp [binding | pool] [<address|mac|name>]  who holds which address, and pool utilisation',
       '  show ip dns [zone [<name>]]                   the zones this device answers for, and its resolvers',
-      '  ping <address|name> [<count 1-50>] [at <ms>]   IPv4 or IPv6; a name is resolved through the lab\'s DNS servers',
+      // The index advertised `ping <address|name> [<count>]` while IOS documents `ping ip ...` / `ping ipv6 ...`
+      // and spells the count `repeat <n>` (#1759). Same line, longer grammar: the keyword is named beside the
+      // positional form and `repeat` beside the positional count, because both are one count and one 1-50 rule.
+      '  ping <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>]   IPv4 or IPv6, or `ping ip|ipv6 <address>`; a name is resolved through the lab\'s DNS servers',
       '  router bgp <as> | neighbor <ip> remote-as <as>         (config mode)',
       '  show ip bgp [summary]              neighbours, their state, and the prefixes installed'
     ];

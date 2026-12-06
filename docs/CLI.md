@@ -1705,20 +1705,45 @@ answer can quote what was typed instead of the field name the validator uses int
 
 ### Pinging a name, and reading DNS
 
-`ping <address|name> [<count 1-50>] [at <ms>]` — an address or a name, how many echoes, and optionally the instant to
-ask at. The count is a whole number from 1 to 50: `ping 10.0.0.1 51` is refused rather than sent, because the count
-is a loop bound and fifty is what one console answer is sized for. A stray word is refused too, with the usage
-attached, and `at` must be followed by a number. With no count, a ping sends **five** echoes — the repeat count an
-IOS-style box prompts with (`Repeat count [5]:`) and sends itself — so a bare `ping <address>` here and on real gear
-send the same five and print the same `Sending 5 ...` header (research/ping-default-repeat-count.md).
+`ping [ip|ipv6] <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>]` — an address or a name, how many
+echoes, and optionally the instant to ask at. IOS spells one question three ways — `ping <address> 3`,
+`ping ip <address> repeat 3`, `ping ipv6 <v6-address> repeat 3` — and all three are taken here, because a documented
+spelling the parser refuses is worse than a missing one (#1501): the protocol keyword is in the vendor's own
+reference for both families, and `repeat` is its word for the count. The keyword is a promise about the family, so
+`ping ip <v6 address>` and `ping ipv6 <v4 address>` are refused by name rather than quietly re-routed, and
+`ping ip` with nothing after it is an incomplete command, not a ping to a host called `ip`.
+
+The count is a whole number from 1 to 50, whichever spelling names it: `ping 10.0.0.1 51` and
+`ping 10.0.0.1 repeat 51` are both refused rather than sent, because the count is a loop bound and fifty is what one
+console answer is sized for. IOS advertises 2147483647 as the `repeat` ceiling, and `ping ip 10.0.0.1 repeat 1000000`
+is a published transcript; here the ceiling stays 50, so that example is refused with the range it was checked
+against instead of being clamped without a word. Two counts in one command (`ping 10.0.0.1 3 repeat 2`) are refused
+and both spellings are quoted back, because the last one used to win silently. A stray word is refused too, with the
+usage attached, and `at` must be followed by a number. With no count, a ping sends **five** echoes — the repeat count
+an IOS-style box prompts with (`Repeat count [5]:`) and sends itself — so a bare `ping <address>` here and on real
+gear send the same five and print the same `Sending 5 ...` header (research/ping-default-repeat-count.md).
 
 ```
 r1> ping 10.0.0.1 51
 % Count must be a whole number from 1 to 50 (asked for 51)
 r1> ping 10.0.0.1 abc
-% Unrecognized "abc" (ping <address|name> [<count 1-50>] [at <ms>])
+% Unrecognized "abc" (ping <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>])
+r1> ping 10.0.0.1 3 repeat 2
+% Count given twice: "3" and "repeat 2" (ping <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>])
+r1> ping ipv6 10.0.0.1
+% Invalid ping target: 10.0.0.1 (ping ipv6 takes an IPv6 address)
 r1> ping 10.0.0.1 5 at later
 % Invalid instant: later
+```
+
+The keyword and `repeat` together, which is the spelling the vendor's own worked example uses:
+
+```
+r1> ping ip 10.0.1.10 repeat 3
+Type escape sequence to abort.
+Sending 3, 100-byte ICMP Echos to 10.0.1.10, timeout is 2 seconds:
+!!!
+Success rate is 100 percent (3/3), round-trip min/avg/max = 0.002/0.002/0.002 ms
 ```
 
 A name is resolved through the lab's DNS servers before a packet is sent, and
@@ -4904,7 +4929,7 @@ the low edge, the high edge, above the range — and requires refused, accepted,
 | `ipv6 nd ra lifetime` | 0-65535 | 0, 65535, 65536 |
 | `ip ospf cost` | 1-65535 | 0, 1, 65535, 65536 |
 | `ip ospf priority` | 0-255 | -1, 0, 255, 256 |
-| `ping <address> <count>` | 1-50 | 0, 1, 50, 51 |
+| `ping <address> <count>`, `ping <address> repeat <count>` | 1-50 | 0, 1, 50, 51 |
 
 A refusal is also the place the range is quoted back, so both refusals must *state* it, and any value a refusal
 offers as valid must itself be accepted. Two settings failed that (#1505); the rest of the table was already right

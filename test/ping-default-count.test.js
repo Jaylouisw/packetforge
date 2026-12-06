@@ -131,8 +131,11 @@ function unjustifiedSendings(text) {
     }
     let typed = null;
     if (cmd) {
+      // `repeat <n>` is the vendor's own spelling of this count, so it justifies a header exactly as a
+      // positional number does - without this the reference could not show the spelling IOS documents (#1759).
+      const rep = /[>#]\s*ping\b[^\n]*\brepeat\s+(\d+)/i.exec(cmd);
       const argv = /[>#]\s*ping\s+(\S+)(?:\s+(\d+))?/i.exec(cmd);
-      typed = argv && argv[2] ? Number(argv[2]) : null;
+      typed = rep ? Number(rep[1]) : (argv && argv[2] ? Number(argv[2]) : null);
     }
     if (typed !== n && !(typed === null && n === 5)) bad.push(line.trim());
   });
@@ -152,6 +155,10 @@ console.log('The default-count guard reads a transcript instead of grepping for 
     'a typed count of five with `at` after it is accepted', '');
   ok(unjustifiedSendings('r1> ping 10.0.0.10 4\nSending 5, 100-byte x').length === 1,
     'and a header disagreeing with the typed count is rejected, so the guard is not vacuous', '');
+  ok(unjustifiedSendings('r1> ping ip 10.0.1.10 repeat 3\nSending 3, 100-byte x').length === 0,
+    'a count named by `repeat` justifies its header too', '');
+  ok(unjustifiedSendings('r1> ping ip 10.0.1.10 repeat 4\nSending 3, 100-byte x').length === 1,
+    'and `repeat` does not weaken the guard', '');
   ok(unjustifiedSendings('Sending 4, 100-byte x').length === 1,
     'a fragment showing four with no command above it is rejected', '');
   ok(unjustifiedSendings('Sending 5, 100-byte x').length === 0,
