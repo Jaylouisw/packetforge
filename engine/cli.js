@@ -1629,6 +1629,19 @@ class CliSession {
     return '% ' + dev.name + ' cannot ' + consequence + ': it has no ' + cap + ' capability';
   }
 
+  // The one sentence a `no` line prints when the value it restores was already the value the box holds
+  // (#1685). It is the only signal a simulator can give that a line moved something, and a receipt shaped
+  // exactly like a change is a false one: `no ip ospf cost` over a cost OSPF derived, `no speed` over a port
+  // already auto-negotiating, and `no duplex` typed twice all used to answer in the words of a change.
+  //
+  // The wording is VRRP's, which is the family that shipped first (8903de01, #1688): the fact, then
+  // `nothing changed` after a comma. It is *not* prefixed with `%` - nothing failed, and the web console
+  // colours `%` lines as errors - so the shape this plan first proposed and the shape that shipped differ,
+  // and the shipped one is the one `test/no-form-receipts.test.js` pins.
+  _nothingChanged(text) {
+    return text + ', nothing changed';
+  }
+
   // `ip routing` / `no ip routing` - the switch that turns forwarding between networks on and off (#fidelity:
   // ip routing default).
   //
@@ -2960,15 +2973,15 @@ class CliSession {
       // does restore a non-default value keeps the sentence it has always had.
       if (undo === 'preempt') {
         if (group.preempt === false) {
-          return ['VRRP group ' + vrid + ' preemption is already disabled, nothing changed'];
+          return [this._nothingChanged('VRRP group ' + vrid + ' preemption is already disabled')];
         }
         group.preempt = false;
         return ['VRRP group ' + vrid + ' preempt disabled'];
       }
       if (undo === 'priority') {
         if (group.priority === vrrpLib.VRRP_DEFAULT_PRIORITY) {
-          return ['VRRP group ' + vrid + ' priority is already ' + vrrpLib.VRRP_DEFAULT_PRIORITY +
-            ' (the default), nothing changed'];
+          return [this._nothingChanged('VRRP group ' + vrid + ' priority is already ' +
+            vrrpLib.VRRP_DEFAULT_PRIORITY + ' (the default)')];
         }
         group.priority = vrrpLib.VRRP_DEFAULT_PRIORITY;
         return ['VRRP group ' + vrid + ' priority reset to ' + vrrpLib.VRRP_DEFAULT_PRIORITY];
@@ -2977,8 +2990,8 @@ class CliSession {
       // advertise` in the vendor's syntax). research/vrrp-timers-advertise.md.
       if (undo === 'timers' && ['advertise', 'advertisement'].indexOf(String(tokens[4] || '').toLowerCase()) !== -1) {
         if (group.advertSec === vrrpLib.VRRP_DEFAULT_ADVERT_SEC) {
-          return ['VRRP group ' + vrid + ' already advertises every ' + vrrpLib.VRRP_DEFAULT_ADVERT_SEC +
-            ' s, nothing changed'];
+          return [this._nothingChanged('VRRP group ' + vrid + ' already advertises every ' +
+            vrrpLib.VRRP_DEFAULT_ADVERT_SEC + ' s')];
         }
         group.advertSec = vrrpLib.VRRP_DEFAULT_ADVERT_SEC;
         return ['VRRP group ' + vrid + ' advertises every ' + vrrpLib.VRRP_DEFAULT_ADVERT_SEC + ' s'];
@@ -3356,6 +3369,18 @@ class CliSession {
     const t = tokens.map(function (x) { return String(x).toLowerCase(); });
     if (t[0] !== 'rate') return ['% Usage: clock rate <bps>'];
     if (t[1] === 'none') {
+      // `no clock rate` was the one `no` line in this file that ignored what the port is: on a GigabitEthernet
+      // port, where `clock rate 64000` is refused by name ("only configurable on a serial interface"), the
+      // `no` form answered `Clock rate cleared - this end is now DTE` - a clear of a clock that could never be
+      // set, and a DCE/DTE claim about an RJ45 port that has neither (#1685). A port that cannot clock has
+      // nothing to clear, and the refusal it already knows is the honest answer; a serial port that is
+      // already DTE gets the no-op sentence.
+      if (iface.cage !== 'serial') {
+        return ['% clock rate is only configurable on a serial interface (' + iface.name + ' is ' + (iface.cage || 'unknown') + ')'];
+      }
+      if (iface.clockRateBps === undefined || iface.clockRateBps === null) {
+        return [this._nothingChanged('No clock rate on ' + iface.name + ': this end is DTE')];
+      }
       iface.clockRateBps = null;
       return ['Clock rate cleared - this end is now DTE'];
     }
@@ -3965,14 +3990,36 @@ class CliSession {
     const rest = negate ? t.slice(1) : t;
 
     if (rest[0] === 'cost') {
-      if (negate) { delete ov.cost; return ['OSPF cost reset on ' + iface.name]; }
+      // `no ip ospf cost` is the keystroke that asks "is this cost mine, or the one OSPF derived?", and it
+      // answered `reset` whether or not anything had been set - the one question it exists to answer, given
+      // the wrong answer (#1685). The no-op names the cost the box uses instead: the rate's own, from the
+      // same division the SPF uses (ospf.costForSpeed, 100 Mbps reference).
+      if (negate) {
+        if (ov.cost === undefined || ov.cost === null) {
+          const derived = ospfLib.costForSpeed(iface.speed);
+          return [this._nothingChanged('OSPF cost on ' + iface.name + " is already the rate's own " +
+            derived + (iface.speed ? ' (' + iface.speed + ')' : ''))];
+        }
+        delete ov.cost;
+        return ['OSPF cost reset on ' + iface.name];
+      }
       const c = parseInt(rest[1], 10);
       if (!(c >= 1 && c <= 65535)) return ['% Cost must be 1..65535'];
       ov.cost = c;
       return ['OSPF cost ' + c + ' on ' + iface.name];
     }
     if (rest[0] === 'area') {
-      if (negate) { delete ov.area; return ['OSPF area reset on ' + iface.name]; }
+      // The same question from the other attribute: an interface nobody has given an area to is in the
+      // router-level area (`ospf area <id>`, 0 when that is unset too), and the no-op says which one that
+      // is instead of reporting a reset that did not happen (#1685).
+      if (negate) {
+        if (ov.area === undefined || ov.area === null) {
+          return [this._nothingChanged('OSPF area on ' + iface.name + ' is already the router-level area ' +
+            (cfg.areaId || 0))];
+        }
+        delete ov.area;
+        return ['OSPF area reset on ' + iface.name];
+      }
       // The same rule the router-level command uses, from the same function: an area is a 32-bit number,
       // written decimal or dotted (`ip ospf area`: "A decimal value in the range from 0 to 4294967295, or an
       // IP address in the dotted-decimal format", Cisco IOS XE command reference, URL above). A dotted id
@@ -3997,10 +4044,15 @@ class CliSession {
       // accepts it too ("Router priority is configured only for interfaces to multiaccess networks")
       // - and the election simply never runs there, so `FULL/ -` is unchanged.
       if (negate) {
+        // This branch used to hang `(it was already the default)` on a sentence that still said
+        // `priority reset to 1`, so a reader skimming saw a change and the parenthetical denied it - the
+        // fifth wording for one fact (#1685). It now says the state, in the same shape as the other two.
         const had = (typeof ov.priority === 'number') ? ov.priority : 1;
         delete ov.priority;
-        return ['OSPF priority reset to 1 on ' + iface.name +
-          (had === 1 ? ' (it was already the default)' : '')];
+        if (had === 1) {
+          return [this._nothingChanged('OSPF priority on ' + iface.name + ' is already 1 (the default)')];
+        }
+        return ['OSPF priority reset to 1 on ' + iface.name];
       }
       const raw = rest[1];
       if (raw === undefined) return ['% Priority must be 0..255'];
@@ -4015,6 +4067,16 @@ class CliSession {
         (p === 0 ? ' (not eligible to become DR or BDR)' : '')];
     }
     if (rest[0] === 'passive') {
+      // Both directions: `no ip ospf passive` on a port that is not passive answered `OSPF active on
+      // Gi0/0`, and `ip ospf passive` on a passive one answered `OSPF passive on Gi0/0` - two receipts in
+      // the words of a change over a flag that was already where the line wanted it (#1685). The `ip
+      // routing` branches answer this way already (`IP routing is already enabled`).
+      if (negate && !ov.passive) {
+        return [this._nothingChanged('OSPF on ' + iface.name + ' is already active')];
+      }
+      if (!negate && ov.passive) {
+        return [this._nothingChanged('OSPF on ' + iface.name + ' is already passive')];
+      }
       ov.passive = !negate;
       return ['OSPF ' + (negate ? 'active' : 'passive') + ' on ' + iface.name];
     }
@@ -4078,6 +4140,13 @@ class CliSession {
           return ['% ' + iface.name + ' is in half duplex, and half duplex exists only at 10 and 100 Mb/s: ' +
             'use `duplex full` before `speed auto`'];
         }
+      }
+      // A port already negotiating is where `speed auto` (and `no speed`, which is this branch) wanted it
+      // to be, so the line changed nothing and the receipt says so instead of reporting a change (#1685).
+      // It is read here, inside the branch, so a bare `speed auto` is covered as well as `no speed`; the
+      // trailing-word refusals above still run first and keep their sentences.
+      if (iface.speedMbps === null) {
+        return [this._nothingChanged('Speed on ' + iface.name + ' is already auto-negotiation')];
       }
       iface.speedMbps = null;
       this._renegotiate(iface);
@@ -4156,6 +4225,12 @@ class CliSession {
     // `auto` means "let the link decide", and what a link decides in this engine is full duplex. The setting
     // is recorded beside the resolved value: a box prints the *setting* for a port that has no link to
     // negotiate one (`Auto-duplex`), and only the resolved value for a port that is up.
+    // Same rule for duplex: `no duplex` (and `duplex auto`) over a port already auto is a no-op, and it
+    // used to answer `Duplex auto (full) on Gi0/0` - the change sentence - every time it was typed (#1685).
+    // The resolved duplex is in brackets because that is what the change sentence prints too.
+    if (want === 'auto' && iface.duplexMode === 'auto') {
+      return [this._nothingChanged('Duplex on ' + iface.name + ' is already auto (' + iface.duplex + ')')];
+    }
     iface.duplex = (want === 'auto') ? 'full' : want;
     iface.duplexMode = want;
     this._renegotiate(iface);
