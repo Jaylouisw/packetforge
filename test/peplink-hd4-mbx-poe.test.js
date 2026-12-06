@@ -51,7 +51,7 @@ const ap = spec('AP One Flex');
 console.log('The MBX family is in the catalogue:');
 ok(!!glte, 'MAX-HD4-MBX-GLTE is in the catalogue');
 ok(!!ltea && !!fiveG, 'MAX-HD4-MBX-LTEA and MAX-HD4-MBX-5G are in the catalogue');
-ok(!!ap, 'AP One Flex (a 12.95 W PoE access point) is in the catalogue');
+ok(!!ap, 'AP One Flex (a 22 W PoE access point) is in the catalogue');
 
 if (glte) {
   const ge = glte.interfaces.filter(function (i) { return i.connector === 'rj45'; });
@@ -93,7 +93,7 @@ if (glte) {
   ok(!!entry, 'computePoe() has an entry for the box at all');
   if (entry) {
     ok(entry.budget === 305.7, 'against the 305.7 W budget');
-    ok(entry.used === 12.95, 'and 12.95 W used by the AP (' + entry.used + ')');
+    ok(entry.used === 22, 'and the AP asks for its published 22 W (' + entry.used + ')');
     const p = (entry.ports || []).find(function (x) { return x.iface === 'lan1'; });
     ok(!!p && p.powered === true, 'lan1 powers the AP (' + JSON.stringify(p) + ')');
   }
