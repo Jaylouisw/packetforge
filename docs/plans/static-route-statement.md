@@ -1,6 +1,6 @@
 # Plan: a static route is a statement, and this console stacks copies of it
 
-Status: forward plan, no code. Measured on `d6b1b15a`, 2026-11-28, with one `ISR 4331`
+Status: forward plan; **step 3's IPv6 undo has landed** (2026-12-06, #1785 - the change note at the end of this file records what shipped). Measured on `d6b1b15a`, 2026-11-28, with one `ISR 4331`
 (`GigabitEthernet0/0/0` 10.0.0.1/24, no cable) driven through `runCommands`/`CliSession`.
 Closes **#1657** (*"A static route typed twice is stored twice, and the second row says it lost to itself"*).
 No step needs Jay's approval: refusing a route that is already configured, and removing the one route a
@@ -128,3 +128,35 @@ ECMP itself (one best route is a modelled limitation, `docs/SIMULATION.md:297`);
 `research/static-route-distance.md`); the three-implementations problem in
 `docs/plans/default-route-selection.md`, which this plan deliberately does not re-open; and any dedupe of
 OSPF/BGP-learned rows, which are recomputed and must be printed as received.
+
+## Change note, 2026-12-06: step 3's IPv6 undo (#1785)
+
+Landed. `no ipv6 route <prefix>/<len> [<next-hop>]` and `no ipv6 gateway` are branches of their own, ahead of the
+bare family clear, and the bare clear is now reached only by the bare form - `no ipv6 frobnicate` meets the
+dispatcher's `% Unrecognized config command` instead of wiping the family.
+
+- **What a removal prints.** `IPv6 route 2001:db8:9::/64 via 2001:db8:1::2 removed`, one line per row, as step 3
+  wrote it. A prefix with no next hop removes every row for that prefix (the vendor's
+  `no ipv6 route ipv6-prefix/prefix-length`), so two rows print two lines and the console never says "cleared"
+  about a set it did not clear.
+- **What a miss prints.** `% IPv6 route 2001:db8:9::/64 via 2001:db8:1::2 is not configured`, not the step's
+  `% Route not found`. That is `_ipv6Route`'s own duplicate sentence mirrored - it answers
+  `IPv6 route … is already configured: nothing was added` - so the two halves of one command cannot describe the
+  same state in two vocabularies. The IPv4 branch keeps `% Route not found`; its tests pin it, and step 2 does not
+  reroute that filter.
+- **The bare form's receipt.** It used to answer `IPv6 routes cleared` on a box holding neither a route nor a
+  gateway (#1779's rule: a `no` reads before it writes). It now names what went - `IPv6 routes and default
+  gateway cleared`, `IPv6 routes cleared`, or `IPv6 default gateway cleared` - and says
+  `No IPv6 routes or default gateway are configured, nothing changed` when there was nothing. `no ipv6 gateway`
+  is a no-op, not a clear, when no gateway is set.
+- **`no ipv6 gateway` no longer clears the routes.** It reached the family clear before this change; the gateway
+  is the only thing the line names.
+- `test/ipv6-route-undo.test.js` (28 checks): the named removal and the two routes and gateway it must leave
+  alone, the prefix-only form over two next hops, the miss and its no-op nature, `no ipv6 gateway`, three
+  malformed lines (bad prefix, bad next hop, nothing after `route`), and the bare form's three receipts plus its
+  no-op. `test/config-completeness.test.js` already typed `no ipv6 route <prefix> <next-hop>` and passes for the
+  right reason now, not because one route and no gateway made the wipe invisible.
+- **Docs.** `docs/CLI.md:875` no longer describes the wipe as the design: the table carries both `no` forms, and
+  the bare row says it is the whole-family clear.
+- **What is left of the plan:** steps 1 and 2 (the identity predicate and the IPv4 door), step 4 (collapse on
+  load) and steps 5 and 6. Nothing in this change makes step 1 easier or harder.

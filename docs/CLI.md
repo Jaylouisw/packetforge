@@ -424,7 +424,7 @@ unapplied in`), and the bare `no ip access-group`, which clears both directions 
 actually cleared: in the session above - 102 inside, nothing outside - it answers `Interface Gi0/0/1:
 access list unapplied in`, and `access list unapplied in and out` only when both directions were bound.
 Reading a direction word as the number is the code's to fix
-(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:4983` - the
+(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:5042` - the
 guard asks whether a word arrived, not whether it is a number, so `in` still parses to `NaN`); until it is,
 this page does not advertise the direction on its own.
 
@@ -870,7 +870,9 @@ Config mode:
 |---------|--------|
 | `ipv6 route <prefix>/<len> <next-hop>` | add a static IPv6 route |
 | `ipv6 gateway <addr>` | set the default IPv6 gateway |
-| `no ipv6` | clear the IPv6 gateway and static routes |
+| `no ipv6 route <prefix>/<len> [<next-hop>]` | remove one IPv6 static route: the row the words name, or every row for that prefix when no next hop is given. Other prefixes and the default gateway are left alone. A line that matches nothing is refused (`% IPv6 route 2001:db8:1::/64 via 2001:db8::1 is not configured`), and a bad prefix or next hop is refused in the words `ipv6 route` prints for it |
+| `no ipv6 gateway` | clear the default IPv6 gateway, leaving every static route; with none set it answers `No IPv6 default gateway is set, nothing changed` |
+| `no ipv6` | clear the IPv6 gateway **and every static route** at once - the whole-family clear, and only the bare form does it: `no ipv6 frobnicate` is an unrecognized command, not a wipe. The receipt names what went (`IPv6 routes and default gateway cleared`, `IPv6 routes cleared`, `IPv6 default gateway cleared`), and with nothing configured it answers `No IPv6 routes or default gateway are configured, nothing changed` |
 | `ipv6 nd ra enable` / `ipv6 nd ra disable` | advertising is **on by default** on any interface that carries an IPv6 address (`l3-forward` only); `disable` stops it, `enable` starts it again |
 | `ipv6 nd ra managed` / `ipv6 nd ra other-config` | set the M / O flag (`no …` clears it) |
 | `ipv6 nd ra lifetime <s>` | router lifetime; `0` means "not a default router" |
@@ -4346,7 +4348,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:2812`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:2871`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:2897-2968`:
 
 ```
