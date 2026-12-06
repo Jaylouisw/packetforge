@@ -217,9 +217,9 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:2908`). 95 specs spell
-875 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 45 Ubiquiti
-sheets hold 646: seventeen switches that switch but do not accept power
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 102 specs spell
+883 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 50 Ubiquiti
+sheets hold 651: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
 EdgeSwitch 18X 15, the industrial DIN 8 its 8 — 521 in all) and 107 on the UDM/UCG/UDR/UX/UXG
@@ -237,7 +237,12 @@ draw on the one socket a cable can feed. The two older ones also name their pass
 Ubiquiti's Quick Start Guides print "PoE Out + LAN 1 ... The maximum PoE passthrough output is
 12W" (and on the AC In-Wall the same sentence over "PoE Out + Data"), so `eth1` is a 12 W PSE port
 in both files, `poeOutClass` `PoE`, with `poe.passthrough: true` and no `budgetW` - the watts are
-the upstream switch's, and the guides require 802.3at input to pass them on. Forty-one MikroTik
+the upstream switch's, and the guides require 802.3at input to pass them on. Five more are the
+WiFi 5 AC access points whose second GbE socket only bridges: `devices/ubiquiti/uap-ac-pro.json`,
+`uap-ac-m-pro.json`, `uap-ac-mesh-pro.json`, `uap-ac-hd.json` and `uap-ac-shd.json`, one cold
+socket each - Ubiquiti labels the powered socket `Main` and the other `Secondary`, "used for
+bridging", and prints no PoE row for it. Each Main socket now draws the printed maximum (9, 9,
+9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Forty-one MikroTik
 sheets hold 205: the
 twelve copper sockets of `devices/mikrotik/rb1100dx4.json` beside the one inlet its manual names
 (`eth13`, 25.5 W), five apiece on fifteen Chateau/d53g/s53ug sheets that declare no inlet on any
@@ -267,9 +272,12 @@ One Aruba sheet holds 7: `devices/aruba/instant-on-1830-8g.json`, the 1830 8G wh
 the 802.3af Class 3 PD inlet that HPE's own table prints as "8; Class 3 PD (port 1)" - 12.95 W at
 the PD, which the vendor rounds to "13W max Class 3 PD" - beside seven cold sockets the guess had
 drawing 12.95 W apiece, 103.6 W on an 8.09 W switch.
-Seven Peplink routers
-hold 16, the LAN ports beside the one PoE inlet they do have (`devices/peplink/max-br1-ip55.json`
-draws its 18 W on `wan1` and declares `lan1`/`lan2` unpowered), and
+Nine Peplink sheets hold 19: the LAN ports beside the one PoE inlet seven routers do have
+(`devices/peplink/max-br1-ip55.json` draws its 18 W on `wan1` and declares `lan1`/`lan2` unpowered)
+and both AP One access points, whose sheets name one inlet apiece (#1773) -
+`devices/peplink/ap-one-flex.json` powers `eth0` at 22 W, leaves `eth1` data-only and makes LAN 2 a
+passthrough PSE socket, and `devices/peplink/ap-one-rugged.json` draws its 13 W on `eth0` beside two
+cold sockets - and
 `devices/radwin/radwin-5000-jet.json` the last one. `test/ubiquiti-usw-ac-nonpoe.test.js` pins the
 older family socket by socket, `test/ubiquiti-nonpoe-gen1-campus-xg.test.js` the seven sheets #1721
 took 12.95 W off (242 sockets that had been drawing 3,133.9 W),
@@ -286,6 +294,16 @@ is `eth1` on one board and `eth5` on the other.
 cold sockets, port 1 `12.95` and the rest `false`.
 `test/ubiquiti-in-wall-inlets.test.js` pins the three in-wall APs above socket by socket, the two
 12 W passthrough sockets, and a real 95 W PSE that bills 11 W for the In-Wall HD instead of 64.75.
+Eleven RouterBOARD 911 sheets name one copper socket apiece and now state its watts: the ten
+that spelled `poeIn: true` and `devices/mikrotik/rb911g-2hpnd-12s.json` (mANTBox 2 12s), which
+spelled nothing and took the 12.95 W 802.3af guess on a passive 10-28 V input. The figures are
+4, 5, 7, 7, 10, 11, 12, 11.5, 10.5, 12 and 11 W - 101 W between them, where the eleven had asked
+for 22.95 W. A boolean is not a wattage: `numOrNull()` answers 0 for it, and the allocator reads
+the port's `true` as a draw and charges the PSE one watt per inlet. Seventy sockets still spell
+`poeIn: true` - 69 MikroTik (SXT, wAP, cAP, LHG, Groove, Metal, QRT and DynaDish sheets) and
+`devices/ubiquiti/pbe-5ac-gen2.json` - and `test/mikrotik-rb911-poe-in.test.js` ratchets that
+census, so it may only shrink.
+
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
 boolean, so the connection validator sees a socket that draws nothing but no longer sees that the

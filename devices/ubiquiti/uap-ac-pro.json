@@ -3,7 +3,7 @@
   "model": "UAP-AC-PRO",
   "label": "UniFi AC Pro",
   "category": "wireless",
-  "description": "UniFi AC Pro (UAP-AC-PRO) - 2x 1G RJ45. 802.3af PoE-in; WiFi 5; up to 1.3 Gbps PHY rate; 9 W max.",
+  "description": "UniFi AC Pro (UAP-AC-PRO) - 2x 1G RJ45: the Main port is the 802.3af/802.3at inlet (9 W max), the Secondary port only bridges. WiFi 5; up to 1.3 Gbps PHY rate.",
   "capabilities": [
     "l2-forward",
     "wireless",
@@ -11,20 +11,23 @@
     "http-server",
     "dhcp-client",
     "poe-pd",
-    "802.3af"
+    "802.3af",
+    "802.3at"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 9
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -39,5 +42,6 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-ac-pro"
+  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-ac-pro",
+  "notes": "Port census from Ubiquiti material (read 2026-12-06). Quick Start Guide, https://dl.ui.com/qsg/UAP-AC-PRO/UAP-AC-PRO_EN.html : \"Main - The Main port is a Gigabit Ethernet port used to connect the power and should be connected to the LAN and DHCP server\" and \"Secondary - The Secondary port is a Gigabit Ethernet port used for bridging\"; its specification table reads \"Networking Interface (2) 10/100/1000 Ethernet Ports\", \"Power Method PoE 802.3af/802.3at\", \"Max. Power Consumption 9W\". https://techspecs.ui.com/unifi/wifi/uap-ac-pro repeats \"(2) GbE RJ45 ports\" and \"Max. Power Consumption 9W\" and prints no PoE-output row, so the Secondary socket sources nothing either. The 802.3at token is the vendor's own \"802.3af/802.3at\" row. Before this sheet named the census, engine/media.js derivePortHardware() filled both copper ports from isPoePd() at 12.95 W apiece - 25.9 W of PD load on a 9 W access point - so eth0 now draws the printed 9 W and eth1 says poeIn:false."
 }
