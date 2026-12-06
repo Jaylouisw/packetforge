@@ -24,12 +24,13 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 11
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -45,5 +46,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/cap_xl_ac",
-  "notes": "Power method from the mikrotik.com spec table for this chassis (`cap_xl_ac`): **PoE in: 802.3af/at** (18-57 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port."
+  "notes": "Vendor rows read 2026-12-06 from https://mikrotik.com/product/cap_xl_ac: \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 24 W\", \"Max power consumption without attachments 11 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\", \"PoE-out ports Ether2\", \"PoE out Passive PoE up to 57V\". The inlet is `eth1`: the table names Ether2 as the PoE-out port, which leaves the first copper socket as the drop that powers the board. `eth1` states 11 W, the printed board ceiling *without attachments*; the 24 W row includes a PD on `eth2`, which this box's own budget charges, so copying 24 W onto the inlet would bill the upstream PSE twice for the same passthrough. `eth2` now says `poeIn: false` - it is the passive PoE-out port, not a PD, and a silent socket inherits the 12.95 W 802.3af guess (it was drawing 12.95 W, measured 2026-12-06). The inlet had spelled `poeIn: true`, billed as one watt. No PoE-out wattage is recorded: the page prints \"Passive PoE up to 57V\" and no current or power row for the out port."
 }

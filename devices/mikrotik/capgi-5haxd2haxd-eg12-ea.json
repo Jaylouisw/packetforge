@@ -24,12 +24,13 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 13
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -50,5 +51,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/cap_lte12_ax",
-  "notes": "Power method from the mikrotik.com spec table for this chassis (`cap_lte12_ax`): **PoE in: 802.3af/at** (18-57 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port. This SKU is a kit; the PoE figure comes from the base chassis page, which the kit shares."
+  "notes": "Vendor rows read 2026-12-06 from this kit's own page https://mikrotik.com/product/cap_lte12_ax: \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"Max power consumption 34 W\", \"Max power consumption without attachments 13 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\", \"PoE-out ports Ether2\", \"PoE out Passive PoE up to 57V\", \"Total output current 0.6\", \"Total output power 22.8\". This SKU is a kit, and its own table is the one recorded: the board draws 13 W without attachments and reaches 34 W with a PD on `eth2`, where the bare cAP ax chassis prints 11 W and 36 W with a 19.2 W out budget - the earlier note took the base chassis figures because it assumed the kit shared them. `eth1` is the inlet and states 13 W, the board ceiling without attachments. `eth2` now says `poeIn: false`: it is the passive PoE-out port, not a PD, and a silent socket inherits the 12.95 W 802.3af guess (it was drawing 12.95 W while `eth1` was billed one watt for its `poeIn: true` boolean - 13.95 W between them, measured 2026-12-06)."
 }
