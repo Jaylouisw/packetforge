@@ -299,10 +299,14 @@ that spelled `poeIn: true` and `devices/mikrotik/rb911g-2hpnd-12s.json` (mANTBox
 spelled nothing and took the 12.95 W 802.3af guess on a passive 10-28 V input. The figures are
 4, 5, 7, 7, 10, 11, 12, 11.5, 10.5, 12 and 11 W - 101 W between them, where the eleven had asked
 for 22.95 W. A boolean is not a wattage: `numOrNull()` answers 0 for it, and the allocator reads
-the port's `true` as a draw and charges the PSE one watt per inlet. Seventy sockets still spell
-`poeIn: true` - 69 MikroTik (SXT, wAP, cAP, LHG, Groove, Metal, QRT and DynaDish sheets) and
-`devices/ubiquiti/pbe-5ac-gen2.json` - and `test/mikrotik-rb911-poe-in.test.js` ratchets that
-census, so it may only shrink.
+the port's `true` as a draw and charges the PSE one watt per inlet. The twelve SXT sheets #1782
+repaired had the same fault: eleven spelled the boolean and the twelfth,
+`devices/mikrotik/rbsxtg-5hpacd.json` (SXT 5 ac), spelled nothing and took the 12.95 W 802.3af
+guess - 23.95 W between them where mikrotik.com's power rows add to 121 W (8, 11, 7, 11, 7, 12, 12,
+12, 11, 11, 14 and 5). Fifty-nine sockets still spell `poeIn: true` - 58 MikroTik (wAP, cAP, LHG,
+Groove, Metal, QRT, DynaDish, BaseBox and mANTBox sheets) and
+`devices/ubiquiti/pbe-5ac-gen2.json` - and `test/mikrotik-sxt-poe-in.test.js` ratchets that census
+at 59, so it may only shrink; `test/mikrotik-rb911-poe-in.test.js` still allows the old 70.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
