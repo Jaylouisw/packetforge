@@ -294,6 +294,16 @@ is `eth1` on one board and `eth5` on the other.
 cold sockets, port 1 `12.95` and the rest `false`.
 `test/ubiquiti-in-wall-inlets.test.js` pins the three in-wall APs above socket by socket, the two
 12 W passthrough sockets, and a real 95 W PSE that bills 11 W for the In-Wall HD instead of 64.75.
+Eleven RouterBOARD 911 sheets name one copper socket apiece and now state its watts: the ten
+that spelled `poeIn: true` and `devices/mikrotik/rb911g-2hpnd-12s.json` (mANTBox 2 12s), which
+spelled nothing and took the 12.95 W 802.3af guess on a passive 10-28 V input. The figures are
+4, 5, 7, 7, 10, 11, 12, 11.5, 10.5, 12 and 11 W - 101 W between them, where the eleven had asked
+for 22.95 W. A boolean is not a wattage: `numOrNull()` answers 0 for it, and the allocator reads
+the port's `true` as a draw and charges the PSE one watt per inlet. Seventy sockets still spell
+`poeIn: true` - 69 MikroTik (SXT, wAP, cAP, LHG, Groove, Metal, QRT and DynaDish sheets) and
+`devices/ubiquiti/pbe-5ac-gen2.json` - and `test/mikrotik-rb911-poe-in.test.js` ratchets that
+census, so it may only shrink.
+
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
 boolean, so the connection validator sees a socket that draws nothing but no longer sees that the
