@@ -71,9 +71,9 @@ each is the durable half, because the console grows and they move:
 | `bgp.js:626-663` `advertise(routes, opts)` | prepends AS on eBGP, sets next hop, copies `localPreference` and `med` unconditionally | strip `LOCAL_PREF` on eBGP, apply the MED non-transitivity rule, apply community suppression, honour `nextHopSelf` |
 | `bgp.js:310-319` `pathIsLoopFree` | correct already (AS_SET members included) | keep, no change |
 | `simulator.js:1989-2040` advertisement loop | `if (e.from === adj.peer.dev.id) continue;` (line 1998), prepend at 2004, the next hop at 2009, and the iBGP→iBGP suppression at 2003 (landed with #41, §6.3) | call `advertise()`/`applyRouteMap()` instead of re-deriving AS path and next hop; keep the iBGP→iBGP suppression |
-| `cli.js:2193-2231` config-mode BGP dispatch | `router bgp` / `no router bgp` / `neighbor` / `bgp` | add `route-map`, `match`, `set` branches |
-| `cli.js:3752` `_bgp(tokens)` | `as`, `router-id`, `<ip> remote-as` | add `always-compare-med`, `default local-preference`, `<ip> route-map`, `<ip> next-hop-self` |
-| `cli.js:3850` `this._dnsZone` | sticky "current zone" context, no new prompt mode | same pattern for the current route-map (§9.2) |
+| `cli.js:2220-2258` config-mode BGP dispatch | `router bgp` / `no router bgp` / `neighbor` / `bgp` | add `route-map`, `match`, `set` branches |
+| `cli.js:3779` `_bgp(tokens)` | `as`, `router-id`, `<ip> remote-as` | add `always-compare-med`, `default local-preference`, `<ip> route-map`, `<ip> next-hop-self` |
+| `cli.js:3877` `this._dnsZone` | sticky "current zone" context, no new prompt mode | same pattern for the current route-map (§9.2) |
 | `cli.js:9349` `_help()` | command list | add the new lines |
 
 Design invariants that must survive the change, because every existing test
@@ -770,7 +770,7 @@ routed to `_bgp(tokens.slice(1))` at `cli.js:2122`, so
 There is no `(config-route-map)#` prompt. `route-map NAME permit 10` sets
 `this._routeMap = { name, seq, action }`, and subsequent bare `match` / `set`
 commands in config mode apply to it. This mirrors `this._dnsZone`
-(`cli.js:3752`), the existing precedent for a sticky sub-context, and keeps
+(`cli.js:3779`), the existing precedent for a sticky sub-context, and keeps
 `prompt()` and the four mode constants untouched. `this._routeMap` is cleared by
 `exit`/`end` (mode change to exec) and by `no route-map` on the same name.
 
