@@ -25,13 +25,15 @@
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "2.5G"
+      "speed": "2.5G",
+      "poeIn": false
     },
     {
       "name": "eth2",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "2.5G"
+      "speed": "2.5G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -47,5 +49,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://techspecs.ui.com/unifi/wifi/u7-iw",
-  "notes": "PoE draw read 2026-11-28 from https://techspecs.ui.com/unifi/wifi/u7-iw (HTTP 200, 650,261 B): the specification table prints \"Power Method: PoE / PoE+ (Required for PoE output)\" and \"Max. Power Consumption: 13W\". 13 W is that figure and it sits on eth0, where the catalogue's other in-wall AP (u6-iw) also carries its input jack. Until this pass the port carried no poeIn at all, so engine/media.js fell back to its 12.95 W 802.3af class default and the model drew 12.95 W whatever the datasheet said. Nothing in the engine compares a PD's draw with the class its PSE declared, so cabling this AP to an 802.3af port is still accepted; the number changes the budget arithmetic, which is the one thing a PoE lab asks of it. The Built-In Switch row in the same table prints \"(1) PoE+ input and (1) PoE output\", so once fed 802.3at this box can pass power to a downstream device, and the 13 W is the vendor's own \"13W (Excluding PoE output)\". No port is marked poeOut here because the table names no index for either jack and the datasheet slug dl.ui.com/ds/u7-iw_ds.pdf answers 302: the only Ubiquiti surface that states the passthrough declines to say which of the three ports carries it, and an index guessed there cables the wrong jack."
+  "notes": "PoE draw read 2026-11-28 from https://techspecs.ui.com/unifi/wifi/u7-iw (HTTP 200, 650,261 B): the specification table prints \"Power Method: PoE / PoE+ (Required for PoE output)\" and \"Max. Power Consumption: 13W\". 13 W is that figure and it sits on eth0, where the catalogue's other in-wall AP (u6-iw) also carries its input jack. Until this pass the port carried no poeIn at all, so engine/media.js fell back to its 12.95 W 802.3af class default and the model drew 12.95 W whatever the datasheet said. Nothing in the engine compares a PD's draw with the class its PSE declared, so cabling this AP to an 802.3af port is still accepted; the number changes the budget arithmetic, which is the one thing a PoE lab asks of it. The Built-In Switch row in the same table prints \"(1) PoE+ input and (1) PoE output\", so once fed 802.3at this box can pass power to a downstream device, and the 13 W is the vendor's own \"13W (Excluding PoE output)\". No port is marked poeOut here because the table names no index for either jack and the datasheet slug dl.ui.com/ds/u7-iw_ds.pdf answers 302: the only Ubiquiti surface that states the passthrough declines to say which of the three ports carries it, and an index guessed there cables the wrong jack. Re-read 2026-12-06 for the two sockets beside the inlet: both now say poeIn: false, because the table's own 'Built-In Switch (1) PoE+ input and (1) PoE output' puts one socket in and one out of the three, and the guess had been filling eth1 and eth2 from the poe-pd capability at 12.95 W apiece - 25.9 W of guesswork on a 13 W access point, 38.9 W for the box. Which of eth1/eth2 carries the published PoE output is still unstated on the page (the same reason no poeOut is declared above), so neither is claimed as a PSE either."
 }

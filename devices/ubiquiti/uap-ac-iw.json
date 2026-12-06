@@ -3,7 +3,7 @@
   "model": "UAP-AC-IW",
   "label": "UniFi AC In-Wall",
   "category": "wireless",
-  "description": "UniFi AC In-Wall (UAP-AC-IW) - 3x 1G RJ45. 802.3af PoE-in; WiFi 5; up to 867 Mbps PHY rate; 7 W max.",
+  "description": "UniFi AC In-Wall (UAP-AC-IW) - 3x 1G RJ45: one 802.3at PoE inlet that powers the unit (7 W), one 12 W PoE passthrough socket on the bottom panel and one data-only socket beside it. WiFi 5; up to 867 Mbps PHY rate.",
   "capabilities": [
     "l2-forward",
     "wireless",
@@ -11,26 +11,32 @@
     "http-server",
     "dhcp-client",
     "poe-pd",
-    "802.3af"
+    "poe-pse",
+    "802.3af",
+    "802.3at"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 7
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeOut": 12,
+      "poeOutClass": "PoE"
     },
     {
       "name": "eth2",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -45,5 +51,11 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-ac-iw"
+  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-ac-iw",
+  "poe": {
+    "passthrough": true,
+    "sourceUrl": "https://dl.ui.com/guides/UniFi/UAP-AC-IW_QSG.pdf",
+    "note": "12 W is the passthrough ceiling the Quick Start Guide prints - 'The maximum PoE passthrough output is 12W' - and it is the upstream PSE's power, not this box's: the guide requires '802.3at PoE+ input ... to use PoE passthrough'. So the file declares passthrough and no budgetW; a budget here would be input minus consumption, a subtraction nobody published."
+  },
+  "notes": "Port census from Ubiquiti's Quick Start Guide (https://dl.ui.com/guides/UniFi/UAP-AC-IW_QSG.pdf, read 2026-12-06), whose hardware overview names three sockets on two panels: 'PoE In + Data' on the back panel - '10/100/1000 Ethernet port supports data and 802.3at PoE+ input. The UAP-AC-IW itself requires 7W' - and, on the bottom panel, 'PoE Out + Data' - 'supports data and PoE passthrough (requires 802.3at PoE+ input). The maximum PoE passthrough output is 12W' - beside a plain 'Data' port that 'supports data only'. The techspecs page (https://techspecs.ui.com/unifi/wifi/uap-ac-iw, read 2026-12-06) agrees on the totals and the draw: 'Networking Interface (3) GbE RJ45 ports', 'Max. Power Consumption 7W (Excluding PoE output)', 'Power Method PoE PoE+ (Required for PoE passthrough)'. So eth0 is the one inlet and draws the vendor's 7 W - it used to be silent, and engine/media.js filled every copper socket from the poe-pd capability at 12.95 W apiece, 38.85 W on a 7 W box. eth1 is the first bottom-panel socket and carries the published 12 W passthrough; eth2 is the 'Data' port and says poeIn: false. Ubiquiti numbers neither panel's sockets, so eth0/eth1/eth2 are this catalogue's names for back-panel inlet, first and second bottom-panel socket; that reading is what makes the count 1 + 2 and matches the vendor's own 3. 802.3at joins 802.3af because the guide requires PoE+ input for the passthrough this file now models. WiFi 5, 2x2 on both radios, 25 m² coverage, 44-57 V DC, -10 to 50 C, 139.7 x 86.7 x 25.8 mm, 200 g."
 }
