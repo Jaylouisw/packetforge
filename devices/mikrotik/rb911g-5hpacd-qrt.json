@@ -20,7 +20,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 10.5
     },
     {
       "name": "radio0",
@@ -31,5 +31,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RB911G-5HPacD-QRT",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (8-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 10.5 W."
+  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (8-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 10.5 W. Read again from the same table on 2026-12-06: \"Number of DC inputs 1 (PoE-IN)\"; \"PoE in Passive PoE\"; \"PoE in input Voltage 8-30 V\"; \"Max power consumption 10.5 W\". The one copper socket had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` (`engine/validation.js:213`) answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-06. It now states the 10.5 W ceiling the vendor prints, which is the figure this sheet has quoted all along."
 }
