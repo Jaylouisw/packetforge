@@ -217,15 +217,19 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:2908`). 90 specs spell
-858 sockets this way, counted at `7a6ad612` with the MikroTik inlet rows below. 41 Ubiquiti
-sheets hold 636: seventeen switches that switch but do not accept power
+allocation loop skips such a socket for the same reason (`engine/simulator.js:2908`). 91 specs spell
+862 sockets this way, counted at `8061dcac` with the MikroTik inlet rows below. 42 Ubiquiti
+sheets hold 640: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
 EdgeSwitch 18X 15, the industrial DIN 8 its 8 — 521 in all) and 107 on the UDM/UCG/UDR/UX/UXG
 gateways and the EdgeRouters — the EdgeRouter 12's nine copper sockets among them, since #1737 moved
 its inlet to `eth0` (20 W) and left `eth1`–`eth9` `false` — and eight on the Flex 2.5G's 2.5G bank,
-whose one inlet is the 14 W PoE+ on its 10G uplink (#1740). Forty-one MikroTik sheets hold 205: the
+whose one inlet is the 14 W PoE+ on its 10G uplink (#1740), and four on
+`devices/ubiquiti/u6-enterprise-iw.json`, an in-wall access point whose datasheet
+names one data-in socket (21 W, excluding PoE output) and four data-out sockets that its own
+built-in switch feeds - the four now say `poeIn: false` where the guess had them drawing 51.8 W
+between them. Forty-one MikroTik sheets hold 205: the
 twelve copper sockets of `devices/mikrotik/rb1100dx4.json` beside the one inlet its manual names
 (`eth13`, 25.5 W), five apiece on fifteen Chateau/d53g/s53ug sheets that declare no inlet on any
 port, and 38 on the five single-inlet boards - every socket beside the inlet, five of them the
