@@ -55,12 +55,17 @@ took the old job's name; it is the shards that are named `shard 1/4` … `shard 
 
 The shards are a partition of the suite by the **first character of the suite's file name**,
 which is the granularity `scripts/run-tests.js --filter=` offers — a substring match on the
-path, not a regex. Each bucket is weighted by how many suites it holds and goes to whichever
-shard is lightest at run time, so new suites rebalance the split instead of drifting from a
-hand-written list. Each shard then compares the suites the runner reported against the number
-its own buckets are worth and fails on any difference, and every discovery path has to be a
-flat `test/<name>.test.js|.ts`, so a suite no bucket would claim fails the shard instead of
-going unrun. One shard cannot report the leg's coverage.
+path, not a regex. Each bucket is weighted by what a measured run spent in it: the seconds per
+suite recorded for that letter in `.github/workflows/test-shard-rates.txt` — 134 ms a suite
+for a letter the file does not name — times the suites the tree actually holds, and it goes to
+whichever shard is lightest at run time, so a suite added to a bucket rebalances the split
+instead of drifting from a hand-written list. A count is not that weight: run 47707862113 split
+551 suites 139/138/137/137 whose own timings summed to 86.3, 66.1, 62.6 and 57.1 s — 51 % more
+work on one shard — so where the count split poles at 27.2 s against 15.0 s the rates predict
+19.2 s (18.9/19.2/19.0/19.2). Each shard then compares the suites the runner reported against
+the number its own buckets are worth and fails on any difference, and every discovery path has
+to be a flat `test/<name>.test.js|.ts`, so a suite no bucket would claim fails the shard
+instead of going unrun. One shard cannot report the leg's coverage.
 
 The extra boxes are the only thing that shortened the leg. The suite is CPU-bound — one process
 per suite on the four cores a hosted runner has — and eight-way concurrency on the same four
