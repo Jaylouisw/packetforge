@@ -3,7 +3,7 @@
   "model": "UAP-IW-HD",
   "label": "UniFi In-Wall HD",
   "category": "wireless",
-  "description": "UniFi In-Wall HD (UAP-IW-HD) - 5x 1G RJ45. 802.3af PoE-in; WiFi 5; up to 1.7 Gbps PHY rate; 11 W max.",
+  "description": "UniFi In-Wall HD (UAP-IW-HD) - 5x 1G RJ45: one 802.3af inlet that powers the unit (11 W), one 12 W PoE passthrough socket (LAN 1) and three data-only sockets (LAN 2-4). WiFi 5; up to 1.7 Gbps PHY rate.",
   "capabilities": [
     "l2-forward",
     "wireless",
@@ -11,38 +11,46 @@
     "http-server",
     "dhcp-client",
     "poe-pd",
-    "802.3af"
+    "poe-pse",
+    "802.3af",
+    "802.3at"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 11
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeOut": 12,
+      "poeOutClass": "PoE"
     },
     {
       "name": "eth2",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth4",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -57,5 +65,11 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-iw-hd"
+  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-iw-hd",
+  "poe": {
+    "passthrough": true,
+    "sourceUrl": "https://dl.ui.com/guides/UniFi/UAP-IW-HD_QSG.pdf",
+    "note": "'The maximum PoE passthrough output is 12W' on LAN 1, and it is the upstream switch's power: the same panel requires '802.3at PoE+ input' to use it. The box's own draw is the printed 11 W ('The UAP-IW-HD itself requires 11W'; techspecs: 'Max. Power Consumption 11W (Excluding PoE output)'). No budgetW: the 23 W row is 11 W of AP plus 12 W of somebody else's power, so a budget here would be a subtraction nobody published."
+  },
+  "notes": "Port census from Ubiquiti's Quick Start Guide (https://dl.ui.com/guides/UniFi/UAP-IW-HD_QSG.pdf, read 2026-12-06). Back panel, one socket: 'PoE In + Data - 10/100/1000 Ethernet port supports data and 802.3af PoE input. The UAP-IW-HD itself requires 11W. 802.3at PoE+ input is required to use PoE passthrough.' Bottom panel, four sockets: 'PoE Out + LAN 1 - 10/100/1000 Ethernet port supports data and PoE passthrough (requires 802.3at PoE+ input). The maximum PoE passthrough output is 12W', and 'LAN 2 - LAN 4 - These three 10/100/1000 Ethernet ports support data only. Used to connect client devices to the LAN.' The techspecs page (https://techspecs.ui.com/unifi/wifi/uap-iw-hd, read 2026-12-06) gives the same totals from the other side: 'Networking Interface (5) GbE RJ45 ports', 'Built-In Switch (4) GbE ports with (1) PoE output', 'Max. Power Consumption 11W (Excluding PoE output)', 'Power Method PoE PoE+ (Required for PoE passthrough)'. Five ports, four on the built-in switch, so the fifth is the uplink and the only one a cable can feed: eth0 draws the vendor's 11 W, eth1 is LAN 1 and carries the published 12 W passthrough, eth2-eth4 are LAN 2-4 and say poeIn: false. Before this pass all five were silent and engine/media.js filled each from the poe-pd capability at 12.95 W apiece - 64.75 W on an 11 W access point, and a camera cabled into LAN 1 found no PSE to negotiate with. Ubiquiti's QSG numbers the switch sockets LAN 1-4, which is why eth1 is the passthrough one; that is the vendor's own order, not a guess. 802.3at joins 802.3af because the guide requires PoE+ input for the passthrough this file now models. WiFi 5, 4x4 5 GHz / 2x2 2.4 GHz, 90 m² coverage, 44-57 V DC, -10 to 60 C, 139.7 x 86.7 x 25.75 mm, 210 g."
 }
