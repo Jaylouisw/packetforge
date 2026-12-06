@@ -289,11 +289,21 @@ class Simulator {
   // DNS resolution
   // ---------------------------------------------------------------------
 
-  // Resolve a hostname to an IPv4 address using the devices in the topology.
+  // Resolve a hostname to an address of ONE family using the devices in the topology.
   // A device answers for zones it hosts (config.dnsZones); a client asks the
   // servers in config.dnsServers, or any server in the lab when it lists none
   // (small labs would otherwise need explicit resolver configuration).
-  resolveName(src, qname) {
+  //
+  // `family` is the record type the caller wants. The default is 'A', because every
+  // caller before `ping ipv6 <name>` asked for an IPv4 address; 'AAAA' (or the word the
+  // keyword spells, 'ipv6', or the version '6') is the query a box sends when it is
+  // asked to resolve a name for ICMPv6 (Cisco IOS IPv6 Command Reference, `ping ipv6`:
+  // the target is "the address or hostname of the IPv6 host", and the command
+  // "attempts to resolve hostnames into IPv6 addresses before trying to resolve them
+  // into IPv4 addresses"). Research: research/ping-ipv6-name-lookup.md.
+  resolveName(src, qname, family) {
+    const asked = /^(aaaa|ipv6|6)$/i.test(String(family === undefined || family === null ? '' : family))
+      ? 'AAAA' : 'A';
     const client = src || null;
     const wanted = (client && client.config && client.config.dnsServers) || [];
     const candidates = [];
@@ -310,12 +320,16 @@ class Simulator {
 
     for (const c of candidates) {
       for (const zone of c.zones) {
-        const res = dnsLib.resolve(zone, qname, 'A');
+        const res = dnsLib.resolve(zone, qname, asked);
         const answers = (res && res.answers) || [];
         if (!answers.length) continue;
+        // The terminal record must be of the type that was asked for. A CNAME chain
+        // carries its CNAMEs in `answers` too, so falling back to `answers[0]` would hand
+        // the caller a NAME where an address belongs - and for an AAAA query the chain
+        // routinely ends at a name that holds only an A, which is NODATA, not an answer.
         const a = answers.filter(function (x) {
-          return String(x.type || '').toUpperCase() === 'A';
-        })[0] || answers[0];
+          return String(x.type || '').toUpperCase() === asked;
+        })[0];
         const addr = a && (a.value || a.address || a.data);
         if (addr) {
           // The device name is a label ("ISR 4331 branch router-r1"); a console that prints it where a real box
@@ -324,7 +338,7 @@ class Simulator {
           const answered = c.ips[0] || null;
           return {
             ok: true, address: addr, status: 'OK', server: c.dev.name,
-            serverId: c.dev.id, serverIp: answered, rcode: res.rcode, answers: answers
+            serverId: c.dev.id, serverIp: answered, rcode: res.rcode, answers: answers, qtype: asked
           };
         }
       }
@@ -340,10 +354,11 @@ class Simulator {
 
     for (const c of candidates) {
       for (const zone of c.zones) {
-        const res = dnsLib.resolve(zone, qname, 'A');
+        const res = dnsLib.resolve(zone, qname, asked);
         if (!res) continue;
         sawZone = true;
-        // The name exists in this zone (whatever the type), there is just no A.
+        // The name exists in this zone (whatever the type), there is just no record of
+        // the type that was asked for.
         if (res.rcode !== dnsLib.RCODE.NXDOMAIN) sawName = true;
       }
     }
@@ -351,7 +366,7 @@ class Simulator {
     if (!candidates.length) {
       // No device in the lab hosts any zone: that is a server failure, not a
       // statement about the name.
-      return { ok: false, rcode: dnsLib.RCODE.SERVFAIL, status: 'SERVFAIL', server: null, answers: [] };
+      return { ok: false, rcode: dnsLib.RCODE.SERVFAIL, status: 'SERVFAIL', server: null, answers: [], qtype: asked };
     }
     if (sawName) {
       // NOERROR, zero answers: the name resolves, the type does not exist.
@@ -359,7 +374,7 @@ class Simulator {
         ok: false, rcode: dnsLib.RCODE.NOERROR, status: 'NODATA', server: server,
         serverId: candidates.length ? candidates[0].dev.id : null,
         serverIp: candidates.length ? (candidates[0].ips[0] || null) : null,
-        answers: []
+        answers: [], qtype: asked
       };
     }
     return {
@@ -369,7 +384,7 @@ class Simulator {
       server: server,
       serverId: candidates.length ? candidates[0].dev.id : null,
       serverIp: candidates.length ? (candidates[0].ips[0] || null) : null,
-      answers: []
+      answers: [], qtype: asked
     };
   }
 

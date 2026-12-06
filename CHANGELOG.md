@@ -18,6 +18,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`ping ipv6 <hostname>` was refused: a name is half of what the command documents.** `ping ipv6`
+  answered every name with `% Invalid ping target: host6.lab (ping ipv6 takes an IPv6 address)`, because
+  the keyword was read as "an address of this family" and a name was not one. Cisco's `ping ipv6`
+  reference defines the target as "the address or **hostname** of the IPv6 host", so the console now
+  looks the name up with an **AAAA** query (`Simulator.resolveName()` takes the record type: `A` by
+  default, `AAAA` for the v6 keyword), prints the same `Translating ... [OK]` line and `Sending` header
+  it prints for an address, and echoes the answer through the ICMPv6 path a v6 literal already used. A
+  name that holds only an A is now NODATA naming `AAAA` in both the verdict and the suggested `dns add`
+  line - and the resolver no longer falls back to `answers[0]`, which for a CNAME chain is the CNAME
+  itself (a name printed where an address belongs). `ping ipv6 <v4 address>` keeps its refusal, which now
+  says what the keyword does take. `test/ping-ipv6-name.test.js` (33 assertions),
+  `research/ping-ipv6-name-lookup.md`, `docs/CLI.md`.
 - **A partitioned bridge aged out the whole Max Age, so a bridge two hops from the root waited one second too
   long.** #1746 put the wait in the schedule but used the Max Age as written; the age timer does not start
   there, it starts at the Message Age carried in the cached configuration BPDU, which the root sends as 0 and
