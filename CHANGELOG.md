@@ -18,6 +18,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`switchport ?` reported the help key as a typo of itself, in every position of the command.** A Catalyst
+  answers the key with its keyword menu (`access Set access mode characteristics of the interface`, `mode Set
+  trunking mode of the interface`, `trunk Set trunking characteristics of the interface`, `voice Voice appliance
+  attributes`, then `<cr>`); this console answered `% Unrecognized switchport command: ?`, the one key that means
+  "what can I type here" handed back as the wrong word - the defect #1679 fixed for `show ?` one word higher up.
+  The deeper positions were worse, because the key reached a value parser: `switchport trunk allowed vlan ?`
+  answered `% cannot parse VLAN token "?"` and `switchport trunk ?` was quoted back as two words. The key is now
+  read before any value is parsed: the bare position prints the four-word menu with the vendor's own
+  descriptions, a known keyword's position prints that keyword's `% Usage:` line, and a word the console does not
+  know is quoted alone (`switchport frobnicate ?` names `frobnicate`, never the key). Only the words this engine
+  accepts are listed, because every line the menu prints has to be typeable back; the vendor's other eight are
+  named in `research/switchport-help-key.md`, with the captures and what remains unresolved (no capture of the
+  deeper menus exists, and `switchport nonegotiate` still answers `Unrecognized` rather than `not modelled`).
+  `test/switchport-help-key.test.js` (33 checks), `docs/CLI.md`.
 - **`ping ipv6 <hostname>` was refused: a name is half of what the command documents.** `ping ipv6`
   answered every name with `% Invalid ping target: host6.lab (ping ipv6 takes an IPv6 address)`, because
   the keyword was read as "an address of this family" and a name was not one. Cisco's `ping ipv6`
