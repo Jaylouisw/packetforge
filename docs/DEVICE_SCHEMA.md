@@ -217,8 +217,8 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:2908`). 91 specs spell
-862 sockets this way, counted at `8061dcac` with the MikroTik inlet rows below. 42 Ubiquiti
+allocation loop skips such a socket for the same reason (`engine/simulator.js:2908`). 92 specs spell
+869 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 42 Ubiquiti
 sheets hold 640: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
@@ -254,6 +254,10 @@ naming `eth1` at 13 W (passive 10-57 V, 802.3af/at - "PoE in: 10-57V on Ether1" 
 `devices/mikrotik/crs304-4xg-in.json` naming its `eth5` MGMT/BOOT port at 21 W (802.3af/at, 36-57 V),
 which is the fifth socket and not the first: eleven sockets beside them are cold, and the two had been
 asking for 168.35 W on boards that take 34.
+One Aruba sheet holds 7: `devices/aruba/instant-on-1830-8g.json`, the 1830 8G whose port 1 is
+the 802.3af Class 3 PD inlet that HPE's own table prints as "8; Class 3 PD (port 1)" - 12.95 W at
+the PD, which the vendor rounds to "13W max Class 3 PD" - beside seven cold sockets the guess had
+drawing 12.95 W apiece, 103.6 W on an 8.09 W switch.
 Seven Peplink routers
 hold 16, the LAN ports beside the one PoE inlet they do have (`devices/peplink/max-br1-ip55.json`
 draws its 18 W on `wan1` and declares `lan1`/`lan2` unpowered), and
@@ -268,7 +272,9 @@ the nine sockets it leaves cold (the device used to ask for 129.5 W), and
 sockets it leaves cold (the device used to ask for 116.55 W), and
 `test/mikrotik-one-inlet-routers.test.js` the five single-inlet MikroTik boards above, socket by
 socket, against a real PSE, and `test/mikrotik-crs-in-inlets.test.js` the two CRS switches whose inlet
-is `eth1` on one board and `eth5` on the other. What `false` does not survive
+is `eth1` on one board and `eth5` on the other.
+`test/aruba-instant-on-1830-8g-inlet.test.js` pins the 1830 8G's one inlet against its seven
+cold sockets, port 1 `12.95` and the rest `false`. What `false` does not survive
 is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
 boolean, so the connection validator sees a socket that draws nothing but no longer sees that the
