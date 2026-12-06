@@ -217,8 +217,8 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 102 specs spell
-883 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 50 Ubiquiti
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 106 specs spell
+887 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 50 Ubiquiti
 sheets hold 651: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
@@ -242,8 +242,8 @@ WiFi 5 AC access points whose second GbE socket only bridges: `devices/ubiquiti/
 `uap-ac-m-pro.json`, `uap-ac-mesh-pro.json`, `uap-ac-hd.json` and `uap-ac-shd.json`, one cold
 socket each - Ubiquiti labels the powered socket `Main` and the other `Secondary`, "used for
 bridging", and prints no PoE row for it. Each Main socket now draws the printed maximum (9, 9,
-9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Forty-one MikroTik
-sheets hold 205: the
+9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Forty-five MikroTik
+sheets hold 209: the
 twelve copper sockets of `devices/mikrotik/rb1100dx4.json` beside the one inlet its manual names
 (`eth13`, 25.5 W), five apiece on fifteen Chateau/d53g/s53ug sheets that declare no inlet on any
 port, and 38 on the five single-inlet boards - every socket beside the inlet, five of them the
@@ -268,6 +268,11 @@ naming `eth1` at 13 W (passive 10-57 V, 802.3af/at - "PoE in: 10-57V on Ether1" 
 `devices/mikrotik/crs304-4xg-in.json` naming its `eth5` MGMT/BOOT port at 21 W (802.3af/at, 36-57 V),
 which is the fifth socket and not the first: eleven sockets beside them are cold, and the two had been
 asking for 168.35 W on boards that take 34.
+Four more are the cAP two-port boards, whose `eth2` is the passive PoE-out port the vendor's table
+names, not a second inlet: `devices/mikrotik/rbcapgi-5acd2nd.json`,
+`devices/mikrotik/rbcapgi-5acd2nd-xl.json`, `devices/mikrotik/capgi-5haxd2haxd.json` and
+`devices/mikrotik/capgi-5haxd2haxd-eg12-ea.json` each say `poeIn: false` there now, where the
+silent socket had been drawing the 12.95 W 802.3af guess on a port that cannot be fed (#1786).
 One Aruba sheet holds 7: `devices/aruba/instant-on-1830-8g.json`, the 1830 8G whose port 1 is
 the 802.3af Class 3 PD inlet that HPE's own table prints as "8; Class 3 PD (port 1)" - 12.95 W at
 the PD, which the vendor rounds to "13W max Class 3 PD" - beside seven cold sockets the guess had
