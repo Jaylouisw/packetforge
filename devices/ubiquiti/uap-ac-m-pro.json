@@ -3,7 +3,7 @@
   "model": "UAP-AC-M-PRO",
   "label": "UniFi AC Mesh Pro",
   "category": "wireless",
-  "description": "UniFi AC Mesh Pro (UAP-AC-M-PRO) - 2x 1G RJ45. 802.3af PoE-in; WiFi 5; up to 1.3 Gbps PHY rate; 9 W max.",
+  "description": "UniFi AC Mesh Pro (UAP-AC-M-PRO) - 2x 1G RJ45: the primary port is data and 802.3af PoE-in (9 W max), the secondary port only bridges. WiFi 5; up to 1.3 Gbps PHY rate; IPX4.",
   "capabilities": [
     "l2-forward",
     "wireless",
@@ -18,13 +18,15 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 9
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -39,5 +41,6 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-ac-mesh-pro"
+  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-ac-mesh-pro",
+  "notes": "Port census from Ubiquiti material (read 2026-12-06). The AC Mesh datasheet (models UAP-AC-M, UAP-AC-M-PRO) prints it in one line: \"The primary port is for data and PoE; the secondary port is for bridging\", and the Quick Start Guide (https://dl.ui.com/qsg/UAP-AC-M-PRO/UAP-AC-M-PRO_EN.html) labels the same two sockets \"Main - The Main port is a Gigabit PoE port used to connect the power\" and \"Secondary - The Secondary port is a Gigabit Ethernet port used for bridging\". Its specification table reads \"Networking Interface (2) 10/100/1000 Ethernet Ports\", \"Power Method 802.3af PoE\", \"Max. Power Consumption 9W\"; https://techspecs.ui.com/unifi/wifi/uap-ac-mesh-pro repeats \"(2) GbE RJ45 ports\" and 9 W and prints no PoE-output row. The guide also accepts an \"802.3af/802.3at PoE+ compliant switch\" on the Main port while the same guide power row says 802.3af; the file keeps the 802.3af row, which the 9 W draw fits. Both copper ports had been filled from isPoePd() at 12.95 W each - 25.9 W on a 9 W box - so eth0 carries the printed 9 W and eth1 says poeIn:false."
 }
