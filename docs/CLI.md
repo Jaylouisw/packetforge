@@ -41,7 +41,7 @@ Modes and their prompts:
 | `show power inline [<port>]` | PoE supplied per PSE port, the box's `Available:/Used:/Remaining:` budget line above the table, and why a powered device was denied |
 | `show vrrp` | the group, its state (`Master`/`Backup`/`Init` with the reason), and the master the election chose |
 | `show running-config` | full configuration |
-| `ping <ip> [count]` | ICMP echo from this device |
+| `ping <address>` | ICMP echo from this device: an address or a name, a count of 1-50 typed positionally or as `repeat <count>`, and `at <ms>` to ask at an instant after power-on; `ping ip` or `ping ipv6` names the family |
 | `traceroute <address|name>` (`tracert`) | TTL-limited probes, one hop at a time, **three probes per hop**; each router that expires a probe answers with ICMP time exceeded, the destination with an echo reply, and every hop prints its address and a round trip per probe in `msec`; a probe refused with an ICMP destination-unreachable prints the letter for its code in that probe's column (`!N` network, `!H` host, `!P` protocol, `!U` port, `!A` administratively prohibited); a hop stopped by a down cable, a shut port or an ACL says why and ends the walk |
 | `exit` / `logout` | leave the session |
 
@@ -4119,8 +4119,13 @@ configuration model. See `docs/ROADMAP.md`.
 ### ping — ask at an instant
 
 ```
-ping <ip> [count] [at <ms>]
+ping <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>]
 ```
+
+That is the usage line the console itself prints when it refuses a ping, and both IOS spellings sit in it: the
+count may be typed positionally or as `repeat <count>`, and the family may be named in front
+(`ping ip <address>`, `ping ipv6 <address>`), with `ping ip` on its own an incomplete command rather than a
+ping to a host called `ip`.
 
 `at` asks the question that many milliseconds after power-on. Before the control plane has
 finished, the reply is not a timeout - the engine names the process that is not done:
