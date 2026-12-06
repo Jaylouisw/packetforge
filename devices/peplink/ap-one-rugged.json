@@ -3,13 +3,13 @@
   "model": "AP One Rugged",
   "label": "Peplink AP One Rugged",
   "category": "wireless",
-  "description": "Outdoor/industrial 802.11ac access point with three gigabit Ethernet ports.",
+  "description": "Ruggedised-metal outdoor/industrial 802.11ac access point with 3x GE RJ45: one 802.3at PoE inlet that powers the unit (13 W) and two data sockets. Wi-Fi 5, 2x2 MIMO, 300 Mbps on 2.4 GHz and 866 Mbps on 5 GHz; 10-30 V DC or 802.3at PoE in.",
   "capabilities": [
     "wireless",
     "poe-pd",
     "802.3at",
-    "cli",
-    "http-server"
+    "http-server",
+    "cli"
   ],
   "interfaces": [
     {
@@ -17,19 +17,21 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 13
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth2",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "wlan0",
@@ -43,5 +45,5 @@
     }
   ],
   "sourceUrl": "https://download.peplink.com/resources/peplink_ap_one_rugged_datasheet.pdf",
-  "notes": "Vendor figures from the Peplink AP One Rugged datasheet: **3x GE ports** in a ruggedised enclosure. Same port count as the AP One Flex but rated for outdoor/industrial mounting, so the choice between them is environmental rather than electrical."
+  "notes": "Port census from Peplink's own AP One Rugged sheet (https://download.peplink.com/resources/peplink_ap_one_rugged_datasheet.pdf, ref. 2507 - v03, read 2026-12-06), whose port drawing names \"1x Ethernet Port with 802.3at PoE Input\", \"2x Ethernet Ports\" and a separate power port, and whose table reads \"Ethernet Port 3x 10/100/1000M Ethernet\", \"Power Input 10V - 30V DC / 802.3at PoE\" and \"Power Consumption 13w (max.)\". One inlet and two cold sockets, then: before this, no socket said which it was, so derivePortHardware() filled all three from poe-pd at 12.95 W apiece - 38.85 W drawn by a 13 W box. The product page (https://www.peplink.com/products/wifi-poe/ap-one-rugged/, read 2026-12-06) repeats \"3 GE ports\", and its rear-panel photo shows the PoE inlet beside the two LAN ports. The older shared AP One sheet (apone-2025-v33) still prints \"2x GE\" in the Rugged column; the dedicated 2507 sheet and the product page are the later pair and agree on 3, so 3 is what is modelled. That shared sheet also carries a \"Requires 48V Pepwave passive PoE input\" footnote near the Rugged illustration, but the dedicated sheet - which redraws the box port by port - shows no PoE output and states no such requirement, so neither a PSE port nor a passthrough is claimed here. Peplink numbers neither the inlet nor the LAN sockets, so eth0 is the inlet and eth1/eth2 are the two LAN ports. Wi-Fi 5 2x2 MIMO, 2.4 GHz up to 300 Mbps / 5 GHz up to 866 Mbps, 17 dBm, 60 users per radio, 16 SSIDs, -40 to 65 C, 122.1 x 107 x 35 mm, 365 g, 2x RP-SMA."
 }
