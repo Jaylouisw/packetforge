@@ -217,8 +217,8 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:2908`). 95 specs spell
-875 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 45 Ubiquiti
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 97 specs spell
+878 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 45 Ubiquiti
 sheets hold 646: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
@@ -267,9 +267,12 @@ One Aruba sheet holds 7: `devices/aruba/instant-on-1830-8g.json`, the 1830 8G wh
 the 802.3af Class 3 PD inlet that HPE's own table prints as "8; Class 3 PD (port 1)" - 12.95 W at
 the PD, which the vendor rounds to "13W max Class 3 PD" - beside seven cold sockets the guess had
 drawing 12.95 W apiece, 103.6 W on an 8.09 W switch.
-Seven Peplink routers
-hold 16, the LAN ports beside the one PoE inlet they do have (`devices/peplink/max-br1-ip55.json`
-draws its 18 W on `wan1` and declares `lan1`/`lan2` unpowered), and
+Nine Peplink sheets hold 19: the LAN ports beside the one PoE inlet seven routers do have
+(`devices/peplink/max-br1-ip55.json` draws its 18 W on `wan1` and declares `lan1`/`lan2` unpowered)
+and both AP One access points, whose sheets name one inlet apiece (#1773) -
+`devices/peplink/ap-one-flex.json` powers `eth0` at 22 W, leaves `eth1` data-only and makes LAN 2 a
+passthrough PSE socket, and `devices/peplink/ap-one-rugged.json` draws its 13 W on `eth0` beside two
+cold sockets - and
 `devices/radwin/radwin-5000-jet.json` the last one. `test/ubiquiti-usw-ac-nonpoe.test.js` pins the
 older family socket by socket, `test/ubiquiti-nonpoe-gen1-campus-xg.test.js` the seven sheets #1721
 took 12.95 W off (242 sockets that had been drawing 3,133.9 W),
