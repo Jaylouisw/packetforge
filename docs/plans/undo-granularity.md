@@ -26,7 +26,9 @@ attribute rather than the container:
 ```
 (config-if)#ip ospf cost 20          -> OSPF cost 20 on Gi1/0/1
 (config-if)#no ip ospf cost         -> OSPF cost reset on Gi1/0/1
+(config-if)#ip ospf area 0.0.0.5    -> OSPF area 0.0.0.5 on Gi1/0/1
 (config-if)#no ip ospf area         -> OSPF area reset on Gi1/0/1
+(config-if)#ip ospf passive         -> OSPF passive on Gi1/0/1
 (config-if)#no ip ospf passive      -> OSPF active on Gi1/0/1
 ```
 
