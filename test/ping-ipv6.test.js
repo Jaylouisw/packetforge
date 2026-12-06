@@ -172,8 +172,8 @@ console.log('The help names the family it accepts:');
 {
   const L = lab();
   const help = L.cli('p').run('help').output.concat(L.cli('p').run('?').output).join('\n');
-  ok(/ping <address\|name>/.test(help), 'the ping row is still there', '');
-  ok(/IPv4 or IPv6/.test(help), 'and says it takes either', help.split('\n').filter(function (l) { return /ping <address/.test(l); })[0]);
+  ok(/ping \[ip\|ipv6\] <address\|name>/.test(help), 'the ping row is still there', '');
+  ok(/IPv4 or IPv6/.test(help), 'and says it takes either', help.split('\n').filter(function (l) { return /ping \[ip/.test(l); })[0]);
 }
 
 console.log('');

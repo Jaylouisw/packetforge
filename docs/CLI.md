@@ -1705,21 +1705,37 @@ answer can quote what was typed instead of the field name the validator uses int
 
 ### Pinging a name, and reading DNS
 
-`ping <address|name> [<count 1-50>] [at <ms>]` — an address or a name, how many echoes, and optionally the instant to
-ask at. The count is a whole number from 1 to 50: `ping 10.0.0.1 51` is refused rather than sent, because the count
-is a loop bound and fifty is what one console answer is sized for. A stray word is refused too, with the usage
-attached, and `at` must be followed by a number. With no count, a ping sends **five** echoes — the repeat count an
-IOS-style box prompts with (`Repeat count [5]:`) and sends itself — so a bare `ping <address>` here and on real gear
-send the same five and print the same `Sending 5 ...` header (research/ping-default-repeat-count.md).
+`ping [ip|ipv6] <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>]` — an address or a name, how many
+echoes, and optionally the instant to ask at. `ping ip` and `ping ipv6` are the spellings Cisco documents, and the
+keyword picks the family: an IPv6 literal under `ip`, or a dotted quad under `ipv6`, is refused rather than echoed
+over the other stack. The count can be written positionally (`ping 10.0.0.1 5`) or with the vendor's own `repeat`
+clause (`ping ip 10.0.0.1 repeat 5`); both go through one rule — a whole number from 1 to 50 — because the count is
+a loop bound and fifty is what one console answer is sized for. A bare `repeat` is the documented optional argument
+and means the default. A stray word is refused too, with the usage attached, and `at` must be followed by a number.
+With no count, a ping sends **five** echoes — the repeat count an IOS-style box prompts with (`Repeat count [5]:`)
+and sends itself — so a bare `ping <address>` here and on real gear send the same five and print the same
+`Sending 5 ...` header (research/ping-default-repeat-count.md).
 
 ```
 r1> ping 10.0.0.1 51
 % Count must be a whole number from 1 to 50 (asked for 51)
+r1> ping ip 10.0.0.1 repeat 2
+Type escape sequence to abort.
+Sending 2, 100-byte ICMP Echos to 10.0.0.1, timeout is 2 seconds:
+!!
+Success rate is 100 percent (2/2), round-trip min/avg/max = 0.002/0.002/0.002 ms
 r1> ping 10.0.0.1 abc
-% Unrecognized "abc" (ping <address|name> [<count 1-50>] [at <ms>])
+% Unrecognized "abc" (ping [ip|ipv6] <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>])
+r1> ping ipv6 10.0.0.1
+% Invalid IPv6 address: 10.0.0.1 (not an IPv6 address)
 r1> ping 10.0.0.1 5 at later
 % Invalid instant: later
 ```
+
+A name under `ping ipv6` is the one documented spelling this model refuses: the lab's resolver answers A records
+only, and `dns add` has no AAAA type, so a name there could never become an address the ICMPv6 path could echo.
+The console says that rather than resolving something it cannot use
+(research/ping-repeat-and-protocol-keywords.md).
 
 A name is resolved through the lab's DNS servers before a packet is sent, and
 the console prints the resolution the way a box does: the lookup line comes

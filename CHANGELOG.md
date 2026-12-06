@@ -18,6 +18,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`ping ip`, `ping ipv6` and `repeat` were refused, though Cisco documents all three.** The console read the
+  first token as the target, so `ping ip 10.0.0.1 repeat 2` reported `% Unrecognized "10.0.0.1"` and advertised a
+  grammar no box prints. It now takes `ping [ip|ipv6] <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>]`:
+  the keyword selects the address family (a target from the other family is refused rather than echoed over the
+  wrong stack), a bare `repeat` is the vendor's optional argument and means the default five, every count spelling
+  goes through the one 1-50 rule, and the positional count and `at <ms>` are unchanged. Two divergences are stated
+  rather than hidden: the vendor ceiling is 1-2147483647 against this console's 50, and a hostname under
+  `ping ipv6` is refused because the lab's resolver answers A records only. `test/ping-repeat-protocol.test.js`
+  (42 assertions), `research/ping-repeat-and-protocol-keywords.md` (#1759).
 - **A partitioned bridge aged out the whole Max Age, so a bridge two hops from the root waited one second too
   long.** #1746 put the wait in the schedule but used the Max Age as written; the age timer does not start
   there, it starts at the Message Age carried in the cached configuration BPDU, which the root sends as 0 and

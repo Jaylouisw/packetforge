@@ -37,7 +37,7 @@ function session() {
 }
 
 function isIndex(text) {
-  return /^Available commands:/.test(text) && /ping <address\|name>/.test(text);
+  return /^Available commands:/.test(text) && /ping \[ip\|ipv6\] <address\|name>/.test(text);
 }
 
 const PROMPTS = [

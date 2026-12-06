@@ -153,6 +153,13 @@ function macSpelling(token) {
   try { return net.intToMac(net.macToInt(s)); } catch (e) { return null; }
 }
 
+// The one grammar `ping` answers to, printed by every refusal that names it and by the `help` index. Cisco
+// documents two spellings of the same command - `ping ip {host-name | ip-address} [repeat [repeat-count]] ...`
+// and `ping ipv6 ipv6-address [repeat repeat-count] ...` - and the keyword is optional because a bare
+// `ping <host>` is IP by default (research/ping-repeat-and-protocol-keywords.md). The positional count and
+// `at <ms>` are this console's own, kept because a lab is watched on a timeline.
+const PING_USAGE = 'ping [ip|ipv6] <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>]';
+
 // IOS accepts an abbreviation down to "the number of characters that allow a unique abbreviation", and names
 // `configure terminal` as its own example: "you can abbreviate the configure terminal command to config t"
 // (Cisco IOS XE 16 Fundamentals Configuration Guide, Using the Cisco IOS Command-Line Interface).
@@ -5363,22 +5370,52 @@ class CliSession {
   // serialisation + store-and-forward), and falls back to the hop count if a link has no length.
   _ping(tokens) {
     const out = [];
-    const ip = tokens[0];
+    // `ping ip <target>` and `ping ipv6 <target>` are the spellings Cisco documents - `ping ip` in the configuration
+    // fundamentals reference, `ping ipv6` "in user EXEC or privileged EXEC mode" in the IPv6 command reference - and
+    // a bare `ping <target>` is the same command with IP assumed. The keyword is consumed here, so the target is the
+    // first token after it (research/ping-repeat-and-protocol-keywords.md).
+    let argv = tokens;
+    let protocol = null;
+    if (tokens.length && /^ip(v6)?$/i.test(String(tokens[0]))) {
+      protocol = String(tokens[0]).toLowerCase();
+      argv = tokens.slice(1);
+    }
+    const ip = argv[0];
     // The repeat count the box itself uses when nobody names one: five, the vendor's own default, so a bare
     // `ping <address>` here and on real gear send the same number of echoes (research/ping-default-repeat-count.md).
-    let count = require('./simulator').PING_COUNT_DEFAULT;
+    const pingDefault = require('./simulator').PING_COUNT_DEFAULT;
+    let count = pingDefault;
     let requestedCount = null;
     let atMs = null;
     let strayToken = null;
     let atProblem = null;
-    for (let i = 1; i < tokens.length; i++) {
-      const tok = String(tokens[i]);
-      if (tok.toLowerCase() === 'at') {
-        const when = tokens[i + 1];
+    for (let i = 1; i < argv.length; i++) {
+      const tok = String(argv[i]);
+      const lower = tok.toLowerCase();
+      if (lower === 'at') {
+        const when = argv[i + 1];
         if (when === undefined) { atProblem = 'Invalid instant: "at" needs a time in milliseconds'; i++; continue; }
         const t = Number(when);
         if (!Number.isFinite(t) || t < 0) { atProblem = 'Invalid instant: ' + when; i++; continue; }
         atMs = t;
+        i++;
+        continue;
+      }
+      // `repeat` is the vendor's own spelling for the count, and its argument is optional in the documented syntax
+      // ("repeat [repeat-count]"), so a bare `repeat` asks for the default five rather than for nothing. A value that
+      // is not a whole number is the stray token, so `repeat abc` gets the one refusal below instead of a silent
+      // default. Two count clauses are not a contradiction here: the last one typed is the one sent, the same way a
+      // second `at` replaces the first.
+      if (lower === 'repeat') {
+        const next = argv[i + 1];
+        const nextLower = next === undefined ? '' : String(next).toLowerCase();
+        if (next === undefined || nextLower === 'at' || nextLower === 'repeat') {
+          requestedCount = null;
+          count = pingDefault;
+          continue;
+        }
+        if (/^[0-9]+$/.test(String(next))) { requestedCount = Number(next); count = requestedCount; i++; continue; }
+        if (strayToken === null) strayToken = String(next);
         i++;
         continue;
       }
@@ -5395,7 +5432,7 @@ class CliSession {
     // echoes, `ping 10.0.0.1 0` silently sent four, and a stray word was ignored. Name the rule instead (#1379):
     // one syntax, one message per mistake.
     if (strayToken !== null) {
-      return ['% Unrecognized "' + strayToken + '" (ping <address|name> [<count 1-50>] [at <ms>])'];
+      return ['% Unrecognized "' + strayToken + '" (' + PING_USAGE + ')'];
     }
     if (requestedCount !== null && (requestedCount < 1 || requestedCount > 50)) {
       return ['% Count must be a whole number from 1 to 50 (asked for ' + requestedCount + ')'];
@@ -5415,10 +5452,31 @@ class CliSession {
       literal6 = parsed6;
     }
     const namedTarget = !isIpv4Literal(target) && !literal6;
+    // The keyword chooses the address family, so a target from the other one is refused rather than answered by the
+    // wrong echo path: `ping ipv6 10.0.0.1` must not quietly become an IPv4 ping, and `ping ip 2001:db8::1` must not
+    // become an ICMPv6 one. The IPv6 sentence is the parser's own, so a dotted quad under `ipv6` reads the same as a
+    // malformed IPv6 literal.
+    if (protocol === 'ipv6' && !literal6 && /^[0-9.]+$/.test(target)) {
+      return ['% Invalid IPv6 address: ' + target + ' (not an IPv6 address)'];
+    }
     // Digits and dots that are not an address are a typo, not a hostname: resolving 10.0.0.999 as a name would
     // answer NXDOMAIN and send the operator looking in the wrong place.
     if (namedTarget && /^[0-9.]+$/.test(target)) {
       return ['% Invalid ping target: ' + target + ' (not an IPv4 address, and not a name that could resolve)'];
+    }
+    if (protocol === 'ip' && literal6) {
+      return ['% Invalid ping target: ' + target + ' (not an IPv4 address, and not a name that could resolve)'];
+    }
+    // A hostname under `ping ipv6` is the one documented spelling this lab cannot honour: Cisco's syntax takes "the
+    // address or hostname of the IPv6 host", but the resolver here answers A records only and `dns add` has no AAAA
+    // type, so a name could never produce an address the ICMPv6 path could echo. Saying that is better than a
+    // resolver verdict about a record the box was never asked for (research/ping-repeat-and-protocol-keywords.md).
+    if (protocol === 'ipv6' && !literal6) {
+      if (namedTarget) {
+        return ['% Invalid ping target: ' + target +
+          ' (ping ipv6 needs an IPv6 address; this lab\'s DNS answers A records only)'];
+      }
+      return ['% Invalid IPv6 address: ' + target + ' (not an IPv6 address)'];
     }
     if (!this.sim) return ['% Simulator not attached'];
     // The instant is a property of the question, not of the session. `setRunTime()` persists on the simulator, so
@@ -5427,7 +5485,7 @@ class CliSession {
     // typed value instead of the instant used (#1383).
     const priorRunAtMs = this.sim.runAtMs;
     if (atMs !== null) {
-      if (!Number.isFinite(atMs) || atMs < 0) return ['% Invalid instant: ' + tokens[tokens.indexOf('at') + 1]];
+      if (!Number.isFinite(atMs) || atMs < 0) return ['% Invalid instant: ' + atMs];
       this.sim.setRunTime(atMs);
     }
     try {
@@ -5467,7 +5525,7 @@ class CliSession {
     out.push('Type escape sequence to abort.');
     out.push('Sending ' + count + ', 100-byte ICMP Echos to ' + shownTarget + ', timeout is 2 seconds:' +
       (atMs !== null ? '  (at t=' + atMs + ' ms)' : ''));
-    const res = this.sim.ping(this.device.id, namedTarget ? target : ip, { count: count });
+    const res = this.sim.ping(this.device.id, target, { count: count });
     this._pingReplyLines(out, count, res.replies);
     // "Still converging" is a statement about the path, so it is printed once, with the instant the answer was
     // given at - which is the answer's own, not the one the operator typed (#1383).
@@ -9261,7 +9319,7 @@ class CliSession {
       '  show ip ospf [neighbour | interface] [<port>]  the process, its adjacencies and what each port costs',
       '  show ip dhcp [binding | pool] [<address|mac|name>]  who holds which address, and pool utilisation',
       '  show ip dns [zone [<name>]]                   the zones this device answers for, and its resolvers',
-      '  ping <address|name> [<count 1-50>] [at <ms>]   IPv4 or IPv6; a name is resolved through the lab\'s DNS servers',
+      '  ' + PING_USAGE + '   IPv4 or IPv6; a name is resolved through the lab\'s DNS servers',
       '  router bgp <as> | neighbor <ip> remote-as <as>         (config mode)',
       '  show ip bgp [summary]              neighbours, their state, and the prefixes installed'
     ];

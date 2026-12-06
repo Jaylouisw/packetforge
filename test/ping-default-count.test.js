@@ -131,8 +131,17 @@ function unjustifiedSendings(text) {
     }
     let typed = null;
     if (cmd) {
-      const argv = /[>#]\s*ping\s+(\S+)(?:\s+(\d+))?/i.exec(cmd);
-      typed = argv && argv[2] ? Number(argv[2]) : null;
+      // The count may be positional (`ping 10.0.0.10 4`) or the vendor's `repeat 4`, with or without the
+      // `ip` / `ipv6` keyword in front of the target (#1759). Either way it is typed, so an example using it is
+      // not the four-echo default sneaking back in.
+      const argv = /[>#]\s*ping\s+(?:ip(v6)?\s+)?(.*)$/i.exec(cmd);
+      if (argv) {
+        const rest = argv[2];
+        const repeat = /\srepeat\s+(\d+)(?:\s|$)/i.exec(' ' + rest);
+        const positional = /^\S+\s+(\d+)(?:\s|$)/.exec(rest);
+        if (repeat) typed = Number(repeat[1]);
+        else if (positional) typed = Number(positional[1]);
+      }
     }
     if (typed !== n && !(typed === null && n === 5)) bad.push(line.trim());
   });
@@ -152,6 +161,10 @@ console.log('The default-count guard reads a transcript instead of grepping for 
     'a typed count of five with `at` after it is accepted', '');
   ok(unjustifiedSendings('r1> ping 10.0.0.10 4\nSending 5, 100-byte x').length === 1,
     'and a header disagreeing with the typed count is rejected, so the guard is not vacuous', '');
+  ok(unjustifiedSendings('r1> ping ip 10.0.0.1 repeat 2\nSending 2, 100-byte x').length === 0,
+    'a `repeat` count is a typed count too, so that example is justified', '');
+  ok(unjustifiedSendings('r1> ping ip 10.0.0.1 repeat 2\nSending 5, 100-byte x').length === 1,
+    'while a repeat example that sends a different number is still rejected', '');
   ok(unjustifiedSendings('Sending 4, 100-byte x').length === 1,
     'a fragment showing four with no command above it is rejected', '');
   ok(unjustifiedSendings('Sending 5, 100-byte x').length === 0,

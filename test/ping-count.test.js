@@ -137,7 +137,7 @@ console.log('The console names the rule:');
   ok(/asked for 51/.test(text), 'and what was asked for');
   const stray = ((s.run('ping 10.0.0.1 abc') || {}).output || []).join('\n');
   ok(/Unrecognized "abc"/.test(stray), 'a stray word is refused rather than ignored', stray);
-  ok(/ping <address\|name>/.test(stray), 'and the usage is printed with it');
+  ok(/ping \[ip\|ipv6\] <address\|name>/.test(stray), 'and the usage is printed with it');
   const atBad = ((s.run('ping 10.0.0.1 5 at later') || {}).output || []).join('\n');
   ok(/Invalid instant: later/.test(atBad), 'an instant that is not a number is refused', atBad);
   const atMissing = ((s.run('ping 10.0.0.1 5 at') || {}).output || []).join('\n');
