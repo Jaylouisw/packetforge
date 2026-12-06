@@ -179,5 +179,5 @@ console.log('A box that cannot switch answers as it did before the key');
   ok(out === say(l.cli, 'switchport'), 'and asking for help changes nothing about that answer', out);
 }
 
-console.log('\n' + (failed ? 'FAILED ' + failed + ' of ' + (passed + failed) : 'All ' + passed + ' checks passed'));
-if (failed) process.exit(1);
+console.log('\n' + passed + ' passed, ' + failed + ' failed');
+process.exit(failed ? 1 : 0);
