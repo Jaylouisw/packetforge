@@ -41,7 +41,7 @@ Modes and their prompts:
 | `show power inline [<port>]` | PoE supplied per PSE port, the box's `Available:/Used:/Remaining:` budget line above the table, and why a powered device was denied |
 | `show vrrp` | the group, its state (`Master`/`Backup`/`Init` with the reason), and the master the election chose |
 | `show running-config` | full configuration |
-| `ping <address>` | ICMP echo from this device: an address or a name, a count of 1-50 typed positionally or as `repeat <count>`, and `at <ms>` to ask at an instant after power-on; `ping ip` or `ping ipv6` names the family |
+| `ping <address>` | ICMP echo from this device: an address or a name, a count of 1-50 typed positionally or as `repeat <count>`, and `at <ms>` to ask at an instant after power-on; `ping ip` or `ping ipv6` names the family, and `ping ipv6 <name>` looks the name up with an AAAA query |
 | `traceroute <address|name>` (`tracert`) | TTL-limited probes, one hop at a time, **three probes per hop**; each router that expires a probe answers with ICMP time exceeded, the destination with an echo reply, and every hop prints its address and a round trip per probe in `msec`; a probe refused with an ICMP destination-unreachable prints the letter for its code in that probe's column (`!N` network, `!H` host, `!P` protocol, `!U` port, `!A` administratively prohibited); a hop stopped by a down cable, a shut port or an ACL says why and ends the walk |
 | `exit` / `logout` | leave the session |
 
@@ -1711,7 +1711,9 @@ echoes, and optionally the instant to ask at. IOS spells one question three ways
 spelling the parser refuses is worse than a missing one (#1501): the protocol keyword is in the vendor's own
 reference for both families, and `repeat` is its word for the count. The keyword is a promise about the family, so
 `ping ip <v6 address>` and `ping ipv6 <v4 address>` are refused by name rather than quietly re-routed, and
-`ping ip` with nothing after it is an incomplete command, not a ping to a host called `ip`.
+`ping ip` with nothing after it is an incomplete command, not a ping to a host called `ip`. A name is a target under
+either keyword; `ping ipv6 <name>` resolves it with an AAAA query, because that is the record a box asks for when the
+family is v6.
 
 The count is a whole number from 1 to 50, whichever spelling names it: `ping 10.0.0.1 51` and
 `ping 10.0.0.1 repeat 51` are both refused rather than sent, because the count is a loop bound and fifty is what one
@@ -1731,7 +1733,7 @@ r1> ping 10.0.0.1 abc
 r1> ping 10.0.0.1 3 repeat 2
 % Count given twice: "3" and "repeat 2" (ping <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>])
 r1> ping ipv6 10.0.0.1
-% Invalid ping target: 10.0.0.1 (ping ipv6 takes an IPv6 address)
+% Invalid ping target: 10.0.0.1 (ping ipv6 takes an IPv6 address or a name)
 r1> ping 10.0.0.1 5 at later
 % Invalid instant: later
 ```
@@ -1780,6 +1782,29 @@ and `SERVFAIL` when no device in the lab hosts a zone at all, or when no listed 
 printed on the failure path too, without `[OK]`: it is the half of that output which says what was asked and where.
 Digits and dots that are not a valid address (`ping 10.0.0.999`) are refused as an address rather than looked up as
 a name.
+
+`ping ipv6 <name>` is that same command with an AAAA query. The v6 keyword's target is an address **or a hostname**
+(Cisco's `ping ipv6` reference calls it "the address or hostname of the IPv6 host"), and the lookup line, the `[OK]`
+and the `Sending` header are the ones above - only the family of the answer changes. A name that holds no AAAA has no
+answer for that query, so it is NODATA naming the record type that was asked for, and the fix names the AAAA line:
+
+```
+h1> ping ipv6 r6.lab
+Translating "r6.lab"...domain server (10.0.0.53) [OK]
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 2001:db8:1::1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 0.002/0.002/0.002 ms
+h1> ping ipv6 v4-only.lab
+Translating "v4-only.lab"...domain server (10.0.0.53)
+% Could not resolve "v4-only.lab": NODATA - the name exists on 10.0.0.53 but has no AAAA record
+% Nothing was sent. Add an AAAA record: dns add v4-only.lab AAAA <address>
+```
+
+A name that holds both records answers each query with its own family: `ping r6.lab` takes the A record and
+`ping ipv6 r6.lab` the AAAA one. A CNAME chain is followed to a record of the type that was asked for, so an alias
+whose target holds only an A is NODATA under `ping ipv6` - never the target's name printed where an address belongs
+(research/ping-ipv6-name-lookup.md).
 
 ### Pinging this box
 

@@ -5478,11 +5478,14 @@ class CliSession {
       literal6 = parsed6;
     }
     const namedTarget = !isIpv4Literal(target) && !literal6;
-    // The keyword is a promise about the family. `ping ip` is IPv4 (or a name, which this lab resolves through A
-    // records), `ping ipv6` is an IPv6 address - the vendor's own two grammars. An address of the other family
-    // answers a question the operator did not ask, so it is refused by name instead of quietly re-routed (#1759).
-    if (family === 'ipv6' && !literal6) {
-      return ['% Invalid ping target: ' + target + ' (ping ipv6 takes an IPv6 address)'];
+    // The keyword is a promise about the family. `ping ip` is IPv4 (or a name, resolved through A records);
+    // `ping ipv6` is an IPv6 address **or a name**, which is what the vendor's own syntax says - the target of
+    // `ping ipv6` is "the address or hostname of the IPv6 host" (Cisco IOS IPv6 Command Reference). A name under
+    // the v6 keyword is looked up with an AAAA query, so the answer is a v6 address or the name has none; an IPv4
+    // literal under it answers a question the operator did not ask, so it is refused by name rather than quietly
+    // re-routed (#1759). Research: research/ping-ipv6-name-lookup.md.
+    if (family === 'ipv6' && !literal6 && isIpv4Literal(target)) {
+      return ['% Invalid ping target: ' + target + ' (ping ipv6 takes an IPv6 address or a name)'];
     }
     if (family === 'ip' && literal6) {
       return ['% Invalid ping target: ' + target + ' (ping ip takes an IPv4 address or a name)'];
@@ -5520,7 +5523,7 @@ class CliSession {
       // sent to - the configured name server, or 255.255.255.255 when none is configured, because that is the
       // broadcast address an unconfigured box sends the lookup to (Cisco 46253, "Prevent Domain Translation
       // Messages after an Invalid Command Is Entered on a Router").
-      const probe = this.sim.resolveName ? this.sim.resolveName(this.device, target) : null;
+      const probe = this.sim.resolveName ? this.sim.resolveName(this.device, target, family) : null;
       const asked = this._domainServersFor(probe);
       const queryLine = this._translationLine(target, asked);
       if (probe && probe.ok) {
@@ -5535,6 +5538,16 @@ class CliSession {
         Array.prototype.push.apply(out, this._resolveFailureLines(target, probe, asked));
         return out;
       }
+    }
+    // A name that resolved to an IPv6 address is echoed over ICMPv6, through the same report a literal address
+    // prints: the lookup line and its [OK] have already gone out, so this is the second half of that answer.
+    // Nothing here re-asks the resolver - the address it gave is the target, exactly as on a box.
+    if (family === 'ipv6') {
+      out.push('Type escape sequence to abort.');
+      out.push('Sending ' + count + ', 100-byte ICMP Echos to ' + shownTarget + ', timeout is 2 seconds:' +
+        (atMs !== null ? '  (at t=' + atMs + ' ms)' : ''));
+      const res6 = this.sim.ping6(this.device.id, shownTarget, { count: count });
+      return this._pingReplyLines(out, count, res6.replies || []);
     }
     out.push('Type escape sequence to abort.');
     out.push('Sending ' + count + ', 100-byte ICMP Echos to ' + shownTarget + ', timeout is 2 seconds:' +
@@ -5587,16 +5600,20 @@ class CliSession {
   // ask the same resolver the same question and two renderings of one answer would eventually disagree.
   _resolveFailureLines(target, probe, asked) {
     const status = String(probe.status || 'unknown').toUpperCase();
+    // The record type is the one the query asked for: a `ping ipv6 <name>` lookup is an AAAA query, and telling
+    // its operator to add an A record would send them to the wrong line of the zone (research/
+    // ping-ipv6-name-lookup.md).
+    const qtype = String((probe && probe.qtype) || 'A').toUpperCase();
     const why = {
       NXDOMAIN: 'no zone any server here hosts contains that name',
-      NODATA: 'the name exists on ' + ((probe && probe.serverIp) || asked[0]) + ' but has no A record',
+      NODATA: 'the name exists on ' + ((probe && probe.serverIp) || asked[0]) + ' but has no ' + qtype + ' record',
       SERVFAIL: 'no device in this lab hosts a DNS zone, or no listed server answered'
     }[status] || 'the resolver did not answer';
     // The advice has to match the address on the line above: telling an operator carrying no name server to
     // "check the zone on 255.255.255.255" points at a host that cannot be one.
     return ['% Could not resolve "' + target + '": ' + status + ' - ' + why,
       '% Nothing was sent. ' + (status === 'NODATA'
-        ? 'Add an A record: dns add ' + target + ' A <address>'
+        ? 'Add an ' + qtype + ' record: dns add ' + target + ' ' + qtype + ' <address>'
         : (asked[0] === '255.255.255.255'
           ? 'No name server is configured, so the lookup went to the broadcast address - add a zone on a device ' +
             'in this lab, or configure `ip name-server <address>`.'
