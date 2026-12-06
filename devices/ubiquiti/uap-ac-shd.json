@@ -3,7 +3,7 @@
   "model": "UAP-AC-SHD",
   "label": "UniFi AC SHD",
   "category": "wireless",
-  "description": "The shielded-radio AC access point: two GbE ports, 4x4 on both bands, plus a dedicated security radio for wireless intrusion detection.",
+  "description": "The shielded-radio AC access point: two GbE ports, 4x4 on both bands, plus a dedicated security radio for wireless intrusion detection. The Main port is the 802.3at inlet (20 W max), the Secondary port only bridges.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -20,14 +20,14 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 20
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -41,5 +41,5 @@
     }
   ],
   "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-ac-shd",
-  "notes": "Vendor figures: (2) GbE RJ45 ports; max data rate 1.7 Gbps on 5 GHz and 800 Mbps on 2.4 GHz, both 4x4 MU-MIMO; power method PoE+. The third (security) radio is not modelled as a forwarding interface - it is a monitoring radio, not a data path."
+  "notes": "Port census from Ubiquiti material (read 2026-12-06). Quick Start Guide, https://dl.ui.com/qsg/UAP-AC-SHD/UAP-AC-SHD_EN.html : \"Secondary - The Secondary port is a Gigabit Ethernet port used for bridging\"; \"Main - The Main port is a Gigabit Ethernet port used to connect the power and should be connected to the LAN and DHCP server\"; specification table \"Networking Interface (2) 10/100/1000 Ethernet Ports\", \"Power Method PoE+ 802.3at\", \"Max. Power Consumption 20W\". https://techspecs.ui.com/unifi/wifi/uap-ac-shd repeats the 802.3at power method and 20 W and carries no PoE-output row, so the Secondary socket is a data bridge. Both copper ports had been filled from isPoePd() at 12.95 W apiece - 25.9 W on a 20 W box, and the bridging socket claiming a draw from a cable that carries no power - so eth0 now draws the printed 20 W and eth1 says poeIn:false. The capability list still carries 802.3af from the import record that fed this sheet; its own 20 W row is above the 12.95 W an 802.3af PSE offers, so that token is contradicted too, but it is a different claim from the port census and is left for its own change. The third (security) radio is not modelled as a forwarding interface - it is a monitoring radio, not a data path."
 }

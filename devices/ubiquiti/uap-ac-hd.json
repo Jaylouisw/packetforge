@@ -3,7 +3,7 @@
   "model": "UAP-AC-HD",
   "label": "UniFi AC HD",
   "category": "wireless",
-  "description": "WiFi 5 access point with two GbE ports, 4x4 on both bands and 1.7 Gbps on 5 GHz. One port daisy-chains a second AP, which is why it carries two.",
+  "description": "WiFi 5 access point with two GbE ports: the Main port is the 802.3at PoE+ inlet (17 W max), the Secondary port only bridges. 4x4 on both bands, 1.7 Gbps on 5 GHz.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -20,14 +20,14 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 17
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -41,5 +41,5 @@
     }
   ],
   "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-ac-hd",
-  "notes": "Vendor figures: (2) GbE RJ45 ports; max data rate 1.7 Gbps on 5 GHz (4x4 MU-MIMO) and 800 Mbps on 2.4 GHz (4x4); power method PoE+. The second GbE port is a passthrough for daisy-chaining, so both are modelled as ordinary ports."
+  "notes": "Port census from Ubiquiti material (read 2026-12-06). Quick Start Guide, https://dl.ui.com/qsg/UAP-AC-HD/UAP-AC-HD_EN.html : \"Secondary - The Secondary port is a Gigabit Ethernet port used for bridging\"; \"Main - The Main port is a Gigabit Ethernet port used to connect the power and should be connected to the LAN and DHCP server\"; specification table \"Networking Interface (2) 10/100/1000 Ethernet Ports\", \"Power Method PoE+ 802.3at\", \"Max. Power Consumption 17W\". The same guide warns \"The UAP-AC-HD cannot be powered by the US-8 or US-8-60W; however, it can be powered by other UniFi PoE Switches that provide 802.3at PoE+ power\", which is the vendor saying an 802.3af source is not enough - consistent with a 17 W board. The second GbE port this sheet used to call a daisy-chain passthrough is a data bridge: Ubiquiti prints no PoE row for it, so it neither draws nor sources power. Both sockets had been filled from isPoePd() at 12.95 W apiece - 25.9 W on a 17 W box - so eth0 now draws the printed 17 W and eth1 says poeIn:false. The capability list still carries 802.3af from the import record that fed this sheet; that token is contradicted by the 17 W row and is not changed here, because it is a different claim from the port census."
 }

@@ -217,9 +217,9 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 97 specs spell
-878 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 45 Ubiquiti
-sheets hold 646: seventeen switches that switch but do not accept power
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 102 specs spell
+883 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 50 Ubiquiti
+sheets hold 651: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
 EdgeSwitch 18X 15, the industrial DIN 8 its 8 — 521 in all) and 107 on the UDM/UCG/UDR/UX/UXG
@@ -237,7 +237,12 @@ draw on the one socket a cable can feed. The two older ones also name their pass
 Ubiquiti's Quick Start Guides print "PoE Out + LAN 1 ... The maximum PoE passthrough output is
 12W" (and on the AC In-Wall the same sentence over "PoE Out + Data"), so `eth1` is a 12 W PSE port
 in both files, `poeOutClass` `PoE`, with `poe.passthrough: true` and no `budgetW` - the watts are
-the upstream switch's, and the guides require 802.3at input to pass them on. Forty-one MikroTik
+the upstream switch's, and the guides require 802.3at input to pass them on. Five more are the
+WiFi 5 AC access points whose second GbE socket only bridges: `devices/ubiquiti/uap-ac-pro.json`,
+`uap-ac-m-pro.json`, `uap-ac-mesh-pro.json`, `uap-ac-hd.json` and `uap-ac-shd.json`, one cold
+socket each - Ubiquiti labels the powered socket `Main` and the other `Secondary`, "used for
+bridging", and prints no PoE row for it. Each Main socket now draws the printed maximum (9, 9,
+9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Forty-one MikroTik
 sheets hold 205: the
 twelve copper sockets of `devices/mikrotik/rb1100dx4.json` beside the one inlet its manual names
 (`eth13`, 25.5 W), five apiece on fifteen Chateau/d53g/s53ug sheets that declare no inlet on any
