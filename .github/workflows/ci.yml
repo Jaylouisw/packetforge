@@ -319,14 +319,16 @@ jobs:
   # 182 of 546 suites whose own timings sum to 36.1 s - 36 s on the clock at four-way, with
   # per-bucket sums of 22.6, 4.2, 2.5, 4.4, 2.0 and 0.4 s. The bucket boundaries cost 0.1 s
   # there, so the shard is pure work and the only thing left to divide is the work: a fourth
-  # box takes the pole from that 36 s to about 27 s. The split stays a count-weighted
-  # partition of the same buckets, so no suite moves off a runtime and no suite is dropped.
+  # box takes the pole from that 36 s to about 27 s. The split stays a partition of the
+  # same buckets, so no suite moves off a runtime and no suite is dropped.
   #
   # The shards are a partition by the *first character of the suite's file name*, because
   # that is the granularity `scripts/run-tests.js --filter=` offers: it is a substring match
-  # on the path, not a regex. Bucket weights are read from the tree at run time and each
-  # bucket goes to whichever shard is lightest, so new suites rebalance the split instead of
-  # needing a hand-maintained list.
+  # on the path, not a regex. Bucket weights are read from the tree at run time - each suite
+  # costs what the last measured run spent in that bucket, which is what a count cannot
+  # see (run 47707862113: equal counts, 86.3 s of suite time on one shard against 57.1 s
+  # on another) - and each bucket goes to whichever shard is lightest, so a suite added to
+  # a bucket rebalances the split instead of needing a hand-maintained list.
   #
   # What keeps the shards honest (a shard that quietly ran less is the one failure this
   # change could introduce): each shard compares the suites the runner reported against the
@@ -443,28 +445,57 @@ jobs:
             echo "::error title=Shard partition::--list named no suites at all - a quarter of nothing is not a test run"
             exit 1
           fi
-          # Weight each bucket by how many suites it holds, heaviest first, and give each
-          # one to whichever shard is currently lightest. Every shard runs this over the
-          # same inputs, so the assignment is deterministic for a given tree, and it
-          # rebalances itself when suites are added rather than drifting against a list
-          # written by hand. Ties go to the lowest-numbered shard, as they did when this was
-          # a two-way split.
+          # Weight each bucket by the *seconds* a measured run spent in it, not by how many
+          # suites it holds, and give each one to whichever shard is currently lightest. Every
+          # shard runs this over the same inputs, so the assignment is deterministic for a given
+          # tree. Ties go to the lowest-numbered shard, as they did when this was a two-way split.
+          #
+          # Why the count was not enough: run 47707862113 split 551 suites 139/138/137/137 and
+          # those four shards' own suite timings summed to 86.3 s, 66.1 s, 62.6 s and 57.1 s - the
+          # same number of suites, 51 % more work on one of them, and a pole of 27.2 s against
+          # 15.0 s, which is most of what was left to win. A count cannot see a suite that waits on
+          # a clock or a socket (`test/websocket-surface.test.js` is 6 suites' worth of nothing and
+          # 5.1 s of one shard's clock on its own) or one that reads and asserts over more of the
+          # tree. So the weight is `seconds per suite in this bucket` x `suites in this bucket`,
+          # and the rates live in `test-shard-rates.txt` beside this file, with where each came
+          # from and how to refresh it. On that run's own timings the count split predicts a
+          # 25.9 s pole and these rates predict 19.2 s (18.9, 19.2, 19.0, 19.2); the same rates
+          # against run 47705678553's timings predict 19.6 s where the count split predicts
+          # 21.3 s. A letter the file does not name is worth the median rate, 134 ms a suite,
+          # which is the count-weighted split this job used to be.
+          # Plain text, so a checkout on Windows can hand it over with CRLF: strip the CR
+          # before awk reads a numeric second column. The join keys on `FILENAME == ARGV[1]`
+          # rather than `NR == FNR`, because the fallback file is empty and `NR == FNR` would
+          # swallow every row of the counts file as if it were a rate.
+          rates=".github/workflows/test-shard-rates.txt"
+          if [ -f "$rates" ]; then
+            tr -d '\r' < "$rates" > "$dir/rates.txt"
+          else
+            : > "$dir/rates.txt"
+            echo "::warning title=Shard split::${rates} is missing - every bucket falls back to the median 134 ms per suite, which is the count-weighted split, so the shard that waits on a clock is about 27 s again"
+          fi
           awk '{ n=$0; sub(/^test\//, "", n); print substr(n, 1, 1) }' "$all" \
-            | sort | uniq -c | sort -k1,1nr -k2,2 > "$dir/buckets.txt"
-          awk -v want="${SHARD}" -v n="${SHARDS}" '
-            { w = $1; k = $2
+            | sort | uniq -c | sort -k1,1nr -k2,2 > "$dir/counts.txt"
+          awk 'FILENAME == ARGV[1] { sub(/^#.*/, ""); if (NF) rate[$1] = $2; next }
+               { r = ($2 in rate) ? rate[$2] : 134; print $1, $1 * r, $2 }' \
+            "$dir/rates.txt" "$dir/counts.txt" | sort -k2,2nr -k3,3 > "$dir/buckets.txt"
+          : > "$mine"
+          awk -v want="${SHARD}" -v n="${SHARDS}" -v out="$mine" '
+            { w = $2; k = $3
               pick = 1
               for (i = 2; i <= n; i++) if (s[i] < s[pick]) pick = i
-              s[pick] += w
-              if (pick == want) print k }
-          ' "$dir/buckets.txt" > "$mine"
-          expected=$(awk 'NR==FNR { c[$2]=$1; next } { s+=c[$1] } END { print s+0 }' "$dir/buckets.txt" "$mine")
+              s[pick] += w; c[pick] += $1; t += w
+              if (pick == want) print k > out }
+            END { for (i = 1; i <= n; i++) print "shard " i " of " n ": " c[i] " suites, " s[i] / 1000 " s of suite time" }
+          ' "$dir/buckets.txt"
+          expected=$(awk 'FILENAME == ARGV[1] { c[$3]=$1; next } { s+=c[$1] } END { print s+0 }' "$dir/buckets.txt" "$mine")
+          weight=$(awk 'FILENAME == ARGV[1] { w[$3]=$2; next } { s+=w[$1] } END { print s+0 }' "$dir/buckets.txt" "$mine")
           buckets=$(wc -l < "$mine" | tr -d ' ')
           if [ "$expected" -eq 0 ]; then
             echo "::error title=Shard partition::shard ${SHARD} of ${SHARDS} was assigned no suites out of ${listed} - the split would report a green leg that ran nothing"
             exit 1
           fi
-          echo "this shard: ${expected} of ${listed} suites in ${buckets} bucket(s): $(tr '\n' ' ' < "$mine")"
+          echo "this shard: ${expected} of ${listed} suites in ${buckets} bucket(s), weight ${weight}: $(tr '\n' ' ' < "$mine")"
           echo "expected=${expected}" >> "$GITHUB_OUTPUT"
           echo "listed=${listed}" >> "$GITHUB_OUTPUT"
 

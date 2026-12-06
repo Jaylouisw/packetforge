@@ -1,0 +1,44 @@
+# What one suite in a bucket costs, in milliseconds, for the shard split in ci.yml.
+#
+# A bucket is the first character of the suite's file name, because that is the
+# granularity `scripts/run-tests.js --filter=` offers: a substring match on the path,
+# not a regex. The number beside each letter is what that bucket cost per suite on run
+# 47707862113: the wall time the shard reported for the bucket on its `N suite(s) in
+# S s` line, divided by the bucket's suite count.
+#
+# A bucket's wall time is not the sum of its suites' timings, and the difference is the
+# point: four workers idle at the end of a small bucket, and `w` is one 5.1 s suite
+# beside five quick ones, so its six suites cost a shard 0.88 s each while `s`'s 108
+# cost 0.12 s each. That idle time is part of what the shard pays, so it stays in the
+# rate. The split multiplies these by the suite count each tree actually has, so a
+# bucket that grows keeps its rate.
+#
+# Refresh when the character of a bucket changes - a suite that waits on a clock, a
+# socket or a child process moves in - not when a suite is merely added: take the
+# bucket's wall time from a recent run's shard log and divide it by its suite count.
+#
+# A letter this file does not name is worth 134 ms a suite, the median of the rates
+# below, which is the count-weighted split this job used to run.
+#
+a 140
+b 155
+c 133
+d 94
+e 95
+f 171
+g 138
+h 138
+i 134
+j 330
+l 123
+m 126
+n 101
+o 106
+p 181
+q 383
+r 176
+s 120
+t 134
+u 95
+v 87
+w 878
