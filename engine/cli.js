@@ -1309,6 +1309,33 @@ function probeCells(probes) {
 }
 
 
+// What `switchport ?` prints: the keywords this console keeps, in the vendor's words, with the `<cr>` a box
+// uses to say the bare word is a command too. Two spaces, then the keyword padded to a column wide enough for
+// the longest of the four, then the description - the shape every capture of the menu has.
+const SWITCHPORT_MENU = [
+  '  access  Set access mode characteristics of the interface',
+  '  mode    Set trunking mode of the interface',
+  '  trunk   Set trunking characteristics of the interface',
+  '  voice   Voice appliance attributes',
+  '  <cr>'
+];
+
+// The syntax of one `switchport` position, for the key typed after a keyword this console already knows.
+// The strings are the ones `help` prints for the same commands (the index at the end of this file), so the
+// two answers cannot describe one command two ways. `null` means the first word is not one of the four.
+function switchportUsage(t) {
+  const w = (t || []).map(function (x) { return String(x).toLowerCase(); });
+  if (w[0] === 'mode') return '% Usage: switchport mode access|trunk';
+  if (w[0] === 'access') return '% Usage: switchport access vlan <id>';
+  if (w[0] === 'voice') return '% Usage: switchport voice vlan <id|none>';
+  if (w[0] === 'trunk') {
+    if (w[1] === 'native') return '% Usage: switchport trunk native vlan <id>';
+    if (w[1] === 'allowed') return '% Usage: switchport trunk allowed vlan <list|all>';
+    return '% Usage: switchport trunk native vlan <id> | switchport trunk allowed vlan <list|all>';
+  }
+  return null;
+}
+
 class CliSession {
   constructor(device, topology, simulator) {
     this.device = device;
@@ -4227,6 +4254,37 @@ class CliSession {
   _switchport(tokens, iface) {
     const vlanLib = require('./vlan');
     const t = tokens.map(function (x) { return String(x).toLowerCase(); });
+
+    // The help key, in the one word of this command family where this console keeps a complete table.
+    //
+    // A Catalyst answers `switchport ?` at (config-if)# with a keyword menu, and three unrelated captures
+    // print the same four descriptions this console can honour - `access` "Set access mode characteristics of
+    // the interface", `mode` "Set trunking mode of the interface", `trunk` "Set trunking characteristics of
+    // the interface", `voice` "Voice appliance attributes", and a trailing `<cr>` because the bare word is a
+    // command too:
+    //   https://networkengineering.stackexchange.com/questions/54464/how-can-i-set-the-switchports-trunk-protocol
+    //   https://wannabelab.blogspot.com/2015/07/  (a 3560 core, the full twelve-word menu)
+    //   https://community.cisco.com/t5/switching/configuring-protected-ports/td-p/2428698
+    // This console answered the key as a typo of itself - `% Unrecognized switchport command: ?` - which is
+    // the defect #1679 fixed for `show ?` one word higher up. The menu below names only the words this
+    // console accepts, because every line a help answer prints has to be typeable back into the prompt that
+    // printed it; the vendor's other words (`backup`, `block`, `host`, `nonegotiate`, `port-security`,
+    // `priority`, `private-vlan`, `protected`) are commands the engine does not model, and listing them here
+    // would promise four refusals. `research/switchport-help-key.md`.
+    // The key is read before any value is parsed, so `switchport trunk allowed vlan ?` answers with that
+    // position's syntax instead of handing the key to the VLAN-list parser (`cannot parse VLAN token "?"`).
+    // A `no` line is left to `_noHelpKeyRefusal()`, which has answered the key on every `no` line since #1694
+    // and words the refusal for the branch it stopped - one rule for every undo, not one for this command.
+    const keyAt = t.indexOf('?') !== -1 ? t.indexOf('?') : t.indexOf('help');
+    if (keyAt !== -1) {
+      const asked = (t[0] === 'no' ? t.slice(1, keyAt) : t.slice(0, keyAt));
+      // Nothing before the key: the menu, which is the answer to `switchport ?` and the only position whose
+      // keyword list was captured.
+      if (!asked.length) return SWITCHPORT_MENU.slice();
+      const usage = switchportUsage(asked);
+      if (usage) return [usage];
+      return ['% Unrecognized switchport command: ' + asked.join(' ')];
+    }
 
     // The bare form, which is a real command and not a typo of one. `switchport` with no keywords is the
     // inverse of `no switchport`: "To put an interface that is in Layer 3 mode into Layer 2 mode for Layer 2

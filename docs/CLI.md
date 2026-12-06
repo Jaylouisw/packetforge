@@ -424,7 +424,7 @@ unapplied in`), and the bare `no ip access-group`, which clears both directions 
 actually cleared: in the session above - 102 inside, nothing outside - it answers `Interface Gi0/0/1:
 access list unapplied in`, and `access list unapplied in and out` only when both directions were bound.
 Reading a direction word as the number is the code's to fix
-(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:4925` - the
+(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:4983` - the
 guard asks whether a word arrived, not whether it is a number, so `in` still parses to `NaN`); until it is,
 this page does not advertise the direction on its own.
 
@@ -3806,6 +3806,36 @@ is still not a reset: only `no switchport` wipes a port, so `switchport mode tru
 list and a description all survive it byte for byte (`test/bare-switchport.test.js`, 23 checks). The LAN Base half
 of the question - Cisco says the pair "is not supported" on that feature set, and this console still accepts
 `no switchport` on every box that switches - is recorded in [`research/bare-switchport-command.md`](../research/bare-switchport-command.md).
+
+### `switchport ?` is the keyword menu, not a typo of the key
+
+A box answers the help key inside this command family with its keyword menu, one description per word and a
+trailing `<cr>` because the bare word is a command too. This console quoted the key back as the wrong word -
+`% Unrecognized switchport command: ?` - and in the deeper positions the key reached a value parser, so
+`switchport trunk allowed vlan ?` was answered `% cannot parse VLAN token "?"` by a VLAN parser that had been
+handed a question mark as an id.
+
+```
+sw1(config-if)#switchport ?
+  access  Set access mode characteristics of the interface
+  mode    Set trunking mode of the interface
+  trunk   Set trunking characteristics of the interface
+  voice   Voice appliance attributes
+  <cr>
+sw1(config-if)#switchport trunk ?
+% Usage: switchport trunk native vlan <id> | switchport trunk allowed vlan <list|all>
+sw1(config-if)#switchport frobnicate ?
+% Unrecognized switchport command: frobnicate
+```
+
+The menu names the four words this engine accepts, with the descriptions three independent captures print
+identically ("Set access mode characteristics of the interface", "Set trunking mode of the interface", "Set
+trunking characteristics of the interface", "Voice appliance attributes"); the vendor's other words -
+`backup`, `block`, `host`, `nonegotiate`, `port-security`, `priority`, `private-vlan`, `protected` - are commands
+this engine does not model, and listing them would print a promise it breaks one line later. The deeper
+positions answer in the `% Usage:` shape `switchport mode ?` has always used, because no capture of their menus
+was found. A `no` line keeps the sentence `_noHelpKeyRefusal()` gives every undo. `research/switchport-help-key.md`
+has the captures and what would settle the rest.
 
 ### Static routes: a next hop, or an interface, never a port name in the address field
 

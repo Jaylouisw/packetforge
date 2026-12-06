@@ -20,7 +20,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 7
     },
     {
       "name": "radio0",
@@ -31,5 +31,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBSXTG-5HnD",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (voltage not stated) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption not stated."
+  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (voltage not stated) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 7 W, printed as \"Max power consumption without attachments\". Read again from the same table on 2026-12-06: \"Max power consumption without attachments 7W\"; \"PoE in Passive PoE\". The one copper socket had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` (`engine/validation.js:363`) answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-06. It now states the 7 W ceiling the vendor prints, which is the figure this sheet has quoted all along."
 }

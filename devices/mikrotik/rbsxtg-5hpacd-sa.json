@@ -22,7 +22,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 12
     },
     {
       "name": "radio0",
@@ -33,5 +33,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBSXTG-5HPacD-SAr2",
-  "notes": "Power method from the mikrotik.com spec table (MikroTik &middot; SXT SA5 ac): **PoE in: 802.3af/at** (12-57 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port. Max power consumption 12 W."
+  "notes": "Power method from the mikrotik.com spec table: **PoE in: 802.3af/at** (12-57 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 12 W. Read again from the same table on 2026-12-06: \"Number of DC inputs 1 (PoE-IN)\"; \"Max power consumption 12 W\"; \"PoE in 802.3af/at\"; \"PoE in input Voltage 12-57 V\". The one copper socket had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` (`engine/validation.js:363`) answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-06. It now states the 12 W ceiling the vendor prints, which is the figure this sheet has quoted all along."
 }

@@ -2,7 +2,7 @@
 
 Status: **landed**. All seven branches read the value before they write their receipt, and `no clock rate` -
 which the plan did not name - was the eighth. The VRRP three shipped in `8903de01` (#1688, closing #1685); the
-OSPF, speed/duplex and clock halves shipped in #1779. One helper, `_nothingChanged()` (`engine/cli.js:1614`),
+OSPF, speed/duplex and clock halves shipped in #1779. One helper, `_nothingChanged()` (`engine/cli.js:1641`),
 words the no-op sentence for all of them; `test/no-form-receipts.test.js` (131 assertions) pins both halves of
 every row - moved off the default and already at it. No election, forwarding or printer change.
 
@@ -16,14 +16,14 @@ found, then `nothing changed`:
 
 | branch | evidence | when the value is already the default |
 |---|---|---|
-| `no vrrp <vrid> priority` / `preempt` / `timers advertise` | `engine/cli.js:2949-2968` | `VRRP group 10 priority is already 100 (the default), nothing changed` |
-| `no ip ospf cost` | `_ipOspf()`, `engine/cli.js:3973` | `OSPF cost on Gi0/0 is already the rate's own 1 (1G), nothing changed` |
-| `no ip ospf area` | `:3990` | `OSPF area on Gi0/0 is already the router-level area 0, nothing changed` |
-| `no ip ospf priority` | `:4026` | `OSPF priority on Gi0/0 is already 1 (the default), nothing changed` |
-| `no ip ospf passive`, and `ip ospf passive` twice | `:4048` | `OSPF on Gi0/0 is already active, nothing changed` |
-| `no speed`, and `speed auto` | `_speed()`, `:4122` | `Speed on Gi0/0 is already auto-negotiation, nothing changed` |
-| `no duplex`, and `duplex auto` | `_duplex()`, `:4205` | `Duplex on Gi0/0 is already auto (full), nothing changed` |
-| `no clock rate` on a serial port already DTE | `_clock()`, `:3355` | `No clock rate on Se0/0/0: this end is DTE, nothing changed` |
+| `no vrrp <vrid> priority` / `preempt` / `timers advertise` | `engine/cli.js:2976-2995` | `VRRP group 10 priority is already 100 (the default), nothing changed` |
+| `no ip ospf cost` | `_ipOspf()`, `engine/cli.js:4000` | `OSPF cost on Gi0/0 is already the rate's own 1 (1G), nothing changed` |
+| `no ip ospf area` | `:4017` | `OSPF area on Gi0/0 is already the router-level area 0, nothing changed` |
+| `no ip ospf priority` | `:4053` | `OSPF priority on Gi0/0 is already 1 (the default), nothing changed` |
+| `no ip ospf passive`, and `ip ospf passive` twice | `:4075` | `OSPF on Gi0/0 is already active, nothing changed` |
+| `no speed`, and `speed auto` | `_speed()`, `:4149` | `Speed on Gi0/0 is already auto-negotiation, nothing changed` |
+| `no duplex`, and `duplex auto` | `_duplex()`, `:4232` | `Duplex on Gi0/0 is already auto (full), nothing changed` |
+| `no clock rate` on a serial port already DTE | `_clock()`, `:3382` | `No clock rate on Se0/0/0: this end is DTE, nothing changed` |
 
 No row is prefixed with `%`: nothing failed, and the web console colours `%` lines as errors. The prefixed
 shape this plan first proposed (`% ... - nothing changed`) was not taken - #1688 settled the wording before
