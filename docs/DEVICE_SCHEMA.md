@@ -303,10 +303,19 @@ the port's `true` as a draw and charges the PSE one watt per inlet. The twelve S
 repaired had the same fault: eleven spelled the boolean and the twelfth,
 `devices/mikrotik/rbsxtg-5hpacd.json` (SXT 5 ac), spelled nothing and took the 12.95 W 802.3af
 guess - 23.95 W between them where mikrotik.com's power rows add to 121 W (8, 11, 7, 11, 7, 12, 12,
-12, 11, 11, 14 and 5). Fifty-nine sockets still spell `poeIn: true` - 58 MikroTik (wAP, cAP, LHG,
-Groove, Metal, QRT, DynaDish, BaseBox and mANTBox sheets) and
+12, 11, 11, 14 and 5). The six cAP sheets were the same fault, and one of them worse: five spelled the boolean and
+`devices/mikrotik/capgi-5haxd2haxd.json` (cAP ax) spelled no `poeIn` at all, so its `eth1` inherited
+the 12.95 W 802.3af guess - 56.8 W of demand across the family where mikrotik.com's board rows add
+to 55 W (4, 4, 12, 11, 11 and 13). The four two-port boards also had a silent `eth2` drawing the
+same guessed 12.95 W on the port the vendor's table calls the passive PoE-out side; it now says
+`poeIn: false`. Each inlet states the printed ceiling *without attachments* - the larger row is the
+board plus a PD on `eth2`, and that PD is billed to the box's own budget, so recording it on the
+inlet would charge the upstream PSE twice for one passthrough.
+
+Fifty-four sockets still spell `poeIn: true` - 53 MikroTik (wAP, LHG, Groove, Metal, QRT, DynaDish,
+BaseBox and mANTBox sheets, plus the RB4xx/RB7xx/RB9xx boards) and
 `devices/ubiquiti/pbe-5ac-gen2.json` - and `test/mikrotik-sxt-poe-in.test.js` ratchets that census
-at 59, so it may only shrink; `test/mikrotik-rb911-poe-in.test.js` still allows the old 70.
+at 54, so it may only shrink; `test/mikrotik-rb911-poe-in.test.js` allows the same 54.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any

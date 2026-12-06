@@ -25,7 +25,8 @@
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 11
     },
     {
       "name": "eth2",
@@ -33,7 +34,8 @@
       "connector": "rj45",
       "speed": "1G",
       "poeOut": true,
-      "poeOutClass": "passive"
+      "poeOutClass": "passive",
+      "poeIn": false
     },
     {
       "name": "wlan1",
@@ -50,7 +52,7 @@
     "cAP ax",
     "cAPGi"
   ],
-  "notes": "Vendor figures: 2x 10/100/1000 Ethernet ports, 1 with PoE-out; wireless 2.4 GHz 574 Mbit/s (802.11b/g/n/ax) and 5 GHz 1200 Mbit/s; PoE-in 802.3af/at on 18-57 V. **The PoE-out port is ether2 and it is passive, not 802.3at**: the manual reads \"PoE-Out Passive PoE up to 57V\", \"PoE-Out ports Ether2, max out per port output (input < 30 V): 600 mA, max out per port output (input > 30 V): 400 mA\", with the caveat that over 300 mA the box must be fed from the DC jack. The `802.3af`/`802.3at` tokens describe its own PoE-in, not what it sources. An earlier copy (`cap-ax.json`) classed ether2 `PoE+` and listed the radios at 1G; both are corrected here, and that file is absorbed.",
+  "notes": "Vendor rows read 2026-12-06 from https://mikrotik.com/product/cap_ax: \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"Max power consumption 36 W\", \"Max power consumption without attachments 11 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\", \"PoE-out ports Ether2\", \"PoE out Passive PoE up to 57V\", \"Total output current 0.4\", \"Total output power 19.2\". The manual prints the same split - \"PoE in Ethernet (18 - 57 V DC)\" beside \"PoE-Out ports Ether2, max out per port output (input < 30 V): 600 mA, max out per port output (input > 30 V): 400 mA\" (https://manual.mikrotik.com/hardware/cap-ax/). `eth1` is the inlet and now states 11 W, the printed board ceiling without attachments; the 36 W row is the board plus a PD on `eth2`, charged to this box's own 19.2 W budget. **This sheet had no `poeIn` at all**, so `eth1` silently inherited the 12.95 W 802.3af guess from the `poe-pd` capability (12.95 W billed, measured 2026-12-06, against a board that prints 11 W). `eth2` now says `poeIn: false` - it is the passive PoE-out port, not a PD. `eth2` still carries a bare `poeOut: true`; the vendor states that ceiling as current against the applied input voltage, so turning it into watts is the next tick on this sheet, not this one. Vendor figures: 2x 10/100/1000 Ethernet ports, 1 with PoE-out; wireless 2.4 GHz 574 Mbit/s (802.11b/g/n/ax) and 5 GHz 1200 Mbit/s; PoE-in 802.3af/at on 18-57 V. **The PoE-out port is ether2 and it is passive, not 802.3at**: the manual reads \"PoE-Out Passive PoE up to 57V\", \"PoE-Out ports Ether2, max out per port output (input < 30 V): 600 mA, max out per port output (input > 30 V): 400 mA\", with the caveat that over 300 mA the box must be fed from the DC jack. The `802.3af`/`802.3at` tokens describe its own PoE-in, not what it sources. An earlier copy (`cap-ax.json`) classed ether2 `PoE+` and listed the radios at 1G; both are corrected here, and that file is absorbed.",
   "poe": {
     "budgetW": 19.2,
     "sourceUrl": "https://mikrotik.com/product/cap_ax",
