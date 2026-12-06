@@ -3,7 +3,7 @@
   "model": "Instant On 1830 8G (JL810A)",
   "label": "Aruba Instant On 1830 8G Switch (JL810A)",
   "category": "switch",
-  "description": "Aruba Instant On 1830 8G (JL810A) - 8x 1G RJ45, fanless smart-managed Layer 2 switch with no dedicated uplink cages. Port 1 is an 802.3af Class 3 PD port so the switch can be powered by an upstream PoE switch.",
+  "description": "Aruba Instant On 1830 8G (JL810A) - 8x 1G RJ45, fanless smart-managed Layer 2 switch with no dedicated uplink cages. Port 1 is the only 802.3af Class 3 PD inlet (12.95 W at the PD, vendor rounds the receive ceiling to 13 W); ports 2-8 are not powered-device sockets. Mains supply is an external adapter.",
   "capabilities": [
     "l2-forward",
     "http-server",
@@ -14,45 +14,62 @@
     {
       "name": "1",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": 12.95
     },
     {
       "name": "2",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "3",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "4",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "5",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "6",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "7",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "8",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false
     }
   ],
   "icon": "switch",
   "color": "#f59e0b",
-  "sourceUrl": "https://www.also.com/ec/cms5/media/img/2900/microsites_9/hpe_8/aruba_3/aruba_instant_on_1/product_datasheet/ds_aio_1830switchseries.pdf"
+  "sourceUrl": "https://www.hpe.com/us/en/instant-on/switches/1830-series.html",
+  "notes": "Vendor rows read 2026-12-06. HPE product page https://www.hpe.com/us/en/instant-on/switches/1830-series.html, technical specifications table, JL810A column: \"Gigabit copper ports: 8; Class 3 PD (port 1)\" - and \"PoE Powered Device (PD) enabled: ... the PD powered 8-port non-PoE model that can be powered from an external PoE switch or an external injector\". Datasheet DS_AIO_1830SwitchSeries (https://www.arubanetworks.com/assets/ds/DS_AIO_1830SwitchSeries.pdf, read via https://cdn.blueally.com/securewirelessworks/datasheets/ds_aio_1830_switch_en.pdf): \"The 8-port non-PoE Gigabit Ethernet model is a powered device that can be powered by an upstream Power over Ethernet (PoE) switch ... Port 1 supports Class 3 PoE with the capability of receiving IEEE 802.3af PoE power up to a maximum of 13W\"; the JL810A column of the PoE table reads \"PoE power: 13W max Class 3 PD\", and the ordering table reads \"Class 4 PoE: - / Class 3 PD: Port 1\". Installation guide https://arubanetworking.hpe.com/techdocs/hardware/switches/1830/1830_IGSG.pdf: \"PD & 1GbE RJ45 port with Link/Status LED per port\" for item 1 of JL810A and \"For JL810A switches powered by Ethernet LAN cable, connect the LAN cable on Port 1\". So port 1 is the single inlet at the 802.3af Class 3 PD ceiling (12.95 W at the PD; the vendor rounds this to 13 W of receive capability), and ports 2-8 declare poeIn: false because they are cold sockets on a box whose only power sources are that one cable and the external adapter. The eight silent sockets had been inheriting the 12.95 W guess from the poe-pd capability: 103.6 W of powered-device load on an 8.09 W switch (max power rating 100-127V), seven sockets of which can never deliver it. The sheet declares no poeOut anywhere: JL810A has no PSE ports (\"Class 4 PoE: -\")."
 }
