@@ -19,7 +19,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 11
     },
     {
       "name": "radio0",
@@ -29,5 +30,6 @@
   ],
   "icon": "ptp",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/mantbox_2_12s"
+  "sourceUrl": "https://mikrotik.com/product/mantbox_2_12s",
+  "notes": "Power method and ceiling from the mikrotik.com spec table (mANTBox 2 12s), https://mikrotik.com/product/mantbox_2_12s. Read again from the same table on 2026-12-06: \"Number of DC inputs 2 (DC jack, PoE-IN)\"; \"PoE in Passive PoE\"; \"PoE in input Voltage 10-28 V\"; \"Max power consumption 11 W\". The one copper socket had spelled nothing at all, so `derivePortHardware()` filled it from `isPoePd()` at 12.95 W - the 802.3af class this board does not speak (its input is passive, 10-28 V). It now states the 11 W ceiling the vendor prints, which is the figure this sheet has quoted all along."
 }
