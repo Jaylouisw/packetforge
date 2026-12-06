@@ -3,13 +3,14 @@
   "model": "AP One Flex",
   "label": "Peplink AP One Flex",
   "category": "wireless",
-  "description": "Wall-plate style 802.11ac access point with three gigabit Ethernet ports.",
+  "description": "IP55 outdoor 802.11ac wave 2 wall/pole access point with 3x GE RJ45: one 802.3at PoE+ inlet that powers the unit (22 W), one plain data socket and LAN 2, an 802.3at PoE output that is only \"full\" when the box is fed 56 V Pepwave passive PoE. Wi-Fi 5, 2x2 MIMO, 300 Mbps on 2.4 GHz and 866 Mbps on 5 GHz.",
   "capabilities": [
     "wireless",
     "poe-pd",
-    "802.3af",
-    "cli",
-    "http-server"
+    "poe-pse",
+    "802.3at",
+    "http-server",
+    "cli"
   ],
   "interfaces": [
     {
@@ -17,19 +18,22 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 22
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth2",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeOut": true,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "wlan0",
@@ -43,5 +47,10 @@
     }
   ],
   "sourceUrl": "https://download.peplink.com/resources/pepwave_apone_datasheet.pdf",
-  "notes": "Vendor figures from the Peplink AP One datasheet: **3x GE Ethernet LAN ports** for the Flex. Those three ports are the reason to pick it over a plain AP - one uplink and two switched ports for a desk phone and a PC - but the radio is 802.11ac class, so the copper outruns the wireless."
+  "poe": {
+    "passthrough": true,
+    "sourceUrl": "https://download.peplink.com/resources/pepwave_apone_datasheet.pdf",
+    "note": "Peplink prints a condition, not a ceiling, for the LAN 2 output: \"802.3at PoE+ (56V Pepwave Passive PoE Input is Needed for full 1x 802.3at PoE+ LAN Output^)\", with ^ \"Available separately\" (AP One datasheet, ref. apone-2025-v33, read 2026-12-06). On the 802.3at PoE+ input the same cell permits, the box may draw up to 22 W of the 25.5 W a class-4 PSE offers, so \"full 802.3at\" output - 25.5 W - cannot exist on that feed either; only the separately sold 56 V passive injector uncorks it. The watts on LAN 2 are therefore the upstream supply's, not this box's, and the file declares passthrough with no budgetW. The port carries no invented figure: poeOut is true and the class is the vendor's own \"802.3at PoE Output\" label from the drawing, because Peplink publishes no output wattage for the jack at all. A lab that feeds the AP from a plain 802.3at port will see LAN 2 offer power the ceiling cannot back; the catalogue cannot yet say \"this PSE is full only when the input is 56 V passive\", which is what this note records."
+  },
+  "notes": "Port census from Peplink's AP One datasheet (https://download.peplink.com/resources/pepwave_apone_datasheet.pdf, ref. apone-2025-v33, read 2026-12-06): the AP One Flex column reads \"Ethernet Port 3x GE\", \"Power Input 802.3at PoE+ (56V Pepwave Passive PoE Input is Needed for full 1x 802.3at PoE+ LAN Output^)\" and \"Power Consumption 22W (max.)\", and the dimension drawing beside it labels its sockets \"1x GE LAN (PoE Input)\" and \"2x GE LAN (LAN2 - 802.3at PoE Output)\". So of the three gigabit sockets one is the inlet, one is data-only and LAN 2 sources power. Before this sheet named any of that, engine/media.js derivePortHardware() filled all three copper ports from isPoePd() at 12.95 W apiece - 38.85 W on a 22 W box, and no PSE port anywhere in the file. Peplink numbers the LAN ports but not the inlet, so eth0 / eth1 / eth2 here are this catalogue's names for the PoE-in socket, LAN 1 and LAN 2 - the reading that makes the count 1 + 2 and matches the vendor's own 3. The 22 W is the single \"Power Consumption 22W (max.)\" row, with no \"(excluding PoE output)\" qualifier, modelled at the inlet; whether that row includes a loaded PoE output is not stated, so the real inlet draw may exceed it. 802.3af is dropped from capabilities: the power row is 802.3at PoE+ and 22 W is above the 12.95 W an 802.3af PSE offers, so the af claim this file used to carry had no row behind it. Wi-Fi 5 2x2 (2.4 GHz 300 Mbps, 5 GHz 866 Mbps), 60 concurrent users per radio, 16 SSIDs, IP55, 1.15 lb / 520 g, -40 to 55 C."
 }
