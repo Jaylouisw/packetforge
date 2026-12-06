@@ -3,7 +3,7 @@
   "model": "RBSXTG-5HPacD",
   "label": "SXT 5 ac",
   "category": "ptp",
-  "description": "MikroTik SXT 5 ac (RBSXTG-5HPacD) \u2014 1x 1G RJ45, Wi-Fi 5 GHz. MIPSBE 1-core QCA9557.",
+  "description": "MikroTik SXT 5 ac (RBSXTG-5HPacD) — 1x 1G RJ45, Wi-Fi 5 GHz. MIPSBE 1-core QCA9557.",
   "capabilities": [
     "l3-forward",
     "nat",
@@ -21,7 +21,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 12
     },
     {
       "name": "radio0",
@@ -31,5 +32,6 @@
   ],
   "icon": "ptp",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/RBSXTG-5HPacDr2"
+  "sourceUrl": "https://mikrotik.com/product/RBSXTG-5HPacDr2",
+  "notes": "Power method from the mikrotik.com spec table: **PoE in: 802.3af/at** (15-60 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 12 W. Read again from the same table on 2026-12-06: \"Number of DC inputs 1 (PoE-IN)\"; \"Max power consumption 12 W\"; \"PoE in 802.3af/at\"; \"PoE in input Voltage 15-60 V\". The one copper socket had spelled nothing at all, so it took the 12.95 W 802.3af guess - 0.95 W above the ceiling the vendor prints, on a board whose table names the standard as af/at. It now states the 12 W ceiling from the table."
 }
