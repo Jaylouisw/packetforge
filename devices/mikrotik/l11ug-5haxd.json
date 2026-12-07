@@ -25,11 +25,14 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "2.4G"
+      "speed": "2.4G",
+      "bands": [
+        "5"
+      ]
     }
   ],
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/l11ug_5haxd",
-  "notes": "Power rows read 2026-12-07 from https://mikrotik.com/product/l11ug_5haxd: \"PoE in Passive PoE\"; \"PoE in input Voltage 18-28 V\"; \"Number of DC inputs 2 (DC jack, PoE-IN)\"; \"Max power consumption 15 W\"; \"Max power consumption without attachments 6 W\"; \"10/100/1000 Ethernet ports 1\". One copper socket and one DC jack are the whole power story, so `eth1` is the inlet. It states 6 W, the second of the two rows, because that is the board as this sheet models it, with an empty USB port: the 15 W row counts what is plugged into it, and an accessory the box does not carry is not a draw the upstream PSE pays for - the split the cAP ax sheet reads the same way (11 W of its 36 W). It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE."
+  "notes": "Power rows read 2026-12-07 from https://mikrotik.com/product/l11ug_5haxd: \"PoE in Passive PoE\"; \"PoE in input Voltage 18-28 V\"; \"Number of DC inputs 2 (DC jack, PoE-IN)\"; \"Max power consumption 15 W\"; \"Max power consumption without attachments 6 W\"; \"10/100/1000 Ethernet ports 1\". One copper socket and one DC jack are the whole power story, so `eth1` is the inlet. It states 6 W, the second of the two rows, because that is the board as this sheet models it, with an empty USB port: the 15 W row counts what is plugged into it, and an accessory the box does not carry is not a draw the upstream PSE pays for - the split the cAP ax sheet reads the same way (11 W of its 36 W). It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE.\n\nRadio bands read 2026-12-07 from https://mikrotik.com/product/l11ug_5haxd: the specification prints \"Wireless 5 GHz Max data rate 2400 Mbit/s\", with its own chains, standards and chip row (5 GHz 802.11a/n/ac/ax), and prints no 6 GHz row at all. Wi-Fi 6 is a 2.4/5 GHz generation - 6 GHz arrived with Wi-Fi 6E and different chips - so each radio states the one band it has: `radio0` -> 5 GHz. Without `bands` the engine (engine/media.js `generationBands()`) gives every 802.11ax radio the whole 2.4 + 5 + 6 GHz set from its rate: two bands too many, and a 6 GHz-only client associated to it at 2.4 Gbps. Same rule as devices/ubiquiti/udr.json."
 }
