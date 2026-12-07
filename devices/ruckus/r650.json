@@ -16,7 +16,7 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "2.5G",
-      "poeIn": 25.5
+      "poeIn": 21.59
     },
     {
       "name": "eth1",
@@ -35,5 +35,5 @@
     }
   ],
   "sourceUrl": "https://webresources.ruckuswireless.com/datasheets/r650/ds-commscope-r650.html",
-  "notes": "802.3at PoE+ PD; the 2.5G port is required to avoid backhaul limiting the 4x4 5 GHz radio. On 802.3at the second Ethernet port and onboard IoT/USB are disabled."
+  "notes": "802.3af/802.3at PoE PD; the 2.5G port is required to avoid backhaul limiting the 4x4 5 GHz radio. The R650 datasheet power table (https://webresources.ruckuswireless.com/datasheets/r650/ds-commscope-r650.html, POWER) prints **802.3af PoE - 12.25 W** (2.4 GHz 2x2/19 dBm and 5 GHz 2x4/20 dBm per chain, 2nd Ethernet port and onboard IoT/USB disabled), **802.3at PoE+ full functionality - 21.59 W** (2.4 GHz 2x2/23 dBm, 5 GHz 4x4/22 dBm, 2nd Ethernet port and IoT/USB enabled at 3 W), and **DC input - 21.46 W**. The spec models both Ethernet ports, so the inlet carries the 21.59 W at row; 25.5 W was the 802.3at class ceiling, not a Ruckus number. The previous note also had the modes reversed - it is 802.3af, not at, that drops the second port and the IoT radio."
 }
