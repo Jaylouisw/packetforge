@@ -160,12 +160,12 @@ catalog.forEach(function (s) {
 });
 const familyLeft = booleanInlets.filter(function (n) { return /RBSXT/.test(n) && !/SXTsq/.test(n); });
 ok(familyLeft.length === 0, 'not one SXT sheet spells poeIn: true', familyLeft.join(','));
-// A ratchet, not a rule: 45 sockets still spell the boolean (44 MikroTik - LHG, Groove, Metal,
-// QRT, DynaDish, BaseBox, mANTBox and the RB4xx/RB7xx/RB9xx boards - and the Ubiquiti PowerBeam).
+// A ratchet, not a rule: 37 sockets still spell the boolean (36 MikroTik - Groove, Metal, QRT,
+// DynaDish, BaseBox, mANTBox and the RB4xx/RB7xx/RB9xx boards - and the Ubiquiti PowerBeam).
 // It may only ever shrink.
-ok(booleanInlets.length <= 45,
-  'at most 45 sockets still spell poeIn: true, down from 70 (' + booleanInlets.length + ')',
-  booleanInlets.length > 45 ? booleanInlets.slice(0, 5).join(', ') : '');
+ok(booleanInlets.length <= 37,
+  'at most 37 sockets still spell poeIn: true, down from 70 (' + booleanInlets.length + ')',
+  booleanInlets.length > 37 ? booleanInlets.slice(0, 5).join(', ') : '');
 
 console.log('');
 console.log(passed + ' passed, ' + failed + ' failed');

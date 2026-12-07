@@ -13,6 +13,7 @@
     "cli",
     "http-server",
     "wireless",
+    "poe-pd",
     "passive-poe"
   ],
   "interfaces": [
@@ -20,7 +21,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 7
     },
     {
       "name": "radio0",
@@ -31,5 +32,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBLHG-5HPnD-XL",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (10-28 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 7 W."
+  "notes": "Product table on this sheet's `sourceUrl`: \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 7 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 10-28 V\". The XL is the same AR9344 board as the LHG HP5 behind a 27 dBi grid, and prints the same 7 W ceiling. The board has one 10/100 socket, so `eth1` is the only place a cable can feed it."
 }
