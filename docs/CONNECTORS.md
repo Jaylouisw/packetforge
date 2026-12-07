@@ -171,9 +171,14 @@ spec.cage  ->  spec.connector  ->  inferCage(spec, maxMbps)
 so a spec can always name its own connector, and `"connector": "sfp+"` is the
 usual way. Before the cage is used, `derivePortHardware` normalises it twice:
 
-- **Aliases.** `CAGE_ALIAS` maps bare connector tokens that are really cages onto
-  the cage they mean. Today that is one entry, `lc` → `lc-upc`, because a
-  datasheet says "LC" and a cage has to carry a polish.
+- **Aliases.** `CAGE_ALIAS` maps a bare connector token that is really a cage
+  onto the cage it means — nineteen entries onto five cages: `lc` → `lc-upc`
+  and `sc` → `sc-upc` (a datasheet names the connector, and a cage has to
+  carry a polish), `f`, `f-connector` and `mcx` → `coax` (how a DOCSIS port
+  and a CMTS return-path port are described), `rj11` → `dsl`, plus thirteen
+  spellings of a radio connector (`antenna`, `sma`, `rp-sma`, `rsma`,
+  `sma-female`, `n-type`, `ntype`, `tnc`, `wireless`, `radio`, `wifi`, `wi-fi`,
+  `wlan`) → `antenna`, because none of them is an RJ45 socket.
 - **Unknowns.** A cage that is not a key of `CAGES` stays as it is, but with
   `family: 'unknown'`, no media, no speed caps and no mates — so every cable
   touching it is refused with `E_CONNECTOR_MISMATCH` naming the raw token. It is

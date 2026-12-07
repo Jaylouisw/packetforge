@@ -209,7 +209,7 @@ generating a template from observed names, `addDevice()`, an audit — went thro
 | `connector` | free-form and preserved: `rj45`, `sfp`, `sfp+`, `qsfp+`, `qsfp28`, `qsfp56`, `qsfpdd`, `lc`, `sc`, `usb`, … |
 | `speedCaps` | the rates the cage actually accepts, as Mbps. A `sfp+` that also takes 1G is `[1000, 10000]`. |
 | `poeIn` | watts this port draws, as a **number** — 12.95 and 25.5 are different devices, so `true` is wrong — or `false` for a socket that is **not** a powered device (see below). |
-| `poeOut` | `true` when this port sources power. |
+| `poeOut` | `true` when this port sources power, or the wattage the socket can source (15.4 / 30 / 60 / 90). A number below 60 W is a **ceiling**: `Simulator.computePoe()` bills a powered device at `min(poeIn, poeOut)`, because a 15.4 W 802.3af port cannot hand out 21 W whatever the device's inlet says (research/poe-port-class-ceiling.md); 802.3bt's 60/90 W class/type rules are not modelled, so those ports keep the plain bill. `true` states no wattage, and a port whose 15.4 W the engine inferred (`poeOutDeclared: false`) was never told one either, so no ceiling is applied to those two. |
 | `poeOutClass` | the class this port sources, in the vendor's words: `PoE` (802.3af), `PoE+` (802.3at), `PoE++` (802.3bt Type 3), `PoE+++` (Type 4) or `passive` - a fixed-voltage vendor class (24/27/54 V), not an IEEE standard. Kept verbatim; nothing in the engine reads it (see below). |
 | `cage`, `comboWith`, `comboRole`, `dualRole` | preserved verbatim; they describe shared cages and switchable ports. |
 

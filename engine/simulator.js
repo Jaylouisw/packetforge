@@ -54,6 +54,40 @@ function isSerialPort(iface) {
   return String(hw.family || '') === 'serial' || String(iface.type || '') === 'serial';
 }
 
+// A PSE socket's own ceiling, in watts.
+//
+// `poeOut` states what the socket's class lets it source - 15.4 on an 802.3af port, 30 on 802.3at, 60 or 90 on
+// 802.3bt - and a port cannot hand a powered device more than that, whatever the device's inlet says it draws.
+// The allocator used to bill the inlet's figure unconditionally, so a 21 W 802.3at access point on a 15.4 W
+// 802.3af socket (a UniFi U7 Pro on a UDM-SE Port 3, both at their vendor's printed maxima) was booked 21 W of a
+// port that can only source 15.4 W: a promise the hardware cannot keep, and 5.6 W of budget spent on nothing.
+//
+// What a real 802.3af PSE does with a Class 4 (802.3at) device is not refuse it. Cisco states the allocation the
+// PSE books: "The initial allocation for Class 0, Class 3, and Class 4 powered devices is 15.4 W" and, for a
+// port where two-event classification is enabled, 30 W - the class bucket, not the device's draw
+// (Cisco Catalyst 9300 17.15/17.18 and Catalyst 3750-X PoE configuration guides;
+// research/poe-port-class-ceiling.md). So the port powers the device
+// and books its own class maximum; this model keeps its printed-draw policy inside that ceiling.
+//
+// Two kinds of port have no ceiling to enforce. `poeOut: true` says "this socket sources power" without stating a
+// wattage, and `poeOutDeclared: false` marks a port whose 15.4 W the engine itself inferred for a PSE switch that
+// never printed a per-port figure - a guess is not a hardware limit, and enforcing it turned every templated
+// 802.3at switch (the Aruba CX 6000 CL4 PoE among them) into an 802.3af one that could not fund a 21 W AP.
+//
+// The ceiling is enforced below 60 W: Type 1 ports (15.4 W), Type 2 ports (30 W) and the vendor figures between
+// them (25.5, 32, 34.2, 36 W), which is the range the Cisco sources describe - the class-0/3/4 bucket and its
+// 15.4 W initial allocation. At 60 W and above the rule would be a guess about 802.3bt's class/type
+// compatibility (may a Type 3 PSE power a Class 8 PD at 60 W? the standard's mutual-identification rules, not a
+// Cisco guide, answer that), and this project does not invent behaviour it cannot cite. So a 60 or 90 W port
+// keeps the plain printed-draw bill, and the existing "90 W requested, 60 W left" refusal on a 60 W outlet
+// stands (test/uacc-lr-endpoint-poe-out.test.js pins it).
+function poePortCeiling(iface) {
+  if (!iface || !iface.hardware || iface.hardware.poeOutDeclared !== true) return null;
+  const w = iface.poeOut;
+  if (typeof w !== 'number' || !isFinite(w) || w <= 0 || w >= 60) return null;
+  return w;
+}
+
 function pingConvergenceSentence(replies) {
   const conv = (replies || []).filter(function (r) { return r && r.reason === 'converging'; });
   if (!conv.length) return null;
@@ -3033,23 +3067,39 @@ class Simulator {
         const peerIface = peer && peer.interfaces.get(other.iface);
         if (!peerIface || !peerIface.poeIn) continue;   // not a powered device
 
-        const draw = peerIface.poeIn;
-        const need = Math.round(draw * 1000);
+        // What the device asks for, and what this socket can actually give it. The allocation is the smaller
+        // of the two: a port's class is a hardware fact, and the PD's inlet does not widen it.
+        const requested = peerIface.poeIn;
+        const ceiling = poePortCeiling(dev.interfaces.get(name));
+        const capped = ceiling !== null && requested > ceiling;
+        const draw = capped ? ceiling : requested;
+        // The budget test is made against what the device ASKED for, not against the capped allocation: a box
+        // denies a port when the power it must reserve exceeds what is left, and the ask is the honest upper
+        // bound on that reserve. The booking that follows is the smaller, capped figure.
+        const need = Math.round(requested * 1000);
         if (remaining >= need) {
-          remaining -= need;
-          ports.push({ iface: name, pd: other.id, draw: draw, powered: true });
+          remaining -= Math.round(draw * 1000);
+          // `requested` is kept beside the allocation so the state payload can say "asked 21 W, given 15.4 W"
+          // without recomputing the ceiling. It is absent when nothing was capped.
+          const powered = { iface: name, pd: other.id, draw: draw, powered: true };
+          if (capped) powered.requested = requested;
+          ports.push(powered);
         } else {
           // One sentence, kept on the port entry as well as in the event: `show power inline` and the timeline
           // both report why a powered device got nothing, and two renderings of one reason drift (the panel
           // already had its own count of denials with no reason at all).
           const left = remaining / 1000;
-          const reason = 'PSE budget exhausted: ' + draw + ' W requested, ' + left + ' W left';
-          ports.push({ iface: name, pd: other.id, draw: draw, powered: false,
+          // The figure the device asked for, not the capped booking: the sentence is the arithmetic that refused
+          // the port, and 32 W is what did not fit a 26 W jack.
+          const reason = 'PSE budget exhausted: ' + requested + ' W requested, ' + left + ' W left';
+          // A refused port allocates nothing, so the entry keeps the figure that did not fit rather than a
+          // ceiling it never booked.
+          ports.push({ iface: name, pd: other.id, draw: requested, powered: false,
             remaining: left, reason: reason });
           peer.poeUnpowered = true;
           this._emit({
             type: 'poe-deny', dev: dev.id, iface: name, pd: other.id,
-            draw: draw, remaining: left, reason: reason
+            draw: requested, remaining: left, reason: reason
           });
         }
       }
