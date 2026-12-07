@@ -15,7 +15,7 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "2.5G",
-      "poeIn": 25.5
+      "poeIn": 17.5
     },
     {
       "name": "radio0",
@@ -29,5 +29,5 @@
     }
   ],
   "sourceUrl": "https://www.engeniustech.com/apac/wp-content/uploads/EWS377AP_11ax_DataSheet_20200901.pdf",
-  "notes": "Single 2.5G PoE port plus a DC jack (DC input is not an Ethernet port). 802.3at or proprietary 54V adapter."
+  "notes": "Single 2.5G PoE port plus a DC jack (DC input is not an Ethernet port). The datasheet (https://www.engeniustech.com/apac/wp-content/uploads/EWS377AP_11ax_DataSheet_20200901.pdf) prints **Power -> Maximum Power Consumption: EWS377AP : 17.5W** and **Power Source: EWS377AP : DC12V/2A or 802.3at Input**, with **Networking Interface: One (1) 10/100/1000/2500 BASE-T RJ-45 Ethernet Port** and one DC jack. 25.5 W was the 802.3at Class 4 ceiling, not an EnGenius figure. 17.5 W is above the 12.95 W af allotment, so the printed at-only requirement is consistent with the draw."
 }
