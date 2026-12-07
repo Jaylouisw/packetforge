@@ -569,10 +569,26 @@ layer exists in `engine/bgp.js` today.
 | Verdict | Behaviour | Where |
 |---|---|---|
 | **Modelled** | Authoritative zones with A, AAAA, CNAME, MX, NS, PTR, SOA, TXT, SRV; relative/absolute name rules; CNAME chains to depth 8; NXDOMAIN distinguished from empty-NOERROR. | `engine/dns.js:47-50`, `engine/dns.js:342` |
-| **Modelled** | `ping <hostname>` resolves through the lab's DNS servers before a single packet is sent. The failure is named for what actually happened: `dns-nxdomain` (the name is not in the zone), `dns-nodata` (the name exists, the type does not — NOERROR with an empty answer), `dns-servfail` (no device in the lab hosts a zone). `openFlow()` does **not** resolve a name: it takes a destination device or an address, and `POST /flows` refuses a body without a `dstDevice`, so a flow never carries a hostname to look up. | `resolveName()` at `engine/simulator.js:304`, called at `engine/simulator.js:637` before the first frame; the three statuses at `engine/simulator.js:374-382`, and `openFlow()` at `engine/simulator.js:4207` |
-| **Approximate** | Server selection is a shortcut: the client's configured `dnsServers`, or — when it lists none — **any** device in the lab that hosts a matching zone. There is no recursive walk from root to TLD, no delegation, no forwarder. | `engine/simulator.js:292-307` |
+| **Modelled** | `ping <hostname>` resolves through the lab's DNS servers before a single packet is sent. The failure is named for what actually happened: `dns-nxdomain` (the name is not in the zone), `dns-nodata` (the name exists, the type does not — NOERROR with an empty answer), `dns-servfail` (no device in the lab hosts a zone). `openFlow()` does **not** resolve a name: it takes a destination device or an address, and `POST /flows` refuses a body without a `dstDevice`, so a flow never carries a hostname to look up. | `resolveName()` at `engine/simulator.js:304`, called at `engine/simulator.js:702` before the first frame; the three statuses at `engine/simulator.js:369-383`, and `openFlow()` at `engine/simulator.js:4546` |
+| **Approximate** | Server selection is a shortcut: the client's configured `dnsServers`, or — when it lists none — **any** device in the lab that hosts a matching zone. There is no recursive walk from root to TLD, no delegation, no forwarder. | `engine/simulator.js:304-319` |
 | **Reported** | `show ip dns [zone [<name>]]` prints the zones this device answers for, record by record, with each record's TTL; a zone the server would refuse to answer for says `NOT answered: <reason>` instead of appearing live. `ping <name>` prints the translation and the server that answered, and refuses before sending when the resolver failed — naming `NXDOMAIN`, `NODATA` or `SERVFAIL`, which have different causes. | `engine/cli.js` `_showDns()`, `_ping()` |
 | **Absent** | Recursion to a real resolver, DNSSEC, zone transfers, EDNS(0), negative caching, DNS over TCP. A resolver is only a listener on port 53 for flow purposes (`engine/flow.js:316`). | — |
+
+Four of this table’s coordinates were read off `d562d4b7` (#1623) and were right on that tree: the
+`resolveName()` call `ping()` makes was 637 there and is 702 now, and `openFlow()`’s definition was 4207
+and is 4546 — 4207 is today the TTL-expired ICMP error inside `_forwardL3()`, and 4531, which §9’s two
+`openFlow()` cells carried, is the hop walk that sits fifteen lines above the definition once #1771’s block
+is counted. The status range had gone wrong in a second way: 374-382 opened at NODATA’s `return` and closed
+at NXDOMAIN’s `rcode`, so SERVFAIL — the third status the sentence names — fell outside it; the three
+statuses land on 369, 374 and 383. The server-selection cell named 292-307, which now ends at the `client`/`wanted`
+pair and stops short of the walk that does the selecting (`dnsServers` at 308, the `for` over the topology at
+311-319).
+
+§9’s evidence column had the plain fifteen-line version of the same drift: #1758 read those numbers off
+`5cfbb406`, where `_run()` is 3568-3578, the IPv6 permit and the tally note in `_aclCheck()` are 3295-3309
+(the bare 3295 in the “IPv6 is first-class” row is 3310 now), the multicast flood is 3803-3805, and
+`listensOn()`/`resetPacket()` are 4846-4857. At this tree they are 3583-3593, 3310-3324, 3310, 3818-3820 and
+4861-4872. The two `openFlow()` cells had the same +15 as the definition they name.
 
 ### 5.8 SCION
 
@@ -723,23 +739,23 @@ actually true.
 
 | Assumption | Reality | Where |
 |---|---|---|
-| "It's a TCP/IP stack." | There is a tiny TCP model — three-way handshake, MSS from path MTU, cumulative ACKs, four-way close — and nothing else: no congestion window, no retransmission timer, no SACK, no TIME_WAIT, no window scaling, no ICMP port-unreachable for stray UDP. | `engine/flow.js:19-24`, `engine/simulator.js:4531` (`openFlow()`) |
-| "Traffic starts connections." | Only an explicit API call does. `openFlow()` is invoked by the server on `POST /flows`; no packet ever triggers a connection on its own. | `engine/simulator.js:4531` (`openFlow()`), `server/index.js:1311` |
-| "Services respond." | A capability only registers **listeners** — `http-server` means "ports 80 and 443 answer SYN" (`engine/flow.js:77-85`). There is no HTTP request, no TLS handshake, no SSH banner, no FTP, no SMTP. A closed port answers RST, which is the whole application layer. | `engine/simulator.js:4846-4857` (`listensOn()` decides, `resetPacket()` answers) |
+| "It's a TCP/IP stack." | There is a tiny TCP model — three-way handshake, MSS from path MTU, cumulative ACKs, four-way close — and nothing else: no congestion window, no retransmission timer, no SACK, no TIME_WAIT, no window scaling, no ICMP port-unreachable for stray UDP. | `engine/flow.js:19-24`, `engine/simulator.js:4546` (`openFlow()`) |
+| "Traffic starts connections." | Only an explicit API call does. `openFlow()` is invoked by the server on `POST /flows`; no packet ever triggers a connection on its own. | `engine/simulator.js:4546` (`openFlow()`), `server/index.js:1311` |
+| "Services respond." | A capability only registers **listeners** — `http-server` means "ports 80 and 443 answer SYN" (`engine/flow.js:77-85`). There is no HTTP request, no TLS handshake, no SSH banner, no FTP, no SMTP. A closed port answers RST, which is the whole application layer. | `engine/simulator.js:4861-4872` (`listensOn()` decides, `resetPacket()` answers) |
 | "Congestion happens." | Nothing is ever dropped because of load. There are no queues, no buffers, no contention, no tail drop, no AQM. A link at 100 % of its rate behaves exactly like an idle one. | — |
 | "Loss happens." | Nothing is lost except by an explicit rule: VLAN, ACL, STP, PoE, TTL, no route, NAT failure. A cable 10× over its reach still delivers every packet. | — |
 | "There are real timers." | Nothing sleeps, nothing interleaves, no thread runs against another — but simulated time is real to the model. A MAC entry ages out after 300 s and an ARP entry after 4 h, measured against the instant a question asks (`MAC_AGE_MS`, `ARP_AGE_MS`); STP, OSPF, the DHCP exchange and the VRRP election finish on a schedule rather than at t=0. See [§8](#8-time-what-rtt-means-and-what-it-does-not) and the convergence section at the end. | `engine/device.js:6`, `engine/device.js:12`, `engine/convergence.js:265` (`buildSchedule()`) |
-| "It's a stateful firewall." | ACLs are per-packet, stateless, IPv4-only. The `firewall` capability is inert. | `engine/simulator.js:3295-3309` (every frame through `evaluate()`, and an IPv6 frame returns `permit` before a list is read), `engine/acl.js:455` (`evaluate()`), `test/capability-vocabulary.test.js:45` |
+| "It's a stateful firewall." | ACLs are per-packet, stateless, IPv4-only. The `firewall` capability is inert. | `engine/simulator.js:3310-3324` (every frame through `evaluate()`, and an IPv6 frame returns `permit` before a list is read), `engine/acl.js:455` (`evaluate()`), `test/capability-vocabulary.test.js:45` |
 | "Routes redistribute." | They do not. Connected → OSPF and connected → BGP only; no OSPF→BGP, no BGP→OSPF, no static→anything. | `engine/simulator.js:1983-2000` (OSPF installs nothing the connected route already covers), `engine/simulator.js:2302` (BGP originates every connected prefix) |
 | "MPLS / VXLAN / GRE / IPsec / LISP / SRv6." | None of them. `grep -rni "mpls\|vxlan" engine/` finds three comment lines in `engine/cli.js:6539-6544` (BGP research notes) and no code. | — |
 | "DAI, DHCP snooping, IP Source Guard, RA guard." | None. ARP and ND are trusted completely. | — |
-| "IPv6 is first-class." | ND and SLAAC are good; ACLs, NAT, routing protocols and first-hop redundancy are IPv4-only or absent. | `engine/device.js:1231` (`route6To()`: on-link, static, default, and no protocol), `engine/simulator.js:3295` (an ACL is not consulted for an IPv6 frame) |
+| "IPv6 is first-class." | ND and SLAAC are good; ACLs, NAT, routing protocols and first-hop redundancy are IPv4-only or absent. | `engine/device.js:1231` (`route6To()`: on-link, static, default, and no protocol), `engine/simulator.js:3310` (an ACL is not consulted for an IPv6 frame) |
 | "HA exists." | VRRP is in the data path (#1052), so a virtual gateway fails over. Still absent: HSRP/GLBP, BFD, LACP failure detection, graceful restart, and detection of a master that goes quiet rather than down. | `engine/simulator.js` `computeVrrp()` |
-| "Multicast is routed." | Multicast floods like broadcast inside a VLAN and is never routed between subnets. No IGMP, no PIM. | `engine/simulator.js:3803-3805` (`isMulticastMac()` folded into `flood`) |
+| "Multicast is routed." | Multicast floods like broadcast inside a VLAN and is never routed between subnets. No IGMP, no PIM. | `engine/simulator.js:3818-3820` (`isMulticastMac()` folded into `flood`) |
 | "QoS exists." | No marking, no queues, no shaping, no policing, no CoS/DSCP anywhere. | — |
 | "Counters show errors." | `show interfaces` counters are bytes/packets in and out. No CRC, no runts, no giants, no collisions, no drops-by-reason beyond the event log. | `engine/flow.js:354-360` |
 | "A device can be overwhelmed." | There is nothing to overwhelm. Control-plane work now takes the seconds its own timers name — STP 30 s (50 s after an indirect failure), OSPF 16 s to its first route, the DHCP exchange 1 s — but nothing ever competes for a resource: one process cannot starve another, LLDP and RAs cost no steps, BGP’s one advertisement round is still untimed, and 8 000 steps is a loop guard rather than a capacity limit. | `engine/convergence.js:265` (`buildSchedule()`), `engine/simulator.js:210` |
-| "A hop is a time." | A step is a frame handed to a port. Latency is computed separately. | `engine/simulator.js:3568-3578` (`_run()`: one queued frame per step), `engine/latency.js` |
+| "A hop is a time." | A step is a frame handed to a port. Latency is computed separately. | `engine/simulator.js:3583-3593` (`_run()`: one queued frame per step), `engine/latency.js` |
 | "Config is validated." | Each module validates its own config when asked to; the engine will happily run an inconsistent topology and show you whatever the graph produces. | `engine/validation.js:1-24` |
 
 And a short list of things that exist on the model but are **never read** —
