@@ -85,7 +85,7 @@ if (sw) {
   if (entry) {
     const p = (entry.ports || []).find(function (x) { return x.iface === 'eth4'; });
     ok(!!p && p.powered === true, 'eth4 powers the radio (' + JSON.stringify(p) + ')');
-    ok(entry.budget === 284 && entry.used === 12.95, 'against a 284 W budget, 12.95 W used');
+    ok(entry.budget === 284 && entry.used === 8.5, 'against a 284 W budget, 8.5 W used (the printed draw)');
   }
 }
 

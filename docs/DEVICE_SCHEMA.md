@@ -220,10 +220,10 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 128 specs spell
-946 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows and the five TP-Link
-wall plates below. 53 Ubiquiti
-sheets hold 666, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 129 specs spell
+947 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows, the six airMAX ac inlets
+below and the five TP-Link wall plates. 54 Ubiquiti
+sheets hold 667, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
 that number: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
@@ -441,6 +441,22 @@ and a standard PSE does not feed this radio. `test/ubiquiti-powerbeam-poe-in.tes
 capability set and the 8.5 W the PSE is billed. It also pins one **known gap**: the allocator has no
 passive-versus-802.3af rule, so an 802.3af-only PSE is still shown powering this passive-only inlet -
 a property of the engine, not a claim of the sheet.
+
+The same ceiling sat on the six airMAX ac 5 GHz sheets beside it, and one of them had no figure at all.
+`devices/ubiquiti/lbe-5ac-gen2.json`, `lbe-5ac-xr.json`, `nbe-5ac-gen2.json`, `pbe-5ac-400.json` and
+`rp-5ac-gen2.json` each spelled the inherited `poeIn: 12.95` - the 802.3af Class 3 allotment - while
+Ubiquiti prints 7 W, 7 W, 8.5 W, 8 W and 9.5 W for them, and `devices/ubiquiti/loco5ac.json` spelled no
+`poeIn` at all, so the device-wide guess put the same 12.95 W on its one jack. All six are 24 V
+spare-pair boxes: the datasheets and tech-spec tables (read 2026-12-07) print "Power Method Passive PoE
+2-pair (4, 5+; 7, 8 return)" with 18-27 V windows, and none negotiates, so none gains `poe-pd` or an
+802.3 class - they keep `passive-poe` alone, which the five that lacked it now declare. The NanoBeam
+Gen2 also had its second socket missing: the guide prints "(2) 10/100/1000 Ethernet Ports" with "PoE
+Passthrough - 24V Passive PoE Out", so `eth1` is now a `false` socket that sources the inlet supply -
+`poeOut: true`, `poeOutClass` `passive`, `poe.passthrough: true` and no `budgetW`, since Ubiquiti prints
+no output wattage and the watts are the 24 V adapter's. Five LiteBeams now fit an EdgeSwitch XP 10 on
+35 W where the ceiling allowed four; `test/ubiquiti-airmax-ac-inlets.test.js` pins all six, and
+`test/uisp-r-poe.test.js`, `test/edgepoint-poe.test.js` and `test/ep-s16-poe.test.js` re-pin the
+12.95 W they had counted for the NanoBeam.
 
 The outdoor CPE trio came next - the QRT 2, the SEXTANT G and the SXTsq Lite5 - three
 integrated-antenna devices whose sheets each print one copper socket and a passive PoE inlet, no
