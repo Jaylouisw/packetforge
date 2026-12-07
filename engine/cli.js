@@ -3800,8 +3800,18 @@ class CliSession {
         '  This console derives the link-local from the port\'s MAC (' + iface.name + ' is ' + derived +
         '); it has no manual form.'];
     }
-    const len = parts.length > 1 ? parseInt(parts[1], 10) : 64;
-    if (!(len >= 0 && len <= 128)) return ['% Invalid prefix length "' + parts[1] + '"'];
+    // The prefix length is a number the operator types, and it is read whole: `parseInt` stopped at the
+    // first non-digit, so `2001:db8::1/64abc` configured /64 and `1e2` configured /1 - each answered with a
+    // receipt printing a prefix nobody typed. A second slash was dropped the same way (`/64/12` stored /64).
+    // The rule is `wholeNumberIn()`'s (#1877, #1870, #1919): digits and nothing else, 0-128, or the word is
+    // quoted back and nothing is written. `2001:db8::1/` is short, not invalid, so it is answered as one.
+    const lenWord = parts.length > 1 ? parts.slice(1).join('/') : '64';
+    if (!lenWord) {
+      return ['% Incomplete command: ipv6 address <address>/<prefix> (a bare `/` gives no prefix length)'];
+    }
+    if (!/^[0-9]+$/.test(lenWord)) return ['% Invalid prefix length "' + lenWord + '"'];
+    const len = Number(lenWord);
+    if (!(len >= 0 && len <= 128)) return ['% Invalid prefix length "' + lenWord + '"'];
     if (!this.device.config.ip6) this.device.config.ip6 = {};
     const addr = v6.formatIpv6(parsed.groups);
     // A static address cancels autoconfiguration: the operator has just said
