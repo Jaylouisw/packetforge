@@ -459,6 +459,11 @@ nothing was unapplied`), a third word is named the same way, and `no ip access-g
 rather than clearing the half that matched first. The positive form reads its number whole as well: `ip
 access-group 101abc in` is `% Invalid access list number: 101abc`, not an application of list 101.
 
+The definition reads its number the same way. `access-list 101abc permit ip any any` answers
+`% Invalid access list number: 101abc` and files nothing, where `parseInt` used to stop at the `a`, take the
+number in front of it, and answer `Extended access list 101: permit entry added` - an entry under a list the
+same token would be refused in an `ip access-group` line.
+
 Until recently this page had to say the opposite. The branch read `rest[0]` as the number with `parseInt` and
 only `rest[1]` as the direction, so `parseInt('in')` was `NaN`, every comparison against it was true, and with
 102 applied inside `no ip access-group in` answered `% Access list 102 is applied in on Gi0/0/1, not NaN` and

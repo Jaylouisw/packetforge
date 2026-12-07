@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`access-list 101abc` filed an entry under list 101.** The definition read its number with `parseInt`, so a
+  finger-slip stopped at the first non-digit and the rest of the word was dropped: `access-list 101abc permit ip
+  any any` was accepted as list 101 and answered `Extended access list 101: permit entry added` - a receipt for a
+  list nobody typed - while the `ip access-group 101abc in` binding refuses the same token with `% Invalid access
+  list number: 101abc`. The number is read whole now, by the rule every other number slot follows, so the two
+  doors agree about one token and a correct line answers as it did. `test/acl-number-argument.test.js` (22
+  assertions; against the old read, 12 failed).
+
 ### Changed
 
 - **The stored `pvid` copy is gone.** A port config carried `pvid` beside `accessVlan` and `nativeVlan`, and
