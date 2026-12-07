@@ -49,11 +49,17 @@ canvas, on the front panel and in the inspector:
 | a subinterface's parent is down | `down` / `down` | no socket to draw |
 | a subinterface's parent is shut down | `administratively down` / `down` | no socket to draw |
 
-The last two rows are the subinterface case: it has no line of its own, so it wears its parent's.
+The last two rows are the subinterface case: the subinterface is listed on a row of its own,
+directly under the port it rides on and before the next socket, and — unless it is shut itself —
+the Status on that row is its parent's: `down` when the parent has no cable, `administratively down`
+when the parent is shut. This page used to say it had no line of its own: the table appended
+every subinterface after every physical port, one screen from the port it describes, which no box
+prints (`research/interface-brief-subinterface-order.md`; [CLI.md](CLI.md) prints the table).
 A `shutdown` typed on the subinterface itself still holds it down, and that is the only thing that
-does; the block names the parent (`status: administratively down (parent Gi0/0 is shut down)`) so
+does; `show interfaces` names the parent (`status: administratively down (parent Gi0/0 is shut down)`) so
 the sentence cannot be read as a fault of the subinterface. A subinterface is not a socket, which is
-why no panel or canvas cell stands for one. Evidence: research/subinterface-state.md.
+why no panel or canvas cell stands for one. Evidence: research/subinterface-state.md,
+research/interface-brief-subinterface-order.md.
 
 The rule behind those sentences lives in one place — `Device.ifaceStatus()` for the CLI and
 `portState()` in `web/faceplate.js` for the UI, which the canvas and the inspector both call — and
