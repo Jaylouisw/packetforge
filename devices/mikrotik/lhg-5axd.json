@@ -3,7 +3,7 @@
   "model": "LHG-5axD",
   "label": "LHG 5 ax",
   "category": "ptp",
-  "description": "MikroTik LHG 5 ax (LHG-5axD) \u2014 1x 1G RJ45, Wi-Fi 5 GHz. ARM 32bit 2-core IPQ-5010.",
+  "description": "MikroTik LHG 5 ax (LHG-5axD) — 1x 1G RJ45, Wi-Fi 6 5 GHz 24.5 dBi grid, 1200 Mbps PHY. ARM 32bit 2-core IPQ-5010, 5 W max from passive PoE (12-28 V).",
   "capabilities": [
     "l3-forward",
     "nat",
@@ -13,13 +13,15 @@
     "cli",
     "http-server",
     "wireless",
+    "poe-pd",
     "passive-poe"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 5
     },
     {
       "name": "radio0",
@@ -29,5 +31,6 @@
   ],
   "icon": "ptp",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/lhg_5_ax"
+  "sourceUrl": "https://mikrotik.com/product/lhg_5_ax",
+  "notes": "Product table on this sheet's `sourceUrl` (read 2026-12-07): \"Product code LHG-5axD\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 5 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 12-28 V\", \"10/100/1000 Ethernet ports 1\", \"Wireless 5 GHz Max data rate 1200 Mbit/s\". No PoE-out row. The sheet used to state no draw at all, and category `ptp` is enough for `isPoePd()`, so the engine billed the class-0 guess of 12.95 W for a 5 W board."
 }

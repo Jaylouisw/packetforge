@@ -1,9 +1,9 @@
 {
   "vendor": "mikrotik",
   "model": "RBLHGG-5acD",
-  "label": "MikroTik LHG 5 ac",
+  "label": "LHG 5 ac",
   "category": "ptp",
-  "description": "5 GHz 802.11ac dual-chain CPE / point-to-point radio with a 24.5 dBi grid dish, 867 Mbps PHY, RouterOS. One GbE port, 8 W max from passive PoE (10-30 V); no SFP.",
+  "description": "MikroTik LHG 5 ac (RBLHGG-5acD) — 5 GHz 802.11ac dual-chain CPE / point-to-point radio with a 24.5 dBi grid dish, 867 Mbps PHY, RouterOS. One GbE port, 8 W max from passive PoE (10-30 V); no SFP.",
   "capabilities": [
     "l3-forward",
     "wireless",
@@ -12,14 +12,16 @@
     "nat",
     "firewall",
     "dhcp-server",
-    "dhcp-client"
+    "dhcp-client",
+    "poe-pd",
+    "passive-poe"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 8
     },
     {
       "name": "radio0",
@@ -27,5 +29,8 @@
       "speed": "867M"
     }
   ],
-  "sourceUrl": "https://mikrotik.com/product/lhg_5_ac"
+  "icon": "ptp",
+  "color": "#14b8a6",
+  "sourceUrl": "https://mikrotik.com/product/lhg_5_ac",
+  "notes": "Product table on this sheet's `sourceUrl` (read 2026-12-07): \"Product code RBLHGG-5acD\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 8 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 10-30 V\", \"10/100/1000 Ethernet ports 1\". No PoE-out row: this board feeds nobody. A passive 10-30 V inlet does not negotiate an 802.3 class, so the 12.95 W this sheet used to spell was the engine's class-0 default standing in for the printed 8 W."
 }

@@ -545,6 +545,19 @@ socket, and 9 W out of `eth5`. Five inferred sockets went to stated rows, so the
 
 The 2026 Wi-Fi 7 desktop boxes came next, and the same category rule had filled their sockets. `devices/mikrotik/a42g-hbep.json` (hAP be lite, A42G-HbeP) prints no PoE row at all - "Number of DC inputs 1 (USB-C)", "USB C input Voltage 5 V", "Max power consumption 12 W", "10/100/1000 Ethernet ports 3", "Number of 2.5G Ethernet ports 1" (https://mikrotik.com/product/hap_be_lite and https://manual.mikrotik.com/hardware/hap-be-lite/, read 2026-12-07) - so its four copper sockets now state `poeIn: false` where the guess had asked 51.8 W of a 12 W USB-C box. `devices/mikrotik/wapg-5haxd2haxd.json` (wAP ax) really does take PoE, and its manual names the socket: "Number of 1G Ethernet ports: 2", "PoE-in: Ether1" (https://manual.mikrotik.com/hardware/wap-ax/), beside "Max power consumption 9 W", "PoE in 802.3af/at" and "PoE in input Voltage 18-57 V" on the product page. `eth1` now draws the printed 9 W and carries `poe-pd`/`802.3af`/`802.3at`; `eth2` says `false`, where the guess had put a second 12.95 W inlet on the LAN socket (25.9 W asked of a 9 W AP). Six inferred sockets went to zero across the pair, and the census fell 430 -> 424 on 293 devices. `test/mikrotik-2026-wireless-poe.test.js` pins both sheets socket by socket and bills a CRS328 0 W and 9 W for the two cables.
 
+The LHG 5 line was next, and it had one of each fault. `devices/mikrotik/RBLHGG-5acD.json` (LHG 5 ac) spelled
+`poeIn: 12.95` - the 802.3af class-0 ceiling - on a passive 10-30 V inlet that negotiates no class, while its own
+description already said "8 W max from passive PoE"; the two Wi-Fi 6 boards that replaced it,
+`devices/mikrotik/lhg-5axd.json` (LHG-5axD) and `devices/mikrotik/lhg-5axd-xl.json` (LHG-5axD-XL), spelled no
+`poeIn` at all, and category `ptp` is enough for `isPoePd()`, so the guess billed 12.95 W for each of them:
+38.85 W on three cables for 18 W of radios. Each product page prints its own row - "Number of DC inputs 1
+(PoE-IN)", "PoE in Passive PoE", "PoE in input Voltage 10-30 V" and "Max power consumption 8 W" for the 5 ac,
+"12-28 V" and "Max power consumption 5 W" for both ax boards (https://mikrotik.com/product/lhg_5_ac,
+.../lhg_5_ax and .../lhg_5_ax_xl, read 2026-12-07) - and none prints a PoE-out row, so no sheet gains a `poeOut`.
+All three now state the printed figure on `eth1` and carry `poe-pd` + `passive-poe` with no 802.3 class, and
+`test/mikrotik-lhg-5-family-inlet.test.js` pins them socket by socket and bills the Aruba CX 6000 PSE 18 W for the
+three cables where the guess had asked 38.85 W.
+
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
 boolean, so the connection validator sees a socket that draws nothing but no longer sees that the
