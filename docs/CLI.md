@@ -424,7 +424,7 @@ unapplied in`), and the bare `no ip access-group`, which clears both directions 
 actually cleared: in the session above - 102 inside, nothing outside - it answers `Interface Gi0/0/1:
 access list unapplied in`, and `access list unapplied in and out` only when both directions were bound.
 Reading a direction word as the number is the code's to fix
-(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:5042` - the
+(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:5070` - the
 guard asks whether a word arrived, not whether it is a number, so `in` still parses to `NaN`); until it is,
 this page does not advertise the direction on its own.
 
@@ -868,9 +868,9 @@ Config mode:
 
 | Command | Effect |
 |---------|--------|
-| `ipv6 route <prefix>/<len> <next-hop>` | add a static IPv6 route |
+| `ipv6 route <prefix>/<len> <next-hop>` | add a static IPv6 route. A word after the next hop is refused and nothing is added - the vendor's `[administrative distance]` slot is real syntax this console does not model, and half-reading it turned a floating static into a distance-1 route, so the line is refused instead (`% ipv6 route 2001:db8:1::/64 2001:db8::1 takes one next hop and nothing after it: the word "250" was not used, and nothing was added (250 is the vendor's [administrative distance] slot, and this console stores no IPv6 route distance)`) |
 | `ipv6 gateway <addr>` | set the default IPv6 gateway |
-| `no ipv6 route <prefix>/<len> [<next-hop>]` | remove one IPv6 static route: the row the words name, or every row for that prefix when no next hop is given. Other prefixes and the default gateway are left alone. A line that matches nothing is refused (`% IPv6 route 2001:db8:1::/64 via 2001:db8::1 is not configured`), and a bad prefix or next hop is refused in the words `ipv6 route` prints for it |
+| `no ipv6 route <prefix>/<len> [<next-hop>]` | remove one IPv6 static route: the row the words name, or every row for that prefix when no next hop is given. Other prefixes and the default gateway are left alone. A line that matches nothing is refused (`% IPv6 route 2001:db8:1::/64 via 2001:db8::1 is not configured`), and a bad prefix or next hop is refused in the words `ipv6 route` prints for it. A word after the next hop is refused the same way and removes nothing |
 | `no ipv6 gateway` | clear the default IPv6 gateway, leaving every static route; with none set it answers `No IPv6 default gateway is set, nothing changed` |
 | `no ipv6` | clear the IPv6 gateway **and every static route** at once - the whole-family clear, and only the bare form does it: `no ipv6 frobnicate` is an unrecognized command, not a wipe. The receipt names what went (`IPv6 routes and default gateway cleared`, `IPv6 routes cleared`, `IPv6 default gateway cleared`), and with nothing configured it answers `No IPv6 routes or default gateway are configured, nothing changed` |
 | `ipv6 nd ra enable` / `ipv6 nd ra disable` | advertising is **on by default** on any interface that carries an IPv6 address (`l3-forward` only); `disable` stops it, `enable` starts it again |
@@ -881,6 +881,23 @@ Config mode:
 | `no ipv6 nd prefix <prefix>/<len>` | withdraw a prefix |
 | `ipv6 nd suppress-ra` | stop periodic advertisements, still answer solicitations (`no …` resumes) - the vendor's own off switch, and the one a real config carries |
 | `show ipv6 nd` | what this device would advertise, and which interfaces are waiting |
+
+**Nothing rides behind the next hop.** The vendor's static-route line carries one more slot in brackets, and it
+is real syntax: `ipv6 route ipv6-prefix/prefix-length {ipv6-address | interface-id [ipv6-address]}
+[administrative distance]`, distance 1-254 with default 1, and the undo repeats the same brackets (Catalyst 2960
+configuration guide, [Configuring IPv6
+Routing](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960/software/release/15-0_2_se/configuration/guide/scg2960/swipv6.html),
+"Configuring Static Routes for IPv6"). This console stores two words per route - `routes6` has no distance field -
+so it cannot honour the third one. It used to read it and drop it, which is the one answer that lies: a floating
+static became a distance-1 route with no mention of the number, and `no ipv6 route ... frobnicate` removed a row
+on a line no box would have taken. Both forms refuse the surplus word, quote it back, and change nothing:
+
+```
+R1(config)#ipv6 route 2001:db8:1::/64 2001:db8::1 250
+% ipv6 route 2001:db8:1::/64 2001:db8::1 takes one next hop and nothing after it: the word "250" was not used, and nothing was added (250 is the vendor's [administrative distance] slot, and this console stores no IPv6 route distance)
+R1(config)#no ipv6 route 2001:db8:2::/64 2001:db8::2 frobnicate
+% no ipv6 route 2001:db8:2::/64 2001:db8::2 takes one next hop and nothing after it: the word "frobnicate" was not used, and nothing was removed
+```
 
 Interface mode:
 
@@ -3008,7 +3025,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:4410`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:4438`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:3739`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
