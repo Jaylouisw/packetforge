@@ -16,10 +16,12 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 4
     }
   ],
   "icon": "camera",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-g5-turret-ultra"
+  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-g5-turret-ultra",
+  "notes": "Port and power census from Ubiquiti G5 Turret Ultra tech specs (https://techspecs.ui.com/unifi/physical-security/uvc-g5-turret-ultra, read 2026-12-07). Reads Max. Power Consumption 4W; Supported Voltage Range 37-57V DC; Power Method PoE; Networking Interface 10/100 MbE RJ45 port; Weatherproofing IP66; Tamper Resistance IK04; IR Night Vision 30 m (98 ft). eth0 carried no poeIn and inherited the 12.95 W 802.3af default; it now asks the printed 4 W."
 }
