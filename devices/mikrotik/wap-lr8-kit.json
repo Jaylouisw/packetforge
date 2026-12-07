@@ -2,23 +2,24 @@
   "vendor": "mikrotik",
   "model": "wAP LR8 kit",
   "label": "MikroTik wAP LR8 kit",
+  "aliases": ["RBwAPR-2nD&R11e-LR8"],
   "category": "iot",
-  "description": "LoRaWAN gateway kit: 868 MHz LoRa module, 2.4 GHz Wi-Fi, one 10/100 Ethernet port with PoE in, GPS.",
+  "description": "LoRaWAN gateway kit (RBwAPR-2nD&R11e-LR8): an 863-870 MHz (EU) LoRa concentrator card in the weatherproof 2.4 GHz wAP board, one 10/100 Ethernet port with passive PoE in (9-30 V), 7 W max. No GPS - the built-in GPS belongs to the LR8G kit.",
   "capabilities": [
     "wireless",
     "l3-forward",
     "cli",
     "http-server",
     "poe-pd",
-    "802.3af"
+    "passive-poe"
   ],
   "interfaces": [
     {
-      "name": "eth0",
+      "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 7
     },
     {
       "name": "wlan0",
@@ -26,8 +27,8 @@
       "speed": "300M"
     }
   ],
-  "sourceUrl": "https://mikrotik.com/product/wap_lr8g_kit",
-  "notes": "Vendor figures from the MikroTik product page specification table: 10/100 Ethernet ports 1, a 2.4 GHz WiFi interface, an 868 MHz LoRa module and built-in GPS. The LoRa radio is **not** modelled as an interface: the catalogue's interface speeds are of the form 600M or 4.8G, and a LoRa link's rate is orders of magnitude below that, so putting a number there would be a fabricated figure in a field that looks authoritative. The `lora` capability records that the radio exists; plan the 868 MHz side from the LoRaWAN spec rather than from this file.",
+  "sourceUrl": "https://cdn.mikrotik.com/web-assets/product_files/LoRa_200728.pdf",
+  "notes": "Vendor rows read 2026-12-07 from MikroTik's own LoRa brochure, page 3, table \"wAP LR8/LR9 kit specifications\": \"Product code RBwAPR-2nD&R11e-LR8\", \"10/100 Ethernet ports 1\", \"Wireless Built-in 2.4 GHz 802.11b/g/n, dual-chain\", \"Antenna gain 2 dBi\", \"PoE in Yes\", \"Supported input voltage 9 V - 30 V (Passive PoE)\", \"Max power consumption 7 W\"; page 1 describes the kit as \"an outdoor weatherproof wireless access point with 2.4 GHz WLAN interface and Ethernet port\". The same two tables are repeated in MikroTik's IoT products brochure (https://i.mt.lv/cdn/product_files/IoTproducts_210717.pdf, page 3), read the same day.\n\nWHAT WAS WRONG - the sheet named the wrong sibling and the wrong draw. Its `sourceUrl` was https://mikrotik.com/product/wap_lr8g_kit, the LR8G kit's page, and its description carried that page's \"built-in GPS\"; the LR8 kit's own tables have no GPS row and the LR8G is the variant that added it. The inlet read `poeIn: 12.95`, the 802.3af class ceiling, although the kit's own voltage row says Passive PoE and the LR8 does not negotiate a class at all - and `capabilities` repeated that inference as `802.3af`. Its one copper port was also named `eth0` where every other wAP sheet and the box itself say ether1.\n\nNOW MODELLED - `eth1` states the printed 7 W ceiling on a passive 9-30 V input, matching the three sibling sheets already repaired (`rbwapr-2nd-r11e-lr8g.json`, `-lr9.json`, `-lr9g.json`, all 7 W); `passive-poe` says how the power arrives and the false `802.3af` token is gone; the port is ether1; and `sourceUrl` points at the brochure that actually prints the rows. `poe-pd` stays: the socket is a powered device, it just is not an 802.3af one. The LoRa radio is still not modelled as an interface - the catalogue's interface speeds are of the form 300M or 4.8G and a LoRa link's rate is orders of magnitude below that, so the `lora` role records that the radio exists (as the LR9G sheet does). Charging 7 W instead of 12.95 W matters at the PSE: four of these kits fit a 30 W budget at 28 W, where the old figure refused the third.",
   "role": [
     "lora"
   ]
