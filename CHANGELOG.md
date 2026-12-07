@@ -18,6 +18,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`ip default-gateway` read one token and dropped the rest of the line, and the `no` form cleared on a word
+  it did not understand.** The vendor's syntax block has one slot and no second one - `ip default-gateway
+  ip-address` / `no ip default-gateway ip-address` (Cisco IOS IP Addressing Services Command Reference;
+  the 2960 guide's removal step is the bare `no ip default-gateway`) - but this branch read `tokens[2]` and
+  ignored the rest. Four spellings therefore "worked": `ip default-gateway 10.0.0.1 10.0.0.2` stored the first
+  address and discarded the second in silence; a bare `ip default-gateway` **cleared** the gateway; `no ip
+  default-gateway frobnicate` cleared it too; and `no ip default-gateway` over an unset gateway claimed a clear
+  that never happened. A word past the address is now refused in the console's surplus-word shape (`... takes one
+  address and nothing after it: the word "…" was not used, and the default gateway is still 10.0.0.1`, with a
+  parenthetical when the surplus word is a second *address*, for operators arriving from the Catalyst 1200/1300
+  lineage that really keeps several), a line with no address is `% Incomplete command`, the undo reads its
+  argument (`Invalid address` for a non-address, a refusal for an address the box does not hold), and the bare
+  undo over nothing answers `No default gateway is set, nothing changed` - the words the IPv6 sibling has used
+  since it shipped (#1779's rule). `test/ip-default-gateway-arguments.test.js` (41 checks),
+  `research/ip-default-gateway-arguments.md`, `docs/CLI.md`.
 - **`ipv6 route <prefix>/<len> <interface>` was refused as a misspelt next hop** (#1807). The interface form
   is the vendor's directly attached static route - `ipv6 route ipv6-prefix/prefix-length {ipv6-address |
   interface-id [ipv6-address]}`, where "the destination is assumed to be directly attached to this interface,
