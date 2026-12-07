@@ -426,24 +426,18 @@ capability set and the 8.5 W the PSE is billed. It also pins one **known gap**: 
 passive-versus-802.3af rule, so an 802.3af-only PSE is still shown powering this passive-only inlet -
 a property of the engine, not a claim of the sheet.
 
-The outdoor CPE trio came next - the QRT 2, the SEXTANT G and the SXTsq Lite5 - three
-integrated-antenna devices whose sheets each print one copper socket and a passive PoE inlet, no
-802.3af/at claim anywhere, and each of which still spelled `poeIn: true`, so a PSE was billed one watt
-apiece. The vendor material settles the port without a convention: the QRT 2's brochure says "Power
-options PoE: 13-30V DC on Ether1 (Non 802.3af)" and "Max consumption 11W at 24V"; the SEXTANT G's
-table says "Number of DC inputs 1 (PoE-IN)", "PoE in Passive PoE" at 10-28 V and 13.8 W; the SXTsq
-Lite5's says "PoE in Yes" under "Supported input voltage 10 V - 30 V, passive PoE" and 6 W. Because
-none negotiates - the QRT says Non 802.3af in as many words - none gains `poe-pd` or an 802.3 class,
-and all three keep `passive-poe` alone. Against the Aruba 370 W PSE the trio asked 3 W and now ask
-30.8 W. `test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js` pins all three, socket by socket and at the
-PSE.
-
-Seven sockets still spell `poeIn: true`, all MikroTik (the RB411/RB711 boards, the RB953, the Wire Cube
-Pro and the L11UG/L23UGSR pair), and fourteen tests ratchet that census at 7 (the nine
-`test/mikrotik-*-poe-in` suites that predate the dish family, plus `test/mikrotik-dish-poe-in.test.js`,
-`test/mikrotik-atl-poe-in.test.js`, `test/mikrotik-map-poe-in.test.js`,
-`test/ubiquiti-powerbeam-poe-in.test.js` and `test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js`), so it
-may only shrink. Every ratchet asserts the ceiling its own sentence names.
+No socket in the catalogue spells `poeIn: true` any more. The last ten were the QRT 2, Sextant and
+SXTsq, the RB411/RB711 boards, the RB953GS-5HnT-RP, the Wire Cube Pro and the L11UG/L23UGSR pair, and
+each now states the figure its own page prints: 11 W, 13.8 W, 6 W, 14 W / 5 W / 4.5 W, 25 W, 10 W, 6 W and
+12 W - 107.3 W across the ten where the boolean asked ten PSEs for 1 W apiece. Two of them print a split,
+"Max power consumption 15 W" beside "without attachments 6 W" (25 W / 12 W on the L23UGSR), and the inlet
+records the second: a miniPCIe or USB accessory the sheet does not model is not a draw the upstream PSE
+should pay for, the rule the cAP ax sheet already follows. The RB953GS-5HnT-RP also spells `poeIn: false`
+on `eth2`/`eth3`: with one inlet and three copper sockets, the category-wide PD guess had been filling the
+other two with 12.95 W of 802.3af demand (measured 2026-12-07: 25, 12.95, 12.95). The Cube Pro is the one
+standards inlet: its "PoE in 802.3af/at" row is now carried in full. `test/mikrotik-routerboard-poe-in.test.js`
+pins all ten socket by socket and at the PSE, and the thirteen ratchets that guarded the census now assert
+zero instead of ten - the floor, not a ceiling.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any

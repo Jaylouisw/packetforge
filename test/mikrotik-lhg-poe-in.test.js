@@ -117,12 +117,11 @@ catalog.forEach(function (s) {
 });
 const familyLeft = booleanInlets.filter(function (n) { return /^mikrotik\/(RBLHG|RBLHGR)/i.test(n); });
 ok(familyLeft.length === 0, 'not one LHG sheet spells poeIn: true', familyLeft.join(','));
-// A ratchet, not a rule: 7 sockets still spell the boolean, all MikroTik - the RB411/RB411UAHR/RB711
-// boards, the RB953, the Wire Cube Pro and the L11UG/L23UGSR pair.
-ok(booleanInlets.length <= 7,
-  'at most 7 sockets still spell poeIn: true, down from 70 (' + booleanInlets.length + ')',
-  booleanInlets.length > 7 ? booleanInlets.slice(0, 5).join(', ') : '');
-
+// A ratchet, not a rule, and it has now closed: the last ten MikroTik sockets spelled the boolean, and
+// `test/mikrotik-routerboard-poe-in.test.js` replaced every one with its printed draw. Zero is the floor.
+ok(booleanInlets.length === 0,
+  'no socket spells poeIn: true any more, down from 70 (' + booleanInlets.length + ')',
+  booleanInlets.slice(0, 5).join(', '));
 console.log('');
 console.log(passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
