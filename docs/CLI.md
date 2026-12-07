@@ -335,7 +335,7 @@ takes back.
 | OSPF | `ospf router-id <ip>`, `ospf area <id>`, and per interface `ip ospf cost <n>`, `ip ospf area <id>`, `ip ospf priority <0-255>`, `ip ospf passive` |
 | BGP | `router bgp <as>`, `bgp router-id <ip>`, `neighbor <ip> remote-as <as>` |
 | IPv6 addresses | per interface `ipv6 address <prefix>/<len>`, `ipv6 address autoconfig` |
-| IPv6 routing | `ipv6 route <prefix>/<len> <next-hop>`, `ipv6 gateway <addr>` |
+| IPv6 routing | `ipv6 route <prefix>/<len> <next-hop>`, or the directly attached `ipv6 route <prefix>/<len> <interface> [<next-hop>]`, `ipv6 gateway <addr>` |
 | IPv6 router advertisements | `ipv6 nd ra disable`, `ipv6 nd suppress-ra`, `ipv6 nd ra managed`, `ipv6 nd ra other-config`, `ipv6 nd ra lifetime <s>`, `ipv6 nd prefix <prefix>/<len> valid <s> preferred <s>` |
 
 Three things the printer writes were missing from this table until they were measured: NAT and the bridge
@@ -868,9 +868,9 @@ Config mode:
 
 | Command | Effect |
 |---------|--------|
-| `ipv6 route <prefix>/<len> <next-hop>` | add a static IPv6 route. A word after the next hop is refused and nothing is added - the vendor's `[administrative distance]` slot is real syntax this console does not model, and half-reading it turned a floating static into a distance-1 route, so the line is refused instead (`% ipv6 route 2001:db8:1::/64 2001:db8::1 takes one next hop and nothing after it: the word "250" was not used, and nothing was added (250 is the vendor's [administrative distance] slot, and this console stores no IPv6 route distance)`) |
+| `ipv6 route <prefix>/<len> <next-hop>` or `ipv6 route <prefix>/<len> <interface> [<next-hop>]` | add a static IPv6 route. The interface form is the vendor's directly attached route - the destination is taken as the next hop and the interface as the way out - and is printed interface first (`ipv6 route 2001:db8:8::/64 Gi0`), so the line reads back in. A word after the next hop is refused and nothing is added. A word after the next hop is refused and nothing is added - the vendor's `[administrative distance]` slot is real syntax this console does not model, and half-reading it turned a floating static into a distance-1 route, so the line is refused instead (`% ipv6 route 2001:db8:1::/64 2001:db8::1 takes one next hop and nothing after it: the word "250" was not used, and nothing was added (250 is the vendor's [administrative distance] slot, and this console stores no IPv6 route distance)`) |
 | `ipv6 gateway <addr>` | set the default IPv6 gateway |
-| `no ipv6 route <prefix>/<len> [<next-hop>]` | remove one IPv6 static route: the row the words name, or every row for that prefix when no next hop is given. Other prefixes and the default gateway are left alone. A line that matches nothing is refused (`% IPv6 route 2001:db8:1::/64 via 2001:db8::1 is not configured`), and a bad prefix or next hop is refused in the words `ipv6 route` prints for it. A word after the next hop is refused the same way and removes nothing |
+| `no ipv6 route <prefix>/<len> [<next-hop|interface> [<next-hop>]]` | remove one IPv6 static route: the row the words name - `via <addr>` names the address row, `on <interface>` the interface row, both together that one - or every row for that prefix when no next hop or interface is given. Other prefixes and the default gateway are left alone. A line that matches nothing is refused (`% IPv6 route 2001:db8:1::/64 via 2001:db8::1 is not configured`), and a bad prefix or next hop is refused in the words `ipv6 route` prints for it. A word after the next hop is refused the same way and removes nothing |
 | `no ipv6 gateway` | clear the default IPv6 gateway, leaving every static route; with none set it answers `No IPv6 default gateway is set, nothing changed` |
 | `no ipv6` | clear the IPv6 gateway **and every static route** at once - the whole-family clear, and only the bare form does it: `no ipv6 frobnicate` is an unrecognized command, not a wipe. The receipt names what went (`IPv6 routes and default gateway cleared`, `IPv6 routes cleared`, `IPv6 default gateway cleared`), and with nothing configured it answers `No IPv6 routes or default gateway are configured, nothing changed` |
 | `ipv6 nd ra enable` / `ipv6 nd ra disable` | advertising is **on by default** on any interface that carries an IPv6 address (`l3-forward` only); `disable` stops it, `enable` starts it again |
@@ -897,6 +897,25 @@ R1(config)#ipv6 route 2001:db8:1::/64 2001:db8::1 250
 % ipv6 route 2001:db8:1::/64 2001:db8::1 takes one next hop and nothing after it: the word "250" was not used, and nothing was added (250 is the vendor's [administrative distance] slot, and this console stores no IPv6 route distance)
 R1(config)#no ipv6 route 2001:db8:2::/64 2001:db8::2 frobnicate
 % no ipv6 route 2001:db8:2::/64 2001:db8::2 takes one next hop and nothing after it: the word "frobnicate" was not used, and nothing was removed
+```
+
+**The interface is a next hop of its own.** `ipv6 route <prefix>/<len> <interface>` is the vendor's directly
+attached static route: only the output interface is named, and "the destination is assumed to be directly
+attached to this interface, so the packet destination is used as the next-hop address" (Cisco IOS XE IP
+Routing, [IPv6 Static
+Routing](https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing/m_ip6-route-static-xe.html)).
+The model already carried the field - a `config.routes6` row is `{ dest, prefix, nextHop, iface }` and
+`route6To()` reads `iface` - so the CLI parses it now instead of answering `% Invalid IPv6 next hop "Gi0"`
+for a port the box has. The address after the interface is the same optional next-hop slot
+(`ipv6 route 2001:db8:8::/64 Gi0 2001:db8:9::1`); a port the box does not have still gets that sentence,
+because it is neither an address nor an interface here. `show running-config` prints the interface first,
+so the line reads back in:
+
+```
+R1(config)#ipv6 route 2001:db8:8::/64 Gi0
+IPv6 route 2001:db8:8::/64 on Gi0
+R1(config)#no ipv6 route 2001:db8:8::/64 Gi0
+IPv6 route 2001:db8:8::/64 on Gi0 removed
 ```
 
 Interface mode:
