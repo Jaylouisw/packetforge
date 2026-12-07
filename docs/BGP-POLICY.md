@@ -70,7 +70,7 @@ each is the durable half, because the console grows and they move:
 | `bgp.js:592-612` `compareForBest` / `bestPath` | sort with `comparePaths`, then router-id, then prefix | RFC 4271 §9.1.2.2 *elimination pipeline* (a sortable comparator cannot express the MED rule — see §4.5) |
 | `bgp.js:626-663` `advertise(routes, opts)` | prepends AS on eBGP, sets next hop, copies `localPreference` and `med` unconditionally | strip `LOCAL_PREF` on eBGP, apply the MED non-transitivity rule, apply community suppression, honour `nextHopSelf` |
 | `bgp.js:310-319` `pathIsLoopFree` | correct already (AS_SET members included) | keep, no change |
-| `simulator.js:2328-2381` advertisement loop | `if (e.from === adj.peer.dev.id) continue;` (line 2337), prepend at 2343, the next hop at 2348, and the iBGP→iBGP suppression at 2342 (landed with #41, §6.3) | call `advertise()`/`applyRouteMap()` instead of re-deriving AS path and next hop; keep the iBGP→iBGP suppression |
+| `simulator.js:2362-2415` advertisement loop | `if (e.from === adj.peer.dev.id) continue;` (line 2371), prepend at 2377, the next hop at 2382, and the iBGP→iBGP suppression at 2376 (landed with #41, §6.3) | call `advertise()`/`applyRouteMap()` instead of re-deriving AS path and next hop; keep the iBGP→iBGP suppression |
 | `cli.js:2393-2437` config-mode BGP dispatch | `router bgp` / `no router bgp` / `neighbor` / `bgp` | add `route-map`, `match`, `set` branches |
 | `cli.js:4177` `_bgp(tokens)` | `as`, `router-id`, `<ip> remote-as` | add `always-compare-med`, `default local-preference`, `<ip> route-map`, `<ip> next-hop-self` |
 | `cli.js:4292` `this._dnsZone` | sticky "current zone" context, no new prompt mode | same pattern for the current route-map (§9.2) |
@@ -525,7 +525,7 @@ code comment, because a reader will otherwise delete it:
   would *not* catch it. There the `from` check is the only thing preventing a
   route from being handed straight back to the neighbour that sent it.
 
-This is exactly what `simulator.js:2337` does today
+This is exactly what `simulator.js:2371` does today
 (`if (e.from === adj.peer.dev.id) continue;`) and it must stay.
 
 ### 6.3 L3 — never re-advertise an iBGP-learned route to another iBGP peer
@@ -536,7 +536,7 @@ This is exactly what `simulator.js:2337` does today
 > acts as a BGP Route Reflector [RFC2796])."
 
 **`computeBgp()` implements this** — this paragraph used to say it did not.
-The Phase-3 loop at `simulator.js:2328-2381` advertises every best path to
+The Phase-3 loop at `simulator.js:2362-2415` advertises every best path to
 every adjacency except the one it came from, and asks the session type before
 it does:
 
@@ -545,11 +545,11 @@ it does:
 // re-advertised to another iBGP peer. Inside one AS the next hop is
 // left alone, so a relayed route would also be unreachable; real
 // BGP solves both with a route reflector or a full mesh (#41).
-if (adj.type === 'ibgp' && e.session === 'ibgp') continue;   // engine/simulator.js:2342
+if (adj.type === 'ibgp' && e.session === 'ibgp') continue;   // engine/simulator.js:2376
 ```
 
 The rule landed with #41, together with the next-hop half of it (NH-1: an iBGP
-relay no longer points the route at itself, `simulator.js:2348`), and
+relay no longer points the route at itself, `simulator.js:2382`), and
 `test/protocol-regression.test.js:329-333` pins both: R3 must not see R1's
 prefix through R2, and the route R2 does hold names the originator as its next
 hop. Before #41 a route was relayed one iBGP hop further than the RFC allows,
@@ -649,7 +649,7 @@ if (nh !== null && parseIp(nh) === parseIp(opts.peerIp)) nh = opts.localIp;
 
 `advertise(routes, opts)` is the single reference implementation of the export
 side. `computeBgp()` must call it instead of re-deriving the AS path at
-`simulator.js:2343` and the next hop at `:2348`. Order inside `advertise()`:
+`simulator.js:2377` and the next hop at `:2382`. Order inside `advertise()`:
 
 1. resolve session type (`ebgp` / `ibgp`) — from `opts.type`, else `peerAs`;
 2. **AS_PATH**: eBGP prepends the local AS (`[localAs].concat(path)`), iBGP does
@@ -913,7 +913,7 @@ advertise, nextHopFor, ingressPath, applyRouteMap
 ### 9.6 Observability
 
 `computeBgp()` already emits one `{type:'bgp'}` event per established session
-(`simulator.js:2291-2300`). Add, on `device.bgpPolicyStats`:
+(`simulator.js:2325-2334`). Add, on `device.bgpPolicyStats`:
 
 ```
 { deniedIn, deniedOut, localPrefIgnored, noExportSuppressed,
@@ -1129,8 +1129,8 @@ Named exactly, so the implementer does not have to hunt:
 | `test/bgp.test.js:351-353` | key list has 7 keys | 8 keys: add `communities` |
 | `test/bgp.test.js:452` | MED 900 eBGP vs MED 0 iBGP, `> 0` | **unchanged** — `mkPath()` gives both paths `asPath:[65001]`, so they share a neighbour AS and are comparable |
 | `test/bgp.test.js:439-442` | MED 10 vs 50 | **unchanged**, same reason |
-| `simulator.js:2343` / `:2348` | AS path and next hop derived inline; the next hop is already session-aware (NH-1, #41) | call `advertise()` — behaviour identical for eBGP |
-| `simulator.js:2328-2381` | suppresses iBGP→iBGP (line 2342, #41) | **nothing to change** — the §6.3 suppression landed with #41 and `test/protocol-regression.test.js:329-333` pins it |
+| `simulator.js:2377` / `:2382` | AS path and next hop derived inline; the next hop is already session-aware (NH-1, #41) | call `advertise()` — behaviour identical for eBGP |
+| `simulator.js:2362-2415` | suppresses iBGP→iBGP (line 2376, #41) | **nothing to change** — the §6.3 suppression landed with #41 and `test/protocol-regression.test.js:329-333` pins it |
 
 `test/bgp-wire.test.js` is all-eBGP and should pass untouched; that is the
 regression gate for "the policy layer did not break plain BGP".
