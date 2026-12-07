@@ -21,7 +21,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 16
     },
     {
       "name": "SFP1",
@@ -52,5 +53,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/lhg_xl_52_ac",
-  "notes": "Dual-band sheet: the 5 GHz row is \"802.11ac ... speed up to 600 Mbps\" and 802.11ac is a 5 GHz-only PHY, so `radio1` (867 Mbit/s) declares `bands: [\"5\"]`; `radio0` (300 Mbit/s, 802.11n) keeps the 2.4 GHz set the 2.4 GHz row means."
+  "notes": "Power rows read 2026-12-07 from the sheet's own page, https://mikrotik.com/product/lhg_xl_52_ac: \"Product code RBLHGG-5HPacD2HPnD-XL\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 18 W\", \"Max power consumption without attachments 16 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 12-57 V\", \"10/100/1000 Ethernet ports 1\", \"SFP ports 1\", and the marketing paragraph \"it is 802.3af/at compliant - you can power it with the smart switches\". eth1 states the printed 16 W: until now it was a silent socket, and isPoePd() in engine/media.js answers yes for every category \"ptp\" board, so derivePortHardware() filled it with the 802.3af class-0 ceiling - 12.95 W billed (measured 2026-12-07 on a 370 W Aruba CX 6000) for a board whose page prints 16 W.\n\nWHY 16 AND NOT 18 - the 18 W row is \"with attachments\", and this box has nothing to attach: one copper socket, one SFP cage, no PoE-out port and no USB. The base-board figure is therefore the whole board, the same reading the cAP ax sheet takes (11 W of its 36 W) and the ATL LTE18 takes (8 W, where both rows agree).\n\nWHY BOTH af AND at STAY - the page prints \"PoE in 802.3af/at\" on a 12-57 V inlet, which is what the sheet already declared, so the tokens are not touched by this change. The arithmetic is worth stating anyway: 16 W is above the 12.95 W an 802.3af PD may draw, so only an 802.3at port (class 4, 25.5 W at the PD) can fund this board at its printed ceiling; the vendor's \"af/at\" row says the inlet will accept either PSE. Simulator.computePoe() bills the declared wattage on any port that sources power and reads no class, so an af-only PSE would power it in the simulator - that standard match is unmodelled, and is recorded in research/mikrotik-lhg-xl-52-ac-inlet.md rather than faked here.\n\nRadios unchanged: the page prints \"Wireless 2.4 GHz Max data rate 300 Mbit/s\" (802.11b/g/n) and \"Wireless 5 GHz Max data rate 867 Mbit/s\" (802.11a/n/ac), one row per band, so radio0 keeps 2.4 and radio1 keeps 5."
 }
