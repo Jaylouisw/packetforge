@@ -26,11 +26,14 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "867M"
+      "speed": "867M",
+      "bands": [
+        "5"
+      ]
     }
   ],
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/lhg_5_ac",
-  "notes": "Product table on this sheet's `sourceUrl` (read 2026-12-07): \"Product code RBLHGG-5acD\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 8 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 10-30 V\", \"10/100/1000 Ethernet ports 1\". No PoE-out row: this board feeds nobody. A passive 10-30 V inlet does not negotiate an 802.3 class, so the 12.95 W this sheet used to spell was the engine's class-0 default standing in for the printed 8 W."
+  "notes": "Product table on this sheet's `sourceUrl` (read 2026-12-07): \"Product code RBLHGG-5acD\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 8 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 10-30 V\", \"10/100/1000 Ethernet ports 1\". No PoE-out row: this board feeds nobody. A passive 10-30 V inlet does not negotiate an 802.3 class, so the 12.95 W this sheet used to spell was the engine's class-0 default standing in for the printed 8 W. Wireless row: \"Wireless 5 GHz Max data rate 867 Mbit/s\", \"802.11a/n/ac\", \"Wi-Fi 5\" - 802.11ac is a 5 GHz-only PHY and the page prints no 2.4 GHz row, so `radio0` declares `bands: [\"5\"]` instead of the 2.4 + 5 GHz set an 867 Mbit/s rate implied."
 }

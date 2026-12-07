@@ -26,11 +26,14 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "1.2G"
+      "speed": "1.2G",
+      "bands": [
+        "5"
+      ]
     }
   ],
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/lhg_5_ax_xl",
-  "notes": "Product table on this sheet's `sourceUrl` (read 2026-12-07): \"Product code LHG-5axD-XL\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 5 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 12-28 V\", \"10/100/1000 Ethernet ports 1\", \"Antenna gain dBi for 5 GHz 27\". The XL dish draws the same 5 W as the 24.5 dBi board; the kit adds a 24V 0.38A adapter and a Gigabit PoE injector, which are not part of the radio's draw."
+  "notes": "Product table on this sheet's `sourceUrl` (read 2026-12-07): \"Product code LHG-5axD-XL\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 5 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 12-28 V\", \"10/100/1000 Ethernet ports 1\", \"Antenna gain dBi for 5 GHz 27\". The XL dish draws the same 5 W as the 24.5 dBi board; the kit adds a 24V 0.38A adapter and a Gigabit PoE injector, which are not part of the radio's draw. Wireless row: \"Wireless 5 GHz Max data rate 1200 Mbit/s\", \"802.11a/n/ac/ax\", \"QCN-6102\", \"Wi-Fi 6\" - one 5 GHz row and no 2.4 or 6 GHz row, so `radio0` declares `bands: [\"5\"]` rather than the 2.4 + 5 + 6 GHz set an 802.11ax rate implied."
 }

@@ -4687,7 +4687,21 @@ prints in `show running-config` and survives a saved board ("The voice VLAN") - 
 these are keywords it left behind. All of them are accepted by the console today, so this page records them rather
 than promising they are indexed; the index is the code's to complete.
 
-One whole mechanism is missing from the index, and it is invisible to the same check for the same reason: **NAT**.
+Two whole mechanisms are missing from the index, and both are invisible to the same check for the same reason.
+
+**IPv6 static routing.** `ipv6 route <prefix>/<len> <next-hop|interface>` and `ipv6 gateway <addr>` are accepted at
+the console, printed in `show running-config` and documented above ("What the config contains" and the IPv6 routing
+section), and this index names none of them: its IPv6 lines are `ipv6 address`, the four `ipv6 nd` forms and
+`show ipv6 nd`. There is no `ipv6 route` line at all - not even the `no` form that the DHCP pool and DNS zone rows
+carry. The guard reads the dispatcher's *first words*, and `ipv6` is already in its vocabulary through
+`ipv6 address`, so the keyword behind it is outside what the check can see, exactly as `ip` hides NAT's lines. The
+pointer is the refusal the command gives when it is typed bare:
+
+```
+% Incomplete command: ipv6 route <prefix>/<len> <next-hop|interface>
+```
+
+**NAT.**
 The config lines `ip nat pool <name> <start> <end> netmask <mask>` and `ip nat inside source …`, an interface's
 `ip nat inside` / `ip nat outside`, and the three views the NAT section reads (`rules`, `translations`,
 `statistics`) are accepted today, and `help` names none of them - the only line in the index containing `nat` is
