@@ -1791,6 +1791,19 @@ Each still removes its leaf when the id is the one that is set, and bare `no swi
 `no switchport voice vlan` still remove it without naming a number
 (`research/switchport-native-voice-negation-id.md`).
 
+The two positive forms take that same single id, and they now refuse a surplus word the same way. They used to
+store the id and drop whatever followed it:
+
+```
+sw1(config-if)#switchport trunk native vlan 20 extra
+% switchport trunk native vlan takes one VLAN id and nothing after it: the word "extra" was not used, and the trunk native VLAN is unchanged
+sw1(config-if)#switchport voice vlan none extra
+% switchport voice vlan takes one VLAN id or "none" and nothing after it: the word "extra" was not used, and the voice VLAN is unchanged
+```
+
+`switchport trunk native vlan 20 extra` stored 20 and `switchport voice vlan none extra` cleared the voice VLAN,
+neither mentioning the word — the silence `switchport mode access flurbish` is refused for.
+
 Three of those five doors take a **single** id, and that is the whole grammar: an access, native or voice VLAN
 is one VLAN. The two global commands are the exception, because on a box their argument is a **list** - Cisco's `vlan`
 reference says it in one sentence: *"You can enter a single VLAN ID, a series of VLAN IDs separated by commas, or

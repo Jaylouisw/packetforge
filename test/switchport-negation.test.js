@@ -318,5 +318,35 @@ console.log('The native and voice `no` forms read their id too:');
   ok(/Voice VLAN 40 removed/.test(voiceGone), 'and the voice id that IS set still removes the leaf', voiceGone);
 }
 
+console.log('');
+console.log('The positive native and voice forms do not swallow a word either:');
+{
+  // #1894 closed the `no` door on these two forms; the positive door still applied the id and dropped whatever
+  // followed it, so `switchport trunk native vlan 30 extra` stored 30 and never mentioned the word, and
+  // `switchport voice vlan 30 extra` did the same. One id (or `none`) is the whole grammar, so the surplus is
+  // refused before anything is written, in the sentence the `no` form uses.
+  const env = dressed(lab());               // trunk, access 30, native 20, allowed 10,20
+  env.say('switchport voice vlan 40');
+  const before = snapshot(env);
+  const cases = [
+    ['switchport trunk native vlan 30 extra', /the word "extra" was not used/],
+    ['switchport trunk native vlan 30 extra words', /the word "extra words" was not used/],
+    ['switchport voice vlan 30 extra', /the word "extra" was not used/],
+    ['switchport voice vlan none extra', /the word "extra" was not used/]
+  ];
+  for (const [cmd, want] of cases) {
+    const out = env.say(cmd).join(' ');
+    ok(want.test(out), cmd + ': the line is refused and the word is named back', out);
+    ok(snapshot(env) === before, cmd + ': and the port is untouched', snapshot(env) + ' vs ' + before);
+  }
+  // The plain forms still write, so the strictness costs nothing.
+  const nativeSet = env.say('switchport trunk native vlan 30').join(' ');
+  ok(/Trunk native VLAN 30 on/.test(nativeSet), 'and the plain native form still stores the id', nativeSet);
+  const voiceSet = env.say('switchport voice vlan 30').join(' ');
+  ok(/Voice VLAN 30 on/.test(voiceSet), 'and the plain voice form still stores the id', voiceSet);
+  const none = env.say('switchport voice vlan none').join(' ');
+  ok(/Voice VLAN 30 removed/.test(none), 'and `none` alone still removes the voice VLAN', none);
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

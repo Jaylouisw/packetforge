@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`switchport trunk native vlan` and `switchport voice vlan` swallowed a word after the id.** Both positive
+  forms read the id and dropped the rest, so `switchport trunk native vlan 30 extra` stored 30 and
+  `switchport voice vlan none extra` cleared the voice VLAN — each without mentioning `extra` in the line the
+  operator reads. A surplus word is now refused before anything is written
+  (`% switchport trunk native vlan takes one VLAN id and nothing after it: the word "extra" was not used, and the
+  trunk native VLAN is unchanged`), the sentence their `no` forms use since #1894; the plain forms and `none`
+  alone still write. `test/switchport-negation.test.js` (11 assertions).
 - **`sh ip int br` was called an invalid view.** The word after `show ip` was compared with `===`, so the most-typed
   line in every pasted session log answered `% Invalid show command: ip int br` — the sentence a misspelt view gets,
   about a view the console prints. It is now resolved against the image's own `show ip ?` list: a prefix one word

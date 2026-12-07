@@ -54,8 +54,20 @@ was nothing to compare: a typo cleared the leaf, and a wrong-but-clean id cleare
 * `test/switchport-negation.test.js` — 23 assertions across seven bad lines, each naming the offending word,
   printing no `NaN`, and leaving the stored state byte-identical, plus the two removals that must still work.
 
-## What is left
+## Follow-on: the positive forms
 
-The **positive** forms still drop a word after the id: `switchport trunk native vlan 20 extra` stores 20 and
-`switchport voice vlan 20 extra` stores 20, both without a word about `extra` — the silence #1887 removed from
-`switchport access vlan`. Same sentence, same three lines of code, one change of its own.
+The **positive** forms had the same drop: `switchport trunk native vlan 20 extra` stored 20 and
+`switchport voice vlan 30 extra` stored 30, both without a word about the trailing token — the silence #1887
+removed from `switchport access vlan`. `switchport voice vlan none extra` was worse: it cleared the voice VLAN
+while never mentioning `extra`.
+
+One id (or `none` for voice) is the whole grammar, so the surplus is now refused before anything is written:
+
+```
+sw1(config-if)#switchport trunk native vlan 20 extra
+% switchport trunk native vlan takes one VLAN id and nothing after it: the word "extra" was not used, and the trunk native VLAN is unchanged
+sw1(config-if)#switchport voice vlan none extra
+% switchport voice vlan takes one VLAN id or "none" and nothing after it: the word "extra" was not used, and the voice VLAN is unchanged
+```
+
+The plain forms and `none` alone still write. `test/switchport-negation.test.js` (11 assertions for this door).
