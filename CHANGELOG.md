@@ -18,6 +18,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`no ip ospf priority frobnicate` cleared the priority.** The undo branch never read its argument: any
+  word after `no ip ospf priority` deleted the configured Router Priority and answered `OSPF priority reset
+  to 1 on Gi0/0/0`, so a finger-slip made a change nobody asked for. The positive form answered every bad
+  token with the same `% Priority must be 0..255` - a range sentence that never quoted the word typed, and
+  the answer a bare `ip ospf priority` also got, though no value had arrived. Both forms now read the one
+  slot the line documents: a word that is not an unsigned integer is refused with `% Invalid priority
+  "<word>": a router priority is an unsigned integer, 0..255 (nothing changed; the priority on Gi0/0/0 is
+  42, configured)`, a stray word after the value is refused in the surplus-word shape, a bare line answers
+  `% Incomplete command`, and the undo's out-of-range value is refused like the positive form's. 0 and 255
+  are still accepted and `010` is still 10. `test/ip-ospf-priority-arguments.test.js` (76 assertions); the
+  priority assertions in `test/ospf-priority.test.js` are updated to the new sentences.
+
 - **`10.0.0.1x` was an IPv4 address.** `net.ipToInt()` read each octet with `parseInt`, which stops at the
   first non-digit, so the parser that every address door asks answered `10.0.0.1x` with 10.0.0.1, `10.0.0.+1` with
   10.0.0.1 and `0x10.0.0.1` with 0.0.0.1. The doors inherited it: `ip address 10.0.0.1x 255.255.255.0` answered

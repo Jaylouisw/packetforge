@@ -86,7 +86,7 @@ its name in the detail view is *bridge aging time*.
 ## What this console does today
 
 `show spanning-tree` prints **no timers at all**: `Spanning tree enabled protocol ieee`, one bridge-priority line and
-a three-column port table (`engine/cli.js:6204`, `:6217`, `:6230`). `show spanning-tree detail` and
+a three-column port table (`engine/cli.js:6240`, `:6217`, `:6230`). `show spanning-tree detail` and
 `show spanning-tree bridge` are refused by name (`:6183`), and `mac address-table aging-time` is
 `% Unrecognized config command` in config mode - measured, one command at a time on a generic switch. So there is
 nothing here printing the wrong number.

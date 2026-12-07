@@ -2359,6 +2359,27 @@ r1(config-if)#ip ospf cost
 frobnicate` and `no ip ospf cost 0` refuse and leave the cost alone, where the typo (and the out-of-range
 value) used to clear the setting the line was meant to name. `research/ip-ospf-cost-argument.md`.
 
+`ip ospf priority` has the same one-slot shape, and the slot is 0-255 - `0` is legal and means the port is
+"ineligible to become the designated router or backup designated router" (Cisco IOS IP Routing: OSPF Command
+Reference, `ip ospf priority`). Both forms used to read their argument wrong in opposite directions:
+`no ip ospf priority frobnicate` deleted the configured priority and answered `OSPF priority reset to 1`,
+and `ip ospf priority 5abc` answered `% Priority must be 0..255` - the same range sentence a bare line got,
+so the word the operator typed was never named. A refusal now quotes the word, states the range and names
+the priority still in force:
+
+```
+r1(config-if)#ip ospf priority 5abc
+% Invalid priority "5abc": a router priority is an unsigned integer, 0..255 (nothing changed; the priority on Gi0/0/0 is 42, configured)
+r1(config-if)#no ip ospf priority frobnicate
+% Invalid priority "frobnicate": a router priority is an unsigned integer, 0..255 (nothing changed; the priority on Gi0/0/0 is 42, configured)
+r1(config-if)#ip ospf priority
+% Incomplete command: ip ospf priority <0..255> (the priority on Gi0/0/0 is 42, configured)
+```
+
+A word past the value is refused in the surplus-word shape the rest of the mode uses, and the undo's value
+has the same range the positive form has. `0` and `255` are still accepted, and `010` is priority 10.
+`test/ip-ospf-priority-arguments.test.js`.
+
 Until now the console could not report any of it: the only place OSPF appeared was an `O` in `show ip route`. You
 could set a cost and had no way to find out whether the engine used it.
 
@@ -3162,7 +3183,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5370`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5406`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4078`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.

@@ -4501,10 +4501,35 @@ class CliSession {
       // election now honours it. On a point-to-point port the command is accepted and stored - IOS
       // accepts it too ("Router priority is configured only for interfaces to multiaccess networks")
       // - and the election simply never runs there, so `FULL/ -` is unchanged.
+      // The line has one slot, and the slot is an unsigned integer 0-255 - so a word that is not one
+      // cannot be the argument it was meant to name. Both forms read it wrong, in opposite directions:
+      // `no ip ospf priority frobnicate` cleared the configured priority and said `reset to 1`, a receipt
+      // for a change nobody asked for, and `ip ospf priority 5abc` answered `% Priority must be 0..255` -
+      // a range sentence that never quoted the token, so the operator was told about a range rather than
+      // about the word they typed. Both shapes are now the ones the sibling `ip ospf cost` branch uses:
+      // the refusal names the word and the priority still in force, and a bare line is `Incomplete
+      // command.` rather than a range error about an argument that never arrived.
+      const heldPriority = (typeof ov.priority === 'number') ? ov.priority : null;
+      const priorityState = heldPriority !== null
+        ? heldPriority + ', configured'
+        : '1, the default';
       if (negate) {
         // This branch used to hang `(it was already the default)` on a sentence that still said
         // `priority reset to 1`, so a reader skimming saw a change and the parenthetical denied it - the
         // fifth wording for one fact (#1685). It now says the state, in the same shape as the other two.
+        if (rest[1] !== undefined && !/^\d+$/.test(rest[1])) {
+          return ['% Invalid priority "' + rest[1] + '": a router priority is an unsigned integer, 0..255 ' +
+            '(nothing changed; the priority on ' + iface.name + ' is ' + priorityState + ')'];
+        }
+        if (rest[1] !== undefined && !(Number(rest[1]) >= 0 && Number(rest[1]) <= 255)) {
+          return ['% Priority must be 0..255 (nothing changed; the priority on ' + iface.name + ' is ' +
+            priorityState + ')'];
+        }
+        if (rest[2] !== undefined) {
+          return ['% no ip ospf priority takes one priority and nothing after it: the word "' +
+            rest.slice(2).join(' ') + '" was not used, and the priority on ' + iface.name + ' is unchanged (' +
+            priorityState + ')'];
+        }
         const had = (typeof ov.priority === 'number') ? ov.priority : 1;
         delete ov.priority;
         if (had === 1) {
@@ -4513,13 +4538,24 @@ class CliSession {
         return ['OSPF priority reset to 1 on ' + iface.name];
       }
       const raw = rest[1];
-      if (raw === undefined) return ['% Priority must be 0..255'];
-      if (!/^\d+$/.test(raw) || rest.length > 2) {
-        return ['% Priority must be 0..255' +
-          (rest.length > 2 ? ': the word "' + rest[2] + '" was not used' : '')];
+      if (raw === undefined) {
+        return ['% Incomplete command: ip ospf priority <0..255> (the priority on ' + iface.name + ' is ' +
+          priorityState + ')'];
       }
-      const p = parseInt(raw, 10);
-      if (!(p >= 0 && p <= 255)) return ['% Priority must be 0..255'];
+      if (!/^\d+$/.test(raw)) {
+        return ['% Invalid priority "' + raw + '": a router priority is an unsigned integer, 0..255 ' +
+          '(nothing changed; the priority on ' + iface.name + ' is ' + priorityState + ')'];
+      }
+      if (rest[2] !== undefined) {
+        return ['% ip ospf priority ' + raw + ' takes one priority and nothing after it: the word "' +
+          rest.slice(2).join(' ') + '" was not used, and the priority on ' + iface.name + ' is unchanged (' +
+          priorityState + ')'];
+      }
+      const p = Number(raw);
+      if (!(p >= 0 && p <= 255)) {
+        return ['% Priority must be 0..255 (nothing changed; the priority on ' + iface.name + ' is ' +
+          priorityState + ')'];
+      }
       ov.priority = p;
       return ['OSPF priority ' + p + ' on ' + iface.name +
         (p === 0 ? ' (not eligible to become DR or BDR)' : '')];

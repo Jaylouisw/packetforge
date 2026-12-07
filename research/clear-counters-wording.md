@@ -44,7 +44,7 @@ r1#clear
 | no `clear` word: `EXEC_WORDS` is enable/configure/converge/show/ping/link/links/traceroute/exit/logout/quit/help | `engine/cli.js:185-197` |
 | no pending-prompt state: `CliSession.run(line)` takes **one** line and returns `{output, actions}`; a second (blank) line is a no-op | `engine/cli.js:1134-1141` |
 | one port's tally, and its shape with nothing counted | `emptyPort()` `engine/flow.js:382`; `portCounters()` `:516` |
-| what the console prints of it | `engine/cli.js:7683-7686` |
+| what the console prints of it | `engine/cli.js:7719-7686` |
 | the one reset that exists | `resetFlowState()` `engine/flow.js:366`, called when a topology replaces its flow state |
 | the promise in the docs | `docs/CLI.md:1103`: counters "accumulate over every run against that topology, like real interface counters - a second `ping` adds to the first" |
 | the plan that would add the command (steps 1-3, step 4 needs approval) | `docs/plans/counter-reset.md` |
