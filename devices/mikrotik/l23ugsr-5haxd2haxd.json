@@ -35,16 +35,22 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "574M"
+      "speed": "574M",
+      "bands": [
+        "2.4"
+      ]
     },
     {
       "name": "radio1",
       "type": "wireless",
-      "speed": "2.4G"
+      "speed": "2.4G",
+      "bands": [
+        "5"
+      ]
     }
   ],
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/l23ugsr_5haxd2haxd",
-  "notes": "Power rows read 2026-12-07 from https://mikrotik.com/product/l23ugsr_5haxd2haxd: \"PoE in Passive PoE\"; \"PoE in input Voltage 18-28 V\"; \"Number of DC inputs 2 (DC jack, PoE-IN)\"; \"Max power consumption 25 W\"; \"Max power consumption without attachments 12 W\"; \"10/100/1000 Ethernet ports 1\"; \"SFP ports 1\". `eth1` is the one RJ45 socket and `SFP1` carries no power, so the inlet needs no convention. It states 12 W: the board as shipped, miniPCIe slot empty, the row the cAP ax sheet reads for the same reason; the 25 W row counts a modem or radio card this sheet does not model. It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE."
+  "notes": "Power rows read 2026-12-07 from https://mikrotik.com/product/l23ugsr_5haxd2haxd: \"PoE in Passive PoE\"; \"PoE in input Voltage 18-28 V\"; \"Number of DC inputs 2 (DC jack, PoE-IN)\"; \"Max power consumption 25 W\"; \"Max power consumption without attachments 12 W\"; \"10/100/1000 Ethernet ports 1\"; \"SFP ports 1\". `eth1` is the one RJ45 socket and `SFP1` carries no power, so the inlet needs no convention. It states 12 W: the board as shipped, miniPCIe slot empty, the row the cAP ax sheet reads for the same reason; the 25 W row counts a modem or radio card this sheet does not model. It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE.\n\nRadio bands read 2026-12-07 from https://mikrotik.com/product/l23ugsr_5haxd2haxd: the specification prints \"Wireless 2.4 GHz Max data rate 574 Mbit/s\" and \"Wireless 5 GHz Max data rate 2400 Mbit/s\", each with its own chains, standards and chip row (2.4 GHz 802.11b/g/n/ax, 5 GHz 802.11a/n/ac/ax), and prints no 6 GHz row at all. Wi-Fi 6 is a 2.4/5 GHz generation - 6 GHz arrived with Wi-Fi 6E and different chips - so each radio states the one band it has: `radio0` -> 2.4 GHz, `radio1` -> 5 GHz. Without `bands` the engine (engine/media.js `generationBands()`) gives every 802.11ax radio the whole 2.4 + 5 + 6 GHz set from its rate: two bands too many, and a 6 GHz-only client associated to it at 2.4 Gbps. Same rule as devices/ubiquiti/udr.json."
 }
