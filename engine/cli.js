@@ -4205,8 +4205,60 @@ class CliSession {
       // answered `reset` whether or not anything had been set - the one question it exists to answer, given
       // the wrong answer (#1685). The no-op names the cost the box uses instead: the rate's own, from the
       // same division the SPF uses (ospf.costForSpeed, 100 Mbps reference).
+      //
+      // One slot, and the slot is an unsigned integer:
+      //
+      //     ip ospf cost interface-cost
+      //     no ip ospf cost interface-cost
+      //
+      // "interface-cost  Unsigned integer value expressed as the link-state metric. It can be a value in the
+      // range from 1 to 65535." (Cisco IOS XE Catalyst SD-WAN Qualified Command Reference, IP Routing: OSPF
+      // Commands, `ip ospf cost`,
+      // https://www.cisco.com/c/en/us/td/docs/routers/sdwan/command/iosxe/qualified-cli-command-reference-guide/m-ip-ospf-commands.html
+      // ; the same block with the same wording in the Cisco IOS IP Routing: OSPF Command Reference, `ip ospf
+      // cost`, https://www.dcc.fc.up.pt/~rprior/1920/AR/CiscoDocs/iro-cr-book.pdf). This branch read the line
+      // three wrong ways at once, and each one stored a number nobody typed:
+      //
+      //   * `ip ospf cost 10 flurbish` stored 10 and never mentioned the word - the surplus-word class the
+      //     rest of this mode closed long ago (`speed 100 flurbish`, `switchport mode trunk access`).
+      //   * `ip ospf cost 12abc` stored 12, because `parseInt` stops at the first non-digit. "12abc" is not an
+      //     unsigned integer, so nothing about it is a cost - a box refuses the token at the caret
+      //     (`% Invalid input detected at '^' marker.`, Cisco IOS Software Basic Skills, Table A-3,
+      //     https://www.cisco.com/en/US/docs/routers/access/800/850/software/configuration/guide/baskills.html),
+      //     and this console prints no carets (research/parse-error-caret.md), so the refusal names the word.
+      //   * a bare `ip ospf cost` answered `% Cost must be 1..65535` - a range error about a line whose
+      //     argument never arrived. The vendor's error table calls that `% Incomplete command.`: "You did not
+      //     enter all of the keywords or values required by this command." (same table.)
+      //
+      // Which slot a prefixed number is (12, then a stray `abc`, or one bad token) is not witnessed by any
+      // transcript in hand, and both readings refuse the line and change nothing, so the outcome is the one
+      // modelled here; research/ip-ospf-cost-argument.md records that, and the open question about the `no`
+      // form's value.
+      const heldCost = (typeof ov.cost === 'number') ? ov.cost : null;
+      const costState = heldCost !== null
+        ? heldCost + ', configured'
+        : ospfLib.costForSpeed(iface.speed) + ", the rate's own" + (iface.speed ? ' at ' + iface.speed : '');
       if (negate) {
-        if (ov.cost === undefined || ov.cost === null) {
+        // The undo's slot is a cost too, so a word that is not one cannot be the argument it was meant to
+        // name: `no ip ospf cost frobnicate` used to reset the cost anyway, the same silence the positive
+        // form had. Whether a *valid* cost that differs from the held one clears anything is a separate
+        // question no capture settles, so that half is left as it was.
+        if (rest[1] !== undefined && !/^\d+$/.test(rest[1])) {
+          return ['% Invalid cost "' + rest[1] + '": an interface cost is an unsigned integer, 1-65535 ' +
+            '(nothing changed; the cost on ' + iface.name + ' is ' + costState + ')'];
+        }
+        if (rest[1] !== undefined && !(Number(rest[1]) >= 1 && Number(rest[1]) <= 65535)) {
+          // The value the undo names is the same argument with the same range; `no ip ospf cost 99999` is
+          // not a cost either. Whether it has to *match* the cost in force is the open half
+          // (research/ip-ospf-cost-argument.md), but out of range is out of range in both directions.
+          return ['% Cost must be 1..65535 (nothing changed; the cost on ' + iface.name + ' is ' + costState + ')'];
+        }
+        if (rest[2] !== undefined) {
+          return ['% no ip ospf cost takes one cost and nothing after it: the word "' +
+            rest.slice(2).join(' ') + '" was not used, and the cost on ' + iface.name + ' is unchanged (' +
+            costState + ')'];
+        }
+        if (heldCost === null) {
           const derived = ospfLib.costForSpeed(iface.speed);
           return [this._nothingChanged('OSPF cost on ' + iface.name + " is already the rate's own " +
             derived + (iface.speed ? ' (' + iface.speed + ')' : ''))];
@@ -4214,8 +4266,24 @@ class CliSession {
         delete ov.cost;
         return ['OSPF cost reset on ' + iface.name];
       }
-      const c = parseInt(rest[1], 10);
-      if (!(c >= 1 && c <= 65535)) return ['% Cost must be 1..65535'];
+      const raw = rest[1];
+      if (raw === undefined) {
+        return ['% Incomplete command: ip ospf cost <1-65535> (the cost on ' + iface.name + ' is ' +
+          costState + ')'];
+      }
+      if (!/^\d+$/.test(raw)) {
+        return ['% Invalid cost "' + raw + '": an interface cost is an unsigned integer, 1-65535 ' +
+          '(nothing changed; the cost on ' + iface.name + ' is ' + costState + ')'];
+      }
+      if (rest[2] !== undefined) {
+        return ['% ip ospf cost ' + raw + ' takes one cost and nothing after it: the word "' +
+          rest.slice(2).join(' ') + '" was not used, and the cost on ' + iface.name + ' is unchanged (' +
+          costState + ')'];
+      }
+      const c = Number(raw);
+      if (!(c >= 1 && c <= 65535)) {
+        return ['% Cost must be 1..65535 (nothing changed; the cost on ' + iface.name + ' is ' + costState + ')'];
+      }
       ov.cost = c;
       return ['OSPF cost ' + c + ' on ' + iface.name];
     }

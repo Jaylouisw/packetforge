@@ -455,7 +455,7 @@ unapplied in`), and the bare `no ip access-group`, which clears both directions 
 actually cleared: in the session above - 102 inside, nothing outside - it answers `Interface Gi0/0/1:
 access list unapplied in`, and `access list unapplied in and out` only when both directions were bound.
 Reading a direction word as the number is the code's to fix
-(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:5148` - the
+(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:5262` - the
 guard asks whether a word arrived, not whether it is a number, so `in` still parses to `NaN`); until it is,
 this page does not advertise the direction on its own.
 
@@ -2273,6 +2273,25 @@ first dot, so every dotted area became area 0 and two routers in *different* are
 `0.0.0.1` back in `show running-config` and in the `Area` column; what decides an adjacency is the 32-bit
 value the Hello carries (RFC 2328 §9), so `0.0.0.1` and `1` are one area. A dotted area makes the `Area`
 column wider rather than running into `Cost`.
+
+`ip ospf cost` has one slot and the slot holds an unsigned integer (`ip ospf cost interface-cost`, range
+1-65535; Cisco IOS XE `ip ospf cost`). It used to read the line three ways that all stored a number nobody
+typed: `ip ospf cost 10 flurbish` kept 10 and never mentioned the word, `ip ospf cost 12abc` kept 12 because
+the parse stopped at the first non-digit, and a bare `ip ospf cost` answered `% Cost must be 1..65535` - a
+range error about a line with no argument at all, which the vendor's error table calls `% Incomplete
+command.` Each refusal now names the word, the range, and the cost that is still in force:
+
+```
+r1(config-if)#ip ospf cost 12abc
+% Invalid cost "12abc": an interface cost is an unsigned integer, 1-65535 (nothing changed; the cost on Gi0/0/0 is 20, configured)
+r1(config-if)#ip ospf cost
+% Incomplete command: ip ospf cost <1-65535> (the cost on Gi0/0/0 is 20, configured)
+```
+
+`010` is still cost 10 (decimal, not octal), and the undo reads its one word the same way: `no ip ospf cost
+frobnicate` and `no ip ospf cost 0` refuse and leave the cost alone, where the typo (and the out-of-range
+value) used to clear the setting the line was meant to name. `research/ip-ospf-cost-argument.md`.
+
 Until now the console could not report any of it: the only place OSPF appeared was an `O` in `show ip route`. You
 could set a cost and had no way to find out whether the engine used it.
 
