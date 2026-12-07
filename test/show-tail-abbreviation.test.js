@@ -140,11 +140,14 @@ console.log('the positions where an image may hold a rival keep their refusal:')
     ok(r.length === 1 && /^% Invalid show command: mac/.test(r[0]),
       '`' + line + '` is still refused rather than guessed', r.join(' | '));
   }
-  // `show ip i` is `interface` on a LAN switch and `interface | inspect` on a router image.
-  for (const line of ['show ip i', 'show ip in', 'show ip int', 'show ip int br', 'show ip ro']) {
+  // `show ip i` is `interface` on a LAN switch and `interface | inspect` on a router image, so the view word after
+  // `show ip` is refused as *ambiguous* rather than invalid - the rival list that answer needs is its own run
+  // (research/show-ip-view-word-abbreviation.md). `int` and `ro` are a single word of that list and are accepted
+  // now, which is asserted there and in test/show-ip-view-word-abbreviation.test.js.
+  for (const line of ['show ip i', 'show ip in', 'show ip d']) {
     const r = say(rtr, line);
-    ok(r.length === 1 && /^% Invalid show command: ip/.test(r[0]),
-      '`' + line + '` is still refused', r.join(' | '));
+    ok(r.length === 1 && /^% Ambiguous command "show ip /.test(r[0]),
+      '`' + line + '` is refused as ambiguous', r.join(' | '));
   }
   // `show vlan i` would be `id` here and `id | ifindex` elsewhere, so only `brief` gets a completion.
   const vid = say(sw, 'show vlan i');

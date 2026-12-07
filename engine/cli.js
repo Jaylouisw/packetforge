@@ -444,9 +444,10 @@ function resolveCommandWord(typed, table) {
 // starting with the same letters - `brief` after `show ip interface` and after `show vlan`, `summary` among
 // `show etherchannel`'s six views, `neighbors` after `show lldp`. It is deliberately NOT applied where the image
 // may hold a rival the console does not model: `show mac add` is accepted on a 3750 and answered
-// `% Ambiguous command` on an image that also has `show mac address`, and `show ip i` is `interface` on one box and
-// `interface | inspect` on another. Those positions keep their existing refusal, so the console never claims an
-// answer an image would call ambiguous.
+// `% Ambiguous command` on an image that also has `show mac address`, so that position keeps its refusal and the
+// console never claims an answer an image would call ambiguous. The `show ip` view word was the other such
+// position until a pasted `show ip ?` named its rivals: it is resolved in resolveShowIpViewWord() against that
+// list, so `int` is accepted and `show ip i` is refused as ambiguous (research/show-ip-view-word-abbreviation.md).
 function shortenedKeyword(typed, word) {
   const w = String(typed === undefined || typed === null ? '' : typed).trim().toLowerCase();
   if (!w || w.length >= word.length) return null;
@@ -1037,6 +1038,59 @@ function showIpUsage() {
   return ['% `show ip` needs a view. This console has: route, interface brief, ospf, bgp, nat, dhcp, dns - and ' +
     aliased.join(', ') + ', each of which reaches the `show` command of the same name.',
     '  No equivalent here: ' + pointed.join(', ') + '. Type `help` for the full command list.'];
+}
+
+// The word after `show ip` is a *keyword*, and a box shortens it the way it shortens any keyword: `sh ip int br` is
+// the most-typed line in every pasted session log (three are collected in research/show-tail-abbreviation.md, the
+// 2960/3560 stack attachment among them). This console resolved that word by `===`, so the shortening was answered
+// `% Invalid show command: ip int br` - the sentence a misspelt *view* gets, about a view it prints.
+//
+// Resolving it needs two lists, not one. The doors below are the words this dispatcher branches on (plus the two
+// pointer words and the `vrrp` alias, which `show ip ?` advertises). The second list is the rest of a real router
+// image's `show ip ?`, which this console has no view for - carried *only* so a shared prefix is called ambiguous,
+// as the box calls it. `show ip i` is `interface` on this console's own table and `interface | inspect | igmp ...` on
+// a router, so answering it with the interface block would accept a line the image refuses with
+// `% Ambiguous command: "show ip i"`. The capture is
+// https://wannabelab.blogspot.com/2018/09/port-application-mapping-pam-on-cisco.html (`R1#show ip ?`), read
+// 2026-12-07; research/show-ip-view-word-abbreviation.md carries it and the words it contains.
+//
+// The split is the design the earlier note asked for: a prefix that only one word of the *image* completes is still
+// accepted (`int`, `rou`, `ar`, `na`, `dh`, `os`, `bg`, `re`), while one the image answers with a rival is refused
+// (`i`, `in`, `d`, `a`, `c`, `p`, `tr`). A word the image has and this console does not is named as such, rather
+// than called invalid - the same distinction #1443 drew for `show interfaces status`.
+const SHOW_IP_VIEW_DOORS = ['access-lists', 'arp', 'bgp', 'dhcp', 'dns', 'interface', 'nat', 'ospf', 'protocols',
+  'route', 'traffic', 'vrrp'];
+
+// The image's other words, read from the `R1#show ip ?` capture named above. A word is here only because that
+// transcript printed it: `vrf`, `verify`, `tunnel` and `summary-address` are words other images list at this
+// position, and they are absent here because this capture does not print them. The capture's last row is cut
+// mid-word (`trigger-authenticat`) and is left out too.
+const SHOW_IP_IMAGE_ONLY_WORDS = ['accounting', 'address', 'admission', 'aliases', 'as-path-access-list',
+  'auth-proxy', 'cache', 'cef', 'community-list', 'ddns', 'dfp', 'dns-cache', 'drp', 'eigrp', 'explicit-paths',
+  'extcommunity-list', 'flow', 'helper-address', 'host-list', 'http', 'icmp', 'igmp', 'inspect', 'ips', 'irdp',
+  'lisp', 'local', 'masks', 'mfib', 'mobile', 'mrib', 'mrm', 'mroute', 'msdp', 'multicast', 'nbar', 'nhrp', 'pgm',
+  'pim', 'policy', 'policy-list', 'port-map', 'prefix-list', 'redirects', 'rib', 'rip', 'rpf', 'rsvp', 'rtp', 'sap',
+  'sdee', 'sla', 'slb', 'snat', 'ssh', 'static', 'tcp', 'traffic-export'];
+
+// What the word after `show ip` resolves to. `null` means "leave it alone": the whole spelling is a door, or it
+// matches nothing and the dispatcher's existing sentence is the answer. `word` is the door to rewrite the line to;
+// `refusal` is one line to print instead.
+function resolveShowIpViewWord(typed) {
+  const w = String(typed === undefined || typed === null ? '' : typed).trim().toLowerCase();
+  if (!w) return null;
+  if (SHOW_IP_VIEW_DOORS.indexOf(w) !== -1) return null;
+  const matches = SHOW_IP_VIEW_DOORS.concat(SHOW_IP_IMAGE_ONLY_WORDS)
+    .filter(function (x) { return x.indexOf(w) === 0; });
+  if (!matches.length) return null;
+  if (matches.length === 1) {
+    const only = matches[0];
+    if (SHOW_IP_VIEW_DOORS.indexOf(only) !== -1) return { word: only };
+    // A real view on the image this console imitates, which this console does not print. Calling it invalid sends
+    // the operator looking for a spelling mistake in a word the box would have taken.
+    return { refusal: ['% `show ip ' + only + '` is a view on the image this console imitates, not on this console' +
+      ' (it keeps no table for it); `show ip ?` lists the views here'] };
+  }
+  return { rivals: matches.sort() };
 }
 
 // What `show` may be followed by, for the operator who presses `?` instead of guessing. Built from
@@ -7950,6 +8004,19 @@ class CliSession {
     if (viewWord.word && viewWord.word !== typedView) {
       if (viewWord.word === 'etherchannel') this._showAliasFrom = 'show ' + typedView;
       tokens = [viewWord.word].concat(tokens.slice(1));
+    }
+    // The view word after `show ip` is shortened the way a box shortens it, and this step comes *before* the `brief`
+    // tail below: `sh ip int br` is two shortenings on one line, and the tail can only be read once the view is
+    // whole (`int` -> `interface`, then `br` -> `brief`). A prefix two of the image's words share is refused as
+    // `% Ambiguous command` in this console's existing sentence, naming the spells the operator could have meant.
+    if (tokens.length > 1 && String(tokens[0] || '').toLowerCase() === 'ip') {
+      const viewResolved = resolveShowIpViewWord(tokens[1]);
+      if (viewResolved && viewResolved.refusal) return viewResolved.refusal;
+      if (viewResolved && viewResolved.rivals) {
+        return ['% Ambiguous command "show ip ' + String(tokens[1]) + '": ' + viewResolved.rivals.join(' | ') +
+          ' (type more characters)'];
+      }
+      if (viewResolved && viewResolved.word) tokens = [tokens[0], viewResolved.word].concat(tokens.slice(2));
     }
     // `show ip interface br` is `show ip interface brief`, and it has to be resolved *here*: the redirect one line
     // down rewrites the bare alias `interface` to `interfaces`, after which the tail is read as a port name and

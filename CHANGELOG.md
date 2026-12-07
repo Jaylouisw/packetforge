@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`sh ip int br` was called an invalid view.** The word after `show ip` was compared with `===`, so the most-typed
+  line in every pasted session log answered `% Invalid show command: ip int br` — the sentence a misspelt view gets,
+  about a view the console prints. It is now resolved against the image's own `show ip ?` list: a prefix one word
+  completes is accepted (`int`, `rou`, `ar`, `na`, `dh`, `os`, `bg`, `re`), a prefix two words share is refused
+  `% Ambiguous command "show ip i": icmp | igmp | inspect | interface | ips | irdp (type more characters)`, and a
+  unique word this console has no table for (`show ip cef`) is named as the image's view rather than called invalid.
+  `show ip int br` prints the brief table byte for byte, from EXEC and behind `do` at `(config)#`
+  (`research/show-ip-view-word-abbreviation.md`).
 - **`no switchport trunk native vlan` and `no switchport voice vlan` ignored their id, and removed whichever
   VLAN was set.** Both `no` branches never looked at the argument, so `no switchport trunk native vlan 30` on a
   port whose native VLAN was 20 removed 20 and answered `Trunk native VLAN 20 removed from Fa0/1 (back to 1)` — a

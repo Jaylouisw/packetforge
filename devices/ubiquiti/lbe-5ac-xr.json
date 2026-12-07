@@ -12,14 +12,15 @@
     "nat",
     "firewall",
     "dhcp-server",
-    "dhcp-client"
+    "dhcp-client",
+    "passive-poe"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 7
     },
     {
       "name": "radio0",
@@ -28,5 +29,5 @@
     }
   ],
   "sourceUrl": "https://store.ui.com/us/en/products/lbe-5ac-xr",
-  "notes": "Vendor figures: networking interface (1) GbE RJ45; operating frequency 5.15-5.85 GHz (region-dependent); antenna gain 29 dBi; beamwidth 3 dB: 5.5 degrees in both polarisations and elevation; max conducted TX power 25 dBm; total throughput 450+ Mbps; passive PoE 2-pair, 24V DC 0.5A gigabit adapter included; 7W max consumption. The radio rate is modelled at 867 Mbps, the 80 MHz 2x2 airMAX ac PHY rate, matching the other 5AC LiteBeams in the catalogue rather than the 450+ Mbps TCP figure, which is a throughput claim and not a line rate. The 29 dBi antenna and its narrow beam are what separate this from LBE-5AC-Gen2 (23 dBi) and LBE-5AC-LR (26 dBi) - a 30 km link is the design point, not a lab curiosity."
+  "notes": "Vendor figures from the Ubiquiti store technical table for this SKU, https://store.ui.com/us/en/products/lbe-5ac-xr (HTTP 200, read 2026-12-07): Networking Interface - \"(1) GbE RJ45 port\"; Power Method - \"Passive PoE 2-pair (4, 5+; 7, 8- return)\"; Power Supply - \"24V DC, 0.5A gigabit PoE adapter (Included)\"; Supported Voltage Range - \"22-27V DC\"; Max. Power Consumption - \"7W\"; Antenna Gain - \"29 dBi\"; Total Throughput - \"450+ Mbps\". The 29 dBi dish and the 0.5 A adapter do not raise the board draw over the plain LiteBeam Gen2: Ubiquiti prints the same 7 W for both, so the inlet now says 7 in place of the 12.95 W 802.3af Class 3 stand-in it carried. No 802.3af/802.3at capability and no poe-pd: the 22-27 V window is a passive 24 V input, and an 802.3af PSE will not power it."
 }
