@@ -46,9 +46,11 @@ not its *value*, which is the only honest reason such a request stays open.
 **Session** — `CliSession` in `engine/cli.js`: one operator's view of one device, with a mode
 and a device prompt.
 
-**Mode** — `exec` (`>`), `enable` (`#`), `config` (`(config)#`), `iface` (`(config-if)#`).
-`configure terminal` needs `enable`, like every other privileged verb; `disable` walks back
-down. Reads work in both exec levels. (`engine/cli.js`, `MODE_*`)
+**Mode** — `exec` (`>`), `enable` (`#`), `config` (`(config)#`), `iface` (`(config-if)#`, and
+`(config-subif)#` inside a subinterface, which is still `iface` mode), `dhcp-pool`
+(`(dhcp-config)#`). `configure terminal` needs `enable`, like every other privileged verb;
+`disable` walks back down. Reads work in both exec levels. (`engine/cli.js`, the five
+`MODE_*` constants: `MODE_EXEC`, `MODE_ENABLE`, `MODE_CONFIG`, `MODE_IFACE`, `MODE_DHCP_POOL`)
 
 **View** — a `show` command's answer, printed as a table. A view may be asked at an instant.
 
