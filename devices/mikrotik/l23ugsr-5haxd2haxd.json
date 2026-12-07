@@ -20,7 +20,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 12
     },
     {
       "name": "SFP1",
@@ -46,5 +46,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/l23ugsr_5haxd2haxd",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (18-28 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 25 W."
+  "notes": "Power rows read 2026-12-07 from https://mikrotik.com/product/l23ugsr_5haxd2haxd: \"PoE in Passive PoE\"; \"PoE in input Voltage 18-28 V\"; \"Number of DC inputs 2 (DC jack, PoE-IN)\"; \"Max power consumption 25 W\"; \"Max power consumption without attachments 12 W\"; \"10/100/1000 Ethernet ports 1\"; \"SFP ports 1\". `eth1` is the one RJ45 socket and `SFP1` carries no power, so the inlet needs no convention. It states 12 W: the board as shipped, miniPCIe slot empty, the row the cAP ax sheet reads for the same reason; the 25 W row counts a modem or radio card this sheet does not model. It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE."
 }

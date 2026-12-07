@@ -438,12 +438,22 @@ and all three keep `passive-poe` alone. Against the Aruba 370 W PSE the trio ask
 30.8 W. `test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js` pins all three, socket by socket and at the
 PSE.
 
-Seven sockets still spell `poeIn: true`, all MikroTik (the RB411/RB711 boards, the RB953, the Wire Cube
-Pro and the L11UG/L23UGSR pair), and fourteen tests ratchet that census at 7 (the nine
-`test/mikrotik-*-poe-in` suites that predate the dish family, plus `test/mikrotik-dish-poe-in.test.js`,
-`test/mikrotik-atl-poe-in.test.js`, `test/mikrotik-map-poe-in.test.js`,
-`test/ubiquiti-powerbeam-poe-in.test.js` and `test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js`), so it
-may only shrink. Every ratchet asserts the ceiling its own sentence names.
+No socket in the catalogue spells `poeIn: true` any more. The last seven are the RB411AR, RB411UAHR
+and RB711-5Hn boards, the RB953GS-5HnT-RP, the Wire Cube Pro and the L11UG/L23UGSR pair, and each states
+the figure its own page prints: 14 W, 5 W, 4.5 W, 25 W, 10 W, 6 W and 12 W - 76.5 W across the seven where
+the boolean asked their PSEs for 1 W apiece, on top of the trio's 30.8 W above. RB411UAHR and RB711-5Hn
+print no consumption row on their product page, so theirs come from the brochure each page links ("Up to
+5W with wireless at full activity"; "Up to 4.5W at 18V full load (0.245A)"). Two of the seven print a split,
+"Max power consumption 15 W" beside "without attachments 6 W" (25 W / 12 W on the L23UGSR), and the inlet
+records the second: a miniPCIe or USB accessory the sheet does not model is not a draw the upstream PSE
+should pay for, the rule the cAP ax sheet already follows. The RB953GS-5HnT-RP also spells `poeIn: false`
+on `eth2`/`eth3`: with one inlet and three copper sockets, the category-wide PD guess had been filling the
+other two with 12.95 W of 802.3af demand (measured 2026-12-07 on that board: 25, 12.95, 12.95). The Cube
+Pro is the one standards inlet: its "PoE in 802.3af/at" row is now carried in full. The fourteen tests
+that ratchet the census - the nine `test/mikrotik-*-poe-in` suites that predate the dish family, plus
+`test/mikrotik-dish-poe-in.test.js`, `test/mikrotik-atl-poe-in.test.js`, `test/mikrotik-map-poe-in.test.js`,
+`test/ubiquiti-powerbeam-poe-in.test.js`, `test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js` and
+`test/mikrotik-routerboard-poe-in.test.js` - now assert zero, the floor rather than a ceiling.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any

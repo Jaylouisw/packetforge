@@ -20,7 +20,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 14
     },
     {
       "name": "radio0",
@@ -31,5 +31,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RB411AR",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (10-28 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 14 W."
+  "notes": "Power rows read 2026-12-07 from https://mikrotik.com/product/RB411AR: \"PoE in Passive PoE\"; \"PoE in input Voltage 10-28 V\"; \"DC jack input Voltage 10-28 V\"; \"Number of DC inputs 2 (DC jack, PoE-IN)\"; \"Max power consumption 14 W\"; \"10/100 Ethernet ports 1\". One copper socket, so `eth1` is the inlet. It states the 14 W the table prints; that page has no \"without attachments\" row, so 14 W is the board ceiling as published, miniPCI card and all. It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE."
 }
