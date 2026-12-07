@@ -17,13 +17,14 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 2.8
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": false
     },
     {
       "name": "wlan0",
@@ -31,6 +32,6 @@
       "speed": "300M"
     }
   ],
-  "sourceUrl": "https://www.tp-link.com/us/business-networking/wall-plate-ap/eap115-wall/v1/",
-  "notes": "Vendor figures from the TP-Link datasheet: uplink 1x 10/100 Mbps Ethernet port and downlink 1x 10/100 Mbps Ethernet port; IEEE 802.11n/g/b at up to 300 Mbps; PoE IEEE 802.3af. The downlink port is modelled because it is the reason to fit a wall plate instead of a ceiling AP - it passes a wired connection through to whatever is in the room."
+  "sourceUrl": "https://www.omadanetworks.com/uk/business-networking/omada-wifi-wall-plate/eap115-wall/",
+  "notes": "Max. Power Consumption 2.8 W, quoted from the Omada page for the UK model, https://www.omadanetworks.com/uk/business-networking/omada-wifi-wall-plate/eap115-wall/ (HTTP 200, 167,099 B, text/html, read 2026-12-07): Interface - \"10/100Mbps Ethernet (RJ-45) Port *2\"; Power Supply - \"PoE(IEEE 802.3af)\"; Max. Power Consumption - \"2.8 W\"; dimensions 3.4x3.4x1.2 in (86.8 x 86.8 x 30.2 mm), internal 2x1.8 dBi omni antenna, wall plate. The TP-Link-hosted copy of the same v1 table, https://www.tp-link.com/uk/business-networking/wall-plate-ap/eap115-wall/v1/ (HTTP 200, 164,017 B), prints the same three rows word for word. The page this spec used to name, https://www.tp-link.com/us/business-networking/wall-plate-ap/eap115-wall/v1/, now 404s (1,890 B error body) - and so does its v2 sibling - which is why sourceUrl moved to the Omada shelf page. The inlet carried 12.95 W, the 802.3af Class 3 allotment, where the vendor prints 2.8 W: a 10.15 W over-reservation on a 300 Mbps 2x2 AP, and one a 42 W switch paid ten times over for fifteen of these plates. The two RJ45 jacks are total, not per-band: one uplink that also takes the PoE feed and one downlink that passes a wired connection through to the room, both fast Ethernet, which is the point of the v1 plate. 2.8 W leaves 802.3af only - neither page prints an 802.3at supply row, so the sheet declares af alone. Both jacks now state it: eth0 draws the printed 2.8 W and eth1 says poeIn: false, because the downlink is a data socket, not a powered device - the device-wide isPoePd() guess in engine/media.js was billing 12.95 W on it, the same fault docs/DEVICE_SCHEMA.md records for the Ubiquiti in-wall APs."
 }
