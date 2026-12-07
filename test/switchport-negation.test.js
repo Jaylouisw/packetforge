@@ -254,5 +254,32 @@ console.log('A negation that changes VLAN membership flushes what the port had l
     String((sw.macTable || new Map()).size));
 }
 
+console.log('');
+console.log('The id after `switchport access vlan` is one whole word, and nothing follows it:');
+{
+  // The `no` branch read its id with `parseInt`, which is not a reader - `10abc` became VLAN 10 and removed it,
+  // `1e1` became 1, and a word that parses to nothing reached the refusal as `... access VLAN is 30, not NaN`:
+  // a NaN in the one line the operator reads, about a token that is not an id. The positive branch printed the
+  // right refusal but dropped whatever came after the id, so `switchport access vlan 40 extra` stored 40 and
+  // never mentioned the word - the same silence `switchport mode access flurbish` was refused for.
+  const env = dressed(lab());               // trunk, access VLAN 30, native 20, allowed 10,20
+  const before = snapshot(env);
+  const cases = [
+    ['no switchport access vlan abc', /Invalid VLAN id "abc"/],
+    ['no switchport access vlan 30abc', /Invalid VLAN id "30abc"/],
+    ['no switchport access vlan 30 extra', /the word "extra" was not used/],
+    ['switchport access vlan 40 extra', /the word "extra" was not used/]
+  ];
+  for (const [cmd, want] of cases) {
+    const out = env.say(cmd).join(' ');
+    ok(want.test(out), cmd + ': the offending word is named back', out);
+    ok(out.indexOf('NaN') === -1, cmd + ': and no NaN reaches the operator', out);
+    ok(snapshot(env) === before, cmd + ': and the port is untouched', snapshot(env) + ' vs ' + before);
+  }
+  // The id that is really set still removes the leaf, so the strictness costs nothing.
+  const removed = env.say('no switchport access vlan 30').join(' ');
+  ok(/Access VLAN 30 removed/.test(removed), 'and the id that IS set still removes the leaf', removed);
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
