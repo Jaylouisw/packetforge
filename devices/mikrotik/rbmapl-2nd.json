@@ -22,7 +22,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 3.5
     },
     {
       "name": "radio0",
@@ -33,5 +33,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBmAPL-2nD",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: 802.3af/at** (10-60 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 3.5 W."
+  "notes": "Power method from the mikrotik.com spec table, read again 2026-12-07 from https://mikrotik.com/product/RBmAPL-2nD: \"PoE in 802.3af/at\"; \"PoE in input Voltage 10-60 V\"; \"Max power consumption 3.5 W\"; \"Number of DC inputs 2 (PoE-IN, MicroUSB)\"; \"10/100 Ethernet ports 1\". One copper socket and one microUSB lead are the whole power story, so `eth1` is the only way power enters over Ethernet and no first-port convention is needed. It now states the 3.5 W ceiling the vendor prints. It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE."
 }

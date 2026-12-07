@@ -24,7 +24,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 5
     },
     {
       "name": "eth2",
@@ -45,5 +45,5 @@
   "poe": {
     "budgetUnknown": true
   },
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: 802.3af/at** (12-57 V) on `eth1`; **PoE out on `eth2`** - it powers the device above it on the mast or the AP on the wall, and the port is the vendor's own, not a convention. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 5 W."
+  "notes": "Power method from the mikrotik.com spec table, read again 2026-12-07 from https://mikrotik.com/product/RBmAP2nD: \"PoE in 802.3af/at\"; \"PoE in input Voltage 12-57 V\"; \"Max power consumption 5 W\"; \"PoE-out ports Ether2\"; \"PoE out Passive PoE\"; \"Max total out (A) 0.5 A\"; \"10/100 Ethernet ports 2\"; \"Number of DC inputs 3 (DC jack, PoE-IN, MicroUSB)\". The inlet is `eth1`, and the table says so itself: its PoE-out row names `Ether2` as the sourcing socket, so the one copper port left is the one that takes power - no first-port convention is needed, and the DC-input row (three ways in, one of them a mains jack and one a microUSB lead) is why the PoE-out row, not a count of inputs, settles the question. `eth1` now states the 5 W ceiling the vendor prints. It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE. The table prints no \"without attachments\" row, so 5 W is the board ceiling; the 0.5 A PoE-out budget on `eth2` is spent on the far end, not inside it."
 }
