@@ -12,7 +12,8 @@
     "nat",
     "firewall",
     "dhcp-server",
-    "dhcp-client"
+    "dhcp-client",
+    "passive-poe"
   ],
   "interfaces": [
     {
@@ -25,7 +26,7 @@
         100,
         10
       ],
-      "poeIn": true
+      "poeIn": 8.5
     },
     {
       "name": "radio0",
@@ -35,5 +36,5 @@
   ],
   "icon": "ptp",
   "color": "#3b82f6",
-  "notes": "Vendor figures from the PowerBeam AC Gen2 datasheet: **(1) 10/100/1000 Ethernet port**, **passive PoE on pairs 4,5+/7,8-**, 24 V 0.5 A Gigabit PoE adapter included, 20-26 VDC input, 802.11ac 2x2 at 867 Mbps. **Corrected against the datasheet**: the entry carried no power method at all, so it read as a plain unpowered radio - this box has no DC jack, and **passive 24 V is not 802.3af/at**, so a standard PoE switch will not power it. The M-series PowerBeams beside it are fast ethernet; this one is gigabit."
+  "notes": "Vendor figures read 2026-12-07 from the PowerBeam AC Gen2 datasheet (https://dl.ui.com/datasheets/PowerBeam_ac/PowerBeam_AC_Gen2_DS.pdf) and the PBE-5AC-Gen2 quick start guide (https://dl.ui.com/qsg/PBE-5AC-Gen2/PBE-5AC-Gen2_EN.html), which print the same table: \"(1) 10/100/1000 Ethernet Port\", \"Max. Power Consumption 8.5W\", \"Power Method Passive PoE (Pairs 4, 5+; 7, 8 Return)\", \"Power Supply 24V, 0.5A Gigabit PoE Adapter (Included)\" and \"Supported Voltage Range 20 to 26VDC\". One Ethernet port, so `eth0` is the only socket that can take the power. The inlet is passive 24 V on the spare pairs: it is not 802.3af/at, the sheet declares no 802.3af or 802.3at capability, and a standard PoE switch does not power this radio - it needs the included injector. The engine's allocator has no passive-versus-802.3af compatibility rule, so a PSE that offers 802.3af will still be shown powering this port; that gap is recorded in test/ubiquiti-powerbeam-poe-in.test.js and is not a claim the sheet makes. The M-series PowerBeams beside it are fast ethernet; this one is gigabit."
 }

@@ -414,11 +414,25 @@ with the mAP's 0.5 A PoE-out budget spent on the far end rather than inside its 
 the Aruba 370 W PSE the pair asked 2 W and now ask 8.5 W. `test/mikrotik-map-poe-in.test.js` pins
 both, socket by socket and at the PSE.
 
-Eleven sockets still spell `poeIn: true` - 10 MikroTik (the QRT, Sextant and SXTsq sheets, plus the
-RB411/RB711 boards, the RB953, the Wire Cube Pro and the L11UG/L23UGSR pair) and
-`devices/ubiquiti/pbe-5ac-gen2.json` - and twelve tests ratchet that census at 11 (the nine
-`test/mikrotik-*-poe-in` suites that predate the dish family, plus `test/mikrotik-dish-poe-in.test.js`,
-`test/mikrotik-atl-poe-in.test.js` and `test/mikrotik-map-poe-in.test.js`), so it may only shrink.
+The PowerBeam 5AC Gen 2 (`devices/ubiquiti/pbe-5ac-gen2.json`) was the last non-MikroTik boolean, and it
+was wrong in two ways at once. Its inlet was `poeIn: true` - one watt to the allocator - where the
+datasheet prints "Max. Power Consumption 8.5W"; and the sheet had no PoE capability token at all, even
+though its own note already said "passive PoE on pairs 4,5+/7,8-". The datasheet and quick start guide
+(read 2026-12-07) print "Power Method Passive PoE (Pairs 4, 5+; 7, 8 Return)", "Power Supply 24V, 0.5A
+Gigabit PoE Adapter (Included)" and "Supported Voltage Range 20 to 26VDC", so the sheet now carries
+`passive-poe` and neither `802.3af`/`802.3at` nor `poe-pd`: 24 V on the spare pairs is not the standard,
+and a standard PSE does not feed this radio. `test/ubiquiti-powerbeam-poe-in.test.js` pins the draw, the
+capability set and the 8.5 W the PSE is billed. It also pins one **known gap**: the allocator has no
+passive-versus-802.3af rule, so an 802.3af-only PSE is still shown powering this passive-only inlet -
+a property of the engine, not a claim of the sheet.
+
+Ten sockets still spell `poeIn: true`, all MikroTik (the QRT, Sextant and SXTsq sheets, plus the
+RB411/RB711 boards, the RB953, the Wire Cube Pro and the L11UG/L23UGSR pair), and thirteen tests ratchet
+that census at 10 (the nine `test/mikrotik-*-poe-in` suites that predate the dish family, plus
+`test/mikrotik-dish-poe-in.test.js`, `test/mikrotik-atl-poe-in.test.js`, `test/mikrotik-map-poe-in.test.js`
+and `test/ubiquiti-powerbeam-poe-in.test.js`), so it may only shrink. The eleven MikroTik ratchets were
+still asserting `<= 13` under a comment and message that already said 11; they now assert 10, so the
+ceiling and the sentence agree.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
