@@ -172,19 +172,34 @@ in kilobits (`64K`, `115.2K`, `9.6K`), and `115.2K` is what a console port has a
 
 ## 3. Can these two ports be cabled?
 
-Three tests, in order (`media.canMate`):
+`media.canMate` asks its questions in a fixed order, and the first one that fails is the answer the
+user reads. The order carries a meaning of its own: the more fundamental reason wins, which is why a
+Fibre Channel optic in an Ethernet socket is refused for its protocol rather than for the shape of
+its connector.
 
-1. **Cages mate?** `CAGE_MATE` — RJ45 only mates RJ45; optical cages mate within the
-   SFP family (`sfp` ↔ `sfp+` ↔ `sfp28`) and within the QSFP family.
-2. **Shared medium?** The intersection of the two ports' `media[]` must be non-empty.
-3. **Common speed?** The intersection of `speedCaps[]` must be non-empty; the link
-   runs at the highest common rate.
+1. **Does the port exist?** `E_NO_PORT`.
+2. **Radio against wire?** An `antenna` cage mates only another `antenna` cage —
+   `E_WIRELESS_TO_WIRED`.
+3. **Console against data?** A console or USB console port is out-of-band and mates only another
+   console-ish port — `E_CONSOLE_TO_DATA` from `validateConnection()`, `E_PROTOCOL_MISMATCH` when
+   `canMate()` is asked directly.
+4. **Do the cages mate?** `CAGE_MATE`: `rj45` mates `rj45` and the RJ45 half of a `combo` port; the
+   SFP family (`sfp`, `sfp+`, `sfp28`, `sfp56`) mates within itself and with the `fc-*` cages; the
+   QSFP family is `qsfp+`, `qsfp28`, `qsfpdd`, `qsfp56` plus `fc-qsfp28`; `xfp`, `cfp2`, `sc-apc`,
+   `sc-upc`, `lc-upc`, `lc-apc`, `coax`, `dsl`, `powerline`, `serial`, `console` and `usb` mate only
+   their own kind, and `wwan` mates nothing at all. A failure here is `E_POLISH_MISMATCH` when the
+   ferrule shape matches and the polish does not, `E_CONNECTOR_MISMATCH` otherwise — except a copper
+   SFP module in an optical cage facing an RJ45 socket, which is a converter rather than a refusal.
+5. **Two consoles with no baud rate in common?** `E_BAUD_MISMATCH`.
+6. **Shared medium?** The intersection of the two ports' `media[]` must be non-empty. A Fibre
+   Channel end against an Ethernet one is `E_PROTOCOL_MISMATCH`; the two halves of a single-strand
+   (BiDi) run put the wrong way round are `E_BIDI_MISMATCH` / `E_BIDI_SAME_WAVELENGTH`; anything
+   else is `E_NO_COMMON_MEDIA`.
+7. **Common speed?** The intersection of `speedCaps[]` must be non-empty (`E_NO_COMMON_SPEED`); the
+   link runs at the highest common rate.
 
-If all three pass, the link is created with the **preferred** medium (fiber/DAC over
-copper SFP; higher speed wins) unless the user picks another valid one.
-
-Example: a 10G SFP+ port cabled to a 1G SFP port negotiates **`1000base-sx` at 1 Gbps** —
-physically correct, because the SFP+ cage accepts a 1G optic.
+If all seven pass, the link is created with the **preferred** medium (fiber/DAC over copper SFP;
+higher speed wins) unless the user picks another valid one.
 
 ---
 
@@ -200,24 +215,46 @@ physically correct, because the SFP+ cage accepts a 1G optic.
 | `E_NO_PORT` | Port does not exist on the device |
 | `E_SELF_LINK` | A device cannot be cabled to itself |
 | `E_PORT_IN_USE` | Port already carries a link |
+| `E_COMBO_OCCUPIED` | The other half of a combo cage is in use (raised by `engine/topology.js`) |
 | `E_CONNECTOR_MISMATCH` | Cages cannot physically mate (e.g. RJ45 → SFP+) |
+| `E_POLISH_MISMATCH` | Same ferrule shape, different polish: an angled ferrule does not seat against a flat one |
+| `E_PATCH_CORD_UNKNOWN` | The patch cord the link declares is not in the optics catalogue |
+| `E_PATCH_CORD_ENDS` | The declared patch cord is not terminated in the two cages it joins |
 | `E_NO_COMMON_MEDIA` | Cages mate but no shared optic/DAC/copper module |
 | `E_NO_COMMON_SPEED` | Shared medium but no common line rate |
 | `E_WIRELESS_TO_WIRED` | Radio port cabled to a wired port |
 | `E_CONSOLE_TO_DATA` | Console port cabled to a data port |
+| `E_PROTOCOL_MISMATCH` | The connector mates and the protocols do not: console against data, Fibre Channel against Ethernet |
+| `E_SERIAL_NO_CLOCK` | Neither end of a serial link supplies the clock |
+| `E_SERIAL_TWO_CLOCKS` | Both ends of a serial link supply a clock; a serial cable has one DCE end |
 | `E_MEDIA_NOT_SUPPORTED` | Requested medium is not supported by both ports |
+| `E_OPTICAL_BUDGET` | PON link over its class budget in at least one direction |
 | `E_POE_BUDGET` | Powered ports exceed the PSE's PoE budget |
 | `E_LAG_SPEED_MISMATCH` | LAG members run at different line rates |
+| `E_LINK_UNCHECKABLE` | A cable could not be checked at all: the per-cable validator threw |
+| `E_NOT_A_TOPOLOGY` | `validateTopology` was handed neither a topology nor an issue list |
 
 ### Warnings (allow)
 
 | Code | Meaning |
 |------|---------|
 | `W_DISTANCE` | Cable longer than the medium's reach |
+| `W_COPPER_LONGRUN` | Copper run longer than the 90 m horizontal limit |
 | `W_DUPLEX_MISMATCH` | Ends configured with different duplex |
 | `W_SPEED_DOWNGRADE` | Link runs below a port's maximum (both ends, or one end facing a slower peer); module-capped links are exempt |
 | `W_POE_DRAW` | PoE-powered device on a port that cannot supply power |
-| `W_COPPER_LONGRUN` | Copper run longer than the 90 m horizontal limit |
+| `W_HYBRID_CORD` | Hybrid UPC/APC cord joining two polishes; legal, and costs its insertion loss |
+| `W_OPTICAL_HEADROOM` | PON link with less than 3 dB of budget left: one more splice puts it over the class limit |
+| `W_SWITCHPORT_MISMATCH` | The cable's ends classify frames differently (native or access VLAN, trunk against access, different allowed lists) |
+
+`RULES` in `engine/validation.js` is the declared catalogue of the codes that module emits, and
+`test/validation.test.js` fails if a code it raises is missing from `RULES` or a code in `RULES` is
+raised by nothing; `E_COMBO_OCCUPIED` is the one row outside that module's surface, because
+`engine/topology.js` raises it before the validator is reached. [CONNECTORS.md](CONNECTORS.md)
+carries the same list with the emitting module on each row. Three codes `canMate()` raises are not
+registered yet — `E_BAUD_MISMATCH` and the BiDi pair `E_BIDI_MISMATCH` / `E_BIDI_SAME_WAVELENGTH` —
+so `validateTopology` classifies those by its "anything not `W_` is an error" rule rather than by a
+`RULES` row ([plans/error-code-registry.md](plans/error-code-registry.md)).
 
 Try it live: **`POST /api/topologies/:id/validate-link`** returns the verdict plus
 every valid medium, which is what the UI's media picker is built from.
