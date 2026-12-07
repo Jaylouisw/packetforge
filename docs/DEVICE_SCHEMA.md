@@ -330,6 +330,17 @@ them, while the 60G AP falls from 12.95 to its printed 5 W. Where two vendor row
 table prints 5 W and 9-30 V, its manual 7 W and 9-28 V - the inlet records the higher draw and the note
 says which row came from where. `test/mikrotik-wap-poe-in.test.js` pins all 21 sheets socket by socket.
 
+The twenty-second wAP sheet was the wAP LR8 kit (`devices/mikrotik/wap-lr8-kit.json`), and it was not
+silent - it spelled `poeIn: 12.95`, the 802.3af class ceiling, so neither the boolean sweep nor the
+silent-socket sweep caught it. Its `sourceUrl` was the **LR8G** page (`wap_lr8g_kit`) and it carried
+that page's built-in GPS into its description, while the plain LR8 kit's own table - MikroTik's LoRa
+brochure, page 3, product code `RBwAPR-2nD&R11e-LR8` - prints "PoE in Yes", "Supported input voltage
+9 V - 30 V (Passive PoE)" and "Max power consumption 7 W" with no GPS row at all. The inlet now states
+7 W, matching the LR8G/LR9/LR9G sheets already repaired, the false `802.3af` token is replaced by
+`passive-poe`, the port is `eth1` as on every other wAP sheet, and the source is the brochure that
+prints the rows. `test/mikrotik-wap-lr8-kit-inlet.test.js` pins the sheet, the 7 W the engine derives,
+the PSE bill, and the 25.9 W the old figure asked for two kits.
+
 Eight LHG sheets followed, and the repair raised their demand sixfold: every one of the family's single
 inlets spelled the boolean, so a PSE with an LHG on the end was billed one watt where the dishes print
 5-7 W. Each `eth1` now states its own page's ceiling (6, 7, 7, 6, 5, 6, 6 and 6 W, 49 W between them,
