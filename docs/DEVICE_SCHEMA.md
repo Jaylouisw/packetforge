@@ -690,9 +690,17 @@ French edition as "Consommation électrique (PoE) : 1,6-3,8W"), so its inlet dra
 phone is detected as at turn-on; the band is what it draws, and the budget bills the draw.
 `test/yealink-desk-phone-draw.test.js` pins both socket by socket and measures the ratchet on the same 42 W
 USW-16-POE: eight T46U at 3.8 W draw 30.4 W, where the 12.95 W ceiling powers three and refuses the fourth,
-and eight T54W reach 38.5 W with the eighth refused 3.5 W short. The other desk phones still holding 12.95 W -
-Poly VVX 350, Snom D785, Grandstream GRP2616 and Fanvil X6U - are a separate question per vendor and are
-untouched here.
+and eight T54W reach 38.5 W with the eighth refused 3.5 W short. The remaining desk phones came in two more passes. The Poly VVX 350 and VVX 450
+print class 0 beside "13 W (Max)", but Engineering Advisory 184953's Table 5 measures them at 4.4 W and 4.8 W,
+so those are their inlets. Then `devices/grandstream/grp2616.json`, whose own datasheet prints "Max power
+consumption 6.1W(power adapter) or 7.8W(PoE)", and `devices/fanvil/x6u.json`, which prints "Power
+Consumption (PoE): 1.49~6.88W", took 7.8 W and 6.88 W where they held the class-3 allotment. The Snom D785
+kept 12.95 W: its datasheet prints only the class ("IEEE 802.3af, class 2/3") and a 10 W PSU rating, and
+Snom's own PoE chart tells readers to look up the class rather than a consumption figure, so the value is
+documented as an upper bound rather than a measurement. `test/af-desk-phone-draw-tail.test.js` pins all three
+and measures the same 32 W switch: four GRP2616 bill 31.2 W, four X6U 27.52 W, and a reception mixing two of
+each 29.36 W, where the 12.95 W ceiling funded two phones and left 6.1 W unspent;
+`research/af-desk-phone-draw-tail.md` carries the vendor rows and what would settle the Snom.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any

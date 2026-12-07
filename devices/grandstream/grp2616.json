@@ -3,7 +3,7 @@
   "model": "GRP2616",
   "label": "Grandstream GRP2616",
   "category": "phone",
-  "description": "Grandstream GRP2616 carrier-grade six-line desk phone with two colour LCDs (4.3-inch main plus 2.4-inch extension), 16 SIP accounts and 48 virtual MPKs, aimed at hot-desking and BLF-heavy reception positions. Wired side is a pair of dual-switched 10/100/1000 ports with 802.3af PoE on the LAN port, and from hardware version 5.0 the phone also carries its own dual-band Wi-Fi 6 (2.4/5 GHz) and Bluetooth radios.",
+  "description": "Grandstream GRP2616 carrier-grade six-line desk phone with two colour LCDs (4.3-inch main plus 2.4-inch extension), 16 SIP accounts and 48 virtual MPKs, aimed at hot-desking and BLF-heavy reception positions. Wired side is a pair of dual-switched 10/100/1000 ports with 802.3af PoE on the LAN port drawing 7.8 W at maximum, and from hardware version 5.0 the phone also carries its own dual-band Wi-Fi 6 (2.4/5 GHz) and Bluetooth radios.",
   "capabilities": [
     "host",
     "http-server",
@@ -15,7 +15,7 @@
       "name": "wan",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 7.8
     },
     {
       "name": "pc",
@@ -30,5 +30,5 @@
     }
   ],
   "sourceUrl": "https://www.grandstream.com/hubfs/Product_Documentation/Datasheet_GRP2616_English.pdf",
-  "notes": "Datasheet: 'Dual switched auto-sensing 10/100/1000 Mbps Gigabit Ethernet ports with integrated PoE' (two jacks, LAN plus PC), 'Integrated Power-over-Ethernet (802.3af)', 'Max power consumption 6.1 W (power adapter) or 7.8 W (PoE)'. Wi-Fi: 'Integrated dual-band (2.4GHz and 5GHz) Wi-Fi 6 (802.11a/b/g/n/ac/ax) - hardware version 5.0 and above' - stream count is not published, so 1.2G models a 2x2 80 MHz ax link; Bluetooth is integrated but is not a network interface. USB port and RJ9 headset jack not modelled. Note the GRP2616 is the model that makes an otherwise all-wired phone estate look like it has a wireless client on the access point."
+  "notes": "Datasheet: 'Dual switched auto-sensing 10/100/1000 Mbps Gigabit Ethernet ports with integrated PoE' (two jacks, LAN plus PC), 'Integrated Power-over-Ethernet (802.3af)', and the power row 'Universal power adapter included: Input:100-240V ; Output: +12V, 1A ; Integrated Power-over-Ethernet(802.3af) IEEE 802.3az Energy-Efficient Ethernet Max power consumption 6.1W(power adapter) or 7.8W(PoE)' (https://www.grandstream.com/hubfs/Product_Documentation/Datasheet_GRP2616_English.pdf, read 2026-12-07). 7.8 W is the PoE row and is the number the inlet states; the adapter row's 6.1 W is the same phone fed at 12 V through its barrel jack, and Grandstream does not explain the 1.7 W gap (the PoE front end's conversion loss is the likely cause, unconfirmed). The 12.95 W the sheet used to carry was the 802.3af class-3 PD allotment - what a PSE reserves, not what the phone draws. Wi-Fi: 'Integrated dual-band (2.4GHz and 5GHz) Wi-Fi 6 (802.11a/b/g/n/ac/ax) - hardware version 5.0 and above' - stream count is not published, so 1.2G models a 2x2 80 MHz ax link; Bluetooth is integrated but is not a network interface. USB port and RJ9 headset jack not modelled. Note the GRP2616 is the model that makes an otherwise all-wired phone estate look like it has a wireless client on the access point."
 }
