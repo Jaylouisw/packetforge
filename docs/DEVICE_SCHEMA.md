@@ -402,11 +402,21 @@ whole kit, the LTE/5G modem included, which each sheet models as `lte1`; the mod
 figure, not on top of it. Against the Aruba 370 W PSE the pair asked 2 W and now ask 18 W.
 `test/mikrotik-atl-poe-in.test.js` pins both, socket by socket and at the PSE.
 
-Thirteen sockets still spell `poeIn: true` - 12 MikroTik (the QRT, Sextant and SXTsq sheets, plus the
-RB411/RB711 boards, the RB953, the mAP pair, the Wire Cube Pro and the L11UG/L23UGSR pair) and
-`devices/ubiquiti/pbe-5ac-gen2.json` - and eleven tests ratchet that census at 13 (the nine
-`test/mikrotik-*-poe-in` suites that predate the dish family, plus `test/mikrotik-dish-poe-in.test.js`
-and `test/mikrotik-atl-poe-in.test.js`), so it may only shrink.
+The mAP pair went next - the mAP (RBmAP2nD) and the mAP lite (RBmAPL-2nD), two 2.4 GHz boards whose
+sheets state their own ceilings: "Max power consumption 5 W" and "Max power consumption 3.5 W", beside
+"PoE in 802.3af/at" and a PoE-in voltage of 12-57 V and 10-60 V. The mAP lite has one Ethernet port, so
+its single PoE-IN DC input is `eth1` without a convention; the mAP has two, and its sheet names the
+second one as the source ("PoE-out ports Ether2"), which leaves `eth1` the inlet. 5 W is the board's own
+draw - the 0.5 A the second port may pass to another device is a separate row and is not added to it -
+and neither table names its inlet port, so the first-port convention is stated in the notes rather than
+presented as a capture. Against the Aruba 370 W PSE the pair asked 2 W and now ask 8.5 W.
+`test/mikrotik-map-poe-in.test.js` pins both, socket by socket and at the PSE.
+
+Eleven sockets still spell `poeIn: true` - 10 MikroTik (the QRT, Sextant and SXTsq sheets, plus the
+RB411/RB711 boards, the RB953, the Wire Cube Pro and the L11UG/L23UGSR pair) and
+`devices/ubiquiti/pbe-5ac-gen2.json` - and twelve tests ratchet that census at 11 (the nine
+`test/mikrotik-*-poe-in` suites that predate the dish family, plus `test/mikrotik-dish-poe-in.test.js`,
+`test/mikrotik-atl-poe-in.test.js` and `test/mikrotik-map-poe-in.test.js`), so it may only shrink.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any

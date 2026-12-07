@@ -129,12 +129,12 @@ catalog.forEach(function (s) {
 });
 const familyLeft = booleanInlets.filter(function (n) { return /^mikrotik\/ATLGM/i.test(n); });
 ok(familyLeft.length === 0, 'not one ATL sheet spells poeIn: true', familyLeft.join(','));
-// A ratchet, not a rule: 13 sockets still spell the boolean (12 MikroTik - the QRT, Sextant and
-// SXTsq sheets plus the RB411/RB711 boards, the RB953, the mAP pair, the Wire Cube Pro and the
-// L11UG/L23UGSR pair - and the Ubiquiti PowerBeam).
-ok(booleanInlets.length <= 13,
-  'at most 13 sockets still spell poeIn: true, down from 70 (' + booleanInlets.length + ')',
-  booleanInlets.length > 13 ? booleanInlets.slice(0, 5).join(', ') : '');
+// A ratchet, not a rule: 11 sockets still spell the boolean (10 MikroTik - the QRT, Sextant and
+// SXTsq sheets plus the RB411/RB711 boards, the RB953, the Wire Cube Pro and the L11UG/L23UGSR
+// pair - and the Ubiquiti PowerBeam).
+ok(booleanInlets.length <= 11,
+  'at most 11 sockets still spell poeIn: true, down from 70 (' + booleanInlets.length + ')',
+  booleanInlets.length > 11 ? booleanInlets.slice(0, 5).join(', ') : '');
 
 console.log('');
 console.log(passed + ' passed, ' + failed + ' failed');

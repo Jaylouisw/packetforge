@@ -22,7 +22,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 3.5
     },
     {
       "name": "radio0",
@@ -33,5 +33,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBmAPL-2nD",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: 802.3af/at** (10-60 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 3.5 W."
+  "notes": "Power rows read 2026-12-07 from the mikrotik.com spec table at sourceUrl: \"Max power consumption 3.5 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 10-60 V\", \"Number of DC inputs 2 (PoE-IN, MicroUSB)\" and \"10/100 Ethernet ports 1\". One Ethernet port, so the single PoE-IN DC input is `eth1` without a first-port convention; the DC inputs row counts the PoE inlet and the MicroUSB socket, and the microUSB socket is a power input, not a port the catalogue models."
 }
