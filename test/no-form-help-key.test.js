@@ -139,7 +139,64 @@ section('4. the other `no` heads that ignore trailing tokens: a key there change
   ok(port().enabled === false, 'and the port is still shut down', String(port().enabled));
 }
 
-section('5. in DHCP pool mode, `no network ?` and `no pool ?` remove nothing');
+section('5. a `no switchport` leaf names its own branch, not the whole port');
+{
+  // `no switchport ?` is the whole-port undo, and its sentence says so. The leaves under it are different
+  // commands - `no switchport trunk native vlan 20` moves one setting, it does not reset the port - but the
+  // table knew only the five-word head, so a `?` after a leaf was answered with the whole-port sentence:
+  // `% "?" is the help key, not a value: `no switchport` resets this port's switching - nothing was changed`.
+  // That names a command the operator did not type and describes a change the line would not have made.
+  const e = env('Catalyst2960');
+  const inst = e.say('configure terminal');
+  const port = Array.from(e.dev.interfaces.keys())[0];
+  e.say('interface ' + port);
+  e.say('switchport mode trunk');
+  e.say('switchport trunk native vlan 20');
+  e.say('switchport trunk allowed vlan 10,20');
+  e.say('switchport voice vlan 30');
+  const before = config(e);
+  const vlanOf = function () { return e.dev.interfaces.get(port).vlan; };
+
+  const native = e.say('no switchport trunk native vlan ?');
+  refusalShape(native, 'no switchport trunk native vlan', 'changed', 'no switchport trunk native vlan ?');
+  ok(native.indexOf('[<id>]') !== -1, 'the id it takes is shown as optional, as the branch takes it', native);
+  ok(!/resets this port's switching/.test(native), 'the leaf is not described as the whole-port reset', native);
+  ok(Number(vlanOf().nativeVlan) === 20, 'and the native VLAN is still 20', String(vlanOf().nativeVlan));
+
+  const allowed = e.say('no switchport trunk allowed vlan ?');
+  refusalShape(allowed, 'no switchport trunk allowed vlan', 'changed', 'no switchport trunk allowed vlan ?');
+  ok(!/resets this port's switching/.test(allowed), 'the allowed list is not described as the whole-port reset', allowed);
+  ok(JSON.stringify(vlanOf().allowedVlans) === JSON.stringify([10, 20]),
+    'and the allowed list is still 10,20', JSON.stringify(vlanOf().allowedVlans));
+
+  const voice = e.say('no switchport voice vlan ?');
+  refusalShape(voice, 'no switchport voice vlan', 'changed', 'no switchport voice vlan ?');
+  ok(Number(vlanOf().voiceVlan) === 30, 'and the voice VLAN is still 30', String(vlanOf().voiceVlan));
+
+  const mode = e.say('no switchport mode ?');
+  refusalShape(mode, 'no switchport mode', 'changed', 'no switchport mode ?');
+  ok(vlanOf().mode === 'trunk', 'and the port is still a trunk', vlanOf().mode);
+
+  const access = e.say('no switchport access vlan ?');
+  refusalShape(access, 'no switchport access vlan', 'changed', 'no switchport access vlan ?');
+  ok(e.dev.interfaces.get(port).vlan.mode === 'trunk', 'nothing about the port moved');
+
+  // One word shallower the key names the same forms, rather than the reset it is not.
+  const trunkHead = e.say('no switchport trunk ?');
+  ok(/no switchport trunk native vlan/.test(trunkHead) && /no switchport trunk allowed vlan/.test(trunkHead),
+    '`no switchport trunk ?` names both trunk leaves', trunkHead);
+  ok(!/resets this port's switching/.test(trunkHead), 'and not the whole-port reset', trunkHead);
+
+  // The whole-port line keeps its own sentence: that one really does reset everything.
+  const whole = e.say('no switchport ?');
+  ok(/resets this port's switching/.test(whole), 'the bare `no switchport ?` still says what it does', whole);
+
+  ok(config(e) === before, 'asking all six questions left the running-config byte for byte alone',
+    config(e) === before ? '' : config(e));
+  ok(inst !== undefined, 'the session was in config mode for all of it');
+}
+
+section('6. in DHCP pool mode, `no network ?` and `no pool ?` remove nothing');
 {
   const e = env('ISR 4331');
   e.say('configure terminal');
@@ -156,7 +213,7 @@ section('5. in DHCP pool mode, `no network ?` and `no pool ?` remove nothing');
   ok(e.s.mode === 'dhcp-pool', 'and the session is still inside it, so the next line lands in the same pool', e.s.mode);
 }
 
-section('6. only a whole token is the key: `no vlan 42 name lab?1` is not a keypress');
+section('7. only a whole token is the key: `no vlan 42 name lab?1` is not a keypress');
 {
   const e = env('Catalyst2960');
   e.say('configure terminal');
@@ -168,7 +225,7 @@ section('6. only a whole token is the key: `no vlan 42 name lab?1` is not a keyp
     'and the VLAN is gone, because that is what `no vlan 42` says');
 }
 
-section('7. a bare `no ?` is the one line where the key is a question, and it changes nothing');
+section('8. a bare `no ?` is the one line where the key is a question, and it changes nothing');
 {
   const e = env('Catalyst2960');
   e.say('configure terminal');
@@ -186,7 +243,7 @@ section('7. a bare `no ?` is the one line where the key is a question, and it ch
   ok(Array.from(f.dev.interfaces.values())[0].description === 'lab', 'with the description still in place');
 }
 
-section('8. an unrecognised `no` head with a trailing key still changes nothing');
+section('9. an unrecognised `no` head with a trailing key still changes nothing');
 {
   const e = env('Catalyst2960');
   e.say('configure terminal');
