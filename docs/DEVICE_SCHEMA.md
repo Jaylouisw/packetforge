@@ -576,6 +576,19 @@ pins all of it and bills the Ubiquiti POE-48-24W passive injector 12.9 W of its 
 involved, so the inferred census is unchanged; the measure that moved is the declared one - sheets whose every
 copper socket sits exactly on an 802.3 class value, 69 -> 68.
 
+The two 60 GHz LHG CPEs came next - one product-code letter apart, and two different inlet standards.
+`devices/mikrotik/rblhg-60ad.json` (LHG Lite60) spelled no `poeIn`, and `devices/mikrotik/RBLHGG-60ad.json`
+(LHG 60G) spelled none and named no `sourceUrl` either, so the category rule in `isPoePd()` billed 12.95 W
+apiece: 25.9 W for 9 W of radios. Each page prints its own row - "Max power consumption 4 W", "PoE in
+Passive PoE", "PoE in input Voltage 12-30 V" and "10/100 Ethernet ports 1" on
+<https://mikrotik.com/product/lhg_lite60>, against "Max power consumption 5 W", "PoE in 802.3af/at" and
+"PoE in input Voltage 12-57 V" on <https://mikrotik.com/product/lhg_60g>, which the vendor's own brochure
+widens to "Supported input voltage 12 V - 57 V (802.3af/at and passive PoE)"
+(<https://cdn.mikrotik.com/web-assets/product_files/LHG_G-60ad_200544.pdf>, all read 2026-12-07). `eth1`
+now states 4 W with `poe-pd` + `passive-poe` and no 802.3 class, and 5 W with `poe-pd` + `802.3af` +
+`802.3at`; the second sheet gained the `sourceUrl` it lacked. `test/mikrotik-lhg-60g-poe-in.test.js` pins
+both socket by socket and bills the Aruba CX 6000 PSE 9 W for the pair where the guess asked 25.9 W.
+
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
 boolean, so the connection validator sees a socket that draws nothing but no longer sees that the

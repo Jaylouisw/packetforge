@@ -3,12 +3,26 @@
   "model": "RBLHGG-60ad",
   "label": "Wireless Wire nRAY (LHG 60G)",
   "category": "ptp",
-  "description": "60 GHz point-to-point radio with integrated 35 dBi dish, 1 Gbps; 1x GigE port, RouterOS.",
-  "capabilities": ["l3-forward", "wireless", "cli", "http-server", "nat", "firewall", "dhcp-server", "dhcp-client"],
+  "description": "60 GHz point-to-point radio with integrated 35 dBi dish, 1 Gbps; 1x GigE port, RouterOS. 5 W max from an 802.3af/at inlet (12-57 V).",
+  "capabilities": [
+    "l3-forward",
+    "wireless",
+    "cli",
+    "http-server",
+    "nat",
+    "firewall",
+    "dhcp-server",
+    "dhcp-client",
+    "poe-pd",
+    "802.3at",
+    "802.3af"
+  ],
   "interfaces": [
-    { "name": "eth1", "type": "ethernet", "speed": "1G" },
+    { "name": "eth1", "type": "ethernet", "speed": "1G", "poeIn": 5 },
     { "name": "radio0", "type": "wireless", "speed": "1G" }
   ],
   "icon": "ptp",
-  "color": "#14b8a6"
+  "color": "#14b8a6",
+  "sourceUrl": "https://mikrotik.com/product/lhg_60g",
+  "notes": "Power rows read 2026-12-07 from the product page (https://mikrotik.com/product/lhg_60g): \"Product code RBLHGG-60ad\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 5 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 12-57 V\", \"10/100/1000 Ethernet ports 1\". The vendor's own brochure (https://cdn.mikrotik.com/web-assets/product_files/LHG_G-60ad_200544.pdf) prints the same figures and widens the inlet row to \"Supported input voltage 12 V - 57 V (802.3af/at and passive PoE)\". One inlet, so `eth1` states the printed 5 W; it used to be silent (the sheet stated no `sourceUrl` either) and `isPoePd()` answers yes for every category \"ptp\" board, so the allocator was billed the 802.3af class-0 guess of 12.95 W for a 5 W radio. `802.3af` and `802.3at` both stay because the printed row names both; `passive-poe` is not added - the 12-57 V af/at classification is the rule this family already follows (research/mikrotik-lhg-xl-52-ac-inlet.md), and the brochure's \"and passive PoE\" wording is recorded here as a fact the capability set has no token for."
 }

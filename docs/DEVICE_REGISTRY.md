@@ -28,7 +28,12 @@ catalog to the API and the UI palette.
 | `model` | yes | unique per vendor |
 | `label` | yes | human-friendly name shown in the palette |
 | `category` | yes | `router`, `switch`, `l3-switch`, `firewall`, `ap`, `tap`, `host`, `server`, `wireless`, `ptp`, `cloud`, `olt`, `ont`, `splitter`, `modem`, `powerline`, `nas`, `desktop`, `laptop`, `phone`, `tablet`, `printer`, `camera`, `nvr`, `iot` |
-
+| `capabilities` | yes | drives the engine — see below |
+| `interfaces` | one of | explicit array of `{name,type,speed}` |
+| `portTemplate` | one of | generates N ports: `{prefix,start,count,type,speed}` |
+| `description` | no | tooltip |
+| `icon` | no | one of the built-in icons (or any emoji) |
+| `color` | no | accent color (hex) |
 
 ### Taps and passive hardware
 
@@ -50,17 +55,17 @@ Getting the category wrong is not cosmetic. Before this existed, the passive tap
 as `category: "firewall"` with an empty capability list, which the engine reads as "drops
 everything" - so inserting a tap into a lab cut the link it was inserted into, and no test
 noticed, because a link carrying nothing looks like a link with nothing to carry.
-| `capabilities` | yes | drives the engine — see below |
-| `interfaces` | one of | explicit array of `{name,type,speed}` |
-| `portTemplate` | one of | generates N ports: `{prefix,start,count,type,speed}` |
-| `description` | no | tooltip |
-| `icon` | no | one of the built-in icons (or any emoji) |
-| `color` | no | accent color (hex) |
 
 ## Capabilities
 
 `host`, `l2-forward`, `l3-forward`, `cli`, `dhcp-server`, `dhcp-client`,
-`nat`, `firewall`, `wireless`, `http-server`.
+`nat`, `firewall`, `wireless`, `http-server`, `poe-pse`, `poe-pd` - the twelve tokens
+`CAPABILITIES` in `engine/device.js` advertises, and the whole vocabulary a spec may use.
+A token outside that list is a datasheet fact, not a behaviour: the catalogue still carries
+`vlan`, `stp` and `lacp` on the boxes that have them, but VLANs, LAGs and spanning tree run
+on every `l2-forward` port whether or not a spec claims the token
+(`test/capability-vocabulary.test.js` holds both halves). The two PoE tokens are described
+under [PoE: powered, powering, or both](#poe-powered-powering-or-both).
 
 The engine branches on capabilities only. So:
 
