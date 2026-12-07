@@ -281,5 +281,42 @@ console.log('The id after `switchport access vlan` is one whole word, and nothin
   ok(/Access VLAN 30 removed/.test(removed), 'and the id that IS set still removes the leaf', removed);
 }
 
+console.log('');
+console.log('The native and voice `no` forms read their id too:');
+{
+  // #1887 fixed the access spelling and stopped there. The other two dropped the id outright, so
+  // `no switchport trunk native vlan 30` on a port whose native VLAN was 20 removed 20 - a receipt for a
+  // line nobody typed - `... vlan abc` did the same, and `no switchport voice vlan 999` cleared voice VLAN 40
+  // without naming the number. Both now check the id's shape first, compare it with the stored value, and
+  // refuse a word after it before anything is written.
+  const env = dressed(lab());               // trunk, access 30, native 20, allowed 10,20
+  env.say('switchport voice vlan 40');
+  const before = snapshot(env);
+  const cases = [
+    ['no switchport trunk native vlan 30', /trunk native VLAN is 20, not 30/],
+    ['no switchport trunk native vlan abc', /Invalid VLAN id "abc": a trunk native VLAN/],
+    ['no switchport trunk native vlan 20abc', /Invalid VLAN id "20abc"/],
+    ['no switchport trunk native vlan 20 extra', /the word "extra" was not used/],
+    ['no switchport voice vlan 999', /voice VLAN is 40, not 999/],
+    ['no switchport voice vlan 40abc', /Invalid VLAN id "40abc"/],
+    ['no switchport voice vlan 40 extra', /the word "extra" was not used/]
+  ];
+  for (const [cmd, want] of cases) {
+    const out = env.say(cmd).join(' ');
+    ok(want.test(out), cmd + ': the line is refused and the word is named back', out);
+    ok(out.indexOf('NaN') === -1, cmd + ': and no NaN reaches the operator', out);
+    ok(snapshot(env) === before, cmd + ': and the port is untouched', snapshot(env) + ' vs ' + before);
+  }
+  const unset = lab();
+  unset.say('switchport mode trunk');
+  const noVoice = unset.say('no switchport voice vlan 30').join(' ');
+  ok(/voice VLAN is not set, not 30/.test(noVoice), 'a voice id that is not set is refused in the same shape', noVoice);
+  // The ids that ARE set still remove their leaves, so the strictness costs nothing.
+  const nativeGone = env.say('no switchport trunk native vlan 20').join(' ');
+  ok(/Trunk native VLAN 20 removed/.test(nativeGone), 'and the native id that IS set still removes the leaf', nativeGone);
+  const voiceGone = env.say('no switchport voice vlan 40').join(' ');
+  ok(/Voice VLAN 40 removed/.test(voiceGone), 'and the voice id that IS set still removes the leaf', voiceGone);
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
