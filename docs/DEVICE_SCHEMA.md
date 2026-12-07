@@ -356,13 +356,24 @@ reach the page's text layer, so its brochure PDF
 `metal-52-ac` manual were read instead, and the sheet's note says which page printed which row.
 `test/mikrotik-metal-poe-in.test.js` pins all four, socket by socket and at the PSE.
 
-Twenty-nine sockets still spell `poeIn: true` - 28 MikroTik (the QRT, DynaDish, LDF, Disc, Sextant and
-SXTsq sheets, plus the RB4xx/RB7xx/RB9xx boards, the mAP pair, the Wire Cube Pro, the L11UG/L23UGSR
-pair and the two ATLGM LTE models) and `devices/ubiquiti/pbe-5ac-gen2.json` - and six tests ratchet that
-census at 29, so it may only shrink: `test/mikrotik-groove-poe-in.test.js`,
-`test/mikrotik-lhg-poe-in.test.js`, `test/mikrotik-wap-poe-in.test.js`,
-`test/mikrotik-sxt-poe-in.test.js`, `test/mikrotik-rb911-poe-in.test.js` and
-`test/mikrotik-metal-poe-in.test.js`.
+Seven RouterBOARD 921/922 sheets came next - the mANTBox pair and the five NetMetal enclosures - and every
+one's single inlet spelled the boolean too: 7 W of demand across the family where its own product tables
+print 123 W. mANTBox 15s and mANTBox 19s now state 13 W at 12-28 V, NetMetal 5SHP 17 W, NetMetal 5SHP
+triple 21 W, NetMetal 5 19 W, RB922UAGS-5HPacD 17 W and NetMetal 5 triple 23 W, the last five at 8-30 V -
+each carrying the `poe-pd` its "PoE in Passive PoE" row describes. NetMetal 5SHP triple prints two
+ceilings, 25 W with an attachment in its miniPCI-e slot and 21 W without, and the inlet records the
+second: the sheet models the board as shipped, with an empty slot, and a card the box does not carry is
+not a draw the upstream PSE should pay for. That is the one number in this family that falls - by 4 W,
+from the 25 W the sheet had quoted - where the other six rise. `devices/mikrotik/RB921GS-5HPacD-15S.json` had
+also spelled no connector on its `SFP1`, so a copper census counted the cage as a second RJ45 socket;
+it says `sfp` now, which is what the page's own "SFP ports 1" row describes.
+`test/mikrotik-rb921-922-poe-in.test.js` pins all seven, socket by socket and at the PSE.
+
+Twenty-two sockets still spell `poeIn: true` - 21 MikroTik (the QRT, DynaDish, LDF, Disc, Sextant and
+SXTsq sheets, plus the RB411/RB711/RB912 boards, the RB953, the mAP pair, the Wire Cube Pro, the
+L11UG/L23UGSR pair and the two ATLGM LTE models) and `devices/ubiquiti/pbe-5ac-gen2.json` - and seven
+tests ratchet that census at 22, so it may only shrink: the six above and
+`test/mikrotik-rb921-922-poe-in.test.js`.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any

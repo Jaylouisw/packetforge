@@ -13,14 +13,15 @@
     "cli",
     "http-server",
     "wireless",
-    "passive-poe"
+    "passive-poe",
+    "poe-pd"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 21
     },
     {
       "name": "SFP1",
@@ -40,5 +41,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RB921UAGS-5SHPacT-NM",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (8-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 25 W."
+  "notes": "Power method from the mikrotik.com spec table (MikroTik &middot; NetMetal 5SHP triple): **PoE in: Passive PoE** (8-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 21 W. Read again from the same table on 2026-12-07: \"Number of DC inputs 1 (PoE-IN)\"; \"Max power consumption 25 W\"; \"Max power consumption without attachments 21W\"; \"PoE in Passive PoE\"; \"PoE in input Voltage 8-30 V\"; \"10/100/1000 Ethernet ports 1\"; \"SFP ports 1\". The one copper socket had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` (`engine/validation.js:363`) answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07. The table prints two ceilings on this board - 25 W with an attachment in the miniPCI-e slot and 21 W without - and the inlet records the second: the sheet models the board as shipped, with its three-chain onboard radio and an empty slot, and a card the box does not carry is not a draw the upstream PSE should pay for. The 25 W row is what this sheet had quoted, so the number falls by 4 W rather than rising. It now states 21 W, the printed ceiling without attachments."
 }
