@@ -18,7 +18,7 @@ different failure from a red check: the last section of this page separates the 
 
 | File | Trigger | What it does |
 |---|---|---|
-| `.github/workflows/ci.yml` | pull request to `main`, push to `main`, manual dispatch | The matrix — the suite on Node 22 and 24, each leg split across four runners and gated by a job of the leg's own name — a `Typecheck` job, a live server smoke test, a Docker build — and, on an open pull request, a final `Arm auto-merge` job that merges it once every other check has reported green — and, for a green head that is behind `main`, updates the branch and gets the new head verified — by approving the run its own push starts, or by dispatching `ci.yml` when that run cannot be approved — before it merges (#1725, #1612, #1679, #1650) |
+| `.github/workflows/ci.yml` | pull request to `main`, push to `main`, manual dispatch | The matrix — the suite on Node 22 and 24, each leg split across six runners and gated by a job of the leg's own name — a `Typecheck` job, a live server smoke test, a Docker build — and, on an open pull request, a final `Arm auto-merge` job that merges it once every other check has reported green — and, for a green head that is behind `main`, updates the branch and gets the new head verified — by approving the run its own push starts, or by dispatching `ci.yml` when that run cannot be approved — before it merges (#1725, #1612, #1679, #1650) |
 | `.forgejo/workflows/ci.yml` | *(archive)* | The same five checks, written for the self-hosted Forgejo runner. Kept for its comments; never named by a branch protection rule |
 | `.forgejo/workflows/auto-rebase.yml` | *(archive)* | Rebases open pull requests onto current `main` and re-arms auto-merge only for a head whose reported checks are all green (#1508, #2180). The green half now lives in `ci.yml`'s `Arm auto-merge`, which updates the branch and approves the held run its push starts, dispatching `ci.yml` on the new head only when that approval is refused (#1612, #1679); the half that touched a head whose checks were not green has not come over |
 | `.forgejo/workflows/pr-rebase.yml` | *(archive)* | The rebase that used to run on every push to a pull request. Not ported yet (`CONTRIBUTING.md` says what a contributor does instead) |
@@ -46,12 +46,12 @@ Four verification checks on a code change, all of which must be green before a m
 | `Typecheck` | A `.js` file the Node 22 parser rejects, an API newer than the Node 18 surface, a non-canonical project URL, an image-building job that does not bound its disk, a type error, an `any`, or a `require()` CommonJS cannot resolve (`tsc --noEmit`, `scripts/check-no-any.ts`, `scripts/check-module-paths.ts`, and the parse sweep plus the three static scans that used to ride beside the suite, #1716). One answer about one tree, so one job — not a copy per Node version |
 | `Server smoke and Docker build` | A server that boots but cannot serve (every API route, the catalogue, WebSocket upgrade) **or** a `Dockerfile` that does not build. One status, two checks: the smoke client runs beside the image build in the same job, and the failure titles still separate them. Runs on the Node 22 line `actions/setup-node` provides and asserts the 22.18 floor against it (`scripts/check-node-floor.js`) — a runtime below that line cannot load `engine/segment.ts` (#2488). Present as a build-syntax proxy, not a full image test |
 
-Each `Test (Node …)` check is a **gate job**, not the leg itself (#1736). The leg is four
-jobs — `Test (Node 22) shard 1/4` through `shard 4/4` — on four runners, and the
+Each `Test (Node …)` check is a **gate job**, not the leg itself (#1736). The leg is six
+jobs — `Test (Node 22) shard 1/6` through `shard 6/6` — on six runners, and the
 job that carries the check's name (`test22-gate`, `test24-gate`) reports green only when every
-shard did: a leg that is three shards green is not green, and a leg whose fourth shard was
+shard did: a leg that is five shards green is not green, and a leg whose last shard was
 cancelled is not green either. The required check names did not change, because the gate job
-took the old job's name; it is the shards that are named `shard 1/4` … `shard 4/4`.
+took the old job's name; it is the shards that are named `shard 1/6` … `shard 6/6`.
 
 The shards are a partition of the suite by the **first character of the suite's file name**,
 which is the granularity `scripts/run-tests.js --filter=` offers — a substring match on the
@@ -61,11 +61,12 @@ for a letter the file does not name — times the suites the tree actually holds
 whichever shard is lightest at run time, so a suite added to a bucket rebalances the split
 instead of drifting from a hand-written list. A count is not that weight: run 47707862113 split
 551 suites 139/138/137/137 whose own timings summed to 86.3, 66.1, 62.6 and 57.1 s — 51 % more
-work on one shard — so where the count split poles at 27.2 s against 15.0 s the rates predict
-19.2 s (18.9/19.2/19.0/19.2). Each shard then compares the suites the runner reported against
-the number its own buckets are worth and fails on any difference, and every discovery path has
-to be a flat `test/<name>.test.js|.ts`, so a suite no bucket would claim fails the shard
-instead of going unrun. One shard cannot report the leg's coverage.
+work on one shard — so where the count split poles at 27.2 s against 15.0 s the rates, on the
+four-shard split this replaced, predicted 19.2 s (18.9/19.2/19.0/19.2) from the same buckets.
+Every shard then compares the suites the runner reported against the number its own buckets are
+worth and fails on any difference, and every discovery path has to be a flat
+`test/<name>.test.js|.ts`, so a suite no bucket would claim fails the shard instead of going
+unrun. One shard cannot report the leg's coverage.
 
 The extra boxes are the only thing that shortened the leg. The suite is CPU-bound — one process
 per suite on the four cores a hosted runner has — and eight-way concurrency on the same four
@@ -78,13 +79,24 @@ the work, and that box was the pole. Three boxes flattened the bucket boundaries
 0.4 s, so the boundaries cost 0.1 s — so a fourth box divides the work again and takes that
 pole to about 27 s.
 
-Each shard of a leg runs its quarter of the suite, the three audits in front of it, and the
+Four boxes then exposed the next pole, and it was a bucket rather than a boundary. On four
+shards this model predicted 19.3, 19.5, 19.4 and 19.0 s, and run 47722378273 measured those
+shards at 25.3, 15.6, 22.9 and 15.4 s — a 64 % spread under a split that was supposed to be
+flat. The cause is a bucket no box count can divide: `s` is 109 of the 558 suites and 13.1 s
+of the model, so the shard carrying it can never be lighter than `s`, and the greedy split
+piles the small buckets onto that same shard to keep the others level (`c` at 61 suites and
+10.3 s, `w` at 6 suites and 5.2 s, are the same shape a shade smaller — `w` is one suite that
+waits on a socket). Six boxes is where that bucket stops deciding the pole: `s` at 13.1 s
+against a 12.9 s even share, with the partition predicting 13.1, 12.7, 12.8, 12.7, 12.7 and
+13.2 s. A seventh box buys nothing, because it cannot take work off `s`.
+
+Each shard of a leg runs its sixth of the suite, the three audits in front of it, and the
 example labs (`ci.yml`, the `test22` and `test24` jobs):
 
 - the four commands of `npm test` — `audit:ports`, then `audit:devices`, then `check:bytes`,
   then `scripts/run-tests.js` with `--filter=test/<bucket>`, once per bucket the shard was
   assigned, instead of over the whole tree. That is how a shard runs its share, and between the
-  four shards it covers **every** `test/*.test.js` **and** `test/*.test.ts` that
+  six shards it covers **every** `test/*.test.js` **and** `test/*.test.ts` that
   `scripts/run-tests.js` discovers. The three audits start as the suite starts and are waited
   on at the end of the same step, so they cost no wall clock. The step first checks that
   `package.json`'s `scripts.test` is still that four-command chain; if that chain has drifted it
