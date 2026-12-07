@@ -12,19 +12,25 @@
     "nat",
     "firewall",
     "dhcp-server",
-    "dhcp-client"
+    "dhcp-client",
+    "passive-poe",
+    "poe-pd"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 13
     },
     {
       "name": "SFP1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ]
     },
     {
       "name": "radio0",
@@ -34,5 +40,6 @@
   ],
   "icon": "ptp",
   "color": "#14b8a6",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (12-28 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 13 W."
+  "notes": "Power method from the mikrotik.com spec table (MikroTik &middot; mANTBox 15s): **PoE in: Passive PoE** (12-28 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 13 W. Read again from the same table on 2026-12-07: \"Number of DC inputs 2 (DC jack, PoE-IN)\"; \"DC jack input Voltage 9-30 V\"; \"Max power consumption 13 W\"; \"PoE in Passive PoE\"; \"PoE in input Voltage 12-28 V\"; \"10/100/1000 Ethernet ports 1\"; \"SFP ports 1\". The SFP1 cage had spelled no connector either, so the copper census counted it as a second RJ45 socket; it now says sfp, which is what the page row \"SFP ports 1\" and the cage itself describe. The one copper socket had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` (`engine/validation.js:363`) answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07. It now states the 13 W ceiling the vendor prints, which is the figure this sheet has quoted all along.",
+  "sourceUrl": "https://mikrotik.com/product/RB921GS-5HPacD-15S"
 }
