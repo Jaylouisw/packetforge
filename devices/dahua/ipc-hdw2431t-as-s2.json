@@ -3,7 +3,7 @@
   "model": "IPC-HDW2431T-AS-S2",
   "label": "4MP WDR IR eyeball camera",
   "category": "camera",
-  "description": "Dahua IPC-HDW2431T-AS-S2 is a 4 MP Lite-series eyeball with a built-in mic, one RJ-45 10/100 Base-T port and 12 VDC or PoE power.",
+  "description": "Dahua IPC-HDW2431T-AS-S2 is a 4 MP Lite-series eyeball with a built-in mic, one RJ-45 10/100 Base-T port and 12 VDC or PoE power, 6.6 W max over PoE.",
   "capabilities": [
     "host",
     "dhcp-client",
@@ -15,8 +15,9 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 6.6
     }
   ],
-  "sourceUrl": "https://www.dahuasecurity.com/ceen/products/network-products/network-cameras/Lite-Series/4-MP/IPC-HDW2431T-AS-S2"
+  "sourceUrl": "https://www.dahuasecurity.com/ceen/products/network-products/network-cameras/Lite-Series/4-MP/IPC-HDW2431T-AS-S2",
+  "notes": "Dahua datasheet read 2026-12-07 (HTTP 200, Rev 001.001, https://www.dahuasecurity.com/asset/upload/uploads/soft/20220329/DH-IPC-HDW2431T-AS-S2_Datasheet_20220329.pdf): Power - 'Basic power consumption: 2.1W (12V DC), 2.5W (POE)' / 'Max power consumption (H.265, Max resolution, Max stream, WDR, IR full intensity, IVS): 5.7W (12V DC), 6.6W (POE)'; Network - 'RJ-45 (10/100 Base-T)'. The product page prints the same ceiling as '< 6.6W' (https://www.dahuasecurity.com/ceen/products/network-products/network-cameras/Lite-Series/4-MP/IPC-HDW2431T-AS-S2).\n\npoeIn is the printed 6.6 W PoE maximum, not the 12.95 W 802.3af Class 3 allotment this sheet used to carry. The class is what a PSE must hold back for a Class 3 device; computePoe() spends poeIn as demand, so the ceiling asked 6.35 W per camera that the hardware never draws - on a 42 W eight-port switch that is the difference between three cameras powered and six.\n\nThe 2.5 W basic row is not a usable budget figure either: it is the camera idle with IR off, and the max row already includes IR at full intensity plus WDR and IVS. Dahua's 2019 revision of the same datasheet printed the port as '12V DC/PoE (802.3af)' and the draw as '< 6.6W'; the current revision keeps both numbers and drops the standard's name from the power row, and this sheet carries no 802.3af token for that reason - the wattage is the printed one either way."
 }
