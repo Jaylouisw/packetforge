@@ -74,7 +74,12 @@ if (PTZ && afPort) {
   sim.computePoe();
   const row = sim.poe.filter(function (r) { return r.dev === src.id; })[0];
   const pd = row && row.ports.filter(function (x) { return x.pd === cam.id; })[0];
-  ok(!!pd && pd.draw === 24.5, 'and the port is billed the full 24.5 W (' + (pd && pd.draw) + ')');
+  // An 802.3af socket cannot source 24.5 W, so the port books its own 15.4 W and powers the camera anyway -
+  // the Cisco rule for a Class 4 device on a Type 1 port ("The initial allocation for Class 0, Class 3, and
+  // Class 4 powered devices is 15.4 W"), with the ask kept beside it. research/poe-port-class-ceiling.md.
+  ok(!!pd && pd.draw === 15.4, 'and the port is billed its own 15.4 W ceiling (' + (pd && pd.draw) + ')');
+  ok(!!pd && pd.requested === 24.5, 'with the 24.5 W ask recorded beside it (' + (pd && pd.requested) + ')');
+  ok(!!pd && pd.powered === true, 'and the camera is still powered, not refused');
 }
 
 const PRO = spec('USW-Pro-24-PoE');
