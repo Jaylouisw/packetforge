@@ -47,26 +47,26 @@ first.
 - A frame is a plain object (`{dstMac, srcMac, etherType, ip, icmp, arp, l4, flow}`),
   built by `ethFrame()` at `engine/simulator.js:142`.
 - Transmissions go on a FIFO array and `_run()` drains it synchronously, one
-  `step++` per delivery (`engine/simulator.js:3571-3577`). The loop waits on nothing —
+  `step++` per delivery (`engine/simulator.js:3586-3592`). The loop waits on nothing —
   no wall-clock timer, no coroutine, no concurrency: a run is a single-threaded drain
   that ends when the queue is empty. Simulated time is a separate axis, and this page
   uses it: the schedule below, the port states in §2.4, and the ageing in the
   *Approximate* list.
 - Guard rails are loop detectors, not physics: `maxSteps = 8000`
   (`engine/simulator.js:210`) and a 100 000-iteration runaway guard
-  (`engine/simulator.js:3573`). Exceeding either emits a `limit` event.
+  (`engine/simulator.js:3588`). Exceeding either emits a `limit` event.
 - Before the first packet, a run recomputes the world **once**, and which steps it
   runs is the entry point's own. `ping()` runs eight, in this order: spanning tree,
   PoE, the VRRP election, the DHCP pull, LLDP, router advertisements, OSPF, BGP
-  (`engine/simulator.js:662-678`). The election comes before the pull because a host
+  (`engine/simulator.js:677-693`). The election comes before the pull because a host
   that takes its gateway from DHCP should pull the address something already answers
   for; both come before the announcements because a host with no address cannot be
   asked anything. `traceroute()` and `openFlow()` run the six without those two
-  (`engine/simulator.js:812-817`, `engine/simulator.js:4547-4552`).
-  `ping6()` runs five, without LLDP (`engine/simulator.js:2849-2855`).
+  (`engine/simulator.js:827-832`, `engine/simulator.js:4562-4567`).
+  `ping6()` runs five, without LLDP (`engine/simulator.js:2864-2870`).
   `pingScion()` runs PoE and the SCION paths alone
-  (`engine/simulator.js:3186-3187`). That recompute is the *converged* answer, and it is no longer the only
-  one: `Simulator.setRunTime(ms)` (`engine/simulator.js:446`) asks the same question at an instant, so at
+  (`engine/simulator.js:3201-3202`). That recompute is the *converged* answer, and it is no longer the only
+  one: `Simulator.setRunTime(ms)` (`engine/simulator.js:461`) asks the same question at an instant, so at
   0 ms a port that will forward is still Listening and an OSPF route is still withheld — the timers in
   `engine/convergence.js` decide when each process is done. `Infinity` (the default) is the old
   "everything has finished" answer, and a cable change re-bases the schedule at the instant it moved, so a
@@ -75,7 +75,7 @@ first.
   token — `isL2()`, `isL3()`, `isHost()` (`engine/device.js:734-786`), with `isL3()`
   also requiring `ip routing` to be on — and the only capabilities the forwarding path
   actually consults are `l2-forward`, `l3-forward` and `host`
-  (`engine/simulator.js:3899-3909`).
+  (`engine/simulator.js:3914-3924`).
 
 The pointers above were read off this tree (`97da585c`), and they had slid before: `_run()`'s loop
 was cited at 3105-3112, then at 3158-3169, then at 3232-3241, and 3232-3241 is now the interface-counter comment
@@ -87,6 +87,19 @@ of the `computeBgp()` that closes them (4222-4228 and 2524-2531). `npm run check
 class: it judges a citation only when the sentence names exactly one function and one line, and a bare range or
 a bare number names no function to check it against. Each number above was read off the definition it belongs
 to; the rest of this page's citations were not re-measured in the same pass.
+
+A seventh pass, at `b1c892c3`, found this section's `engine/simulator.js` numbers fifteen lines short: #1771 gave
+`resolveName()` a record-type argument and the comment explaining why an AAAA query may not fall back to
+`answers[0]`, fifteen lines above the drain loop, so each coordinate below that function moved by exactly
+fifteen. `_run()`'s drain 3571-3577 -> 3586-3592, the 100 000-iteration guard 3573 -> 3588, `ping()`'s eight
+662-678 -> 677-693, `traceroute()` and `openFlow()`'s six 812-817 and 4547-4552 -> 827-832 and 4562-4567,
+`ping6()`'s five 2849-2855 -> 2864-2870, `pingScion()`'s pair 3186-3187 -> 3201-3202, `setRunTime()` 446 -> 461
+and the forwarding gate 3899-3909 -> 3914-3924. The `engine/device.js`, `engine/media.js` and `engine/flow.js`
+cells needed nothing - #1771 did not touch those files, and each number still sits on the line it names.
+
+One number had gone stale on its own: the `dhcp-server` gate the Approximate list names is `engine/cli.js:2167`,
+the line in `ip dhcp pool` that refuses a box without the capability, not 2038, which is the access-VLAN
+carrier push in switchport configuration.
 
 **Approximate**
 
@@ -108,7 +121,7 @@ to; the rest of this page's citations were not re-measured in the same pass.
   left it stale. `poe-pse` and `poe-pd` are read by the PoE predicates in
   `engine/media.js:1159` and `engine/media.js:1177`, and `dhcp-server` by the data
   path's listener table (`engine/flow.js:84` - a `dhcp-server` terminates UDP/67)
-  and by the DHCP-server gate in `engine/cli.js:2038`. A token nothing reads is
+  and by the DHCP-server gate in `engine/cli.js:2167`. A token nothing reads is
   still what the guard forbids, so the three are pending decisions rather than
   behaviour. VLANs, LAGs and STP apply to any `l2-forward` device whether or not it
   claims them, which is why `vlan`, `lacp` and `stp` are no longer in the
@@ -362,9 +375,16 @@ a `/25` connected route regardless of list order.
 
 - Route redistribution in any direction (connected ↔ OSPF ↔ BGP). Each protocol
   originates only its own source of truth: OSPF from configured OSPF
-  interfaces, BGP from connected prefixes (`computeBgp()`, `engine/simulator.js:2287-2301`).
+  interfaces, BGP from connected prefixes (`computeBgp()`, `engine/simulator.js:2302-2316`).
 - Route-maps, distribute-lists, offset-lists, policy routing, VRF, tunnels.
 - Fragmentation and reassembly, PMTUD, IP options, jumbo frames.
+
+Both coordinates that name the BGP origination block point fifteen lines short of it, for the reason the §1 pass
+found: #1771's `resolveName()` comment sits above it, so `// --- originate every connected prefix ---` is at
+`engine/simulator.js:2302` and the block closes at `2316`, not 2287-2301 - and the §9 "Routes redistribute" row
+carried the same 2287, now 2302, and its OSPF cell 1968-1985, now 1983-2000. Against
+`git show 2d4a683b^:engine/simulator.js` the old numbers sit exactly on the code they name, whose `computeBgp()`
+begins at 2089 there and at 2104 at HEAD. What both rows say is unchanged.
 
 ---
 
@@ -710,7 +730,7 @@ actually true.
 | "Loss happens." | Nothing is lost except by an explicit rule: VLAN, ACL, STP, PoE, TTL, no route, NAT failure. A cable 10× over its reach still delivers every packet. | — |
 | "There are real timers." | Nothing sleeps, nothing interleaves, no thread runs against another — but simulated time is real to the model. A MAC entry ages out after 300 s and an ARP entry after 4 h, measured against the instant a question asks (`MAC_AGE_MS`, `ARP_AGE_MS`); STP, OSPF, the DHCP exchange and the VRRP election finish on a schedule rather than at t=0. See [§8](#8-time-what-rtt-means-and-what-it-does-not) and the convergence section at the end. | `engine/device.js:6`, `engine/device.js:12`, `engine/convergence.js:265` (`buildSchedule()`) |
 | "It's a stateful firewall." | ACLs are per-packet, stateless, IPv4-only. The `firewall` capability is inert. | `engine/simulator.js:3295-3309` (every frame through `evaluate()`, and an IPv6 frame returns `permit` before a list is read), `engine/acl.js:455` (`evaluate()`), `test/capability-vocabulary.test.js:45` |
-| "Routes redistribute." | They do not. Connected → OSPF and connected → BGP only; no OSPF→BGP, no BGP→OSPF, no static→anything. | `engine/simulator.js:1968-1985` (OSPF installs nothing the connected route already covers), `engine/simulator.js:2287` (BGP originates every connected prefix) |
+| "Routes redistribute." | They do not. Connected → OSPF and connected → BGP only; no OSPF→BGP, no BGP→OSPF, no static→anything. | `engine/simulator.js:1983-2000` (OSPF installs nothing the connected route already covers), `engine/simulator.js:2302` (BGP originates every connected prefix) |
 | "MPLS / VXLAN / GRE / IPsec / LISP / SRv6." | None of them. `grep -rni "mpls\|vxlan" engine/` finds three comment lines in `engine/cli.js:6539-6544` (BGP research notes) and no code. | — |
 | "DAI, DHCP snooping, IP Source Guard, RA guard." | None. ARP and ND are trusted completely. | — |
 | "IPv6 is first-class." | ND and SLAAC are good; ACLs, NAT, routing protocols and first-hop redundancy are IPv4-only or absent. | `engine/device.js:1231` (`route6To()`: on-link, static, default, and no protocol), `engine/simulator.js:3295` (an ACL is not consulted for an IPv6 frame) |
