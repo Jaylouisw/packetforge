@@ -3,7 +3,7 @@
   "model": "VVX 350",
   "label": "Poly VVX 350",
   "category": "phone",
-  "description": "Poly VVX 350 six-line colour business desk phone (3.5-inch 320x240 LCD, 34 line-key appearances with pagination, Poly Acoustic Fence) that sits below the VVX 450 in the same family. Networking is a two-port Gigabit switch split into LAN and PC ports with 802.3af class-0 power draw on the LAN port, and no Wi-Fi radio unless the optional Poly Wi-Fi USB accessory is fitted.",
+  "description": "Poly VVX 350 six-line colour business desk phone (3.5-inch 320x240 LCD, 34 line-key appearances with pagination, Poly Acoustic Fence) that sits below the VVX 450 in the same family. Networking is a two-port Gigabit switch split into LAN and PC ports, with an 802.3af class-0 inlet on the LAN port drawing 4.4 W at maximum, and no Wi-Fi radio unless the optional Poly Wi-Fi USB accessory is fitted.",
   "capabilities": [
     "host",
     "http-server",
@@ -14,7 +14,7 @@
       "name": "wan",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 4.4
     },
     {
       "name": "pc",
@@ -23,5 +23,5 @@
     }
   ],
   "sourceUrl": "https://popp.com/wp-content/uploads/2025/07/Poly-VVX-350-Datasheet.pdf",
-  "notes": "Datasheet: 'Two-port gigabit Ethernet switch 10/100/1000Base-TX across LAN and PC ports', 'Built-in auto sensing IEEE 802.3af Power over Ethernet (Class 0) 13 W (Max)', optional 5 V DC 3 A adapter. Class 0 asks for the full 13.0 W reservation; 12.95 W is carried as the 802.3af PD ceiling (the catalogue's VVX 450 entry keeps the datasheet's 13 W figure instead). Wi-Fi only through 'optional Poly Wi-Fi USB accessory' and the two USB 2.0 ports are not modelled, so this phone is a wired-only edge host - the interesting contrast against the VVX 450 for PoE-class and LLDP-MED behaviour. VLAN via CDP/DHCP/LLDP-MED, 802.1X/EAPOL, SRTP, TLS, WebKit browser stack."
+  "notes": "Datasheet: 'Two-port gigabit Ethernet switch 10/100/1000Base-TX across LAN and PC ports', 'Built-in auto sensing IEEE 802.3af Power over Ethernet (Class 0) 13 W (Max)', optional 5 V DC 3 A adapter (https://popp.com/wp-content/uploads/2025/07/Poly-VVX-350-Datasheet.pdf, read 2026-12-07). The 13 W figure is what the 15 W adapter is sized for, not what the phone draws: Poly's own Engineering Advisory 184953, 'Power Consumption and Management on Poly Phones' (April 2021, 3725-47162-001), Table 5 'Power Dissipation and Advertisement for Poly Phones' prints the VVX x50 rows 'VVX 150 1.8W 2.3W 3.6W 2 3.5W', 'VVX 250 2.2W 3.2W 4.2W 2 5.0W', 'VVX 350 2.5W 3.6W 4.4W 0 5.0W' and 'VVX 450 2.6W 3.7W 4.8W 0 5.0W' - idle, hands-free call at nominal volume, maximum, 802.3af class, CDP advertisement (https://products.b-cdn.net/Brochures/1081031866.pdf). Those figures were 'measured using PoE IEEE802.3af standard powering ... average from six IEEE802.3af compliant PoE switches', so the inlet here is the 4.4 W maximum, not the 12.95 W class-0 PD allotment it used to carry: class 0 says how the phone is detected, 4.4 W is what it asks the switch for, and 5.0 W is what it advertises over CDP. Wi-Fi only through the 'optional Poly Wi-Fi USB accessory', and the two USB 2.0 ports are not modelled. VLAN via CDP/DHCP/LLDP-MED, 802.1X/EAPOL, SRTP, TLS, WebKit browser stack."
 }
