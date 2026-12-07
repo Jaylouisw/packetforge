@@ -203,6 +203,7 @@ generating a template from observed names, `addDevice()`, an audit — went thro
 | `name` | required, unique in the spec. Two ports called `ge1` are an error, not a typo to fix silently — `loadCatalog()` refuses the whole spec and says which name clashed (see *What the loader refuses* below). |
 | `type` | `ethernet` `wireless` `console` `coax` `dsl` `adsl` `vdsl` `powerline` `plc` `mains` `pon` |
 | `speed` | `8M` `24M` `50M` `100M` `200M` `300M` `1G` `2.5G` `5G` `8G` `10G` `16G` `25G` `32G` `40G` `64G` `100G` `200G` `400G`. Wireless speeds are the same vocabulary plus the `600M`-style form. |
+| `bands` | the bands a radio actually carries, one entry per band: `["2.4"]`, `["5"]`, `["2.4","5"]`, `["6"]`. `band` is the single-value form. Only meaningful on `type: wireless`; without it the band set is inferred from `speed` - a rate gives a generation, and a generation gives its whole band set, 6 GHz included on every 802.11ax part - so a single-band radio declares it (see `devices/ubiquiti/udr.json`, and `test/mikrotik-haxd-radio-bands.test.js` for the census). |
 | `connector` | free-form and preserved: `rj45`, `sfp`, `sfp+`, `qsfp+`, `qsfp28`, `qsfp56`, `qsfpdd`, `lc`, `sc`, `usb`, … |
 | `speedCaps` | the rates the cage actually accepts, as Mbps. A `sfp+` that also takes 1G is `[1000, 10000]`. |
 | `poeIn` | watts this port draws, as a **number** — 12.95 and 25.5 are different devices, so `true` is wrong — or `false` for a socket that is **not** a powered device (see below). |
@@ -469,6 +470,27 @@ the inlet there too. The Mini draws its published 2.5 W and carries `802.3af` an
 draws 25 W and carries `802.3at` alone, because its row prints 50-57 V, the PoE+ range, not the 44-57 V
 an af claim would need. Against the Aruba 370 W PSE the pair asked 129.5 W and now ask 27.5 W.
 `test/ubiquiti-flex-desk-poe-in.test.js` pins both, socket by socket and at a real PSE.
+
+Two RB5009 PoE boards came next, and they invert the pattern: MikroTik puts PoE-in *and* PoE-out on all eight
+Ethernet sockets of both, so the guess had the direction right and the wattage wrong - and the sheet that
+carried the capability had no PSE side at all. `devices/mikrotik/rb5009upr-s-out.json` claimed `poe-pd` and
+`poe-pse` but spelt no per-port field: `isPoePd()` filled all eight copper sockets with 12.95 W (103.6 W of
+demand on a 15 W board), while `isPoePse()` answered false because the box is a router and the rule that lets a
+switch's whole port population source power deliberately stops there - so the eight 25 W ports under
+its 130 W envelope sourced nothing. `devices/mikrotik/rb5009upr-s-in.json` claimed neither capability and spelt nothing,
+so it was a plain router that could neither take power nor give it. Both pages print the same rows -
+"PoE in 802.3af/at", "PoE in input Voltage 24-57 V", "PoE-out ports Ether1-Ether8", "PoE out 802.3af/at",
+"Total output power 130" - and the IN page adds "PoE in 802.3af/at (ether1), Mode B (ether2-ether8)" beside
+the footnote "*802.3af/at PoE-In only on Ether1!", while the OUT page settles the count in prose: "PoE-in and
+PoE-out on all eight Ethernet ports" among "9 possible ways of powering" - the 2-pin terminal plus the eight
+RJ45 sockets. Each socket now states 16 W in (IN) or 15 W in (OUT) and 25 W out with `poeOutClass: PoE+`, and
+both sheets carry `poe.budgetW: 130`, the vendor's own "All the ports combined are limited to 130W"; the notes
+record that the IN pack's 48V2A96W supply is 96 W and the OUT ships no supply at all, so neither figure is a
+subtraction. The inferred census fell 444 -> 436 and the declared-PD count rose 333 -> 349 while the PSE census
+went 428 -> 430; the SFP+ cage stays silent in both, because a fibre cage carries no watts. Because both roles
+share one socket, this is the one family where a port is a PD and a PSE at once rather than one or the other.
+`test/mikrotik-rb5009-family-poe.test.js` pins both socket by socket, bills a CRS328 16 W and 15 W for one cable
+instead of 103.6, and refuses the sixth 25 W load on the 130 W envelope.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any

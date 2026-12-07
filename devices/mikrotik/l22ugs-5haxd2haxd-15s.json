@@ -34,15 +34,22 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "574M"
+      "speed": "574M",
+      "bands": [
+        "2.4"
+      ]
     },
     {
       "name": "radio1",
       "type": "wireless",
-      "speed": "2.4G"
+      "speed": "2.4G",
+      "bands": [
+        "5"
+      ]
     }
   ],
   "icon": "ptp",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/mantbox_ax_15s"
+  "sourceUrl": "https://mikrotik.com/product/mantbox_ax_15s",
+  "notes": "Radio bands read 2026-12-07 from https://mikrotik.com/product/mantbox_ax_15s: the specification prints \"Wireless 2.4 GHz Max data rate 574 Mbit/s\" and \"Wireless 5 GHz Max data rate 2400 Mbit/s\", each with its own chains, standards and chip row (2.4 GHz 802.11b/g/n/ax, 5 GHz 802.11a/n/ac/ax), and prints no 6 GHz row at all. Wi-Fi 6 is a 2.4/5 GHz generation - 6 GHz arrived with Wi-Fi 6E and different chips - so each radio states the one band it has: `radio0` -> 2.4 GHz, `radio1` -> 5 GHz. Without `bands` the engine (engine/media.js `generationBands()`) gives every 802.11ax radio the whole 2.4 + 5 + 6 GHz set from its rate: two bands too many, and a 6 GHz-only client associated to it at 2.4 Gbps. Same rule as devices/ubiquiti/udr.json."
 }
