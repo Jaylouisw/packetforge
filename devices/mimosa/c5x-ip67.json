@@ -3,7 +3,7 @@
   "model": "c5x-ip67",
   "label": "Mimosa C5x IP67 Radio (100-00101)",
   "category": "ptp",
-  "description": "Mimosa C5x IP67 modular radio, 700 Mbps IP (866 PHY), takes N5-X antennas. 1x 1G RJ45 with passive PoE-in (24-56 V).",
+  "description": "Mimosa C5x IP67 modular radio, 700 Mbps IP (866 PHY), takes N5-X antennas. 1x 1G RJ45 with passive PoE-in (24-56 V), 9.2 W average and 12.9 W max.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -21,7 +21,7 @@
         100,
         10
       ],
-      "poeIn": 25.5
+      "poeIn": 12.9
     },
     {
       "name": "radio0",
@@ -29,5 +29,6 @@
       "speed": "866M"
     }
   ],
-  "notes": "The **IP67 variant of the C5x** (SKU 100-00101), same ports and radio as `mimosa/c5x`: **1 x gigabit Ethernet, passive PoE 24-56 V, 700 Mbps IP (866 PHY)**. Recorded separately because the enclosure rating is the purchasing decision outdoors, and a catalogue that only lists the base C5x cannot answer \"which one goes on a mast\"."
+  "notes": "Same chassis, same sheet as `mimosa/c5x`: the C5x datasheet, https://mimosa.co/sites/default/files/2025-02/Mimosa-Radisys-C5x-DS-2024-01-IP67.pdf (DS-2024-01, text layer read 2026-12-07, HTTP 200, 952,381 B) prints **Gigabit Ethernet: 10/100/1000-Base-T**, **Max Power Consumption: 9.2 W average; 12.9 W max**, **System Power Method: Passive POE (24-56 VDC)**, **Max Throughput: PTP/PTMP 700 Mbps IP (866 PHY)** and **Outdoor Ingress Protection Rating: IP67**. The sheet rates the whole C5x line IP67 and prints no separate IP67 part number, so this row carries the same 12.9 W ceiling as the base C5x - the enclosure is the purchasing decision, not the power.\n\nThe 25.5 W it used to carry was the 802.3at Type 2 allotment, i.e. 12.6 W of phantom demand per radio; the printed max is 12.9 W and that is what a PSE now holds back.",
+  "sourceUrl": "https://mimosa.co/sites/default/files/2025-02/Mimosa-Radisys-C5x-DS-2024-01-IP67.pdf"
 }
