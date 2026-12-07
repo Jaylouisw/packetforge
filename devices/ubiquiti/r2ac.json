@@ -17,7 +17,7 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 24
+      "poeIn": 9.5
     },
     {
       "name": "radio0",
@@ -26,5 +26,5 @@
     }
   ],
   "sourceUrl": "https://techspecs.ui.com/uisp/wireless/r2ac-prism",
-  "notes": "Vendor figures from the Ubiquiti tech specs page: Networking Interface **(1) GbE RJ45 port**, Power Method passive PoE 2-pair, 24V 0.5A gigabit adapter included, max power consumption 9.5 W, RF connectors **(2) RP-SMA (waterproof) plus (1) GPS**. **No antenna is included** - an RP-SMA Rocket is only as good as the dish or sector you bolt to it, so the radio figure here is the interface's capability, not a link budget."
+  "notes": "Vendor figures from the Ubiquiti tech specs page: Networking Interface **(1) GbE RJ45 port**, Power Method passive PoE 2-pair, 24V 0.5A gigabit adapter included, max power consumption 9.5 W, RF connectors **(2) RP-SMA (waterproof) plus (1) GPS**. **No antenna is included** - an RP-SMA Rocket is only as good as the dish or sector you bolt to it, so the radio figure here is the interface's capability, not a link budget. The socket states the vendor row \"max power consumption 9.5 W\". It had said 24, the adapter's voltage - the page prints \"24V 0.5A gigabit adapter\" - so a PSE was billed 24 W, two and a half times what the radio can pull: 24 V is a supply, not a draw."
 }
