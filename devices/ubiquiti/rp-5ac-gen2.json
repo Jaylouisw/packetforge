@@ -12,14 +12,15 @@
     "nat",
     "firewall",
     "dhcp-server",
-    "dhcp-client"
+    "dhcp-client",
+    "passive-poe"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 9.5
     },
     {
       "name": "radio0",
@@ -27,5 +28,6 @@
       "speed": "867M"
     }
   ],
-  "sourceUrl": "https://dl.ubnt.com/datasheets/RocketAC/Rocket_Prism_AC_Gen2_DS.pdf"
+  "sourceUrl": "https://dl.ubnt.com/datasheets/RocketAC/Rocket_Prism_AC_Gen2_DS.pdf",
+  "notes": "Vendor figures from the Rocket Prism 5AC Gen2 datasheet, https://dl.ubnt.com/datasheets/RocketAC/Rocket_Prism_AC_Gen2_DS.pdf (HTTP 200, read 2026-12-07), cross-read against https://techspecs.ui.com/uisp/wireless/rocket-5ac-prism (HTTP 200, same day): Networking Interface - \"(1) 10/100/1000 Ethernet Port\"; Max. Power Consumption - \"9.5W\"; Power Method - \"Passive PoE (Pairs 4, 5+; 7, 8 Return)\"; Power Supply - \"24V, 1A Gigabit PoE Adapter (Included)\"; Supported Voltage Range - \"18-26VDC\" on the datasheet, \"18-27V DC\" on the tech-spec page (the datasheet row is the one quoted here); RF Connectors - \"(2) RP-SMA (Waterproof), (1) GPS (Waterproof)\". The inlet now states the printed 9.5 W in place of the 12.95 W 802.3af Class 3 stand-in: this is a base-station radio on a 1 A passive injector, and the 3.45 W a Class 3 port was reserving for it never existed. One copper jack, no passthrough; passive-poe only."
 }

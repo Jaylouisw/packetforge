@@ -12,14 +12,15 @@
     "nat",
     "firewall",
     "dhcp-server",
-    "dhcp-client"
+    "dhcp-client",
+    "passive-poe"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 8
     },
     {
       "name": "radio0",
@@ -27,5 +28,6 @@
       "speed": "867M"
     }
   ],
-  "sourceUrl": "https://dl.ui.com/qsg/PBE-5AC-400/PBE-5AC-400_EN.html"
+  "sourceUrl": "https://dl.ui.com/qsg/PBE-5AC-400/PBE-5AC-400_EN.html",
+  "notes": "Vendor figures from the PowerBeam AC 400 Quick Start Guide, https://dl.ui.com/qsg/PBE-5AC-400/PBE-5AC-400_EN.html (HTTP 200, read 2026-12-07): Networking Interface - \"(1) 10/100/1000 Ethernet Port\"; Max. Power Consumption - \"8W\"; Power Supply - \"24V, 0.5A Gigabit PoE Adapter (Included)\"; Power Method - \"Passive PoE (Pairs 4, 5+; 7, 8-)\"; Gain - \"25 dBi\". The inlet now states the printed 8 W in place of the 12.95 W 802.3af Class 3 stand-in. One copper jack and no passthrough - the guide lists a single Ethernet port and no PoE-out row, unlike the NanoBeam Gen2 beside it - so there is nothing else to model. passive-poe only; the 24 V spare-pair input cannot be fed by an 802.3af PSE."
 }
