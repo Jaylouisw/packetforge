@@ -220,10 +220,10 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 129 specs spell
-947 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows, the six airMAX ac inlets
-below and the five TP-Link wall plates. 54 Ubiquiti
-sheets hold 667, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 130 specs spell
+948 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows, the six airMAX ac inlets
+below, the U6 Mesh Pro's second socket and the five TP-Link wall plates. 56 Ubiquiti
+sheets hold 672, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
 that number: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
@@ -457,6 +457,25 @@ no output wattage and the watts are the 24 V adapter's. Five LiteBeams now fit a
 35 W where the ceiling allowed four; `test/ubiquiti-airmax-ac-inlets.test.js` pins all six, and
 `test/uisp-r-poe.test.js`, `test/edgepoint-poe.test.js` and `test/ep-s16-poe.test.js` re-pin the
 12.95 W they had counted for the NanoBeam.
+
+The UniFi Wi-Fi sheets carried the same ceiling, and there it was wrong in two different ways: as a
+stand-in for a smaller printed draw, and as a stand-in for a socket that is not an inlet at all. `devices/ubiquiti/u6-pro.json` prints 13 W, `u6-mesh.json` 13 W (its datasheet
+11.4 W, the page 13 W - the sheet carries the larger), `u6-mesh-pro.json` 9 W, `uap-flexhd.json` 10.5 W,
+`uap-nanohd.json` 10.5 W and `uap-ac-mesh.json` 8.5 W, on the tech-spec pages and datasheets recorded in
+each file (read 2026-12-07, all HTTP 200). Two findings sit behind that list. First, the U6 trio's
+documents never name 802.3 at all - a grep for "802.3" over `dl.ui.com/ds/u6-pro_ds.pdf` and
+`dl.ui.com/ds/u6-mesh_ds.pdf` returns nothing, and 13 W is above the 12.95 W an 802.3af PD may draw
+anyway - so those three claim no class, no `poe-pd` and no `passive-poe`; the AC-era pair keeps the
+`802.3af` their datasheets print. Second, `u6-mesh-pro.json` had a **silent** second socket: the page
+prints "(2) GbE RJ45 ports" with one power row, so `eth1` is now `poeIn: false` where the device-wide
+guess had put a second 12.95 W inlet on a 9 W box - the sheet declared 25.9 W of demand, and any later
+cable into `eth1` would have been billed as a second inlet. `uap-ac-mesh.json` is the one inlet here that
+takes two feeds: its datasheet's Power Method row reads "24V Passive PoE (Pairs 4, 5+; 7, 8 Return);
+802.3af Alternative A (Pairs 1, 2+; 3, 6 Return)", so it now declares `passive-poe` beside `802.3af`
+rather than telling an installer that the 24 V adapter in the box is not an option.
+`test/ubiquiti-unifi-wifi-ap-draws.test.js` pins all six, and bills three U6 Mesh Pro at 27 W on a 32 W
+OfficeConnect 1420 (at 12.95 W apiece only two fit) and four AC Mesh at 34 W on a US-8-60W (three at the
+ceiling).
 
 The outdoor CPE trio came next - the QRT 2, the SEXTANT G and the SXTsq Lite5 - three
 integrated-antenna devices whose sheets each print one copper socket and a passive PoE inlet, no

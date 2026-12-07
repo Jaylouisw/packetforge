@@ -131,14 +131,17 @@ const u6 = spec('U6-Pro');
 ok(!!u6, 'U6-Pro is in the catalogue');
 if (u6 && refPse) {
   const decl = u6.interfaces.filter(function (i) { return typeof i.poeIn === 'number'; });
-  ok(decl.length === 1 && decl[0].poeIn === 12.95, 'U6-Pro declares 12.95 W on ' + (decl[0] && decl[0].name));
+  // 13 W is the U6-Pro's printed Max. Power Consumption (techspecs.ui.com/unifi/wifi/u6-pro and
+  // dl.ui.com/ds/u6-pro_ds.pdf, read 2026-12-07). It is the control PD for this sheet, not a claim
+  // about the switch under test.
+  ok(decl.length === 1 && decl[0].poeIn === 13, 'U6-Pro declares its printed 13 W on ' + (decl[0] && decl[0].name));
   const t = new Topology();
   const sw = t.addDevice(refPse);
   const ap = t.addDevice(u6);
   t.connect(ap.id, decl[0].name, sw.id, '1/1/9');
   const sim = new Simulator(t);
   sim.computePoe();
-  ok(sim.poe[0].used === 12.95, 'and the PSE spends it (' + sim.poe[0].used + ' W)', String(sim.poe[0].used));
+  ok(sim.poe[0].used === 13, 'and the PSE spends it (' + sim.poe[0].used + ' W)', String(sim.poe[0].used));
   ok(sim.poe[0].ports[0].powered === true, 'the AP is powered');
 }
 

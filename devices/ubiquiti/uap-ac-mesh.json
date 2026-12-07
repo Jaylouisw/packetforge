@@ -3,11 +3,12 @@
   "model": "UAP-AC-Mesh",
   "label": "Ubiquiti UniFi AC Mesh",
   "category": "wireless",
-  "description": "Outdoor 802.11ac mesh access point with one GbE RJ45 port and pole mount.",
+  "description": "Outdoor 802.11ac mesh access point with one GbE RJ45 port and pole mount. The single inlet takes 24 V passive PoE on the spare pairs or 802.3af Alternative A on the data pairs, 8.5 W max.",
   "capabilities": [
     "wireless",
     "poe-pd",
     "802.3af",
+    "passive-poe",
     "cli",
     "http-server"
   ],
@@ -17,7 +18,7 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 8.5
     },
     {
       "name": "wlan0",
@@ -31,7 +32,7 @@
     }
   ],
   "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-ac-mesh",
-  "notes": "Vendor figures from the Ubiquiti tech specs page: Networking Interface **(1) GbE RJ45 port**, pole mount 25-76 mm, 152 g, channel bandwidth HT 20/40 and VHT 20/40/80 MHz. **One port and one radio pair** - meshing is done over the wireless, so every hop halves the throughput available to the far side. Request #44 is the 5-pack of this model.",
+  "notes": "Ubiquiti rows read 2026-12-07: tech specs page https://techspecs.ui.com/unifi/wifi/uap-ac-mesh (HTTP 200) - \"Networking Interface: (1) GbE RJ45 port\", \"Power Method: PoE\", \"Max. Power Consumption: 8.5W\", \"Supported Voltage Range: 22-26V DC\", pole mount 25-76 mm, 152 g, HT 20/40 and VHT 20/40/80 MHz; datasheet https://dl.ui.com/datasheets/unifi/UniFi_AC_Mesh_DS.pdf (HTTP 200, 8,023,469 B) - \"Networking Interface (1) 10/100/1000 Ethernet Port\", \"Power Method 24V Passive PoE (Pairs 4, 5+; 7, 8 Return); 802.3af Alternative A (Pairs 1, 2+; 3, 6 Return) (Supported Voltage Range: 44 to 57VDC)\", \"Power Supply 24V, 0.5A Gigabit PoE Adapter*\", \"Maximum Power Consumption 8.5W\", and the body text \"with 802.3af PoE Alternative A and 24V passive PoE. You can power it with the included Gigabit PoE adapter or an 802.3af Alternative A compatible switch\".\n\nThe inlet states the printed 8.5 W in place of the 12.95 W 802.3af Class 3 allotment the sheet carried as a stand-in: 12.95 W is what a Class 3 PSE reserves at the PD, not this AP's draw, and computePoe() bills poeIn as demand, so each AC Mesh asked 4.45 W more than it prints.\n\nThe capability list gains passive-poe beside 802.3af because the datasheet's Power Method row is a two-way inlet, not an af-only one: the 24 V adapter in the box feeds pins 4/5 and 7/8, and an af switch feeds Alternative A on 1/2 and 3/6. The tech specs page prints only the 22-26 V DC passive range, which is the adapter side; the datasheet's 44-57 VDC line is the af side. A sheet claiming 802.3af alone would tell an installer a 24 V injector is not an option, and one claiming passive alone would make the af row unreadable.\n\n**One port and one radio pair** - meshing is done over the wireless, so every hop halves the throughput available to the far side. Request #44 is the 5-pack of this model.",
   "role": [
     "mesh"
   ]
