@@ -677,6 +677,23 @@ fourth. `test/dahua-lite-eyeball-draws.test.js` pins the rows, the derived port 
 `802.3af` token was added: the current revision drops the standard's name from the power row (the 2019
 revision printed "12V DC/PoE (802.3af)"), and the wattage is the printed one either way.
 
+The two Yealink desk phones came next, and one of them was the contradiction in its own sheet.
+`devices/yealink/t54w.json` (T54W) already read "PoE draw 2.2-5.5 W, so the class-3 reservation is what the
+PSE must budget" in its notes while its `poeIn` still held 12.95 W. Yealink prints both halves on the
+datasheet: "Power over Ethernet (IEEE 802.3af), class 3" in the Interface block, and
+"Power consumption (PoE): 2.2W-5.5W" beside "Power consumption (PSU): 1.7W-4.3W" under Other Physical
+Features (<https://www.yealink.com/website-service/attachment/product/documents/20240627/202406270807105591aaf.pdf>,
+read 2026-12-07, HTTP 200; the RingCentral copy of the same table prints the same pair). The inlet now draws
+5.5 W. `devices/yealink/t46u.json` (T46U) prints the same class line beside "Power consumption (PoE): 1.6-3.8 W"
+(<https://support.yealink.com/docs/sip-t46u/yealink-sip-t46u-datasheet/16aa3e79e97649ccb8c7b0ff0f0c0a53>, and the
+French edition as "Consommation électrique (PoE) : 1,6-3,8W"), so its inlet draws 3.8 W. The class is what the
+phone is detected as at turn-on; the band is what it draws, and the budget bills the draw.
+`test/yealink-desk-phone-draw.test.js` pins both socket by socket and measures the ratchet on the same 42 W
+USW-16-POE: eight T46U at 3.8 W draw 30.4 W, where the 12.95 W ceiling powers three and refuses the fourth,
+and eight T54W reach 38.5 W with the eighth refused 3.5 W short. The other desk phones still holding 12.95 W -
+Poly VVX 350, Snom D785, Grandstream GRP2616 and Fanvil X6U - are a separate question per vendor and are
+untouched here.
+
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
 boolean, so the connection validator sees a socket that draws nothing but no longer sees that the
