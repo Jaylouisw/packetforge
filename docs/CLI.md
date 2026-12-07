@@ -3990,7 +3990,10 @@ trunking characteristics of the interface", "Voice appliance attributes"); the v
 `backup`, `block`, `host`, `nonegotiate`, `port-security`, `priority`, `private-vlan`, `protected` - are commands
 this engine does not model, and listing them would print a promise it breaks one line later. The deeper
 positions answer in the `% Usage:` shape `switchport mode ?` has always used, because no capture of their menus
-was found. A `no` line keeps the sentence `_noHelpKeyRefusal()` gives every undo. `research/switchport-help-key.md`
+was found. A `no` line is answered by `_noHelpKeyRefusal()`, as every undo is, but `NO_FORMS` holds each
+`switchport` leaf as a row of its own, so the key is answered in the words of the setting the line would
+have put back - `no switchport trunk native vlan ?` says it puts the trunk native VLAN back to 1 - and only
+the bare `no switchport ?` keeps the whole-port reset's sentence. `research/switchport-help-key.md`
 has the captures and what would settle the rest.
 
 ### Static routes: a next hop, or an interface, never a port name in the address field
