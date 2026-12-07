@@ -82,10 +82,10 @@ console.log('The validator is handed the value the caller passed, not a repaired
   ok(vlanLib.validatePortConfig({ voiceVlan: 0 }).ok,
     'voiceVlan 0 keeps meaning "none", as the normaliser has always read it');
   // The other three fields were laundered the same way, so they are checked the same way.
-  ok(['nativeVlan', 'pvid', 'voiceVlan'].every(function (f) {
+  ok(['nativeVlan', 'voiceVlan'].every(function (f) {
     const cfg = {}; cfg[f] = NaN;
     return !vlanLib.validatePortConfig(cfg).ok;
-  }), 'every VLAN field on a port, not just accessVlan');
+  }), 'every stored VLAN field on a port, not just accessVlan');
 }
 
 console.log('');

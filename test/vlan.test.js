@@ -169,13 +169,12 @@ check('malformed list never matches', function () {
 // ---------------------------------------------------------------------------
 section('normalizePortConfig');
 // ---------------------------------------------------------------------------
-check('access defaults: pvid follows accessVlan', function () {
+check('access defaults: nativeVlan follows accessVlan', function () {
   assert.deepStrictEqual(vlan.normalizePortConfig({ mode: 'access', accessVlan: 10 }), {
     mode: 'access',
     accessVlan: 10,
     nativeVlan: 10,
     allowedVlans: [],
-    pvid: 10,
     voiceVlan: null
   });
 });
@@ -185,17 +184,15 @@ check('empty config becomes VLAN 1 access', function () {
     accessVlan: 1,
     nativeVlan: 1,
     allowedVlans: [],
-    pvid: 1,
     voiceVlan: null
   });
 });
-check('trunk defaults: allowed all, pvid follows nativeVlan', function () {
+check('trunk defaults: allowed all, nativeVlan is the untagged VLAN', function () {
   assert.deepStrictEqual(vlan.normalizePortConfig({ mode: 'trunk' }), {
     mode: 'trunk',
     accessVlan: 1,
     nativeVlan: 1,
     allowedVlans: 'all',
-    pvid: 1,
     voiceVlan: null
   });
 });
@@ -203,7 +200,18 @@ check('trunk keeps explicit list sorted and unique', function () {
   const cfg = vlan.normalizePortConfig({ mode: 'TRUNK', nativeVlan: 5, allowedVlans: '20,5,10,5' });
   assert.strictEqual(cfg.mode, 'trunk');
   assert.deepStrictEqual(cfg.allowedVlans, [5, 10, 20]);
-  assert.strictEqual(cfg.pvid, 5);
+  assert.strictEqual(cfg.nativeVlan, 5);
+});
+check('a port config carries the VLANs, never a pvid copy of them', function () {
+  // `pvid` was a stored field derived from accessVlan/nativeVlan, and the normaliser filled it only when it
+  // was missing. `switchport access vlan 20` on a port whose PVID was 1 therefore left the stored copy
+  // saying 1: a second answer to "which VLAN does this port file untagged frames in", and the wrong one.
+  // Both readers derive it on demand (`portPvid()`, `classifyEgress()`), so the config does not carry it.
+  const cfg = vlan.normalizePortConfig({ mode: 'access', accessVlan: 20, pvid: 1 });
+  assert.strictEqual('pvid' in cfg, false, 'a stale pvid is dropped, not carried beside the access VLAN');
+  assert.strictEqual(cfg.accessVlan, 20, 'and the access VLAN is what the port actually uses');
+  assert.strictEqual('pvid' in vlan.normalizePortConfig({ mode: 'trunk', nativeVlan: 5 }),
+    false, 'a trunk normalises without minting one either');
 });
 check('voiceVlan 0 normalises to null', function () {
   assert.strictEqual(vlan.normalizePortConfig({ voiceVlan: 0 }).voiceVlan, null);

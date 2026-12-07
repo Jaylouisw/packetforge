@@ -20,6 +20,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
 const { Topology, Simulator, CliSession, runCommands } = require('../engine');
+const { portPvid } = require('../engine/simulator');
 const { loadCatalog } = require('../devices/registry');
 
 const catalog = loadCatalog(path.join(__dirname, '..', 'devices'));
@@ -86,7 +87,7 @@ test('it makes the subinterface the untagged handler on the parent', () => {
   const parent = env.dev.interfaces.get('Gi0/0');
   assert.strictEqual(parent.vlan.mode, 'trunk', 'the parent is a trunk, as before');
   assert.strictEqual(parent.vlan.nativeVlan, 10, 'the parent files untagged frames under VLAN 10');
-  assert.strictEqual(parent.vlan.pvid, 10, 'and its PVID agrees with its native VLAN');
+  assert.strictEqual(portPvid(parent), 10, 'and an untagged frame on the parent is filed under VLAN 10');
 });
 
 test('the config prints the word once, on the subinterface', () => {
@@ -162,7 +163,7 @@ test('removing the native subinterface gives the parent VLAN 1 back', () => {
   const out = env.run('no interface Gi0/0.10');
   assert.match(out, /Subinterface Gi0\/0\.10 removed/, out);
   assert.strictEqual(env.dev.interfaces.get('Gi0/0').vlan.nativeVlan, 1);
-  assert.strictEqual(env.dev.interfaces.get('Gi0/0').vlan.pvid, 1);
+  assert.strictEqual(portPvid(env.dev.interfaces.get('Gi0/0')), 1);
 });
 
 test('the native claim survives save and load', () => {

@@ -178,9 +178,11 @@ section title makes.
 
 Two conventions keep the document honest, and both are asserted: a field that is not set is **not written**
 (`speedMbps`, like `natRole` and the combo fields, appears only when an operator set it — a board must not grow a
-null line on every port in the catalogue), and a *cache* the file legitimately drops (`pvid`, which `classifyEgress`
-derives on demand) is excluded from the comparison only because it is checked by behaviour instead: the reloaded
-port has to classify into the same VLAN.
+null line on every port in the catalogue), and no field is a *cache*. The untagged VLAN is `nativeVlan` on a trunk
+and `accessVlan` on an access port, and `portPvid()` and `classifyEgress()` read it on demand; there is no second
+stored value for a save to drop and a reload to restore differently. The old `pvid` field was exactly that, and it
+went stale the moment a port moved (`normalizePortConfig` filled it only when it was absent), so the two reports of
+one port could disagree without either being wrong about what it read.
 
 ### A `show` describes an instant, not a cache
 
