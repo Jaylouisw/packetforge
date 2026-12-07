@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A route that lost a tie was told it lost on price** (#1793). `show ip route` printed two statics for one
+  prefix, both `[1/0]`, and marked the second `(not installed: the S route for this prefix has distance 1)` -
+  naming a distance the winning row carries too. The two rows were separated by order, because the model installs
+  one best route per prefix and has no ECMP; the mark now says so (`(not installed: no ECMP - the S route for this
+  prefix is the one the table keeps)`) and keeps the distance sentence for the case where a lower distance really
+  is why the other row won, floating statics included. Two rows tied at 255 both keep the vendor's
+  never-installed sentence, since the table keeps neither. `test/route-selection.test.js` (7 new checks),
+  `docs/CLI.md`, and `docs/plans/static-route-statement.md` step 5 marked landed.
 - **`no ipv6 route` removed every route, and `no ipv6 gateway` removed them too** (#1785). The IPv6 no-form
   had one branch, the whole-family clear, and every line that began with those two words reached it: naming one
   route answered `IPv6 routes cleared` and took the other routes and the default gateway with it, `no ipv6

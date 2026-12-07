@@ -1,6 +1,7 @@
 # Plan: a static route is a statement, and this console stacks copies of it
 
-Status: forward plan; **step 3's IPv6 undo has landed** (2026-12-06, #1785 - the change note at the end of this file records what shipped). Measured on `d6b1b15a`, 2026-11-28, with one `ISR 4331`
+Status: forward plan; **steps 1-3 and 5 have landed** (2026-12-06, #1785 and #1793 - the change notes at the end of
+this file record what shipped). Step 4 (collapse old labs on load) and step 6's paste-once property remain. Measured on `d6b1b15a`, 2026-11-28, with one `ISR 4331`
 (`GigabitEthernet0/0/0` 10.0.0.1/24, no cable) driven through `runCommands`/`CliSession`.
 Closes **#1657** (*"A static route typed twice is stored twice, and the second row says it lost to itself"*).
 No step needs Jay's approval: refusing a route that is already configured, and removing the one route a
@@ -158,5 +159,31 @@ dispatcher's `% Unrecognized config command` instead of wiping the family.
   right reason now, not because one route and no gateway made the wipe invisible.
 - **Docs.** `docs/CLI.md:875` no longer describes the wipe as the design: the table carries both `no` forms, and
   the bare row says it is the whole-family clear.
-- **What is left of the plan:** steps 1 and 2 (the identity predicate and the IPv4 door), step 4 (collapse on
-  load) and steps 5 and 6. Nothing in this change makes step 1 easier or harder.
+- **What is left of the plan:** step 4 (collapse on load) and step 6's paste-once property. Steps 1 and 2 landed
+  earlier (#1659), step 5 in #1793.
+
+## Change note, 2026-12-07: step 5's tie-break sentence (#1793)
+
+Landed. `routesTable()` no longer prices a loss that was decided by order. When the row that beat a candidate
+carries the *same* distance, the mark reads
+
+```
+S   10.9.0.0/16 [1/0] via 10.0.0.253  (not installed: no ECMP - the S route for this prefix is the one the table keeps)
+```
+
+instead of `(not installed: the S route for this prefix has distance 1)`, which repeated the `[1/0]` the reader had
+just been shown. The gate is equality: a strictly lower distance is the real reason and keeps its sentence, which
+`test/static-route-distance.test.js:103` and `test/route-selection.test.js` both pin.
+
+- **A 255 tie is not a tie.** If the equal-distance rows are both at 255 the table keeps neither, so both carry the
+  vendor rule - `(not installed: a route with administrative distance 255 is never installed)` - and that branch is
+  checked before the tie branch, or it would call the winner "the one the table keeps".
+- **What prints it.** Both surfaces read `row.shadow`, so `show ip route` (`engine/cli.js`) and the panel's route
+  table (`web/app.js`) change together; no payload field was added.
+- **Test.** `test/route-selection.test.js` gained a section with a tie, a floating static beside it and a 255 tie
+  (7 checks). Extending that file rather than opening `route-shadow-tie.test.js`: it already owns every sentence
+  the mark prints, including the regex that lists them all.
+- **Docs.** `docs/CLI.md`, under "A route typed twice", now shows the tie sentence and says why a floating static
+  keeps its own.
+- **What is left of the plan:** step 4 (collapse old labs on load) and step 6's paste-once property in
+  `test/config-roundtrip.test.js`. Nothing in these changes makes step 4 easier or harder.

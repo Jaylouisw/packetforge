@@ -1560,12 +1560,28 @@ class Device {
       // the fault styling; `shadow` means "this row is fine, but another route for the same prefix wins". Folding
       // them into one string made a perfectly healthy candidate default read as a fault, which is what
       // `test/routes-agreement.test.js` caught.
-      row.shadow = (row.installed === false && row.shadowedBy)
-        ? '(not installed: the ' + row.shadowedBy.code + ' route for this prefix has distance ' +
-          row.shadowedBy.distance + ')'
-        : (row.installed === false && row.distance >= 255
-          ? '(not installed: a route with administrative distance 255 is never installed)'
-          : '');
+      //
+      // The sentence has to name the reason the row is not installed, and a tie has no price to name (#1793).
+      // `show ip route` prints `[1/0]` on both rows of a tie, so "has distance 1" about the winner repeats the
+      // number the reader is already looking at and explains nothing: the two rows were separated by their
+      // order alone, because this model installs one route per prefix and has no ECMP (`docs/SIMULATION.md`,
+      // "No ECMP. One best route, one egress port."). Only an *equal* distance takes that branch - a strictly
+      // lower distance is a real reason, and its sentence is pinned from two suites.
+      let shadow = '';
+      if (row.installed === false) {
+        if (row.shadowedBy && row.shadowedBy.distance < row.distance) {
+          shadow = '(not installed: the ' + row.shadowedBy.code + ' route for this prefix has distance ' +
+            row.shadowedBy.distance + ')';
+        } else if (row.distance >= 255) {
+          // Ahead of the tie branch on purpose: a 255 row is never installed, so "the one the table keeps" about
+          // its equal-distance sibling would describe a route the table does not keep either.
+          shadow = '(not installed: a route with administrative distance 255 is never installed)';
+        } else if (row.shadowedBy) {
+          shadow = '(not installed: no ECMP - the ' + row.shadowedBy.code +
+            ' route for this prefix is the one the table keeps)';
+        }
+      }
+      row.shadow = shadow;
       row.note = verdict.note;
       row.unusable = verdict.unusable;
       row.checked = !!topo;
