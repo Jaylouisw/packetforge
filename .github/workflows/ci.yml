@@ -350,10 +350,20 @@ jobs:
   # and no suite is dropped - the six units above are still a partition of the same flat
   # `test/` discovery, and each shard still reconciles its own count against it.
   #
-  # The shards are a partition by *prefix of the suite's file name* - one character, or two
-  # where that one was cut - because that is the granularity `scripts/run-tests.js
-  # --filter=` offers: it is a substring match on the path, not a regex. Bucket weights are read from the tree at run time - each suite
-  # costs what the last measured run spent in that bucket, which is what a count cannot
+  # The pieces of a cut bucket are weighted by what they measured, not by their share of
+  # it: on run 47736265602 `st`'s 28 suites cost 10.1 s and `se`'s 12 cost 5.9 s while
+  # `sh`'s 49 cost 4.3 s, so a count-weighted cut hands the shard that drew `se` five
+  # times the work of the one that drew `sh` - and that run's pole was 34 s, worse than the
+  # 28 s the whole bucket cost. Split by measurement the same tree packed to 15.8 s a
+  # shard (run 47736360640: pole 24 s against the 27-29 s the one-character split ran at).
+  # A two-character key in `test-shard-rates.txt` is what a piece is worth; a piece the
+  # file does not name falls back to its parent bucket's rate.
+  #
+  # The shards are a partition by *prefix of the suite's file name* - one character, or
+  # two where that one was cut - because that is the granularity `scripts/run-tests.js
+  # --filter=` offers: it is a substring match on the path, not a regex. Bucket weights
+  # are read from the tree at run time - each suite costs what the last measured run spent
+  # in that bucket, which is what a count cannot
   # see (run 47707862113: equal counts, 86.3 s of suite time on one shard against 57.1 s
   # on another) - and each bucket goes to whichever shard is lightest, so a suite added to
   # a bucket rebalances the split instead of needing a hand-maintained list.
@@ -521,12 +531,16 @@ jobs:
           total=$(awk '{ s += $2 } END { print s + 0 }' "$dir/buckets.txt")
           share=$((total / SHARDS))
           awk -v share="${share}" '
-            FILENAME == ARGV[1] { cnt[$2] = $1; next }
+            FILENAME == ARGV[1] { sub(/^#.*/, ""); if (NF) rate[$1] = $2; next }
+            FILENAME == ARGV[2] { cnt[$2] = $1; next }
             { w = $2; k = $3
               if (length(k) == 1 && w > share) {
-                for (p in cnt) if (substr(p, 1, 1) == k) print cnt[p], int(cnt[p] * (w / $1)), p
+                for (p in cnt) if (substr(p, 1, 1) == k) {
+                  r = (p in rate) ? rate[p] : (w / $1)
+                  print cnt[p], int(cnt[p] * r), p
+                }
               } else print $1, w, k
-            }' "$dir/prefixes.txt" "$dir/buckets.txt" \
+            }' "$dir/rates.txt" "$dir/prefixes.txt" "$dir/buckets.txt" \
             | sort -k2,2nr -k3,3 > "$dir/units.txt"
           : > "$mine"
           awk -v want="${SHARD}" -v n="${SHARDS}" -v out="$mine" '
