@@ -157,12 +157,12 @@ catalog.forEach(function (s) {
 });
 const familyLeft = booleanInlets.filter(function (n) { return /RB911|mANTBox/.test(n); });
 ok(familyLeft.length === 0, 'not one 911-family sheet spells poeIn: true', familyLeft.join(','));
-// A ratchet, not a rule: the census below is the tail this run did not reach (Metal, QRT, DynaDish,
-// BaseBox, mANTBox, the mAP pair, the two ATLGM LTE models, the Ubiquiti PowerBeam). It may only ever shrink - a run that fixes more is welcome, a run
-// that adds one is not.
-ok(booleanInlets.length <= 33,
-  'at most 33 sockets still spell poeIn: true, down from 80 (' + booleanInlets.length + ')',
-  booleanInlets.length > 33 ? booleanInlets.slice(0, 5).join(', ') : '');
+// A ratchet, not a rule: 29 sockets still spell the boolean (28 MikroTik - the QRT, DynaDish, LDF,
+// Disc, Sextant and SXTsq sheets plus the RB4xx/RB7xx/RB9xx boards, the mAP pair, the Wire Cube Pro,
+// the L11UG/L23UGSR pair and the two ATLGM LTE models - and the Ubiquiti PowerBeam).
+ok(booleanInlets.length <= 29,
+  'at most 29 sockets still spell poeIn: true, down from 80 (' + booleanInlets.length + ')',
+  booleanInlets.length > 29 ? booleanInlets.slice(0, 5).join(', ') : '');
 
 console.log('');
 console.log(passed + ' passed, ' + failed + ' failed');

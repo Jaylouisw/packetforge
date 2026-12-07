@@ -13,14 +13,15 @@
     "cli",
     "http-server",
     "wireless",
-    "passive-poe"
+    "passive-poe",
+    "poe-pd"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 11.0
     },
     {
       "name": "radio0",
@@ -36,5 +37,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBMetalG-52SHPacn",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (10-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 11 W."
+  "notes": "Power method from the mikrotik.com spec table (MikroTik &middot; Metal 52 ac): **PoE in: Passive PoE** (10-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 11.0 W. Read again on 2026-12-07: the product table's power block does not reach the page's text layer, so the brochure PDF (https://cdn.mikrotik.com/web-assets/product_files/metal_52_ac_190120.pdf) was read instead: \"10/100/1000 Ethernet ports 1\"; \"PoE in Yes\"; \"Supported input voltage 10 - 30 V\"; \"Max power consumption 11 W\"; and the manual (https://manual.mikrotik.com/hardware/metal-52-ac/) quickstart: \"The device accepts 10-30 V Passive PoE from a PoE injector.\" The one copper socket had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` (`engine/validation.js:363`) answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07. It now states the 11.0 W ceiling the vendor prints, which is the figure this sheet has quoted all along."
 }
