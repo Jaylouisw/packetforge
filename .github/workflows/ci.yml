@@ -8,9 +8,9 @@ name: CI
 # the same names, because those names are what a branch protection rule reads:
 #
 #   Test (Node 22)                  the floor leg, over all of its suite - carried by a
-#                                   gate job, because each leg now runs an eighth of the
-#                                   suite on eight boxes (`Test (Node 22) shard 1/8`,
-#                                   `2/8`..`8/8`); the gate is green only when all eight are
+#                                   gate job, because each leg now runs a sixth of the
+#                                   suite on six boxes (`Test (Node 22) shard 1/6`,
+#                                   `2/6`..`6/6`); the gate is green only when all six are
 #   Test (Node 24)                  the newest runtime in the window, split the same way
 #   Typecheck                       tsc --noEmit, no-any, module-paths, and the
 #                                   `node --check` sweep plus the three tree-wide
@@ -314,7 +314,7 @@ jobs:
           fi
           echo "HTTP smoke passed (all checks clean)"
 
-  # Each leg runs *an eighth* of the suite, on eight boxes, and a gate job carries the leg's
+  # Each leg runs *a sixth* of the suite, on six boxes, and a gate job carries the leg's
   # name.
   #
   # The measurement that bought the first extra box: the suite is CPU-bound - one process
@@ -342,10 +342,9 @@ jobs:
   # suites, 5.2 s) are the same shape a shade smaller - `w` is one suite that waits on a
   # socket, and no box count divides it. Six boxes is where the heavy bucket stops deciding
   # the pole: `s` at 13.1 s against a 12.9 s even share, and the partition below predicts
-  # 13.1, 12.7, 12.8, 12.7, 12.7 and 13.2 s. A seventh box buys nothing *while the bucket is
-  # the unit*, because it cannot take work off `s`; it only adds another checkout and
-  # another shard's fixed cost. The next paragraph is what made the bucket splittable, and
-  # the one after it is the seventh and eighth box bought on that.
+  # 13.1, 12.7, 12.8, 12.7, 12.7 and 13.2 s. A seventh box buys nothing, because it cannot
+  # take work off `s`; it only adds another checkout and another shard's fixed cost. The
+  # partition, the per-shard reconciliation and the five check names are unchanged.
   #
   # What six boxes measured, and why a bucket is no longer the unit: run 47735412942 sent
   # every shard's own bucket walls in, and they were 19.6 s for `s` alone, 20.6 s for
@@ -370,18 +369,21 @@ jobs:
   # A two-character key in `test-shard-rates.txt` is what a piece is worth; a piece the
   # file does not name falls back to its parent bucket's rate.
   #
-  # The measurement that bought the seventh and eighth boxes: that cut is what makes a box
-  # worth adding again. At six boxes the pole is still one unit plus whatever the packer
-  # could fit beside it - run 47890392208's six shards measured 21.5, 17.7, 20.5, 16.5,
-  # 18.5 and 12.6 s on Node 22 and 18.7, 16.7, 13.3, 15.8, 17.2 and 16.7 s on Node 24
-  # against an even share of 17.0 s, and the pole was `p` (48 suites, 13.0 s) sitting beside
-  # a second bucket. Once a bucket over its share is handed out as prefixes, the units are
-  # small enough that another box does take work off the pole: replaying this split's own
-  # assignment over those measured unit walls, eight boxes pole at 13.7 s where six pole at
-  # 17.7 s, because what was one 13 s unit becomes `po`/`pi`/`pa`/`pe` placed on four
-  # different shards. The work and the number of suites are unchanged - 607 suites, same
-  # tree, same two legs - and so is the cost of running them: four more checkouts and four
-  # more `setup-node` calls (about 3 s each) is what the eighth box actually buys.
+  # The seventh and eighth boxes were tried and measured, and they bought nothing. Sixteen
+  # shards (eight a leg) did take the suite down: the pole shard's own test step measured
+  # 18, 18 and 18 s over three runs against 22, 20 and 22 s at twelve, and the same replay
+  # above predicts 13.7 s for eight boxes against 17.7 s for six. None of that reached the
+  # clock. Runs 47893146405, 47893377879 and 47893464093 reached their last gate at 48, 47
+  # and 44 s; the twelve-shard runs either side of them (47890392208, 47890181011,
+  # 47887942906, 47887712559) were 40, 43, 43 and 54 s, and seven shards a leg (runs
+  # 47893922860, 47894247733, 47894535127) were 42, 51 and 46 s. The reason is that the
+  # pole is a maximum over the shards, and what a shard spends before its first suite -
+  # checkout 2-7 s, `setup-node` 0-6 s, the pull-request read - is as variable as the 4 s
+  # of suite work the extra boxes take off it. A pole taken over sixteen draws of that is
+  # no lower than one taken over twelve, and four more VMs per run is not free. So six
+  # stays: what was kept from the experiment is that `SHARDS` and the check name are read
+  # from the matrix, so the next person to change the count cannot leave the split
+  # disagreeing with the number of jobs.
   #
   # The shards are a partition by *prefix of the suite's file name* - one character, or
   # two where that one was cut - because that is the granularity `scripts/run-tests.js
@@ -401,8 +403,8 @@ jobs:
   test22:
     name: Test (Node ${{ matrix.node }}) shard ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
-    # 10 min is a hard kill and a hard kill takes the log with it. An eighth of the suite
-    # costs about an eighth of what the whole one did (12 s of clock on a healthy box, 16 s
+    # 10 min is a hard kill and a hard kill takes the log with it. A sixth of the suite
+    # costs about a sixth of what the whole one did (15 s of clock on a healthy box, 21 s
     # on the slowest one measured); the bound stays where it was so a shard that hangs is
     # still cheap to read.
     timeout-minutes: 10
@@ -415,8 +417,8 @@ jobs:
     # leg (runs 1398, 1401, 1402) because a job condition is evaluated before the matrix
     # exists, and a matrix built from an expression collapses to one unnamed leg that
     # reports coverage it never had. There is no such thing as a data-only test leg, and
-    # a shard of a leg is still a shard of a leg on a closed pull request - liveness
-    # read below is what stands each shard down, once, for all of them.
+    # a sixth of a leg is still a sixth of a leg on a closed pull request - liveness
+    # read below is what stands each shard down, once, for all six of them.
     strategy:
       fail-fast: false
       # 18 and 20 are gone on purpose rather than by accident: the repository writes
@@ -425,7 +427,7 @@ jobs:
       # `SyntaxError: Missing initializer in const declaration`.
       matrix:
         node: [22]
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6]
     steps: &test_steps
       - name: Check out this commit
         uses: actions/checkout@v7
@@ -506,7 +508,7 @@ jobs:
             exit 1
           fi
           if [ "$listed" -eq 0 ]; then
-            echo "::error title=Shard partition::--list named no suites at all - a shard of nothing is not a test run"
+            echo "::error title=Shard partition::--list named no suites at all - a sixth of nothing is not a test run"
             exit 1
           fi
           # Weight each bucket by the *seconds* a measured run spent in it, not by how many
@@ -587,7 +589,7 @@ jobs:
           echo "expected=${expected}" >> "$GITHUB_OUTPUT"
           echo "listed=${listed}" >> "$GITHUB_OUTPUT"
 
-      - name: Full test suite, this shard of it, and the audits that run beside it
+      - name: Full test suite, this sixth of it, and the audits that run beside it
         if: steps.still_open.outputs.closed != 'true'
         env:
           # 4 is the standard GitHub runner's core count. The Forgejo copy ran 12 because
@@ -710,7 +712,7 @@ jobs:
             cat "$dir/${log}.log"
           done
           if [ "$test_rc" -eq 124 ] || [ "$test_rc" -eq 137 ]; then
-            echo "::error title=Full test suite::a bucket was still running after 300 s and was stopped - a shard of a leg takes about 12-16 s here, so this is a hung suite, not a slow one; the suites that had already reported are above"
+            echo "::error title=Full test suite::a bucket was still running after 300 s and was stopped - a sixth of a leg takes about 10-15 s here, so this is a hung suite, not a slow one; the suites that had already reported are above"
           elif [ "$test_rc" -ne 0 ]; then
             echo "::error title=Full test suite::a bucket exited ${test_rc} - the suites it named are above"
           fi
@@ -755,7 +757,7 @@ jobs:
       fail-fast: false
       matrix:
         node: [24]
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6]
     steps: *test_steps
 
   # The name the branch protection rule reads, and nothing else. The shards of a leg are
@@ -778,7 +780,7 @@ jobs:
           case "${RESULT:-}" in
             success) echo "every shard of Test (Node 22) reported success - every suite ran on the floor runtime" ;;
             *)
-              echo "::error title=Test (Node 22)::not every shard of this leg reported success (${RESULT:-<no answer>}) - a leg whose last shard never ran is still a leg with a gap"
+              echo "::error title=Test (Node 22)::not every shard of this leg reported success (${RESULT:-<no answer>}) - a leg whose sixth shard never ran is still a leg with a gap"
               exit 1 ;;
           esac
 
@@ -797,7 +799,7 @@ jobs:
           case "${RESULT:-}" in
             success) echo "every shard of Test (Node 24) reported success - every suite ran on the newest runtime in the window" ;;
             *)
-              echo "::error title=Test (Node 24)::not every shard of this leg reported success (${RESULT:-<no answer>}) - a leg whose last shard never ran is still a leg with a gap"
+              echo "::error title=Test (Node 24)::not every shard of this leg reported success (${RESULT:-<no answer>}) - a leg whose sixth shard never ran is still a leg with a gap"
               exit 1 ;;
           esac
 
