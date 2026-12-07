@@ -138,14 +138,16 @@ const u6 = catalog.find(function (s) { return s.vendor === 'ubiquiti' && s.model
 ok(!!u6, 'U6-Pro is in the catalogue');
 if (u6 && refPse) {
   const decl = u6.interfaces.filter(function (i) { return typeof i.poeIn === 'number'; });
-  ok(decl.length === 1 && decl[0].poeIn === 12.95, 'U6-Pro declares 12.95 W on ' + (decl[0] && decl[0].name));
+  // 13 W is the U6-Pro's printed Max. Power Consumption (techspecs.ui.com/unifi/wifi/u6-pro and
+  // dl.ui.com/ds/u6-pro_ds.pdf, read 2026-12-07); it is a real PD, which is the point of this control.
+  ok(decl.length === 1 && decl[0].poeIn === 13, 'U6-Pro declares 13 W on ' + (decl[0] && decl[0].name));
   const t = new Topology();
   const sw = t.addDevice(refPse);
   const ap = t.addDevice(u6);
   t.connect(ap.id, decl[0].name, sw.id, '1/1/20');
   const sim = new Simulator(t);
   sim.computePoe();
-  ok(sim.poe[0].used === 12.95, 'and the PSE spends it (' + sim.poe[0].used + ' W)', String(sim.poe[0].used));
+  ok(sim.poe[0].used === 13, 'and the PSE spends it (' + sim.poe[0].used + ' W)', String(sim.poe[0].used));
   ok(sim.poe[0].ports[0].powered === true, 'the AP is powered');
 }
 

@@ -3,7 +3,7 @@
   "model": "U6-Pro",
   "label": "UniFi U6 Pro",
   "category": "wireless",
-  "description": "Dual-band Wi-Fi 6 ceiling AP with 4x4 MU-MIMO in 5 GHz and 2x2 in 2.4 GHz (4.8 Gbps aggregate). It has one GbE RJ45 port with 802.3af PoE-in and two radios: 2.4 and 5 GHz.",
+  "description": "Dual-band Wi-Fi 6 ceiling AP with 4x4 MU-MIMO in 5 GHz and 2x2 in 2.4 GHz (4.8 Gbps aggregate). One GbE RJ45 port drawing 13 W max on PoE, and two radios: 2.4 and 5 GHz. Ubiquiti prints no PoE class for this AP, so the sheet claims none.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -16,7 +16,7 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 13
     },
     {
       "name": "radio0",
@@ -30,5 +30,5 @@
     }
   ],
   "sourceUrl": "https://techspecs.ui.com/unifi/wifi/u6-pro",
-  "notes": "Only 1GbE and only 802.3af (13W max) - the 5 GHz 4x4 radio is hard-capped by the 1G uplink. No second port, no USB port on the AP itself."
+  "notes": "Ubiquiti rows read 2026-12-07, both HTTP 200: tech specs page https://techspecs.ui.com/unifi/wifi/u6-pro - \"Networking Interface: (1) GbE RJ45 port\", \"Power Method: PoE\", \"Max. Power Consumption: 13W\", \"Supported Voltage Range: 44-57V DC\"; datasheet https://dl.ui.com/ds/u6-pro_ds.pdf (1,010,276 B) - \"Networking interface (1) GbE RJ45 port\", \"Management interface Ethernet / Bluetooth\", \"Power method PoE\", \"Power supply UniFi PoE switch / 48V, 0.5A PoE adapter (optional)\", \"Supported voltage range 44--57V DC\", \"Max. power consumption 13W\".\n\nThe inlet states the printed 13 W in place of the 12.95 W 802.3af Class 3 allotment the sheet carried as a stand-in: 12.95 W is the PD ceiling a Class 3 PSE reserves, not a figure this AP prints, and computePoe() bills poeIn as demand, so every U6-Pro reservation was 0.05 W under the vendor's own ceiling. Neither document names 802.3af or 802.3at anywhere (grep for \"802.3\" over both: zero hits), and 13 W is above the 12.95 W an 802.3af PD may draw anyway, so the sheet claims no PoE class and no poe-pd capability - only the printed number.\n\nOnly 1GbE: the 5 GHz 4x4 radio is hard-capped by the 1G uplink. No second port, no USB port on the AP itself."
 }

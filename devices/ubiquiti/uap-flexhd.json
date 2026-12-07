@@ -3,7 +3,7 @@
   "model": "UAP-FlexHD",
   "label": "UniFi FlexHD",
   "category": "wireless",
-  "description": "A compact indoor/outdoor AC access point: one GbE port, 4x4 on 5 GHz and 2x2 on 2.4 GHz, mountable on a wall, ceiling or pole.",
+  "description": "A compact indoor/outdoor AC access point: one GbE port, 4x4 on 5 GHz and 2x2 on 2.4 GHz, mountable on a wall, ceiling or pole. 802.3af PD drawing 10.5 W max.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -20,7 +20,7 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 10.5
     },
     {
       "name": "radio0",
@@ -34,5 +34,5 @@
     }
   ],
   "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-flexhd",
-  "notes": "Vendor figures: (1) GbE RJ45 port; max data rate 1.7 Gbps on 5 GHz (4x4 MU-MIMO) and 300 Mbps on 2.4 GHz (2x2); power method PoE."
+  "notes": "Ubiquiti rows read 2026-12-07: tech specs page https://techspecs.ui.com/unifi/wifi/uap-flexhd (HTTP 200) - \"Networking Interface: (1) GbE RJ45 port\", \"Power Method: PoE\", \"Max. Power Consumption: 10.5W\", \"Supported Voltage Range: 44-57V DC\"; datasheet https://dl.ui.com/datasheets/unifi/UniFi_FlexHD_AP_DS.pdf (HTTP 200, 4,598,105 B) - \"Networking Interface (1) 10/100/1000 Ethernet Port\", \"Power Method 802.3af\", \"Power Supply 802.3af / 48V, 0.32A Gigabit PoE Adapter\", \"Max Power Consumption 10.5W\", \"Voltage Range 44 - 57VDC\"; radio rows 1,733 Mbps 5 GHz (4x4 MU-MIMO) and 300 Mbps 2.4 GHz (2x2).\n\nThe inlet states the printed 10.5 W in place of the 12.95 W 802.3af Class 3 allotment the sheet carried as a stand-in. 12.95 W is the ceiling a Class 3 PSE reserves at the PD, not this AP's draw, and computePoe() spends poeIn as demand - so every FlexHD reservation was 2.45 W larger than the box can ask for, and four of them on a 60 W switch is 9.8 W of phantom demand that refuses a port the hardware would power. The 802.3af capability stays: it is the method the datasheet prints."
 }
