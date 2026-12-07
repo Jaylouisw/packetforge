@@ -329,11 +329,21 @@ them, while the 60G AP falls from 12.95 to its printed 5 W. Where two vendor row
 table prints 5 W and 9-30 V, its manual 7 W and 9-28 V - the inlet records the higher draw and the note
 says which row came from where. `test/mikrotik-wap-poe-in.test.js` pins all 21 sheets socket by socket.
 
-Forty-five sockets still spell `poeIn: true` - 44 MikroTik (LHG, Groove, Metal, QRT, DynaDish, BaseBox
-and mANTBox sheets, plus the RB4xx/RB7xx/RB9xx boards) and
-`devices/ubiquiti/pbe-5ac-gen2.json` - and three tests ratchet that census
-at 45, so it may only shrink: `test/mikrotik-wap-poe-in.test.js`, `test/mikrotik-sxt-poe-in.test.js`
-and `test/mikrotik-rb911-poe-in.test.js`.
+Eight LHG sheets followed, and the repair raised their demand sixfold: every one of the family's single
+inlets spelled the boolean, so a PSE with an LHG on the end was billed one watt where the dishes print
+5-7 W. Each `eth1` now states its own page's ceiling (6, 7, 7, 6, 5, 6, 6 and 6 W, 49 W between them,
+8 W of demand before). The three dish boards are passive PoE only - 11-30 V on the LHG 5, 10-28 V on both
+HP5s - and now carry the `poe-pd` their "PoE in Passive PoE" row already described; the LHG R and its
+three LTE kits take 802.3af/at at 12-57 V, and a kit's 5-6 W is the whole kit as shipped, so the modem
+this catalogue models as `lte1` draws inside that figure - which is why the LTE6 kit does not add its
+card's watts on top the way the wAP ac LTE6 kit's 16 W does. `test/mikrotik-lhg-poe-in.test.js` pins
+all eight, socket by socket and at the PSE.
+
+Thirty-seven sockets still spell `poeIn: true` - 36 MikroTik (Groove, Metal, QRT, DynaDish, BaseBox
+and mANTBox sheets, plus the RB4xx/RB7xx/RB9xx and L11UG/L23UGSR boards, the mAP pair and the two
+ATLGM LTE models) and `devices/ubiquiti/pbe-5ac-gen2.json` - and four tests ratchet that census
+at 37, so it may only shrink: `test/mikrotik-lhg-poe-in.test.js`, `test/mikrotik-wap-poe-in.test.js`,
+`test/mikrotik-sxt-poe-in.test.js` and `test/mikrotik-rb911-poe-in.test.js`.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
