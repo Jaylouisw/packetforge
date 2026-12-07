@@ -416,7 +416,10 @@ The console also lets the two halves hold different VLANs, and with a cable in t
 half it reports `show interfaces GigabitEthernet1/0/9` as down while `Gi1/0/9-sfp` is up.
 [research/combo-port-cli-name.md](../research/combo-port-cli-name.md) records the vendor
 sentence, the measured defect on the 39 specs that declare a combo, and the three ways
-to close it.
+to close it. A live `C1000-8P-E-2G-L` has since settled how many rows that costs: **ten**
+rows in `show ip interface brief` and **ten** `interface` stanzas for its ten positions,
+with no `-sfp` name at all, so every table here that walks the interface map prints two
+rows too many on that chassis until it yields positions rather than keys.
 
 ### 4.6 An antenna port is not cablable
 
