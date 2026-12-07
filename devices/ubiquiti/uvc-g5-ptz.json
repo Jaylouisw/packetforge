@@ -16,10 +16,12 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 14
     }
   ],
   "icon": "camera",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-g5-ptz"
+  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-g5-ptz",
+  "notes": "Port and power census from Ubiquiti G5 PTZ tech specs (https://techspecs.ui.com/unifi/physical-security/uvc-g5-ptz, read 2026-12-07). Reads Max. Power Consumption 14W; Supported Voltage Range 37-57V DC; Power Method PoE+; Networking Interface 10/100 MbE RJ45 port; Weatherproofing IP66; Tamper Resistance IK04; Pan-Tilt Range Pan 350, Tilt 100; Zoom Mode 2x Optical. eth0 carried no poeIn and inherited the 12.95 W 802.3af default, which under-billed the camera by 1.05 W. It also made the box look like a Class 3 af load, where 12.95 W is the whole PD budget a Class 3 link delivers; 14 W is above that and inside 802.3at's 25.5 W, matching the printed PoE+ row and the 802.3at capability this sheet already declared."
 }
