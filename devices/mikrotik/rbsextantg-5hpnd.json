@@ -20,7 +20,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 13.8
     },
     {
       "name": "radio0",
@@ -31,5 +31,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBSEXTANTG-5HPnD",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (10-28 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 13.8 W."
+  "notes": "Vendor rows read 2026-12-07 from https://mikrotik.com/product/RBSEXTANTG-5HPnD: \"Number of DC inputs 1 (PoE-IN)\"; \"Max power consumption 13.8 W\"; \"PoE in Passive PoE\"; \"PoE in input Voltage 10-28 V\"; \"10/100/1000 Ethernet ports 1\". The DC-input row counts one way in and names it PoE-IN, and the table prints exactly one copper socket, so the inlet is `eth1` without a first-port convention. `eth1` now states the 13.8 W ceiling the vendor prints; it had spelled `poeIn: true`, and a boolean is not watts - `numOrNull()` answers 0 for it while the allocator charges the PSE a literal `true`, one watt, measured 2026-12-07 against the Aruba 370 W PSE. The table says passive PoE, not 802.3af/at, so the sheet keeps `passive-poe` alone and claims neither `poe-pd` nor an 802.3 class. No PoE-out row and no \"without attachments\" row: 13.8 W is the board ceiling."
 }

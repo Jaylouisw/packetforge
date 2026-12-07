@@ -426,13 +426,24 @@ capability set and the 8.5 W the PSE is billed. It also pins one **known gap**: 
 passive-versus-802.3af rule, so an 802.3af-only PSE is still shown powering this passive-only inlet -
 a property of the engine, not a claim of the sheet.
 
-Ten sockets still spell `poeIn: true`, all MikroTik (the QRT, Sextant and SXTsq sheets, plus the
-RB411/RB711 boards, the RB953, the Wire Cube Pro and the L11UG/L23UGSR pair), and thirteen tests ratchet
-that census at 10 (the nine `test/mikrotik-*-poe-in` suites that predate the dish family, plus
-`test/mikrotik-dish-poe-in.test.js`, `test/mikrotik-atl-poe-in.test.js`, `test/mikrotik-map-poe-in.test.js`
-and `test/ubiquiti-powerbeam-poe-in.test.js`), so it may only shrink. The eleven MikroTik ratchets were
-still asserting `<= 13` under a comment and message that already said 11; they now assert 10, so the
-ceiling and the sentence agree.
+The outdoor CPE trio came next - the QRT 2, the SEXTANT G and the SXTsq Lite5 - three
+integrated-antenna devices whose sheets each print one copper socket and a passive PoE inlet, no
+802.3af/at claim anywhere, and each of which still spelled `poeIn: true`, so a PSE was billed one watt
+apiece. The vendor material settles the port without a convention: the QRT 2's brochure says "Power
+options PoE: 13-30V DC on Ether1 (Non 802.3af)" and "Max consumption 11W at 24V"; the SEXTANT G's
+table says "Number of DC inputs 1 (PoE-IN)", "PoE in Passive PoE" at 10-28 V and 13.8 W; the SXTsq
+Lite5's says "PoE in Yes" under "Supported input voltage 10 V - 30 V, passive PoE" and 6 W. Because
+none negotiates - the QRT says Non 802.3af in as many words - none gains `poe-pd` or an 802.3 class,
+and all three keep `passive-poe` alone. Against the Aruba 370 W PSE the trio asked 3 W and now ask
+30.8 W. `test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js` pins all three, socket by socket and at the
+PSE.
+
+Seven sockets still spell `poeIn: true`, all MikroTik (the RB411/RB711 boards, the RB953, the Wire Cube
+Pro and the L11UG/L23UGSR pair), and fourteen tests ratchet that census at 7 (the nine
+`test/mikrotik-*-poe-in` suites that predate the dish family, plus `test/mikrotik-dish-poe-in.test.js`,
+`test/mikrotik-atl-poe-in.test.js`, `test/mikrotik-map-poe-in.test.js`,
+`test/ubiquiti-powerbeam-poe-in.test.js` and `test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js`), so it
+may only shrink. Every ratchet asserts the ceiling its own sentence names.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
