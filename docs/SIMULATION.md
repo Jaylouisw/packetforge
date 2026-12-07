@@ -271,11 +271,11 @@ tables below §2.3 were not re-measured in this pass either.
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Root election (lowest bridge ID), root path cost, root/designated/alternate roles, forwarding/blocking states, blocked-port list. | `engine/stp.js:191`, `engine/simulator.js:951` |
-| **Modelled** | Blocked ports drop **both** ingress and egress traffic (`stp-block` events). This is what turns a physical loop into a working topology instead of a storm. | `engine/simulator.js:3429-3432` (ingress gate), `engine/simulator.js:3736-3738` (the `stp-block` event) |
-| **Modelled** | Path cost derived from the negotiated link rate by the vendor's **short** path-cost table (10 Mb 100, 100 Mb 19, 1 Gb 4, 10 Gb 2, faster 1), and divided by member count for an aggregate. A rate with no row of its own takes the next slower row's cost, so cost never rises with speed. | `engine/stp.js:47` (`costForSpeedMbps()`), `engine/simulator.js:979-988` |
+| **Modelled** | Root election (lowest bridge ID), root path cost, root/designated/alternate roles, forwarding/blocking states, blocked-port list. | `engine/stp.js:191`, `engine/simulator.js:970-1097` (`computeStp()`) |
+| **Modelled** | Blocked ports drop **both** ingress and egress traffic (`stp-block` events). This is what turns a physical loop into a working topology instead of a storm. | `engine/simulator.js:3719-3722` (ingress gate), `engine/simulator.js:4027-4029` (the `stp-block` event) |
+| **Modelled** | Path cost derived from the negotiated link rate by the vendor's **short** path-cost table (10 Mb 100, 100 Mb 19, 1 Gb 4, 10 Gb 2, faster 1), and divided by member count for an aggregate. A rate with no row of its own takes the next slower row's cost, so cost never rises with speed. | `engine/stp.js:47` (`costForSpeedMbps()`), `engine/simulator.js:997-1007` |
 | **Approximate** | The **election** is the converged result and is computed from the graph: no BPDU is put on the wire, and the hello time is printed rather than counted. The walk to Forwarding *is* timed — a port that will forward spends one forward-delay in Listening and the next in Learning (30 s at the 802.1D defaults), and a bridge that kept its own cable but lost its root pays the old root’s Max Age first (50 s); `show spanning-tree` prints the state it is in (`LTN`, `LRN`, `FWD`), so a lab asked at 5 s answers that the cable is up and nothing passes. A topology change flushes every bridge’s MAC table, but no TCN frame is sent. | `engine/stp.js:1-17` (the election only), `engine/convergence.js:54` (`stpTimers()`), `engine/convergence.js:186` (`stpMaxAgeHold()`), `engine/convergence.js:442` (`stpPortStateAt()`), `engine/simulator.js:1064-1095` |
-| **Approximate** | It runs for **every** `l2-forward` device regardless of whether the spec claims `stp`, and there is no way to disable it — `show spanning-tree` reports the tree, and `no spanning-tree` clears the bridge priority back to the default 32768 rather than turning the tree off. | `engine/simulator.js:951` (`computeStp()`), `engine/cli.js:1115` (the `no spanning-tree` undo row) |
+| **Approximate** | It runs for **every** `l2-forward` device regardless of whether the spec claims `stp`, and there is no way to disable it — `show spanning-tree` reports the tree, and `no spanning-tree` clears the bridge priority back to the default 32768 rather than turning the tree off. | `engine/simulator.js:970` (`computeStp()`), `engine/cli.js:1115` (the `no spanning-tree` undo row) |
 | **Absent** | RSTP/MSTP/PVST/PVRST, PortFast, BPDU guard/filter, root guard, loop guard, per-VLAN trees. | — |
 
 Both `stp-block` anchors in this table pointed somewhere else: `3381-3384` is the link-down guard in
@@ -292,6 +292,18 @@ that called the convergence "instantaneous and free" was written before `engine/
 (#1397): the tree is still a pure graph problem, but the seconds between the cable going green and the first
 frame crossing are modelled, and #1731 put the old root’s Max Age in front of them for an indirect
 failure. Re-read off the tree at `ed4fb5b2`.
+
+The four `engine/simulator.js` anchors in this table were re-measured here and all four were low. Seven commits
+have touched `engine/simulator.js` since `afc27808` - two OSPF changes, four spanning-tree ones and #1771's
+`ping ipv6` - together adding 291 lines to the file, 290 of them above `_processFrame()`: the ingress gate moved
+`3429-3432` -> `3719-3722` and the `stp-block` egress event `3736-3738` -> `4027-4029` (the emit is `4028`).
+#1738's 150 net lines are the bulk of the shift; the rest is #1741 (66), #1746 (34), #1729 (15), #1751 (11) and
+#1771 (15), with #1719 rewriting four lines in place. The two election rows were read later, at `ed4fb5b2`, and
+have slipped 19 lines since (#1751 and #1771): `computeStp()` is `970` (body `970-1097`), not `951`, which is
+`_linkAt()`'s `return l`; and the cost row's `979-988` is now `997-1007` - the link read at `997`,
+`costForSpeedMbps()` at `998`, the division by member count at `1007`. `engine/stp.js:191` (`runStp()`) and
+`engine/cli.js:1115` (the `no spanning-tree` undo row) are unchanged. The paragraphs above keep their own
+reading dates; the tables below §2.4 were not re-measured in this pass either.
 
 ### 2.5 Passive devices: taps and splitters
 
