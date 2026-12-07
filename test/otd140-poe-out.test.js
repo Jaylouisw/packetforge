@@ -42,7 +42,10 @@ function spec(v, m) {
 
 const OTD = spec('teltonika', 'OTD140');
 const AF_PD = spec('aruba', 'AP-505');    // 12.95 W, the 802.3af ceiling this engine gives a PD
-const AT_PD = spec('aruba', 'AP-515');    // 25.5 W, an 802.3at draw
+// A Class-4 802.3at PD at 25.5 W: the Catalyst 9162I prints "Max PoE Power Consumption
+// 25.5W" on 802.3at (9162 Series datasheet, Power Source matrix). The AP-515 stood in
+// here until Aruba's own 510 Series datasheet showed it draws 20.8 W, not 25.5.
+const AT_PD = spec('cisco', 'Catalyst 9162I');   // 25.5 W, an 802.3at draw
 
 function show(dev, t, sim, cmd) {
   return (new CliSession(dev, t, sim).run(cmd).output || []).map(String);

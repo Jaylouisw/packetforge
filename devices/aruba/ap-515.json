@@ -16,7 +16,7 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "2.5G",
-      "poeIn": 25.5
+      "poeIn": 20.8
     },
     {
       "name": "eth1",
@@ -34,6 +34,6 @@
       "speed": "4.8G"
     }
   ],
-  "sourceUrl": "https://www.arubanetworks.com/assets/ds/DS_AP510Series.pdf",
-  "notes": "PoE-PD 802.3af/at/bt (class 3 or higher); at/bt runs unrestricted, 802.3af class 3 runs only with IPM restrictions. Doc ID a00058595enw. E1 is a plain 1G data port."
+  "sourceUrl": "https://www.hpe.com/psnow/doc/a00058595enw",
+  "notes": "HPE Aruba Networking 510 Series datasheet (a00058595enw), section \"Power sources and power consumption\": \"Maximum (worst case) power consumption: ... PoE powered (802.3at/bt): 20.8W\", and with the full 5 W USB budget taken, +5.7 W. 802.3af with intelligent power monitoring: 13.5 W; DC: 16.0 W; idle 12.6 W (PoE). E0 is PoE-PD 802.3af/at/bt (class 3 or higher); 802.3af runs only with IPM enabled, and staging without IPM leaves the radios off. E1 is a plain 1G data port. The old 25.5 W here was the 802.3at class-4 PD allotment, not Aruba's figure; the AP prints 20.8 W, so a 110 W budget was being charged 4.7 W too much per AP."
 }

@@ -41,7 +41,10 @@ function spec(v, m) {
 }
 
 const EXT = spec('planet', 'POE-E201');
-const AT_PD = spec('aruba', 'AP-515');
+// A Class-4 802.3at PD at 25.5 W: the Catalyst 9162I prints "Max PoE Power Consumption
+// 25.5W" on 802.3at (9162 Series datasheet, Power Source matrix). The AP-515 stood in
+// here until Aruba's own 510 Series datasheet showed it draws 20.8 W, not 25.5.
+const AT_PD = spec('cisco', 'Catalyst 9162I');   // 25.5 W, an 802.3at draw
 const BIG_PD = spec('ruckus', 'R770');
 
 function show(dev, t, sim, cmd) {

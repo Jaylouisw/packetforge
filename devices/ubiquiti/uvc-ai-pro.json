@@ -3,7 +3,7 @@
   "model": "UVC-AI-Pro",
   "label": "UniFi AI Pro 4K camera with PoE+",
   "category": "camera",
-  "description": "4K (8 MP) AI bullet camera with a gigabit RJ45 port and on-board licence-plate/face detection. Needs PoE+ 802.3at: 11 W alone, 22 W with the AI Theta enhancer attached.",
+  "description": "4K (8 MP) AI bullet camera with a gigabit RJ45 port and on-board licence-plate/face detection. A PoE+ 802.3at device that draws 11 W on its own, or 22 W with the clip-on Vision Enhancer fitted.",
   "capabilities": [
     "host",
     "dhcp-client",
@@ -14,9 +14,9 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 25.5
+      "poeIn": 11
     }
   ],
   "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-ai-pro",
-  "notes": "PoE class 802.3at, 25.5 W at the PSE; 11 W bare, 22 W with the enhancer - over 802.3af's 12.95 W ceiling, so it will not boot on an af port. Wired only, and one of the few cameras here with a gigabit port."
+  "notes": "UniFi tech specs (https://techspecs.ui.com/unifi/physical-security/uvc-ai-pro, read 2026-12-07): \"Max. Power Consumption Device: 11W Device with Enhancer: 22W\", \"Supported Voltage Range 37-57V DC\", \"Power Method PoE\", \"Networking Interface GbE RJ45 port\". The 25.5 W here was the 802.3at class-4 reservation, not a Ubiquiti figure. The inlet now records the 11 W the camera itself burns; the Vision Enhancer is a clip-on IR illuminator that takes the pair to 22 W, and like every other attachment in the catalogue it is billed where it is fitted, not on the camera inlet. Ubiquiti sells the AI Pro as a PoE+ device and it classifies as one, so an 802.3af port will not negotiate it up even though 11 W sits inside af's 12.95 W PD envelope - `poeIn` is a wattage, not a class, and a PD-side class field is a plan-level change (docs/plans/poe-port-ceilings.md), not a spec edit."
 }

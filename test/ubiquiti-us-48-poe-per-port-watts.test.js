@@ -83,8 +83,9 @@ for (const [model, budget] of CASES) {
 
 console.log('\nThe declared ceiling makes the budget arithmetic bind where it used to be silent');
 {
-  const ap = spec('AP-515');
-  ok(!!ap && ap.interfaces[0].poeIn === 25.5, 'AP-515 is a 25.5 W powered device');
+  // 25.5 W on 802.3at is the 9162I's printed maximum (9162 Series datasheet).
+  const ap = spec('Catalyst 9162I');
+  ok(!!ap && ap.interfaces[0].poeIn === 25.5, 'the 9162I is a 25.5 W powered device');
   for (const [model, budget, firstRefusal] of [['US-48-500W', 500, 15], ['US-48-750W', 750, 22]]) {
     const t = new Topology();
     t.addDevice(spec(model), 'sw1');
