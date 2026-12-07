@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A VRRP line read its VRID out of any word, and `no vrrp 7abc` deleted group 7.** `parseInt` stops at the first
+  non-digit, so `vrrp 12abc ip 10.0.0.5` configured a group 12 the operator never typed (`vrrp 1e1` group 1,
+  `vrrp 2.5` group 2), the receipt named that number back, and the `no` spelling matched the existing group 7 and
+  removed it - one mistyped keystroke taking a virtual gateway off the wire. The VRID (1-255) and the priority
+  (1-254) are now read as a whole number or the line is refused, quoting the word and saying nothing was applied
+  or removed. The same rule closes the silently dropped word: `vrrp 7 ip 10.0.0.7 junk`, `vrrp 7 priority 50 junk`,
+  `no vrrp 7 preempt junk` and `no vrrp 7 timers advertise now` each name the word instead of applying the line
+  over it. `test/vrrp-number-slot.test.js` (62 checks).
 - **`no ip access-group in` refused with a list called NaN and left the ACL applied.** Both slots of the vendor's
   block are optional - `no ip access-group [{access-list-number | access-list-name}] [{in | out}]` (Cisco IOS IP
   Addressing Services Command Reference, `ip access-group`) - and the `no` form exists to make an applied list

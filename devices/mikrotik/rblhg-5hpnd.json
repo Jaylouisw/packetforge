@@ -26,11 +26,14 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "300M"
+      "speed": "300M",
+      "bands": [
+        "5"
+      ]
     }
   ],
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBLHG-5HPnD",
-  "notes": "Product table on this sheet's `sourceUrl`: \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 7 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 10-28 V\"; the series manual (manual.mikrotik.com/hardware/lhg-series/) prints \"LHG HP5 ... Maximum power consumption 7 W\" under the same product code. The board has one 10/100 socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling."
+  "notes": "Product table on this sheet's `sourceUrl`: \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 7 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 10-28 V\"; the series manual (manual.mikrotik.com/hardware/lhg-series/) prints \"LHG HP5 ... Maximum power consumption 7 W\" under the same product code. The board has one 10/100 socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling. Wireless row: \"Wireless 5 GHz Max data rate 300 Mbit/s\", \"802.11a/n\", \"Wi-Fi 4\"; the page opens \"a compact and light 5GHz 802.11 a/n wireless device\" and prints no 2.4 GHz row, so `radio0` declares `bands: [\"5\"]`. Before that, the 300 Mbit/s rate put it on 2.4 GHz."
 }

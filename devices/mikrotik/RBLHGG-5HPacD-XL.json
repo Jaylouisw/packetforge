@@ -7,8 +7,10 @@
   "capabilities": ["l3-forward", "wireless", "cli", "http-server", "nat", "firewall", "dhcp-server", "dhcp-client"],
   "interfaces": [
     { "name": "eth1", "type": "ethernet", "speed": "1G" },
-    { "name": "radio0", "type": "wireless", "speed": "867M" }
+    { "name": "radio0", "type": "wireless", "speed": "867M", "bands": ["5"] }
   ],
   "icon": "ptp",
-  "color": "#14b8a6"
+  "color": "#14b8a6",
+  "sourceUrl": "https://mikrotik.com/product/lhg_xl_5_ac",
+  "notes": "Vendor page (read 2026-12-07): \"The LHG XL 5 ac is Long Range 5GHz 802.11ac wireless device with an integrated dual polarization 27 dBi grid antenna\"; product table \"Wireless 5 GHz Max data rate 867 Mbit/s\", \"802.11a/n/ac\", \"IPQ-4018\", \"Wi-Fi 5\", \"Max power consumption 8 W\", \"PoE in input Voltage 10-30 V\". There is no 2.4 GHz row: this is a single 5 GHz radio, so `radio0` declares `bands: [\"5\"]`. The page names product code RBLHGG-5acD-XL; this sheet keeps its existing model string, and its PoE-in figure is still undeclared (see research/mikrotik-lhg-radio-bands.md)."
 }

@@ -6,8 +6,8 @@ the simulator give that radio, how much of the catalogue is affected, and where 
 **Short answer.** `engine/media.js` maps a rate to a Wi-Fi generation and a generation to a band set:
 600 Mbit/s -> 802.11n -> 2.4 GHz; 1000 -> 802.11ac -> 2.4 + 5; 2500 -> 802.11ax -> 2.4 + 5 + 6;
 everything above -> 802.11be -> 2.4 + 5 + 6 (+ 6 GHz Wi-Fi 7). A sheet that knows better overrides this with
-`bands` (or `band`) on the interface. Measured 2026-12-07: 40 of the catalogue's 1,131 Wi-Fi radios declare
-their bands, so 1,091 take the band set from the *rate alone*, and 318 of those end up with three bands or
+`bands` (or `band`) on the interface. Measured 2026-12-07 after the LHG run below: 53 of the catalogue's 1,131 Wi-Fi radios declare
+their bands, so 1,078 take the band set from the *rate alone*, and 315 of those end up with three bands or
 more - 110 of them with four.
 
 **Known, with sources.** MikroTik prints one specification block per band and never a 6 GHz block on the
@@ -25,6 +25,14 @@ kit) now declare `bands` per radio: the 574 Mbit/s and 1148 Mbit/s radios are 2.
 2400 Mbit/s radios are 5 GHz, and the two single-band boards (L11UG-5HaxD, L11UG-5HaxD-NB) have one 5 GHz
 radio each. Before this, all sixteen 5 GHz radios and the Chateau PRO ax 2.4 GHz radio answered a 6 GHz
 association at 2400 Mbit/s. Gate: `test/mikrotik-haxd-radio-bands.test.js`.
+
+**Also fixed in this run: the LHG Lite family.** Ten MikroTik LHG sheets now declare their bands per
+radio: seven 5 GHz-only CPEs (`RBLHG-5nD`, `RBLHG-5HPnD`, `RBLHG-5HPnD-XL`, `RBLHGG-5acD`,
+`RBLHGG-5HPacD-XL`, `LHG-5axD`, `LHG-5axD-XL`), the dual-band `RBLHGG-5HPacD2HPnD-XL` (2.4 on
+`radio0`, 5 on `radio1`) and the two 2.4 GHz `RBLHG-2nD` boards. Before it, the 300 Mbit/s 802.11a/n
+radios sat on 2.4 GHz - the wrong band, not an extra one - and the ac/ax radios carried bands their
+pages never print. See [mikrotik-lhg-radio-bands.md](mikrotik-lhg-radio-bands.md); gate
+`test/mikrotik-lhg-radio-bands.test.js`.
 
 **Inferred, not printed.** `devices/mikrotik/wapg-5haxd2haxd.json` had both radios at `1G`, so the sheet
 never said which was which; the assignment follows the sibling cAP ax sheet, whose `wlan1` is the 574 Mbit/s
