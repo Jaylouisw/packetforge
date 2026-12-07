@@ -832,7 +832,7 @@ cannot honour, so `secondary` is refused by name and every other word is refused
 | `clock rate <bps>` | (serial only) make this end the DCE and clock the line, e.g. `clock rate 64000`. Refused on a non-serial port. The rates are the vendor's menu plus the port's own; a value in the parser's 300-top range that is not on the menu is rounded and reported as `%Clockrate rounded to nearest value that your hardware can support.`, and one below 300 or above the port is refused with the range quoted (`research/serial-clock-menu.md`) |
 | `no clock rate` | drop the clock, leaving this end as DTE |
 | `ip address dhcp` | make the port a DHCP client; the address it ends up with is the outcome of the exchange, not part of the configuration |
-| `encapsulation dot1q <vlan> [native]` | subinterface only: tag the subinterface's frames with `<vlan>`, and make the parent port a trunk. `native` makes this subinterface the parent's handler for untagged frames, so the parent's native VLAN becomes `<vlan>` and the frames it routes out leave untagged; one subinterface per parent may hold it. Refused on a physical port, for a VLAN outside 1-4094, for any other encapsulation, and for any other word after the id |
+| `encapsulation dot1q <vlan> [native]` | subinterface only: tag the subinterface's frames with `<vlan>`, and make the parent port a trunk. `native` makes this subinterface the parent's handler for untagged frames, so the parent's native VLAN becomes `<vlan>` and the frames it routes out leave untagged; one subinterface per parent may hold it. Refused on a physical port, for a VLAN outside 1-4094, for any other encapsulation, and for any other word after the id. The id is a whole number: a word that is not one (`encapsulation dot1q 100abc`, `1e2`, `10.5`) is refused quoting it (`% Invalid VLAN id "100abc": a dot1q VLAN id is a whole number from 1 to 4094`) with the encapsulation unchanged, a bare `encapsulation dot1q` is `% Incomplete command`, and `% VLAN out of range: <id>` is kept for a number above 4094 |
 | `shutdown` / `no shutdown` | administratively disable / enable |
 | `description <text>` | set a description |
 | `exit` | back to config mode |
@@ -844,7 +844,8 @@ runs 1-4294967293 and the tag is a separate command taking 1-4094, and the two n
 never typed, and naming a different one (`encapsulation dot1q 30` inside `Gi0/0.20`) stores what was typed and
 prints that. A number above 4094 is only a name - `interface Gi0/0.5000` opens, prints no encapsulation line,
 and carries no tag until one is typed. The command is refused on a physical port
-(`% encapsulation dot1q is only valid on a subinterface (e.g. Gi0/0.10)`) and for a VLAN outside 1-4094, anything
+(`% encapsulation dot1q is only valid on a subinterface (e.g. Gi0/0.10)`), for a VLAN outside 1-4094, and for an id
+typed as a word - the console reads the whole token, so `100abc` is refused rather than taken as VLAN 100. Anything
 but `dot1q` is refused as an unsupported encapsulation, and the parent port is made a trunk - which is the
 router-on-a-stick pairing a saved config has to carry.
 
@@ -3099,7 +3100,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5120`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5132`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4078`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.

@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`encapsulation dot1q` read its VLAN id out of any word, and tagged the subinterface with the number in front of
+  the typo.** `parseInt` stops at the first non-digit, so `encapsulation dot1q 100abc` tagged the subinterface VLAN
+  100 and answered `Subinterface Gi0/0.10 encapsulation dot1q 100` - a receipt naming a number that was not in the
+  line - `1e2` tagged VLAN 1 and `10.5` VLAN 10, and each value went into `show running-config` as if it had been
+  typed. The checks that refuse a word *after* the id were unreachable through a bad id, because the id arrived
+  already in range. A bare `encapsulation dot1q` was answered `% VLAN out of range: ` - a range complaint about an
+  empty string, for a line that is simply short. The id is now read as a whole number 1-4094 or the word is quoted
+  back (`% Invalid VLAN id "100abc": a dot1q VLAN id is a whole number from 1 to 4094`) with the encapsulation
+  unchanged, and a short line is `% Incomplete command: encapsulation dot1q <vlan-id> [native]`. `% VLAN out of
+  range: <id>` stays for a number above 4094. `test/encapsulation-dot1q-vlan-id.test.js` (4 tests, 42 assertions).
 - **A BGP AS was read out of any word, and `no router bgp 65001xyz` deleted the live process.** `parseInt` stops at
   the first non-digit, so `router bgp 65001abc` enabled a process as 65001 and answered `BGP enabled, local AS 65001`
   - a receipt naming a number that was not in the line - `router bgp 1e5` became AS 1 and `router bgp 65001.7` AS

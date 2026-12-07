@@ -3581,8 +3581,20 @@ class CliSession {
     if (!iface.isSubinterface || !iface.isSubinterface()) {
       return ['% encapsulation dot1q is only valid on a subinterface (e.g. ' + iface.name + '.10)'];
     }
-    const vid = parseInt(t[1], 10);
-    if (!(vid >= 1 && vid <= 4094)) return ['% VLAN out of range: ' + (t[1] || '')];
+    // The VLAN id is a number the operator types, and it is read whole. `parseInt` stopped at the first
+    // non-digit, so `encapsulation dot1q 100abc` tagged the subinterface VLAN 100, `1e2` VLAN 1 and `10.5`
+    // VLAN 10 - each with a receipt printing the number nobody typed, and the running-config kept it. The word
+    // after the id was already read strictly (below); the id in front of it was the way around that check.
+    // A bare `encapsulation dot1q` answered `% VLAN out of range: ` - a range complaint about an empty string,
+    // for a line that is simply short. The rule is the one the VRRP group and the BGP AS follow (#1877, #1870):
+    // digits and nothing else, a whole number 1-4094, or the word is quoted back and nothing is written.
+    const idWord = t[1] === undefined ? '' : t[1];
+    if (!idWord) return ['% Incomplete command: encapsulation dot1q <vlan-id> [native]'];
+    if (!/^[0-9]+$/.test(idWord)) {
+      return ['% Invalid VLAN id "' + idWord + '": a dot1q VLAN id is a whole number from 1 to 4094'];
+    }
+    const vid = Number(idWord);
+    if (!(vid >= 1 && vid <= 4094)) return ['% VLAN out of range: ' + idWord];
     const tail = t.slice(2);
     // `native` is the whole optional tail. A second word after it, or any other word, is a word this command
     // cannot use: the same rule `speed 100 full` and `duplex full flurbish` are refused by, so nothing here is
