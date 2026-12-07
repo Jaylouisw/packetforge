@@ -249,8 +249,10 @@ WiFi 5 AC access points whose second GbE socket only bridges: `devices/ubiquiti/
 `uap-ac-m-pro.json`, `uap-ac-mesh-pro.json`, `uap-ac-hd.json` and `uap-ac-shd.json`, one cold
 socket each - Ubiquiti labels the powered socket `Main` and the other `Secondary`, "used for
 bridging", and prints no PoE row for it. Each Main socket now draws the printed maximum (9, 9,
-9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Forty-five MikroTik
-sheets hold 209: the
+9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Fifty-eight MikroTik
+sheets hold 238 - the 45 sheets and 209 sockets first counted here, plus the 13 sheets and 29 sockets
+the later inlet repairs made cold (four apiece on the 2025 hEX S, the hAP be lite and the three hAP ax
+lite/ax S boards, two on the RB953GS-5HnT-RP and one on each of the seven wAP boards): the
 twelve copper sockets of `devices/mikrotik/rb1100dx4.json` beside the one inlet its manual names
 (`eth13`, 25.5 W), five apiece on fifteen Chateau/d53g/s53ug sheets that declare no inlet on any
 port, and 38 on the five single-inlet boards - every socket beside the inlet, five of them the
