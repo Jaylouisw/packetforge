@@ -637,7 +637,7 @@ pair and stops short of the walk that does the selecting (`dnsServers` at 308, t
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | One LLDPDU per cabled port at the start of each run; the receiver stores a neighbour record keyed by port. | `engine/simulator.js:2696-2709` (`announceLldp()`, called from the run, `ping` and `openFlow()` setup), `engine/simulator.js:3544-3560` |
+| **Modelled** | One LLDPDU per cabled port at the start of each run; the receiver stores a neighbour record keyed by port. | `engine/simulator.js:2987-3000` (`announceLldp()`, called from the run, `ping` and `openFlow()` setup), `engine/simulator.js:3835-3846` (the receive path terminates it and records the neighbour) |
 | **Modelled** | Terminated at the nearest bridge and **never flooded**, so the simulator cannot invent neighbours two switches away. | `engine/simulator.js:3539-3562`, `engine/lldp.js:10-12` |
 | **Approximate** | No transmit timer: one announcement per run, not every 30 s. The record carries its TTL (120 s by default) and the device notes the instant it was heard (`lldpSeenAt`, runtime state, not part of the record a save writes), and `lldpRows(topo, nowMs)` drops it once that TTL has lapsed at the instant the session asks at, so a neighbour that stops announcing does age out; but nothing re-announces between runs, so a live neighbour is only as fresh as the last run that announced it, and a record heard with no clock is never aged. A received TTL of 0 drops the entry immediately. | `engine/lldp.js:15`, `engine/device.js` `lldpRows()` |
 | **Absent** | LLDP-MED, DCBX, CDP, per-TLV config, shutdown-on-neighbour. | — |
