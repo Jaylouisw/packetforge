@@ -2225,11 +2225,32 @@ class CliSession {
       out.push.apply(out, this._ipv6Nd(tokens.slice(2)));
     } else if (head === 'no' && tokens[1] === 'ipv6' && tokens[2] === 'nd') {
       out.push.apply(out, this._ipv6Nd(['no'].concat(tokens.slice(3))));
-    } else if (head === 'no' && tokens[1] === 'ipv6') {
+    } else if (head === 'no' && tokens[1] === 'ipv6' && tokens[2] === 'route') {
+      out.push.apply(out, this._ipv6NoRoute(tokens.slice(3)));
+    } else if (head === 'no' && tokens[1] === 'ipv6' && tokens[2] === 'gateway') {
+      // `no ipv6 gateway` names the gateway, and this branch used to be the bare family clear: naming the
+      // gateway removed every static route on the box as well. A gateway that is not set is a no-op, not a
+      // clear, so the branch reads first - the rule #1779 applied to the interface `no` forms.
+      const hadGateway = this.device.config.gateway6 != null || this.device.config.gateway6Learned;
+      if (!hadGateway) return [this._nothingChanged('No IPv6 default gateway is set')];
+      this.device.config.gateway6 = null;
+      this.device.config.gateway6Learned = false;
+      out.push('IPv6 default gateway cleared');
+    } else if (head === 'no' && tokens[1] === 'ipv6' && tokens[2] === undefined) {
+      // The bare family clear, and only the bare form: any word after `ipv6` is its own command now, so
+      // `no ipv6 frobnicate` reaches the dispatcher's unrecognized-command sentence instead of wiping the
+      // family. The receipt names what went, because this branch used to answer `IPv6 routes cleared` on a
+      // box that had neither a route nor a gateway.
+      const hadRoutes = (this.device.config.routes6 || []).length > 0;
+      const hadGateway = this.device.config.gateway6 != null || this.device.config.gateway6Learned;
+      if (!hadRoutes && !hadGateway) {
+        return [this._nothingChanged('No IPv6 routes or default gateway are configured')];
+      }
       this.device.config.gateway6 = null;
       this.device.config.gateway6Learned = false;
       this.device.config.routes6 = [];
-      out.push('IPv6 routes cleared');
+      out.push(hadRoutes && hadGateway ? 'IPv6 routes and default gateway cleared'
+        : hadRoutes ? 'IPv6 routes cleared' : 'IPv6 default gateway cleared');
     } else if (head === 'router' && tokens[1] === 'bgp') {
       out.push.apply(out, this._bgp(['as', tokens[2]]));
     } else if (head === 'no' && tokens[1] === 'router' && tokens[2] === 'bgp') {
@@ -3773,6 +3794,44 @@ class CliSession {
     }
 
     return ['% Unknown IPv6 ND command: ipv6 nd ' + t.join(' ')];
+  }
+
+  // `no ipv6 route <prefix>/<len> [<next-hop>]` - the undo of `ipv6 route`, and only that.
+  //
+  // Every line that began `no ipv6` used to reach the bare family clear, so naming one route removed all
+  // of them and the default gateway with them (docs/plans/static-route-statement.md, "What is missing" 2).
+  // The words are the positive form's, so the checks are too: the same prefix parser and the same address
+  // check, in the same order, and a bad word is refused with the sentence `ipv6 route` prints for it rather
+  // than a second sentence that could drift from it.
+  //
+  // A route is identified by every field the positive form sets - the stored network address, the prefix
+  // length and the next hop - because two next hops for one prefix are two rows (the model has no ECMP,
+  // docs/SIMULATION.md). A prefix on its own therefore names every row for that prefix, which is the
+  // vendor's `no ipv6 route ipv6-prefix/prefix-length`, and each row removed prints its own receipt so the
+  // console never says "cleared" about a set it did not clear.
+  _ipv6NoRoute(tokens) {
+    const v6 = require('./ipv6');
+    const typed = tokens[0];
+    if (typed === undefined || typed === '') {
+      return ['% Incomplete command: no ipv6 route <prefix>/<len> (a next hop may follow; nothing was removed)'];
+    }
+    const p = v6.parsePrefix6(typed);
+    if (!p.valid) return ['% Invalid IPv6 prefix "' + typed + '"'];
+    const nh = tokens[1];
+    if (nh !== undefined && !v6.validateAddress6(nh).ok) return ['% Invalid IPv6 next hop "' + nh + '"'];
+    const net = v6.networkAddress6(typed);
+    const rows = this.device.config.routes6 || [];
+    const gone = rows.filter(function (r) {
+      return !!r && r.dest === net && Number(r.prefix) === p.prefixLen && (nh === undefined || r.nextHop === nh);
+    });
+    if (!gone.length) {
+      return ['% IPv6 route ' + net + '/' + p.prefixLen +
+        (nh === undefined ? '' : ' via ' + nh) + ' is not configured'];
+    }
+    this.device.config.routes6 = rows.filter(function (r) { return gone.indexOf(r) === -1; });
+    return gone.map(function (r) {
+      return 'IPv6 route ' + r.dest + '/' + r.prefix + ' via ' + r.nextHop + ' removed';
+    });
   }
 
   _ipv6Route(tokens) {
