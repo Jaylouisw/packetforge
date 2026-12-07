@@ -3,19 +3,21 @@
   "model": "P3245-LV",
   "label": "P3245-LV 1080p fixed dome camera",
   "category": "camera",
-  "description": "HDTV 1080p (2 MP, 1920x1080) indoor fixed dome with a 3.4-8.9 mm varifocal lens, Forensic WDR and OptimizedIR. One RJ45 10/100 port, powered only by PoE 802.3af/802.3at Type 1 Class 3 (10.7 W max).",
+  "description": "HDTV 1080p (2 MP, 1920x1080) indoor fixed dome with a 3.4-8.9 mm varifocal lens, Forensic WDR and OptimizedIR. One RJ45 10/100 port, powered only by PoE 802.3af/802.3at Type 1 Class 3 (typical 6.4 W, max 10.7 W).",
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 10.7
     }
   ],
-  "sourceUrl": "https://www.axis.com/dam/public/c3/7b/2d/datasheet-axis-p3245%E2%80%93lv-network-camera-en-US-463432.pdf"
+  "sourceUrl": "https://www.axis.com/dam/public/c3/7b/2d/datasheet-axis-p3245%E2%80%93lv-network-camera-en-US-463432.pdf",
+  "notes": "Axis datasheet read 2026-12-07 (HTTP 200, 1,284,811 B): Power - 'Power over Ethernet (PoE) IEEE 802.3af/802.3at Type 1 Class 3' / 'Typical 6.4 W, max 10.7 W'; Connectors - 'RJ45 10BASE-T/100BASE-TX PoE'. IR illumination is OptimizedIR with 850 nm LEDs, which is what pushes the max above the 6.4 W typical.\n\npoeIn is the printed 10.7 W max, not the 12.95 W Class 3 ceiling the sheet used to carry. The class is the allotment a PSE must reserve, not the load the camera presents; computePoe() spends poeIn against the switch budget, so the ceiling overstated every P3245-LV reservation by 2.25 W - three of them on a 32 W four-port switch is 38.4 W of phantom demand that refuses ports the hardware would power.\n\nOne RJ45 10/100 port only; the 3.5 mm audio and 4-pin I/O terminal blocks are not network ports. Discontinued by Axis and replaced by AXIS P3275-LV / AXIS P3285-LV, but the datasheet is still served."
 }
