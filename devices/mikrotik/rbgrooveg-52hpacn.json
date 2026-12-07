@@ -13,14 +13,15 @@
     "cli",
     "http-server",
     "wireless",
-    "passive-poe"
+    "passive-poe",
+    "poe-pd"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 5
     },
     {
       "name": "radio0",
@@ -36,5 +37,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBGrooveG-52HPacn",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (10-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 5 W."
+  "notes": "Power method from the mikrotik.com spec table (MikroTik &middot; Groove 52 ac): **PoE in: Passive PoE** (10-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 5 W. Read again from the same table on 2026-12-07: \"Number of DC inputs 1 (PoE-IN)\"; \"Max power consumption 5 W\"; \"PoE in Passive PoE\"; \"PoE in input Voltage 10-30 V\". The one copper socket had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` (`engine/validation.js:363`) answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07. It now states the 5 W ceiling the vendor prints, which is the figure this sheet has quoted all along."
 }
