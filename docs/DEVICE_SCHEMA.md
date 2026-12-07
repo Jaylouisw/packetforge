@@ -414,11 +414,25 @@ with the mAP's 0.5 A PoE-out budget spent on the far end rather than inside its 
 the Aruba 370 W PSE the pair asked 2 W and now ask 8.5 W. `test/mikrotik-map-poe-in.test.js` pins
 both, socket by socket and at the PSE.
 
-Eleven sockets still spell `poeIn: true` - 10 MikroTik (the QRT, Sextant and SXTsq sheets, plus the
-RB411/RB711 boards, the RB953, the Wire Cube Pro and the L11UG/L23UGSR pair) and
-`devices/ubiquiti/pbe-5ac-gen2.json` - and twelve tests ratchet that census at 11 (the nine
-`test/mikrotik-*-poe-in` suites that predate the dish family, plus `test/mikrotik-dish-poe-in.test.js`,
-`test/mikrotik-atl-poe-in.test.js` and `test/mikrotik-map-poe-in.test.js`), so it may only shrink.
+The outdoor CPE trio came next - the QRT 2, the SEXTANT G and the SXTsq Lite5 - three
+integrated-antenna devices whose sheets each print one copper socket and a passive PoE inlet, no
+802.3af/at claim anywhere, and each of which still spelled `poeIn: true`, so a PSE was billed one watt
+apiece. The vendor material settles the port without a convention: the QRT 2's brochure says "Power
+options PoE: 13-30V DC on Ether1 (Non 802.3af)" and "Max consumption 11W at 24V"; the SEXTANT G's
+table says "Number of DC inputs 1 (PoE-IN)", "PoE in Passive PoE" at 10-28 V and 13.8 W; the SXTsq
+Lite5's says "PoE in Yes" under "Supported input voltage 10 V - 30 V, passive PoE" and 6 W. Because
+none negotiates - the QRT says Non 802.3af in as many words - none gains `poe-pd` or an 802.3 class,
+and all three keep `passive-poe` alone. Against the Aruba 370 W PSE the trio asked 3 W and now ask
+30.8 W. `test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js` pins all three, socket by socket and at the
+PSE.
+
+Eight sockets still spell `poeIn: true` - 7 MikroTik (the RB411/RB711 boards, the RB953, the Wire
+Cube Pro and the L11UG/L23UGSR pair) and `devices/ubiquiti/pbe-5ac-gen2.json` - and thirteen tests
+ratchet that census at 8 (the nine `test/mikrotik-*-poe-in` suites that predate the dish family, plus
+`test/mikrotik-dish-poe-in.test.js`, `test/mikrotik-atl-poe-in.test.js`,
+`test/mikrotik-map-poe-in.test.js` and `test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js`), so it may
+only shrink. The eleven older ratchets that still pinned 13, and the mAP suite's, which pinned 11,
+were all tightened to 8 in the same change.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any

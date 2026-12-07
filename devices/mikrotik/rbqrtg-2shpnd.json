@@ -20,7 +20,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 11
     },
     {
       "name": "radio0",
@@ -31,5 +31,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBQRTG-2SHPnDr2",
-  "notes": "Power method from the mikrotik.com spec table (MikroTik &middot; QRT 2): **PoE in: Passive PoE** (13-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port. Max power consumption 11 W."
+  "notes": "Vendor rows read 2026-12-07 from https://mikrotik.com/product/RBQRTG-2SHPnDr2 and its brochure, https://cdn.mikrotik.com/web-assets/product_files/QRT2_180209.pdf: \"Power options PoE: 13-30V DC on Ether1 (Non 802.3af)\"; \"Max consumption 11W at 24V\"; \"Ethernet One Gigabit port with Auto-MDI/X\". The brochure names the socket itself - Ether1 is the only copper port and the one the power row names - so no first-port convention is needed. `eth1` now states the 11 W ceiling the vendor prints. It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE. The row says Non 802.3af, so the sheet claims no `poe-pd` and no 802.3 class: the inlet takes passive 24 V from the injector in the box and keeps `passive-poe` alone. There is no PoE-out socket and no \"without attachments\" row, so 11 W is the board ceiling at 24 V."
 }
