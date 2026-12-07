@@ -14,8 +14,9 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 25.5
+      "poeIn": 24
     }
   ],
-  "sourceUrl": "https://www.axis.com/dam/public/b0/7e/a7/datasheet-axis-q1798-le-network-camera-en-US-378444.pdf"
+  "sourceUrl": "https://www.axis.com/dam/public/b0/7e/a7/datasheet-axis-q1798-le-network-camera-en-US-378444.pdf",
+  "notes": "AXIS Q1798-LE datasheet (en-US-378444), Power: \"Power over Ethernet (PoE) IEEE 802.3at Type 2 Class 4, Typical 13.3 W, max 24.0 W\"; 20-28 V DC typical 12.9 W, max 23.2 W; 20-24 V AC typical 19.4 VA, max 33.0 VA. The 25.5 W this inlet used to carry was the 802.3at class-4 PD allotment, 1.5 W above the figure Axis prints. It now records the printed PoE maximum - the number a PSE has to fund - while the note keeps the 13.3 W typical beside it."
 }
