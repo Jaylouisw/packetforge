@@ -18,6 +18,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A `no` over a default no longer reports a change that did not happen (#1779).** Eight interface-mode
+  branches wrote their receipt before reading the value they were about to restore, so the keystroke an
+  operator types to ask "is this mine, or inherited?" answered with a reset that never occurred:
+  `no ip ospf cost` twice said `OSPF cost reset on Gi0/0` over a cost OSPF had derived; `no ip ospf area`
+  claimed to remove an inheritance that was the router-level area; `no ip ospf priority` hung
+  `(it was already the default)` on a sentence that still said `priority reset to 1`; `no ip ospf passive`
+  said `OSPF active` on a port that was never passive; `no speed` and `no duplex` reported returning to
+  auto on a port that was already there. `no clock rate` was worse: `clock rate` is refused on an RJ45
+  port, and the `no` form then reported clearing a clock and called that port DTE - a port with no
+  DCE/DTE at all. Each now states the value in force and ends `nothing changed`, unprefixed - the shape
+  #1688 gave the three VRRP words (`OSPF cost on Gi0/0 is already the rate's own 1 (1G), nothing changed`).
+  A `no` that really does restore a typed value keeps its sentence byte for byte, a second `speed auto`,
+  `duplex auto` or `ip ospf passive` is answered the same way as a `no`, and a non-serial `no clock rate`
+  gives the positive form's refusal. `test/no-form-receipts.test.js` (72 checks), `docs/CLI.md`,
+  `docs/plans/no-form-receipts.md`.
 - **`switchport ?` reported the help key as a typo of itself, in every position of the command.** A Catalyst
   answers the key with its keyword menu (`access Set access mode characteristics of the interface`, `mode Set
   trunking mode of the interface`, `trunk Set trunking characteristics of the interface`, `voice Voice appliance

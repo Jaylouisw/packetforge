@@ -1,11 +1,21 @@
 # Plan: a `no` that changes nothing, and says otherwise
 
-Status: partly landed. The three VRRP words shipped in `8903de01` (#1688); the four other branches still
-write their receipt before reading the value. Re-measured on `beb298af`, 2026-11-28, with a probe lab built
+Status: landed 2026-12-06 (#1779). The three VRRP words shipped in `8903de01` (#1688); the other four
+branches and `no clock rate` - which this plan did not name - shipped in #1779. The measurement below is the
+one that motivated the work: re-measured on `beb298af`, 2026-11-28, with a probe lab built
 on `Topology`/`Simulator`/`CliSession`. **#1685** is closed (2026-11-28T03:43:54Z). Scope: seven `no` branches
 in `engine/cli.js`, one shared receipt helper, `test/no-form-receipts.test.js` - the VRRP transcript in
 `docs/CLI.md` and the sentence in `research/vrrp-no-form-scope.md` that quoted it were corrected with the
 VRRP half. No election, forwarding or printer change.
+
+Landed: the helper is `_nothingChanged()`; all eight branches read the value before writing the sentence. Over
+a default: `OSPF cost on Gi0/0 is already the rate's own 1 (1G), nothing changed`, `OSPF area on Gi0/0 is
+already the router-level area 0, nothing changed`, `OSPF priority on Gi0/0 is already 1 (the default), nothing
+changed`, `OSPF on Gi0/0 is already active, nothing changed`, `Speed on Gi0/0 is already auto-negotiation,
+nothing changed`, `Duplex on Gi0/0 is already auto (full), nothing changed`, and `No clock rate on Se0/0/0:
+this end is DTE, nothing changed`; a non-serial `no clock rate` gives `clock rate`'s refusal. A `no` that
+restores a typed value keeps its old sentence. The suite pins both halves, each typed twice, and the
+non-serial refusal.
 
 Distinct from `docs/plans/undo-granularity.md` (what a `no` line *does* - its VRRP half landed 2026-11-18
 and gave `no vrrp <vrid> priority|preempt|timers advertise` their own branches). This plan is about what
@@ -100,16 +110,16 @@ three claimed a change - #1688 rewrote both pages with the VRRP half.
    the shape proposed here (`% VRRP group 10 priority is already the default (100) - nothing changed`): no
    VRRP receipt is prefixed, so the answer is `VRRP group 10 priority is already 100 (the default), nothing
    changed`. `test/no-form-receipts.test.js` in step 6 should pin that wording, not this plan's.
-3. **OSPF cost and area (S).** `:3941` / `:3948`: test `ov.cost == null` and `ov.area == null` before
+3. **OSPF cost and area - done (#1779).** `:3941` / `:3948`: test `ov.cost == null` and `ov.area == null` before
    deleting. The no-op sentence names what the box uses instead - the link-rate cost (`costForSpeed`,
    `engine/ospf.js:137`) and the router-level area - because "reset" with no number is what misled. Fold
    `:3973`'s parenthetical into the same helper so the three OSPF words agree.
-4. **`no speed` / `no duplex` (S).** Guard inside `_speed()` `:4003` and `_duplex()` `:4103`, where the old
+4. **`no speed` / `no duplex` - done (#1779).** Guard inside `_speed()` `:4003` and `_duplex()` `:4103`, where the old
    `speedMbps` / `duplexMode` is in hand, rather than in the dispatch at `:3247` / `:3258`: one guard then
    also covers a bare `speed auto`, and the dispatch keeps its trailing-word refusals untouched.
 5. **The docs - done** (`8903de01`): `docs/CLI.md:4205-4219` shows one real change and one no-op per setting,
    with the no-op block at `:4222-4235`, and `research/vrrp-no-form-scope.md` quotes the shipped sentences.
-6. **One table-driven suite (S).** `test/no-form-receipts.test.js`: rows of (setup, command, expected
+6. **One table-driven suite - done (#1779).** `test/no-form-receipts.test.js`: rows of (setup, command, expected
    receipt, expected stored value) over all seven branches - the four above are the work, the three VRRP rows
    guard what #1688 already fixed - each twice, moved off the default and already at it, plus the
    typed-twice cases from the issue.

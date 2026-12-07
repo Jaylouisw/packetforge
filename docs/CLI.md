@@ -424,7 +424,7 @@ unapplied in`), and the bare `no ip access-group`, which clears both directions 
 actually cleared: in the session above - 102 inside, nothing outside - it answers `Interface Gi0/0/1:
 access list unapplied in`, and `access list unapplied in and out` only when both directions were bound.
 Reading a direction word as the number is the code's to fix
-(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:4908` - the
+(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:4970` - the
 guard asks whether a word arrived, not whether it is a number, so `in` still parses to `NaN`); until it is,
 this page does not advertise the direction on its own.
 
@@ -794,7 +794,7 @@ and what would settle each of them.
 cannot honour, so `secondary` is refused by name and every other word is refused with the word quoted |
 | `no ip address [<ip> <mask>]` | remove the IP. The bare line removes what the port holds; the two-word form names the address, and removes it only when it is the one the port holds - a mismatch is answered `% Invalid address:` with the held address printed, and nothing is removed. The mask may be a prefix length (`24`). `secondary` is refused by name (one address per port), a single address with no mask is `% Incomplete command`, and any other word is refused with the word quoted and nothing removed ([research/no-ip-address-named-form.md](../research/no-ip-address-named-form.md)) |
 | `clock rate <bps>` | (serial only) make this end the DCE and clock the line, e.g. `clock rate 64000`. Refused on a non-serial port. The rates are the vendor's menu plus the port's own; a value in the parser's 300-top range that is not on the menu is rounded and reported as `%Clockrate rounded to nearest value that your hardware can support.`, and one below 300 or above the port is refused with the range quoted (`research/serial-clock-menu.md`) |
-| `no clock rate` | drop the clock, leaving this end as DTE |
+| `no clock rate` | drop the clock, leaving this end as DTE. On a serial end that is already DTE it answers `No clock rate on Se0/0/0: this end is DTE, nothing changed`; on a non-serial port it gives `clock rate`'s refusal instead of clearing a clock the port would not let anyone set |
 | `ip address dhcp` | make the port a DHCP client; the address it ends up with is the outcome of the exchange, not part of the configuration |
 | `encapsulation dot1q <vlan> [native]` | subinterface only: tag the subinterface's frames with `<vlan>`, and make the parent port a trunk. `native` makes this subinterface the parent's handler for untagged frames, so the parent's native VLAN becomes `<vlan>` and the frames it routes out leave untagged; one subinterface per parent may hold it. Refused on a physical port, for a VLAN outside 1-4094, for any other encapsulation, and for any other word after the id |
 | `shutdown` / `no shutdown` | administratively disable / enable |
@@ -1396,8 +1396,10 @@ refused as such: `speed auto 10` (autonegotiate only at the rates named) and `sp
 negotiating, pin 1000 Mb/s) - neither is modelled, and answering the first as a plain `speed auto` reported a
 different setting than the one typed. The `no` forms differ from each other: `no speed` takes no argument,
 while `no duplex {auto | full | half}` takes the same three words as its positive form and returns the port to
-the default, `auto`. `research/speed-duplex-grammar.md` carries the syntax lines and the rest of the
-measurement.
+the default, `auto`. Over a port that is already negotiating, both a `no` form and a repeated `auto` state
+the value and change nothing (`Speed on Gi0/0 is already auto-negotiation, nothing changed`,
+`Duplex on Gi0/0 is already auto (full), nothing changed`). `research/speed-duplex-grammar.md` carries the
+syntax lines and the rest of the measurement.
 
 Both halves of this setting survive a save: `duplex` always did, and `speed` did not — a lab saved with
 `speed 100` came back negotiating, with the command gone from `show running-config` too, so nothing put it back
@@ -2300,6 +2302,12 @@ across the cable.
 `auto-cost reference-bandwidth 10000` selects, would make a 100 Mbps port cost 100; this console does not model
 that command, so it does not apply its arithmetic either.) A cost that came from the link
 rate changes when the link renegotiates; a configured one does not.
+
+The four `no` forms answer the inheritance question directly. Over a default they state the value in force and
+end `nothing changed`, unprefixed: `no ip ospf cost` on a fresh gigabit port says `OSPF cost on Gi0/0 is already
+the rate's own 1 (1G), nothing changed`, `no ip ospf area` names the router-level area, `no ip ospf priority`
+says `is already 1 (the default)`, and `no ip ospf passive` says the port `is already active` (typing
+`ip ospf passive` twice is answered the same way). A `no` that restores a typed value keeps its old sentence.
 
 Every number here is what `computeOspf()` recorded, so the report and `show ip route` cannot disagree about the
 same topology. That includes the wait: on a lab that has not settled, the summary says

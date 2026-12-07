@@ -1623,6 +1623,16 @@ class CliSession {
     return true;
   }
 
+  // A `no` - or a positive form typed a second time - that finds the setting already at its default has
+  // changed nothing, and must not say it has. The OSPF, rate, duplex and clock receipts are plain
+  // sentences, so the no-op sentence is plain too: it states the value in force and ends `, nothing
+  // changed` - the shape #1688 gave the three VRRP words. `%` stays reserved for refusals; nothing here
+  // failed. (An operator types this line to ask whether a setting came from a template, so the answer
+  // has to be about the value that is there, not the one the command would install.)
+  _nothingChanged(text) {
+    return text + ', nothing changed';
+  }
+
   _capabilityRefusal(cap, consequence) {
     const dev = this.device;
     if (!dev || typeof dev.hasCap !== 'function' || dev.hasCap(cap)) return null;
@@ -3355,12 +3365,19 @@ class CliSession {
   _clock(tokens, iface) {
     const t = tokens.map(function (x) { return String(x).toLowerCase(); });
     if (t[0] !== 'rate') return ['% Usage: clock rate <bps>'];
-    if (t[1] === 'none') {
-      iface.clockRateBps = null;
-      return ['Clock rate cleared - this end is now DTE'];
-    }
+    // Both forms are refused on a port that cannot clock, because `no clock rate` used to clear a clock
+    // the positive form would not let anyone set and call an RJ45 port DTE (it has neither end).
     if (iface.cage !== 'serial') {
       return ['% clock rate is only configurable on a serial interface (' + iface.name + ' is ' + (iface.cage || 'unknown') + ')'];
+    }
+    if (t[1] === 'none') {
+      // A serial end is DTE until somebody types `clock rate`, so the first `no clock rate` - and every
+      // one after it - has nothing to clear and must say so.
+      if (!iface.clockRateBps) {
+        return [this._nothingChanged('No clock rate on ' + iface.name + ': this end is DTE')];
+      }
+      iface.clockRateBps = null;
+      return ['Clock rate cleared - this end is now DTE'];
     }
     const raw = String(t[1] === undefined ? '' : t[1]);
     let bps = null;
@@ -3965,14 +3982,36 @@ class CliSession {
     const rest = negate ? t.slice(1) : t;
 
     if (rest[0] === 'cost') {
-      if (negate) { delete ov.cost; return ['OSPF cost reset on ' + iface.name]; }
+      if (negate) {
+        // Nothing stored means the cost in force is the one OSPF derived from the link rate, not a
+        // value this command removed. `costForSpeed()` is the same arithmetic SPF and `show ip ospf
+        // interface` use, so the sentence names the number the operator can see there.
+        if (ov.cost == null) {
+          const derived = ospfLib.costForSpeed(iface.speed);
+          const rate = mediaLib.parseSpeedMbps(iface.speed);
+          return [this._nothingChanged('OSPF cost on ' + iface.name + ' is already ' +
+            (rate === null ? 'the default ' + derived
+              : "the rate's own " + derived + ' (' + mediaLib.formatSpeedMbps(rate) + ')'))];
+        }
+        delete ov.cost;
+        return ['OSPF cost reset on ' + iface.name];
+      }
       const c = parseInt(rest[1], 10);
       if (!(c >= 1 && c <= 65535)) return ['% Cost must be 1..65535'];
       ov.cost = c;
       return ['OSPF cost ' + c + ' on ' + iface.name];
     }
     if (rest[0] === 'area') {
-      if (negate) { delete ov.area; return ['OSPF area reset on ' + iface.name]; }
+      if (negate) {
+        // An interface with no area of its own is in the router-level area, and that is what the
+        // sentence says instead of claiming the inheritance was removed.
+        if (ov.area == null) {
+          return [this._nothingChanged('OSPF area on ' + iface.name + ' is already the router-level area ' +
+            (cfg.areaId || 0))];
+        }
+        delete ov.area;
+        return ['OSPF area reset on ' + iface.name];
+      }
       // The same rule the router-level command uses, from the same function: an area is a 32-bit number,
       // written decimal or dotted (`ip ospf area`: "A decimal value in the range from 0 to 4294967295, or an
       // IP address in the dotted-decimal format", Cisco IOS XE command reference, URL above). A dotted id
@@ -3999,8 +4038,12 @@ class CliSession {
       if (negate) {
         const had = (typeof ov.priority === 'number') ? ov.priority : 1;
         delete ov.priority;
-        return ['OSPF priority reset to 1 on ' + iface.name +
-          (had === 1 ? ' (it was already the default)' : '')];
+        // The same fact as the other two OSPF words, in the same shape: the old parenthetical hung
+        // `(it was already the default)` on a sentence that still read `priority reset to 1`.
+        if (had === 1) {
+          return [this._nothingChanged('OSPF priority on ' + iface.name + ' is already 1 (the default)')];
+        }
+        return ['OSPF priority reset to 1 on ' + iface.name];
       }
       const raw = rest[1];
       if (raw === undefined) return ['% Priority must be 0..255'];
@@ -4015,8 +4058,16 @@ class CliSession {
         (p === 0 ? ' (not eligible to become DR or BDR)' : '')];
     }
     if (rest[0] === 'passive') {
-      ov.passive = !negate;
-      return ['OSPF ' + (negate ? 'active' : 'passive') + ' on ' + iface.name];
+      // Interfaces are active unless configured passive, so the first `no ip ospf passive` is a no-op;
+      // and typing `ip ospf passive` twice is the same defect from the other side.
+      if (negate) {
+        if (!ov.passive) return [this._nothingChanged('OSPF on ' + iface.name + ' is already active')];
+        ov.passive = false;
+        return ['OSPF active on ' + iface.name];
+      }
+      if (ov.passive) return [this._nothingChanged('OSPF on ' + iface.name + ' is already passive')];
+      ov.passive = true;
+      return ['OSPF passive on ' + iface.name];
     }
     return ['% Usage: ip ospf cost <n> | ip ospf area <id> | ip ospf priority <0-255> | ip ospf passive'];
   }
@@ -4068,6 +4119,10 @@ class CliSession {
       return ['% ' + iface.name + ' has no line rate to set (type ' + iface.type + ')'];
     }
     if (want === 'auto') {
+      // `no speed` and `speed auto` are the same setting; when no rate is forced the port is already
+      // negotiating and the line changed nothing. The assignment still runs, so the only difference is
+      // the sentence.
+      const alreadyAuto = (iface.speedMbps == null);
       // A port in half duplex can only ever run at 10 or 100 Mb/s, so handing it back to
       // autonegotiation would let it negotiate a Gigabit and undo the duplex that was just set. The
       // box keeps the duplex and refuses the rate, which is the second half of the vendor transcript
@@ -4081,7 +4136,9 @@ class CliSession {
       }
       iface.speedMbps = null;
       this._renegotiate(iface);
-      return ['Speed auto-negotiation on ' + iface.name];
+      return [alreadyAuto
+        ? this._nothingChanged('Speed on ' + iface.name + ' is already auto-negotiation')
+        : 'Speed auto-negotiation on ' + iface.name];
     }
     // `speed 1000`, `speed 1G` and `speed 1g` all mean the same port rate; the parser is the one the
     // catalogue uses, so a spelling the specs accept is not refused here.
@@ -4153,12 +4210,17 @@ class CliSession {
           ', and half duplex exists only at 10 and 100 Mb/s: force `speed 100` first, or use `duplex full`'];
       }
     }
+    // `no duplex` and `duplex auto` are the same setting, and a fresh port already holds it.
+    const alreadyAuto = (want === 'auto' && (iface.duplexMode || 'auto') === 'auto' && iface.duplex === 'full');
     // `auto` means "let the link decide", and what a link decides in this engine is full duplex. The setting
     // is recorded beside the resolved value: a box prints the *setting* for a port that has no link to
     // negotiate one (`Auto-duplex`), and only the resolved value for a port that is up.
     iface.duplex = (want === 'auto') ? 'full' : want;
     iface.duplexMode = want;
     this._renegotiate(iface);
+    if (alreadyAuto) {
+      return [this._nothingChanged('Duplex on ' + iface.name + ' is already auto (full)')];
+    }
     return ['Duplex ' + (want === 'auto' ? 'auto (full)' : want) + ' on ' + iface.name];
   }
 
