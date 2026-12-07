@@ -8,9 +8,12 @@ function ipToInt(ip) {
   const parts = String(ip).trim().split('.');
   if (parts.length !== 4) throw new Error('Invalid IPv4 address: ' + ip);
   let n = 0;
+  // An octet is one to three digits and nothing else. `parseInt` stopped at the first non-digit, so
+  // `10.0.0.1x` and `10.0.0.+1` were both 10.0.0.1 and every door that asks this parser accepted a word.
   for (const o of parts) {
-    const v = parseInt(o, 10);
-    if (isNaN(v) || v < 0 || v > 255) throw new Error('Invalid IPv4 address: ' + ip);
+    if (!/^[0-9]{1,3}$/.test(o)) throw new Error('Invalid IPv4 address: ' + ip);
+    const v = Number(o);
+    if (v > 255) throw new Error('Invalid IPv4 address: ' + ip);
     n = (n * 256) + v;
   }
   return n >>> 0;
