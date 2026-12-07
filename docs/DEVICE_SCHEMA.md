@@ -217,8 +217,8 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 102 specs spell
-883 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 50 Ubiquiti
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 106 specs spell
+887 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 50 Ubiquiti
 sheets hold 651: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
@@ -242,8 +242,8 @@ WiFi 5 AC access points whose second GbE socket only bridges: `devices/ubiquiti/
 `uap-ac-m-pro.json`, `uap-ac-mesh-pro.json`, `uap-ac-hd.json` and `uap-ac-shd.json`, one cold
 socket each - Ubiquiti labels the powered socket `Main` and the other `Secondary`, "used for
 bridging", and prints no PoE row for it. Each Main socket now draws the printed maximum (9, 9,
-9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Forty-one MikroTik
-sheets hold 205: the
+9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Forty-five MikroTik
+sheets hold 209: the
 twelve copper sockets of `devices/mikrotik/rb1100dx4.json` beside the one inlet its manual names
 (`eth13`, 25.5 W), five apiece on fifteen Chateau/d53g/s53ug sheets that declare no inlet on any
 port, and 38 on the five single-inlet boards - every socket beside the inlet, five of them the
@@ -268,6 +268,11 @@ naming `eth1` at 13 W (passive 10-57 V, 802.3af/at - "PoE in: 10-57V on Ether1" 
 `devices/mikrotik/crs304-4xg-in.json` naming its `eth5` MGMT/BOOT port at 21 W (802.3af/at, 36-57 V),
 which is the fifth socket and not the first: eleven sockets beside them are cold, and the two had been
 asking for 168.35 W on boards that take 34.
+Four more are the cAP two-port boards, whose `eth2` is the passive PoE-out port the vendor's table
+names, not a second inlet: `devices/mikrotik/rbcapgi-5acd2nd.json`,
+`devices/mikrotik/rbcapgi-5acd2nd-xl.json`, `devices/mikrotik/capgi-5haxd2haxd.json` and
+`devices/mikrotik/capgi-5haxd2haxd-eg12-ea.json` each say `poeIn: false` there now, where the
+silent socket had been drawing the 12.95 W 802.3af guess on a port that cannot be fed (#1786).
 One Aruba sheet holds 7: `devices/aruba/instant-on-1830-8g.json`, the 1830 8G whose port 1 is
 the 802.3af Class 3 PD inlet that HPE's own table prints as "8; Class 3 PD (port 1)" - 12.95 W at
 the PD, which the vendor rounds to "13W max Class 3 PD" - beside seven cold sockets the guess had
@@ -303,10 +308,32 @@ the port's `true` as a draw and charges the PSE one watt per inlet. The twelve S
 repaired had the same fault: eleven spelled the boolean and the twelfth,
 `devices/mikrotik/rbsxtg-5hpacd.json` (SXT 5 ac), spelled nothing and took the 12.95 W 802.3af
 guess - 23.95 W between them where mikrotik.com's power rows add to 121 W (8, 11, 7, 11, 7, 12, 12,
-12, 11, 11, 14 and 5). Fifty-nine sockets still spell `poeIn: true` - 58 MikroTik (wAP, cAP, LHG,
-Groove, Metal, QRT, DynaDish, BaseBox and mANTBox sheets) and
-`devices/ubiquiti/pbe-5ac-gen2.json` - and `test/mikrotik-sxt-poe-in.test.js` ratchets that census
-at 59, so it may only shrink; `test/mikrotik-rb911-poe-in.test.js` still allows the old 70.
+12, 11, 11, 14 and 5). The six cAP sheets were the same fault, and one of them worse: five spelled the boolean and
+`devices/mikrotik/capgi-5haxd2haxd.json` (cAP ax) spelled no `poeIn` at all, so its `eth1` inherited
+the 12.95 W 802.3af guess - 56.8 W of demand across the family where mikrotik.com's board rows add
+to 55 W (4, 4, 12, 11, 11 and 13). The four two-port boards also had a silent `eth2` drawing the
+same guessed 12.95 W on the port the vendor's table calls the passive PoE-out side; it now says
+`poeIn: false`. Each inlet states the printed ceiling *without attachments* - the larger row is the
+board plus a PD on `eth2`, and that PD is billed to the box's own budget, so recording it on the
+inlet would charge the upstream PSE twice for one passthrough.
+
+Twenty-one wAP sheets were the next layer of the same fault, and the first family whose repair *raised*
+the demand: nine spelled `poeIn: true` (wAP, wAP BE, both wAP ac, wAP ac BE, wAP R, wAP 4G kit, wAP LTE
+kit, wAP LTE kit US) and twelve spelled nothing, so every copper socket of the family carried either one
+watt of boolean or the 12.95 W 802.3af guess - 164.4 W of demand across 27 sockets, 18 of them a figure
+no vendor printed. Each inlet now states the board ceiling from its own page (4, 4, 10, 10, 12, 12, 5, 11,
+5, 10, 14, 14, 16, 6, 8, 8, 7, 7, 7, 8 and 8 W, 186 W between them), and the six two-port boards say
+`poeIn: false` on `eth2`, the LAN socket whose table row names no PoE-out. The rise is the point: the
+four 4G/LTE kits and the two older wAP ac boards really draw 12-16 W where the guess had understated
+them, while the 60G AP falls from 12.95 to its printed 5 W. Where two vendor rows disagree - the LR8G
+table prints 5 W and 9-30 V, its manual 7 W and 9-28 V - the inlet records the higher draw and the note
+says which row came from where. `test/mikrotik-wap-poe-in.test.js` pins all 21 sheets socket by socket.
+
+Forty-five sockets still spell `poeIn: true` - 44 MikroTik (LHG, Groove, Metal, QRT, DynaDish, BaseBox
+and mANTBox sheets, plus the RB4xx/RB7xx/RB9xx boards) and
+`devices/ubiquiti/pbe-5ac-gen2.json` - and three tests ratchet that census
+at 45, so it may only shrink: `test/mikrotik-wap-poe-in.test.js`, `test/mikrotik-sxt-poe-in.test.js`
+and `test/mikrotik-rb911-poe-in.test.js`.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any

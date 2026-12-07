@@ -13,13 +13,15 @@
     "cli",
     "http-server",
     "wireless",
+    "poe-pd",
     "passive-poe"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 7
     },
     {
       "name": "radio0",
@@ -29,5 +31,6 @@
   ],
   "icon": "iot",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/wap_lr8g_kit"
+  "sourceUrl": "https://mikrotik.com/product/wap_lr8g_kit",
+  "notes": "The LoRa gateway board: the product table prints \"Max power consumption 5 W\" and \"PoE in Passive PoE\", \"PoE in input Voltage 9-30 V\", while manual.mikrotik.com/hardware/wap-lr8g-kit/ prints \"The power consumption under maximum load can reach 7 W\" on a \"passive PoE 9-28 V DC\" input. The inlet records the higher of the two vendor rows, 7 W, so a PSE is not asked for less than the box can pull; the voltage disagreement (9-30 V in the table, 9-28 V in the manual) is left as the vendors printed it. The board has one 10/100 socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling."
 }

@@ -3,7 +3,7 @@
   "model": "RBwAPGR-5HacD2HnD",
   "label": "wAP R ac",
   "category": "wireless",
-  "description": "MikroTik wAP R ac (RBwAPGR-5HacD2HnD) \u2014 2x 1G RJ45, Wi-Fi 2.4 GHz + 5 GHz. ARM 32bit 4-core IPQ-4018.",
+  "description": "MikroTik wAP R ac (RBwAPGR-5HacD2HnD) — 2x 1G RJ45, Wi-Fi 2.4 GHz + 5 GHz. ARM 32bit 4-core IPQ-4018.",
   "capabilities": [
     "l3-forward",
     "nat",
@@ -21,12 +21,14 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 10
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -41,5 +43,6 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/wap_r_ac"
+  "sourceUrl": "https://mikrotik.com/product/wap_r_ac",
+  "notes": "wAP R ac (RBwAPGR-5HacD2HnD) product table: \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"Max power consumption 11 W\", \"Max power consumption without attachments 10 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\". The 1 W difference is a card in the empty miniPCIe slot, which this sheet does not model, so the inlet states the without-attachments row. `eth2` is the second LAN socket and the table names no PoE-out port: `poeIn: false`."
 }

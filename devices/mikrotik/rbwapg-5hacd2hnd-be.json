@@ -3,7 +3,7 @@
   "model": "RBwAPG-5HacD2HnD-BE",
   "label": "wAP ac BE",
   "category": "wireless",
-  "description": "MikroTik wAP ac BE (RBwAPG-5HacD2HnD-BE) \u2014 2x 1G RJ45, Wi-Fi 2.4 GHz + 5 GHz. ARM 32bit 4-core IPQ-4018.",
+  "description": "MikroTik wAP ac BE (RBwAPG-5HacD2HnD-BE) — 2x 1G RJ45, Wi-Fi 2.4 GHz + 5 GHz. ARM 32bit 4-core IPQ-4018.",
   "capabilities": [
     "l3-forward",
     "nat",
@@ -21,12 +21,14 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 10
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -41,5 +43,6 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/wap_ac_be"
+  "sourceUrl": "https://mikrotik.com/product/wap_ac_be",
+  "notes": "Black enclosure of the same board, and the same rows on its own page: \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"Max power consumption 10 W\", \"Max power consumption without attachments 10 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\"; manual.mikrotik.com/hardware/wap-ac/ covers \"wAP ac BE\" and prints 10 W at maximum load. `eth1` takes the cable, `eth2` is the second LAN socket with no PoE-out port in the table, so it says `poeIn: false`."
 }

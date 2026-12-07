@@ -4,11 +4,34 @@
   "label": "Wireless Wire (wAP 60G)",
   "category": "ptp",
   "description": "60 GHz point-to-point kit (2x wAP 60G), 1 Gbps full duplex up to ~200 m; 1x GigE port, RouterOS.",
-  "capabilities": ["l3-forward", "wireless", "cli", "http-server", "nat", "firewall", "dhcp-server", "dhcp-client"],
+  "capabilities": [
+    "l3-forward",
+    "wireless",
+    "cli",
+    "http-server",
+    "nat",
+    "firewall",
+    "dhcp-server",
+    "dhcp-client",
+    "poe-pd",
+    "802.3af",
+    "802.3at"
+  ],
   "interfaces": [
-    { "name": "eth1", "type": "ethernet", "speed": "1G" },
-    { "name": "radio0", "type": "wireless", "speed": "1G" }
+    {
+      "name": "eth1",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeIn": 5
+    },
+    {
+      "name": "radio0",
+      "type": "wireless",
+      "speed": "1G"
+    }
   ],
   "icon": "ptp",
-  "color": "#14b8a6"
+  "color": "#14b8a6",
+  "sourceUrl": "https://mikrotik.com/product/wireless_wire",
+  "notes": "The Wireless Wire kit page (product code RBwAPG-60adkit) prints \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"Max power consumption 5 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 12-57 V\"; the 60 GHz series manual (manual.mikrotik.com/hardware/wap-60g-series/) says the box \"includes two wAP60G devices\" and that each device's \"Ethernet port accepts PoE input 12-57 V DC (passive and 802.3af/at)\". This sheet models one unit of the pair, so its one Gigabit socket states the printed 5 W."
 }

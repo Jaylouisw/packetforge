@@ -22,7 +22,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 4
     },
     {
       "name": "radio0",
@@ -33,5 +33,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBcAPL-2nD-307",
-  "notes": "Power method from the mikrotik.com spec table (MikroTik &middot; cAP lite): **PoE in: 802.3af/at** (10-60 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port. Max power consumption 4 W."
+  "notes": "Power method from the mikrotik.com spec table (MikroTik cAP lite): **PoE in: 802.3af/at** (10-60 V) on `eth1`. The cAP lite has one Ethernet socket, and the table's second DC input is a MicroUSB service port rather than a second cable inlet: \"Number of DC inputs 2 (PoE-IN, MicroUSB)\". Read again from the same table on 2026-12-06: \"Number of DC inputs 2 (PoE-IN, MicroUSB)\"; \"Max power consumption 4 W\"; \"PoE in 802.3af/at\"; \"PoE in input Voltage 10-60 V\". The brochure prints \"PoE in Yes\", \"Supported input voltage 5 V (USB); 10 - 60 V (PoE in - 802.3af/at or passive)\", \"Max Power consumption 4 W\" (https://cdn.mikrotik.com/web-assets/product_files/cAP_lite_171029.pdf). The one copper socket spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` (`engine/validation.js:363`) answers 0 for it, while the allocator charged the PSE a literal `true` - one watt, measured 2026-12-06. It now states the 4 W ceiling the vendor prints."
 }

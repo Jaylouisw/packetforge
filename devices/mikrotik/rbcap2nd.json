@@ -22,7 +22,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 4
     },
     {
       "name": "radio0",
@@ -33,5 +33,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBcAP2nD",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: 802.3af/at** (11-57 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 4 W."
+  "notes": "Power method from the mikrotik.com spec table: **PoE in: 802.3af/at** (11-57 V) on `eth1`. The cAP has exactly one Ethernet port and the hardware manual powers it there: \"The device accepts power from the Ethernet port: Ethernet port accepts 12-57 V DC (802.3af/at or passive PoE)\" (https://manual.mikrotik.com/hardware/cap/, read 2026-12-06; the manual prints a 12 V floor, 1 V above the table row, and the table figure is the one recorded). Read again from the spec table on 2026-12-06: \"Number of DC inputs 1 (PoE-IN)\"; \"Max power consumption 4 W\"; \"PoE in 802.3af/at\"; \"PoE in input Voltage 11-57 V\". The brochure agrees: \"Power options PoE 802.3af/at, 11-57 V\", \"Consumption 4W\" (https://cdn.mikrotik.com/web-assets/product_files/cAP_2nD_220141.pdf). The one copper socket spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` (`engine/validation.js:363`) answers 0 for it, while the allocator charged the PSE a literal `true` - one watt, measured 2026-12-06. It now states the 4 W ceiling the vendor prints, which is the figure this sheet has quoted all along."
 }

@@ -13,6 +13,7 @@
     "cli",
     "http-server",
     "wireless",
+    "poe-pd",
     "passive-poe"
   ],
   "interfaces": [
@@ -20,7 +21,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 8
     },
     {
       "name": "radio0",
@@ -36,5 +37,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/wap_lte_kit_us",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (9-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 6 W."
+  "notes": "US-band LTE kit on the same board: product table \"Max power consumption 8 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 9-30 V\"; manual.mikrotik.com/hardware/wap-kit-series/ covers \"wAP LTE kit US\" and prints 6 W without the miniPCIe card and 8 W with it loaded, which is the SKU's own figure. The board has one 10/100 socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling."
 }

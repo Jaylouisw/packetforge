@@ -3,7 +3,7 @@
   "model": "RBwAPG-60ad-SA",
   "label": "wAP 60Gx3 AP",
   "category": "ptp",
-  "description": "MikroTik wAP 60Gx3 AP (RBwAPG-60ad-SA) \u2014 1x 1G RJ45, 60 GHz radio. ARM 32bit 4-core IPQ-4019.",
+  "description": "MikroTik wAP 60Gx3 AP (RBwAPG-60ad-SA) — 1x 1G RJ45, 60 GHz radio. ARM 32bit 4-core IPQ-4019.",
   "capabilities": [
     "l3-forward",
     "nat",
@@ -21,7 +21,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 11
     },
     {
       "name": "radio60",
@@ -31,5 +32,6 @@
   ],
   "icon": "ptp",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/wap_60gx3_ap"
+  "sourceUrl": "https://mikrotik.com/product/wap_60gx3_ap",
+  "notes": "Product table: \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"Max power consumption 11 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 20-57 V\". The board has one Gigabit socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling."
 }

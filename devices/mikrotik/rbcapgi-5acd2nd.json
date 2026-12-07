@@ -24,12 +24,13 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 12
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -45,5 +46,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/cap_ac",
-  "notes": "Power method from the mikrotik.com spec table for this chassis (`cap_xl_ac`): **PoE in: 802.3af/at** (18-57 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port."
+  "notes": "Vendor rows read 2026-12-06 from https://mikrotik.com/product/cap_ac - this chassis's own page; the earlier note cited `cap_xl_ac`, the XL board, and quoted its 18-57 V window: \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 24 W\", \"Max power consumption without attachments 12 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 17-57 V\", \"PoE-out ports Ether2\", \"PoE out Passive PoE up to 57V\". The inlet is `eth1`: the manual says \"The device accepts power from the Ethernet port\" and \"The Eth2 port is capable of powering another RouterBOARD device with passive PoE (up to 57 V)\" (https://manual.mikrotik.com/hardware/cap-ac/), and the table names Ether2 as the PoE-out port. `eth1` states 12 W, the printed board ceiling *without attachments*; the 24 W row is the board plus a PD on `eth2`, and that PD is charged to this box's own PSE side, so recording 24 W here would bill the upstream PSE for the same 12 W twice. The manual's \"power consumption under maximum load can reach 13 W\" sits 1 W above the table's board figure; the table row is the one recorded. `eth2` now says `poeIn: false`: the table gives Ether2 as the port that *sources* passive PoE, so it is not a PD, and a silent socket inherits the 12.95 W 802.3af guess from `poe-pd` (it was drawing 12.95 W, measured 2026-12-06). The inlet had spelled `poeIn: true`, which the allocator charged as one watt. No PoE-out wattage is recorded because this page prints none - only \"Passive PoE up to 57V\" - so the passthrough port carries `poe-pse` and no `poeOut` figure."
 }
