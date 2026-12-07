@@ -3,7 +3,7 @@
   "model": "DS-2CD2347G2-LU",
   "label": "4MP ColorVu fixed turret camera",
   "category": "camera",
-  "description": "Hikvision DS-2CD2347G2-LU is a 4 MP ColorVu turret with a built-in mic and one RJ45 10M/100M self-adaptive port; 802.3af Class 3 PoE draws about 7.6 W, and a 12 VDC barrel jack is the alternative.",
+  "description": "Hikvision DS-2CD2347G2-LU is a 4 MP ColorVu turret with a built-in mic and one RJ45 10M/100M self-adaptive port; 802.3af Class 3 PoE draws 7.6 W max (6.6 W on the 12 VDC jack).",
   "capabilities": [
     "host",
     "dhcp-client",
@@ -15,8 +15,9 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 7.6
     }
   ],
-  "sourceUrl": "https://www.hikvision.com/us-en/products/network-products/network-cameras/colorvu-series/ds-2cd2347g2-lu/"
+  "sourceUrl": "https://www.hikvision.com/content/dam/hikvision/usa/data-sheet/colorvu-ip/Datasheet-for-DS-2CD2347G2-LU.pdf",
+  "notes": "Power and port census read 2026-12-07 from Hikvision's own datasheet PDF for this model (this sheet's sourceUrl, HTTP 200, application/pdf, 1,423,330 B). The General block prints \"Power Supply 12 VDC ± 25%, reverse polarity protection; PoE: 802.3af, Class 3\" and \"Power Consumption and Current: 12 VDC, 0.55 A, max. 6.6 W; PoE (802.3af, 36 V to 57 V), 0.22 A to 0.13 A, max. 7.6 W\"; the Interface block prints \"1 RJ45 10 M/100 M self-adaptive Ethernet port\"; Protection \"IP67 (IEC 60529-2013)\"; and the available-model list names \"DS-2CD2347G2-LU (2.8/4/6 mm)\". The row stated 12.95 W - the 802.3af Class 3 PD limit - while its own description already claimed about 7.6 W, so the sheet contradicted itself and the engine billed the ceiling. It now states the printed 7.6 W: four turrets on a 32 W four-port HPE OfficeConnect 1420 draw 30.4 W of the 32 W budget, where the ceiling priced the third one at 38.85 W and refused it."
 }
