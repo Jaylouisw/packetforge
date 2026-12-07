@@ -3,11 +3,14 @@
   "model": "USW-Flex-Mini",
   "label": "UniFi Flex Mini",
   "category": "switch",
-  "description": "UniFi Flex Mini (USW-Flex-Mini) - 5x 1G RJ45. 10 Gbps switching capacity.",
+  "description": "UniFi Flex Mini (USW-Flex-Mini) - 5x 1G RJ45, port 1 an 802.3af/at PoE inlet drawing the vendor's 2.5 W; USB-C or PoE powered, no PoE output. 10 Gbps switching capacity.",
   "capabilities": [
     "l2-forward",
     "cli",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "802.3af",
+    "802.3at"
   ],
   "interfaces": [
     {
@@ -18,7 +21,8 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": 2.5
     },
     {
       "name": "eth1",
@@ -28,7 +32,8 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": false
     },
     {
       "name": "eth2",
@@ -38,7 +43,8 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": false
     },
     {
       "name": "eth3",
@@ -48,7 +54,8 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": false
     },
     {
       "name": "eth4",
@@ -58,10 +65,12 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": false
     }
   ],
   "icon": "switch",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/switching/usw-flex-mini"
+  "sourceUrl": "https://techspecs.ui.com/unifi/switching/usw-flex-mini",
+  "notes": "Vendor rows read 2026-12-07 from two Ubiquiti sources. Datasheet https://dl.ui.com/ds/usw-flex-mini_ds.pdf: **Interfaces - Networking (5) 10/100/1000 RJ45 Ports / PoE In 802.3af/at PoE (Pins 1, 2+; 3, 6-)**; **Power Method USB Type C, 5V / 802.3af/at PoE (44 - 57VDC, 0.05 - 0.04A)**; **Max Power Consumption 2.5W**; and the overview's **Five RJ45 ports offer 10/100/1000 links. One port also supports 802.3af/at PoE input.** Which socket: the Quick Start Guide https://dl.ui.com/qsg/USW-Flex-Mini/USW-Flex-Mini_EN.html lists the front panel as **PoE In Port - This RJ45 port supports a 10/100/1000 Mbps Ethernet connection and 802.3af/at PoE input.**, immediately followed by **Ports 2 - 5 - RJ45 ports support 10/100/1000 Mbps Ethernet connections.**, so the inlet is Port 1 and eth0 is where it lands. The box runs from USB-C (5 V, 1 A) or from that one PoE inlet and sources nothing: no PoE-out row, no PSE capability, no budget. The sheet had spelled no poeIn at all, so derivePortHardware() read the /unifi/ label through isPoePd() and billed five 12.95 W 802.3af guesses - 64.75 W of PD demand from a 2.5 W switch. eth0 now states the vendor's 2.5 W ceiling and eth1-eth4 say poeIn: false, the claim that a plain 1G socket on this model is not a powered device."
 }
