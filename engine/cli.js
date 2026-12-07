@@ -3809,6 +3809,28 @@ class CliSession {
   // docs/SIMULATION.md). A prefix on its own therefore names every row for that prefix, which is the
   // vendor's `no ipv6 route ipv6-prefix/prefix-length`, and each row removed prints its own receipt so the
   // console never says "cleared" about a set it did not clear.
+  //
+  // A word after the next hop is not part of the form either, and this console read only the first two
+  // tokens: `ipv6 route 2001:db8:1::/64 2001:db8::1 250` stored a distance-1 route and never mentioned the
+  // 250, and `no ipv6 route 2001:db8:2::/64 2001:db8::2 frobnicate` removed the row on a line no box would
+  // have taken (#1796). The vendor's form does have a third slot in brackets -
+  //   ipv6 route ipv6-prefix/prefix-length {ipv6-address | interface-id [ipv6-address]} [administrative distance]
+  // with distance 1-254, default 1 (Catalyst 2960 configuration guide, "Configuring Static Routes for IPv6"),
+  // and the undo repeats the same brackets - but `routes6` has no distance field and docs/CLI.md publishes
+  // no distance slot. Half-reading the slot is the worst of the three options (a floating static silently
+  // becomes a distance-1 route), so the surplus word is refused, in the console's own surplus-word shape
+  // (`switchport mode`), quoting the word back and saying what did not happen.
+  _ipv6Surplus(verb, typed, nh, rest, outcome) {
+    const extra = rest.join(' ');
+    const distance = /^[0-9]+$/.test(rest[0])
+      ? ' (' + rest[0] + " is the vendor's [administrative distance] slot, and this console stores no IPv6 " +
+        'route distance)'
+      : '';
+    return '% ' + verb + ' ' + typed + (nh === undefined ? '' : ' ' + nh) +
+      ' takes one next hop and nothing after it: the word "' + extra + '" was not used, and ' + outcome +
+      distance;
+  }
+
   _ipv6NoRoute(tokens) {
     const v6 = require('./ipv6');
     const typed = tokens[0];
@@ -3819,6 +3841,9 @@ class CliSession {
     if (!p.valid) return ['% Invalid IPv6 prefix "' + typed + '"'];
     const nh = tokens[1];
     if (nh !== undefined && !v6.validateAddress6(nh).ok) return ['% Invalid IPv6 next hop "' + nh + '"'];
+    if (tokens.length > 2) {
+      return [this._ipv6Surplus('no ipv6 route', typed, nh, tokens.slice(2), 'nothing was removed')];
+    }
     const net = v6.networkAddress6(typed);
     const rows = this.device.config.routes6 || [];
     const gone = rows.filter(function (r) {
@@ -3841,6 +3866,9 @@ class CliSession {
     const p = v6.parsePrefix6(dest);
     if (!p.valid) return ['% Invalid IPv6 prefix "' + (dest || '') + '"'];
     if (!v6.validateAddress6(nh).ok) return ['% Invalid IPv6 next hop "' + (nh || '') + '"'];
+    if (tokens.length > 2) {
+      return [this._ipv6Surplus('ipv6 route', dest, nh, tokens.slice(2), 'nothing was added')];
+    }
     if (!this.device.config.routes6) this.device.config.routes6 = [];
     const net = v6.networkAddress6(dest);
     // The same idempotence the IPv4 form has (see `ip route`): a route typed again is the route that is
