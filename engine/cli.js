@@ -3809,6 +3809,26 @@ class CliSession {
   // docs/SIMULATION.md). A prefix on its own therefore names every row for that prefix, which is the
   // vendor's `no ipv6 route ipv6-prefix/prefix-length`, and each row removed prints its own receipt so the
   // console never says "cleared" about a set it did not clear.
+  // The surplus-word sentence both IPv6 route forms share, so the positive form and its undo cannot drift
+  // apart (the same reason #1790 made the undo reuse the positive form's prefix and next-hop checks).
+  //
+  // The number an operator usually pastes here is the vendor's `[administrative distance]`:
+  //   ipv6 route ipv6-prefix/prefix-length {ipv6-address | interface-id [ipv6-address]} [administrative distance]
+  // (Catalyst 2960 configuration guide, "Configuring Static Routes for IPv6"). Naming that slot when the word
+  // is a number tells a pasted vendor line apart from a typo, which is the difference between "add a distance"
+  // and "this model has no distance to add" - the second is the truth until `routes6` grows the field.
+  // Returns null when there is nothing after the next hop, so the caller's own flow is untouched.
+  _ipv6RouteSurplus(rest, dest, nh, undo) {
+    if (!rest || !rest.length) return null;
+    const word = rest.join(' ');
+    const numeric = /^\d+$/.test(String(rest[0]));
+    return '% ' + (undo ? 'no ' : '') + 'ipv6 route ' + dest + ' ' + nh +
+      ' takes a next hop and nothing after it: the word "' + word + '" was not used, and ' +
+      (undo ? 'nothing was removed' : 'no route was added') +
+      (numeric ? ' - an administrative distance is not modelled on an IPv6 static route here,' +
+        ' so the number has nowhere to go' : '');
+  }
+
   _ipv6NoRoute(tokens) {
     const v6 = require('./ipv6');
     const typed = tokens[0];
@@ -3819,6 +3839,12 @@ class CliSession {
     if (!p.valid) return ['% Invalid IPv6 prefix "' + typed + '"'];
     const nh = tokens[1];
     if (nh !== undefined && !v6.validateAddress6(nh).ok) return ['% Invalid IPv6 next hop "' + nh + '"'];
+    // A word after the next hop is surplus, and this branch used to drop it and delete the route it named
+    // anyway: `no ipv6 route 2001:db8:2::/64 2001:db8::2 frobnicate` removed the route on a line no grammar
+    // takes (#1796). Checked before the lookup, because a line the box would not accept must not be read as
+    // naming a row - least of all one it then deletes.
+    const surplus = this._ipv6RouteSurplus(tokens.slice(2), typed, nh, true);
+    if (surplus) return [surplus];
     const net = v6.networkAddress6(typed);
     const rows = this.device.config.routes6 || [];
     const gone = rows.filter(function (r) {
@@ -3841,6 +3867,14 @@ class CliSession {
     const p = v6.parsePrefix6(dest);
     if (!p.valid) return ['% Invalid IPv6 prefix "' + (dest || '') + '"'];
     if (!v6.validateAddress6(nh).ok) return ['% Invalid IPv6 next hop "' + (nh || '') + '"'];
+    // The vendor's line has one more slot - `[administrative distance]` - and this console read the two words
+    // it knew and dropped everything after them, so `ipv6 route 2001:db8:1::/64 2001:db8::1 250` installed a
+    // distance-1 route and reported the line as typed (#1796). `routes6` rows carry dest, prefix and nextHop
+    // only and `show ip route` prices every IPv6 row alike, so the slot cannot be honoured yet; refusing the
+    // word is the honest answer, and the check runs before the duplicate test so a reused route plus a stray
+    // word is refused rather than called "already configured".
+    const surplus = this._ipv6RouteSurplus(tokens.slice(2), dest, nh, false);
+    if (surplus) return [surplus];
     if (!this.device.config.routes6) this.device.config.routes6 = [];
     const net = v6.networkAddress6(dest);
     // The same idempotence the IPv4 form has (see `ip route`): a route typed again is the route that is

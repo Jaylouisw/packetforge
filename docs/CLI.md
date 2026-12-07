@@ -335,7 +335,7 @@ takes back.
 | OSPF | `ospf router-id <ip>`, `ospf area <id>`, and per interface `ip ospf cost <n>`, `ip ospf area <id>`, `ip ospf priority <0-255>`, `ip ospf passive` |
 | BGP | `router bgp <as>`, `bgp router-id <ip>`, `neighbor <ip> remote-as <as>` |
 | IPv6 addresses | per interface `ipv6 address <prefix>/<len>`, `ipv6 address autoconfig` |
-| IPv6 routing | `ipv6 route <prefix>/<len> <next-hop>`, `ipv6 gateway <addr>` |
+| IPv6 routing | `ipv6 route <prefix>/<len> <next-hop>` (no distance slot: a word after the next hop is refused, not dropped), `ipv6 gateway <addr>` |
 | IPv6 router advertisements | `ipv6 nd ra disable`, `ipv6 nd suppress-ra`, `ipv6 nd ra managed`, `ipv6 nd ra other-config`, `ipv6 nd ra lifetime <s>`, `ipv6 nd prefix <prefix>/<len> valid <s> preferred <s>` |
 
 Three things the printer writes were missing from this table until they were measured: NAT and the bridge
@@ -868,7 +868,7 @@ Config mode:
 
 | Command | Effect |
 |---------|--------|
-| `ipv6 route <prefix>/<len> <next-hop>` | add a static IPv6 route |
+| `ipv6 route <prefix>/<len> <next-hop>` | add a static IPv6 route. The vendor's optional `[administrative distance]` is **not** modelled - every IPv6 row is priced alike - so a word after the next hop is refused rather than dropped (`% ipv6 route 2001:db8:1::/64 2001:db8::1 takes a next hop and nothing after it: the word "250" was not used, and no route was added`), and a numeric word is told the distance slot has nowhere to go |
 | `ipv6 gateway <addr>` | set the default IPv6 gateway |
 | `no ipv6 route <prefix>/<len> [<next-hop>]` | remove one IPv6 static route: the row the words name, or every row for that prefix when no next hop is given. Other prefixes and the default gateway are left alone. A line that matches nothing is refused (`% IPv6 route 2001:db8:1::/64 via 2001:db8::1 is not configured`), and a bad prefix or next hop is refused in the words `ipv6 route` prints for it |
 | `no ipv6 gateway` | clear the default IPv6 gateway, leaving every static route; with none set it answers `No IPv6 default gateway is set, nothing changed` |

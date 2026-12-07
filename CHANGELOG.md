@@ -18,6 +18,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`ipv6 route` and `no ipv6 route` read two words and dropped the rest** (#1796). The vendor's line is
+  `ipv6 route ipv6-prefix/prefix-length {ipv6-address | interface-id [ipv6-address]} [administrative distance]`,
+  and this console stored only the prefix and next hop: `ipv6 route 2001:db8:1::/64 2001:db8::1 250` installed a
+  distance-1 route and echoed the line as typed, while `no ipv6 route 2001:db8:2::/64 2001:db8::2 frobnicate`
+  **removed the route** on a line no grammar accepts. Both forms now refuse a word after the next hop in the
+  surplus-word shape (`takes a next hop and nothing after it: the word "250" was not used, and no route was
+  added`), before the duplicate test and before the lookup, so nothing is added or removed; a numeric word also
+  says the administrative-distance slot is not modelled (`routes6` has no distance field, so honouring it would
+  be a feature, not a fix). `test/ipv6-route-surplus-word.test.js` (23 checks), `docs/CLI.md`.
 - **A route that lost a tie was told it lost on price** (#1793). `show ip route` printed two statics for one
   prefix, both `[1/0]`, and marked the second `(not installed: the S route for this prefix has distance 1)` -
   naming a distance the winning row carries too. The two rows were separated by order, because the model installs
