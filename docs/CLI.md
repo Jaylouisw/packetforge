@@ -424,7 +424,7 @@ unapplied in`), and the bare `no ip access-group`, which clears both directions 
 actually cleared: in the session above - 102 inside, nothing outside - it answers `Interface Gi0/0/1:
 access list unapplied in`, and `access list unapplied in and out` only when both directions were bound.
 Reading a direction word as the number is the code's to fix
-(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:4983` - the
+(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:5083` - the
 guard asks whether a word arrived, not whether it is a number, so `in` still parses to `NaN`); until it is,
 this page does not advertise the direction on its own.
 
@@ -870,7 +870,9 @@ Config mode:
 |---------|--------|
 | `ipv6 route <prefix>/<len> <next-hop>` | add a static IPv6 route |
 | `ipv6 gateway <addr>` | set the default IPv6 gateway |
-| `no ipv6` | clear the IPv6 gateway and static routes |
+| `no ipv6 route <prefix>/<len> [<next-hop>]` | remove the route the line names; with no next hop, every route for that prefix, and nothing else |
+| `no ipv6 gateway` | clear the default IPv6 gateway, leaving the static routes |
+| `no ipv6` | clear the IPv6 gateway and static routes; the receipt counts what went |
 | `ipv6 nd ra enable` / `ipv6 nd ra disable` | advertising is **on by default** on any interface that carries an IPv6 address (`l3-forward` only); `disable` stops it, `enable` starts it again |
 | `ipv6 nd ra managed` / `ipv6 nd ra other-config` | set the M / O flag (`no …` clears it) |
 | `ipv6 nd ra lifetime <s>` | router lifetime; `0` means "not a default router" |
@@ -879,6 +881,19 @@ Config mode:
 | `no ipv6 nd prefix <prefix>/<len>` | withdraw a prefix |
 | `ipv6 nd suppress-ra` | stop periodic advertisements, still answer solicitations (`no …` resumes) - the vendor's own off switch, and the one a real config carries |
 | `show ipv6 nd` | what this device would advertise, and which interfaces are waiting |
+
+The no forms name their object, and the route's no form reads the next hop the way the vendor's grammar
+brackets it - `no ipv6 route ipv6-prefix/prefix-length [{next-ipv6-address [outgoing-interface-id]} |
+interface-id]` ([Cisco CBS 250/350 CLI, `ipv6 route`](https://www.cisco.com/c/en/us/td/docs/switches/lan/csbms/CBS_250_350/CLI/cbs-250-cli/ipv6-commands.pdf)),
+which the IPv4 sibling states in words: "Use the `no ip route` command without the *ip-address* parameter to
+remove all static routes to the given subnet. Use the `no ip route` command with the *ip-address* parameter to
+remove only one static route to the given subnet via the given next hop"
+([Catalyst 1200 CLI, `ip route`](https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/cli/C1200-cli/ip-routing-protocol-independent-commands.html)).
+So the prefix alone removes that prefix's rows and the next hop narrows the line to one row; a line that
+matches no row answers `% Route not found` and changes nothing, and a word that is not a form here
+(`no ipv6 address` at global config, `no ipv6 frobnicate`) is refused and removes nothing. `ipv6 gateway` is
+this console's own word - a box's default is `ipv6 route ::/0` - so its no form clears only the gateway
+(`research/ipv6-no-form-scope.md`).
 
 Interface mode:
 

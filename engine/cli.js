@@ -2226,10 +2226,7 @@ class CliSession {
     } else if (head === 'no' && tokens[1] === 'ipv6' && tokens[2] === 'nd') {
       out.push.apply(out, this._ipv6Nd(['no'].concat(tokens.slice(3))));
     } else if (head === 'no' && tokens[1] === 'ipv6') {
-      this.device.config.gateway6 = null;
-      this.device.config.gateway6Learned = false;
-      this.device.config.routes6 = [];
-      out.push('IPv6 routes cleared');
+      out.push.apply(out, this._noIpv6(tokens.slice(2)));
     } else if (head === 'router' && tokens[1] === 'bgp') {
       out.push.apply(out, this._bgp(['as', tokens[2]]));
     } else if (head === 'no' && tokens[1] === 'router' && tokens[2] === 'bgp') {
@@ -3798,6 +3795,109 @@ class CliSession {
     }
     this.device.config.routes6.push({ dest: net, prefix: p.prefixLen, nextHop: nh });
     return ['IPv6 route ' + net + '/' + p.prefixLen + ' via ' + nh];
+  }
+
+  // `no ipv6 ...` - three different objects share four words, and one branch used to answer all of them.
+  //
+  // The branch was `head === 'no' && tokens[1] === 'ipv6'` and it cleared the gateway and every static route
+  // whatever came after `ipv6`: `no ipv6 route 2001:db8:1::/64 2001:db8::1` took the named route, the second
+  // route nobody named, and the default gateway (#1785). `no ipv6 frobnicate` did the same, and a bare
+  // `no ipv6` on a box with no IPv6 at all answered "IPv6 routes cleared" - a receipt for a clear that
+  // cleared nothing, which is the defect #1779 fixed for the other no-forms.
+  //
+  // The vendor grammar separates the objects, and brackets the next hop in the route's no form:
+  //
+  //   ipv6 route ipv6-prefix/prefix-length {{next-ipv6-address [outgoing-interface-id]} | interface-id} [metric]
+  //   no ipv6 route ipv6-prefix/prefix-length [{next-ipv6-address [outgoing-interface-id]} | interface-id]
+  //
+  // (Cisco Small Business CBS 250/350 CLI, "IPv6 Commands", `ipv6 route`,
+  // https://www.cisco.com/c/en/us/td/docs/switches/lan/csbms/CBS_250_350/CLI/cbs-250-cli/ipv6-commands.pdf ;
+  // the metric is absent from the no form and the next hop is optional in it, so the prefix alone is a
+  // complete removal line that names a set of rows.) What that bracket means is stated in words for the
+  // IPv4 sibling: "Use the no ip route command without the ip-address parameter to remove all static routes
+  // to the given subnet. Use the no ip route command with the ip-address parameter to remove only one static
+  // route to the given subnet via the given next hop." (Catalyst 1200 CLI, "IP Routing Protocol-Independent
+  // Commands", `ip route`,
+  // https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/cli/C1200-cli/ip-routing-protocol-independent-commands.html).
+  // This console's IPv4 door has read the line that way since it was written; the IPv6 door now reads the
+  // same bracket the same way.
+  //
+  // `ipv6 gateway` has no vendor counterpart - a box's default is `ipv6 route ::/0` - so the word is this
+  // console's own (docs/CLI.md, "IPv6 commands") and its no form can only clear the one object the word
+  // names. A bare `no ipv6` is this console's family clear; it keeps clearing both objects, and its receipt
+  // now counts what went instead of claiming a clear on an empty box.
+  //
+  // The receipts are this console's, not a box's: a real box answers a successful no-form with silence, and
+  // `% Route not found` is the sentence the IPv4 door already prints for a line that matches no row.
+  // research/ipv6-no-form-scope.md records that difference and the one question it leaves open.
+  _noIpv6(tokens) {
+    const v6 = require('./ipv6');
+    const dev = this.device;
+    const word = tokens[0];
+
+    // Bare `no ipv6`: both objects, as docs/CLI.md publishes it.
+    if (word === undefined || word === '') {
+      const routes = Array.isArray(dev.config.routes6) ? dev.config.routes6.length : 0;
+      const hadGateway = !!dev.config.gateway6;
+      if (!routes && !hadGateway) {
+        return [this._nothingChanged('No IPv6 static route is configured and no IPv6 default gateway is set')];
+      }
+      dev.config.routes6 = [];
+      dev.config.gateway6 = null;
+      dev.config.gateway6Iface = null;
+      dev.config.gateway6Learned = false;
+      if (!hadGateway) return ['IPv6 routes cleared (' + routes + ' static route' + (routes === 1 ? '' : 's') + ')'];
+      if (!routes) return ['IPv6 default gateway cleared (there were no static routes)'];
+      return ['IPv6 routes cleared (' + routes + ' static route' + (routes === 1 ? '' : 's') +
+        ') and the default gateway removed'];
+    }
+
+    if (word === 'route') {
+      const dest = tokens[1];
+      const nh = tokens[2];
+      if (dest === undefined || dest === '') {
+        return ['% Incomplete command: no ipv6 route <prefix>/<len> [<next-hop>]'];
+      }
+      // The positive form's own sentences, so a malformed line is refused by the same words whichever
+      // half of the pair was typed, and nothing is removed.
+      const p = v6.parsePrefix6(dest);
+      if (!p.valid) return ['% Invalid IPv6 prefix "' + dest + '"'];
+      if (nh !== undefined && !v6.validateAddress6(nh).ok) {
+        return ['% Invalid IPv6 next hop "' + nh + '"'];
+      }
+      if (tokens.length > 3) {
+        return ['% `no ipv6 route` takes a prefix and at most one next hop: the word "' +
+          tokens.slice(3).join(' ') + '" was not used, and no route was removed'];
+      }
+      // A route is stored with its network address and a numeric length (see `_ipv6Route`), so the no line
+      // is normalised the same way before it is compared with a row.
+      const net = v6.networkAddress6(dest);
+      const before = Array.isArray(dev.config.routes6) ? dev.config.routes6.length : 0;
+      dev.config.routes6 = (dev.config.routes6 || []).filter(function (r) {
+        if (!r || r.dest !== net || Number(r.prefix) !== p.prefixLen) return true;
+        if (nh !== undefined) return r.nextHop !== nh;
+        return false;
+      });
+      const removed = before - dev.config.routes6.length;
+      if (!removed) return ['% Route not found'];
+      return [removed === 1 ? 'IPv6 route removed' : 'IPv6 routes removed (' + removed + ')'];
+    }
+
+    if (word === 'gateway') {
+      if (!dev.config.gateway6) return [this._nothingChanged('No IPv6 default gateway is configured')];
+      const learned = !!dev.config.gateway6Learned;
+      // `gateway6Iface` is derived from the address the gateway was reached on, so it goes with it.
+      dev.config.gateway6 = null;
+      dev.config.gateway6Iface = null;
+      dev.config.gateway6Learned = false;
+      return ['IPv6 default gateway cleared' +
+        (learned ? ' (it had been learned from a router advertisement, not configured)' : '')];
+    }
+
+    // `no ipv6 address`, `no ipv6 frobnicate`, a bare `no ipv6 ?` - none of these is a form here, and none
+    // of them may remove another object's configuration.
+    return ['% `no ipv6 ' + word + '` is not a form this console has: it takes `no ipv6`, ' +
+      '`no ipv6 route <prefix>/<len> [<next-hop>]` or `no ipv6 gateway`, and nothing was removed'];
   }
 
   // ---------- BGP ----------
