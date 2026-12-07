@@ -16,7 +16,7 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 25.5
+      "poeIn": 18.71
     },
     {
       "name": "eth1",
@@ -35,5 +35,5 @@
     }
   ],
   "sourceUrl": "https://webresources.ruckuswireless.com/datasheets/r550/ds-commscope-r550.html",
-  "notes": "802.3at PoE+ PD. The datasheet power table is explicit: on 802.3at the second Ethernet port, onboard IoT and USB are disabled. No USB port modelled."
+  "notes": "802.3af/802.3at PoE PD, 2 x 1GbE. The R550 datasheet power table (https://webresources.ruckuswireless.com/datasheets/r550/ds-commscope-r550.html, POWER) prints three rows, and the inlet carries the at row: **802.3af PoE - 12.71 W**, with the 2.4 GHz radio at 2x2/19 dBm per chain, the 5 GHz radio at 2x2/18 dBm per chain, and **the 2nd Ethernet port, onboard IoT & USB disabled**; **802.3at PoE+ - 18.71 W**, full functionality; **DC input 12 VDC - 16.58 W**, full functionality. The spec models both copper ports and the onboard BLE/Zigbee radio, so 18.71 W is the row that pays for what is modelled - at 12.71 W the AP itself declares the second port dead. The older note here had the modes backwards: it said 802.3at was the mode that dropped the second port and the IoT radio, and 25.5 W was never a Ruckus figure at all - it is the 802.3at class ceiling. No USB port modelled; the datasheet's 1 USB 2.0 Type A is also off in af mode."
 }
