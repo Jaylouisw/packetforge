@@ -114,11 +114,11 @@ catalog.forEach(function (s) {
 });
 const familyLeft = booleanInlets.filter(function (n) { return /^mikrotik\/RBMetal/i.test(n); });
 ok(familyLeft.length === 0, 'not one Metal sheet spells poeIn: true', familyLeft.join(','));
-// A ratchet, not a rule: 10 sockets still spell the boolean, all MikroTik - the QRT, Sextant and
-// SXTsq sheets plus the RB411/RB711 boards, the RB953, the Wire Cube Pro and the L11UG/L23UGSR pair.
-ok(booleanInlets.length <= 10,
-  'at most 10 sockets still spell poeIn: true, down from 70 (' + booleanInlets.length + ')',
-  booleanInlets.length > 10 ? booleanInlets.slice(0, 5).join(', ') : '');
+// A ratchet, not a rule: 7 sockets still spell the boolean, all MikroTik - the RB411/RB411UAHR/RB711
+// boards, the RB953, the Wire Cube Pro and the L11UG/L23UGSR pair.
+ok(booleanInlets.length <= 7,
+  'at most 7 sockets still spell poeIn: true, down from 70 (' + booleanInlets.length + ')',
+  booleanInlets.length > 7 ? booleanInlets.slice(0, 5).join(', ') : '');
 
 console.log('');
 console.log(passed + ' passed, ' + failed + ' failed');
