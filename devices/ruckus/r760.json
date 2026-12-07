@@ -40,5 +40,5 @@
     }
   ],
   "sourceUrl": "https://webresources.ruckuswireless.com/datasheets/r760/ds-commscope-r760.html",
-  "notes": "Full function needs 802.3bt / PoH (uPoE, 36W); on 802.3at 25.5W it runs 10GbE but drops the 1GbE port, USB, IoT and TX power. Modelled at 25.5W as the minimum 802.3at class."
+  "notes": "The R760 datasheet power table (https://webresources.ruckuswireless.com/datasheets/r760/ds-commscope-r760.html, POWER CONSUMPTION) prints four rows: **DC Power 38.3 W** and **802.3bt / PoH / uPoE 36.08 W** - both with the 10GbE and 1GbE ports, USB, Zigbee/BLE and all three radios at 22 dBm; then **802.3at 2-5-6 Mode 25.5 W** and **802.3at 2-5-5 Mode 25.5 W** - 10GbE only, 1GbE and USB and Zigbee/BLE disabled, 2.4 GHz at 13-15 dBm and the 5/6 GHz radios at 14-16 dBm. So 25.5 W is a printed Ruckus figure, not a class allotment, and it is the row the inlet carries - but it is the reduced-function one: it costs the 1GbE port and the IoT radio that this spec models as present. Full function needs 802.3bt/PoH at 36.08 W (DC input 38.3 W), which is what a 60 W bt injector like Ruckus 902-1180-XX00 is sold for."
 }
