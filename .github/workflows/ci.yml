@@ -1286,6 +1286,19 @@ jobs:
           # instead: #1613 (run 46048987950, job 140676032431) was green on every check,
           # `main` moved at 18:24:22, the job read `clean` at 18:24:22, the merge was
           # refused at 18:24:26, and the gate refused work that only needed its base.
+          # The one refusal `--match-head-commit` can produce. It is not a refusal of the
+          # change: it is the head moving under a run that has already decided, which is the
+          # same fact the earlier guard handles when it finds `head_now` is not `HEAD_SHA`.
+          # Nothing merges either way; the new head's own run is what carries the verdict,
+          # so this is a note and not a red gate - a red one would say the queue had stopped
+          # when it had only moved on.
+          head_moved() {   # $1 = what the CLI said; returns 0 when that is a moved head
+            case "$1" in
+              *"Head branch was modified"*|*"head branch was modified"*) return 0 ;;
+              *"does not match"*|*"expected head"*) return 0 ;;
+            esac
+            return 1
+          }
           settle_behind() {   # $1 = what the CLI said; returns 1 when that is not this refusal
             case "$1" in
               *"not up to date"*|*"behind the base"*|*"must be up to date"*|*"Update branch"*|*"required status checks are expected"*) ;;
@@ -1328,10 +1341,22 @@ jobs:
           fi
 
           if [ "$direct" = "1" ]; then
-            if out=$(gh pr merge "$NUMBER" --repo "$repo" --squash 2>&1); then
+            # The merge names the commit this run verified, the way `update-branch` above
+            # already names the head it read (`expected_head_sha`). Without it the line
+            # below is a claim rather than a fact: this step reads the head, then spends two
+            # more API calls on the draft/mergeable read and the checks rollup before it
+            # calls merge, and a push landing in that window would be merged under a
+            # verdict about the tree it replaced - `merged ${HEAD_SHA}` printed for a head
+            # that is no longer the head. `--match-head-commit` is the merge API's own
+            # `sha`, so the call is refused instead, at no cost on the green path.
+            if out=$(gh pr merge "$NUMBER" --repo "$repo" --squash --match-head-commit "$HEAD_SHA" 2>&1); then
               echo "#${NUMBER}: merged ${HEAD_SHA} - every check on it was green"
               merged=1
             else
+              if head_moved "$out"; then
+                note "#${NUMBER}: not merging - the head moved off ${HEAD_SHA} between the read that named it and the merge call, so the verdict above was about a tree that is no longer the head. The pull request's own run for the new head arms it"
+                exit 0
+              fi
               # `mergeable_state` is computed asynchronously and lags a push by a few
               # seconds, so "clean" can still meet a base that moved. The refusal is read
               # once before it is final.
