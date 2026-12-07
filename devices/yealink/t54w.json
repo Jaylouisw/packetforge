@@ -3,7 +3,7 @@
   "model": "T54W",
   "label": "T54W IP phone",
   "category": "phone",
-  "description": "Yealink SIP-T54W prime business desk phone with a 4.3-inch adjustable colour display, 16 SIP accounts and built-in dual-band Wi-Fi plus Bluetooth, sitting on a dual-port Gigabit Ethernet switch whose second RJ45 is a PC passthrough. Powered by 802.3af PoE class 3 or an optional 5 V adapter.",
+  "description": "Yealink SIP-T54W prime business desk phone with a 4.3-inch adjustable colour display, 16 SIP accounts and built-in dual-band Wi-Fi plus Bluetooth, sitting on a dual-port Gigabit Ethernet switch whose second RJ45 is a PC passthrough. Its 802.3af PoE input draws 2.2-5.5 W, and an optional 5 V adapter can feed it instead.",
   "capabilities": [
     "host",
     "http-server",
@@ -15,7 +15,7 @@
       "name": "wan",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 5.5
     },
     {
       "name": "pc",
@@ -30,5 +30,5 @@
     }
   ],
   "sourceUrl": "https://support.yealink.com/docs/sip-t54w/yealink-sip-t54w-datasheet/58992982bf3248b19951ea1d9afa053c",
-  "notes": "Interface section: dual-port Gigabit Ethernet, PoE IEEE 802.3af class 3, 1x RJ9 handset + 1x RJ9 headset (neither modelled). PoE draw 2.2-5.5 W, so the class-3 reservation is what the PSE must budget, not the measured draw. Built-in Wi-Fi 802.11a/b/g/n/ac 2.4/5 GHz (433 Mbps) and Bluetooth 4.2; DECT only via the DD10K dongle, so the phone acts as a Wi-Fi or wired endpoint but not a DECT base. VLAN via 802.1p/Q, LLDP/CDP/DHCP-VLAN, 802.1X, OpenVPN, TR-069. The USB 2.0 port is not modelled."
+  "notes": "Interface section: dual-port Gigabit Ethernet, 'Power over Ethernet (IEEE 802.3af), class 3', 1x RJ9 handset + 1x RJ9 headset (neither modelled). Its Other Physical Features block prints 'Power consumption (PSU): 1.7W-4.3W' beside 'Power consumption (PoE): 2.2W-5.5W' (yealink.com datasheet PDF, 437,218 B, read 2026-12-07, HTTP 200, https://www.yealink.com/website-service/attachment/product/documents/20240627/202406270807105591aaf.pdf; the RingCentral copy of the same table at https://netstorage.ringcentral.com/datasheets/phones/yealink/t54w.pdf prints the same pair). The wan inlet carries 5.5 W, the top of the printed band, not the 12.95 W 802.3af Class 3 PD allotment: class 3 is the classification the phone is detected as, and computePoe() bills the phone's draw against the switch budget. Built-in Wi-Fi 802.11a/b/g/n/ac 2.4/5 GHz (433 Mbps) and Bluetooth 4.2; DECT only via the DD10K dongle, so the phone acts as a Wi-Fi or wired endpoint but not a DECT base. VLAN via 802.1p/Q, LLDP/CDP/DHCP-VLAN, 802.1X, OpenVPN, TR-069. The USB 2.0 port is not modelled."
 }
