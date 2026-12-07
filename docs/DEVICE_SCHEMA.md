@@ -402,11 +402,23 @@ whole kit, the LTE/5G modem included, which each sheet models as `lte1`; the mod
 figure, not on top of it. Against the Aruba 370 W PSE the pair asked 2 W and now ask 18 W.
 `test/mikrotik-atl-poe-in.test.js` pins both, socket by socket and at the PSE.
 
-Thirteen sockets still spell `poeIn: true` - 12 MikroTik (the QRT, Sextant and SXTsq sheets, plus the
-RB411/RB711 boards, the RB953, the mAP pair, the Wire Cube Pro and the L11UG/L23UGSR pair) and
-`devices/ubiquiti/pbe-5ac-gen2.json` - and eleven tests ratchet that census at 13 (the nine
-`test/mikrotik-*-poe-in` suites that predate the dish family, plus `test/mikrotik-dish-poe-in.test.js`
-and `test/mikrotik-atl-poe-in.test.js`), so it may only shrink.
+The mAP pair came next - the mAP and the mAP lite - and both sheets already carried `poe-pd`,
+`802.3af` and `802.3at` from their "PoE in 802.3af/at" row while both still spelled `poeIn: true`,
+so the PSE was billed one watt apiece. Here the DC-input row does not settle the port: the mAP
+counts three ways in, "Number of DC inputs 3 (DC jack, PoE-IN, MicroUSB)", and the lite two,
+"2 (PoE-IN, MicroUSB)". What settles it is the vendor's own PoE-out row on the mAP - "PoE-out
+ports Ether2" - which names the one copper socket that sources, leaving `eth1` as the one that
+draws; the lite has one copper socket at all. Neither table prints a "without attachments" row,
+so the ceilings are board figures: 5 W at 12-57 V for the mAP and 3.5 W at 10-60 V for the lite,
+with the mAP's 0.5 A PoE-out budget spent on the far end rather than inside its inlet. Against
+the Aruba 370 W PSE the pair asked 2 W and now ask 8.5 W. `test/mikrotik-map-poe-in.test.js` pins
+both, socket by socket and at the PSE.
+
+Eleven sockets still spell `poeIn: true` - 10 MikroTik (the QRT, Sextant and SXTsq sheets, plus the
+RB411/RB711 boards, the RB953, the Wire Cube Pro and the L11UG/L23UGSR pair) and
+`devices/ubiquiti/pbe-5ac-gen2.json` - and twelve tests ratchet that census at 11 (the nine
+`test/mikrotik-*-poe-in` suites that predate the dish family, plus `test/mikrotik-dish-poe-in.test.js`,
+`test/mikrotik-atl-poe-in.test.js` and `test/mikrotik-map-poe-in.test.js`), so it may only shrink.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
