@@ -12,18 +12,23 @@
     "nat",
     "firewall",
     "dhcp-server",
-    "dhcp-client"
+    "dhcp-client",
+    "poe-pd",
+    "802.3at",
+    "802.3af"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 9
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "wlan1",
@@ -45,5 +50,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/wap_ax",
-  "notes": "Radio bands read 2026-12-07 from https://mikrotik.com/product/wap_ax: the specification prints \"Wireless 2.4 GHz Max data rate 574 Mbit/s\" and \"Wireless 5 GHz Max data rate 2400 Mbit/s\", each with its own chains, standards and chip row (2.4 GHz 802.11b/g/n/ax, 5 GHz 802.11a/n/ac/ax), and prints no 6 GHz row at all. Wi-Fi 6 is a 2.4/5 GHz generation - 6 GHz arrived with Wi-Fi 6E and different chips - so each radio states the one band it has: `wlan1` -> 2.4 GHz, `wlan2` -> 5 GHz. Without `bands` the engine (engine/media.js `generationBands()`) gives every 802.11ax radio the whole 2.4 + 5 + 6 GHz set from its rate: two bands too many, and a 6 GHz-only client associated to it at 2.4 Gbps. The sheet had both radios at `1G`, which is neither band's printed rate: the sibling cAP ax sheet (devices/mikrotik/capgi-5haxd2haxd.json) names its 574 Mbit/s radio `wlan1` and its 1.2 Gbit/s radio `wlan2`, and this box's `wlan1`/`wlan2` stand in that order, so `wlan1` takes the printed 574 Mbit/s 2.4 GHz row and `wlan2` the 2400 Mbit/s 5 GHz one. Same rule as devices/ubiquiti/udr.json."
+  "notes": "Radio bands read 2026-12-07 from https://mikrotik.com/product/wap_ax: the specification prints \"Wireless 2.4 GHz Max data rate 574 Mbit/s\" and \"Wireless 5 GHz Max data rate 2400 Mbit/s\", each with its own chains, standards and chip row (2.4 GHz 802.11b/g/n/ax, 5 GHz 802.11a/n/ac/ax), and prints no 6 GHz row at all. Wi-Fi 6 is a 2.4/5 GHz generation - 6 GHz arrived with Wi-Fi 6E and different chips - so each radio states the one band it has: `wlan1` -> 2.4 GHz, `wlan2` -> 5 GHz. Without `bands` the engine (engine/media.js `generationBands()`) gives every 802.11ax radio the whole 2.4 + 5 + 6 GHz set from its rate: two bands too many, and a 6 GHz-only client associated to it at 2.4 Gbps. The sheet had both radios at `1G`, which is neither band's printed rate: the sibling cAP ax sheet (devices/mikrotik/capgi-5haxd2haxd.json) names its 574 Mbit/s radio `wlan1` and its 1.2 Gbit/s radio `wlan2`, and this box's `wlan1`/`wlan2` stand in that order, so `wlan1` takes the printed 574 Mbit/s 2.4 GHz row and `wlan2` the 2400 Mbit/s 5 GHz one. Same rule as devices/ubiquiti/udr.json.\n\nPOE - read 2026-12-07 from https://mikrotik.com/product/wap_ax and https://manual.mikrotik.com/hardware/wap-ax/. The product page prints \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"Max power consumption 9 W\", \"Max power consumption without attachments 9 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\", and says in prose that the box has \"two Gigabit Ethernet ports, with PoE-in on one\". The manual's Extension slots and ports table names it: \"Number of 1G Ethernet ports: 2\", \"PoE-in: Ether1\", and Powering adds \"The power consumption under maximum load can reach 9 W\". So eth1 takes the cable at the printed 9 W ceiling and eth2 is the second LAN socket with no PoE row, i.e. poeIn: false.\n\nWHAT WAS WRONG - with no port field, isPoePd() (category `wireless`) put the 12.95 W 802.3af floor on BOTH sockets: 25.9 W asked of the cable for a 9 W box, 7.05 W of it on a socket the vendor never wired for power. A PSE budgeting 802.3af's 15.4 W per port read the box as two 12.95 W loads.\n\nCapabilities take the vendor's own class words - poe-pd, 802.3at, 802.3af - as the sibling wAP ac sheet does; the inlet is 18-57 V, so the 9 W is drawn inside the 802.3at class ceiling and no PSE budget claim is made."
 }
