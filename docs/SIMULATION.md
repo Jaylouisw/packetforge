@@ -247,9 +247,10 @@ old `learnMac()` number landed on `_emitFrame()`'s PoE refusal.
 The section-1 bullets moved by their own amounts rather than that one, because different code sits above them:
 `ping()`'s eight recomputes by 50 (662-678), the `_run()` drain loop by 327 (3571-3577), `ping6()`'s five by 325
 (2849-2855), `openFlow()`'s six by 325 (4547-4552), and `computeBgp()`'s connected-prefix block by 562 (2287-2301),
-which is also the cell §3 carries. Fifth pass: every number in the section-1 bullets, in the six rows of §2.1, in
-§2.2's `_emitFrame()` cell and in §2.3's two `engine/simulator.js` cells was read off the definition it belongs to at
-`914559f5`. The tables below §2.3 were not re-measured in this pass either.
+the number §3 also carried until #1771 moved the block fifteen lines on - §3 now points at 2302-2316. Fifth pass:
+every number in the section-1 bullets, in the six rows of §2.1, in §2.2's `_emitFrame()` cell and in §2.3's two
+`engine/simulator.js` cells was read off the definition it belongs to at `914559f5`. The tables below §2.3 were not
+re-measured in this pass either.
 
 Neither `engine/simulator.js` cell of §2.3 points where it says it does. The LAG cell was right at `914559f5` -
 `selectMember()` was called at `4063` - but the fifteen lines #1771 put above the frame path moved it, and the cell
