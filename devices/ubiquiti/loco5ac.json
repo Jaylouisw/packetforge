@@ -20,7 +20,8 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 7
     },
     {
       "name": "radio0",
@@ -28,5 +29,6 @@
       "speed": "1G"
     }
   ],
-  "sourceUrl": "https://techspecs.ui.com/uisp/wireless/loco5ac"
+  "sourceUrl": "https://techspecs.ui.com/uisp/wireless/loco5ac",
+  "notes": "Vendor figures from the NanoStation 5AC Loco tech-spec table, https://techspecs.ui.com/uisp/wireless/loco5ac (HTTP 200, read 2026-12-07): Networking Interface - \"(1) GbE RJ45 port\"; Power Method - \"Passive PoE 2-pair (4, 5+; 7, 8 return)\"; Power Supply - \"24V, 0.3A gigabit PoE supply (Not Included)\"; Supported Voltage Range - \"22-27V DC\"; Max. Power Consumption - \"7W\"; Antenna Gain - \"13 dBi\". The description already said 7 W but the one copper jack spelled no poeIn at all, so derivePortHardware() fell through to the device-wide 12.95 W 802.3af guess (engine/media.js), a number this box can never negotiate. The jack now states the printed 7 W; the sheet already carried passive-poe."
 }

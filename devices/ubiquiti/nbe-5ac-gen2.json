@@ -12,14 +12,24 @@
     "nat",
     "firewall",
     "dhcp-server",
-    "dhcp-client"
+    "dhcp-client",
+    "passive-poe"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 8.5
+    },
+    {
+      "name": "eth1",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false,
+      "poeOut": true,
+      "poeOutClass": "passive"
     },
     {
       "name": "radio0",
@@ -27,5 +37,11 @@
       "speed": "867M"
     }
   ],
-  "sourceUrl": "https://dl.ubnt.com/datasheets/NanoBeam_ac/NanoBeam_AC_Gen2_DS.pdf"
+  "sourceUrl": "https://dl.ubnt.com/datasheets/NanoBeam_ac/NanoBeam_AC_Gen2_DS.pdf",
+  "notes": "Vendor figures from the NanoBeam 5AC Gen2 tech-spec table, https://techspecs.ui.com/uisp/wireless/nanobeam-5ac (HTTP 200, read 2026-12-07), and the matching Quick Start Guide, https://dl.ui.com/qsg/NBE-5AC-Gen2/NBE-5AC-Gen2_EN.html (HTTP 200, same day): Networking Interface - \"(2) GbE RJ45 ports\"; Max. Power Consumption - \"8.5W\"; Power Method - \"Passive PoE 2-pair (4, 5+; 7, 8 return)\"; Supported Voltage Range - \"20-27V DC\"; Power Supply - \"24V, 0.5A gigabit PoE adapter (Included)\"; and, in the guide only, \"PoE Passthrough - 24V Passive PoE Out (Pairs 4, 5+; 7, 8 Return)\". The inlet now states the printed 8.5 W in place of the 12.95 W 802.3af Class 3 stand-in. The second copper jack the vendor counts was missing from the sheet altogether: eth1 is added as the 24 V passive passthrough output - poeIn false because a PSE cannot be fed, poeOut true with poeOutClass passive because it is a fixed-voltage pass-through of the inlet supply rather than an 802.3at source, and no wattage, since Ubiquiti prints none for it and the only power behind it is whatever the 0.5 A adapter sends through this box. It creates no poe.budgetW: a pass-through port must not be billed as a second PSE budget on the device that draws the same watts.",
+  "poe": {
+    "passthrough": true,
+    "sourceUrl": "https://dl.ui.com/qsg/NBE-5AC-Gen2/NBE-5AC-Gen2_EN.html",
+    "note": "No budgetW: the passthrough is the 24 V inlet supply leaving through eth1, not a supply this box generates. The Quick Start Guide prints the row as \"PoE Passthrough - 24V Passive PoE Out (Pairs 4, 5+; 7, 8 Return)\" and prints no output wattage at all, so the only honest ceiling would be the 24 V 0.5 A adapter in the box (12 W), and that is the injector, already modelled as the upstream source. Declaring passthrough:true keeps the audit from reading a missing figure as an unpublished source - this port can never deliver more than what arrives on eth0, minus the radio."
+  }
 }

@@ -74,7 +74,9 @@ if (router) {
   if (entry) {
     const p = (entry.ports || []).find(function (x) { return x.iface === 'eth4'; });
     ok(!!p && p.powered === true, 'eth4 powers the radio (' + JSON.stringify(p) + ')');
-    ok(entry.budget === 108.8 && entry.used === 12.95, 'against a 108.8 W budget, 12.95 W used');
+    // 8.5 W, the NanoBeam 5AC Gen2 - it is a 24 V passive CPE, not an 802.3af PD, so the
+    // inlet states Ubiquiti's printed max draw; the old 12.95 W here was the Class 3 stand-in.
+    ok(entry.budget === 108.8 && entry.used === 8.5, 'against a 108.8 W budget, 8.5 W used');
   }
 }
 

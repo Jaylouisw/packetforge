@@ -48,7 +48,7 @@ const PDF = 'https://dl.ui.com/datasheets/edgemax/EdgePoint_DS.pdf';
 console.log('Both boxes are in the catalogue, with the vendor\'s copper census:');
 ok(!!r6, 'EP-R6 is in the catalogue');
 ok(!!r8, 'EP-R8 is in the catalogue');
-ok(!!radio, 'NBE-5AC-Gen2 (a 24V passive airMAX radio, 12.95 W) is in the catalogue');
+ok(!!radio, 'NBE-5AC-Gen2 (a 24V passive airMAX radio, 8.5 W) is in the catalogue');
 if (r6) ok(copperOf(r6).length === 5, 'EP-R6 has five RJ45 ports (' + copperOf(r6).length + ')');
 if (r8) ok(copperOf(r8).length === 8, 'EP-R8 has eight RJ45 ports (' + copperOf(r8).length + ')');
 
@@ -108,7 +108,7 @@ if (r6 && radio) {
   if (entry) {
     const p = budget(entry, 'eth4');
     ok(!!p && p.powered === true, 'eth4 powers the radio (' + JSON.stringify(p) + ')');
-    ok(entry.budget === 65 && entry.used === 12.95, 'against a 65 W budget, 12.95 W used');
+    ok(entry.budget === 65 && entry.used === 8.5, 'against a 65 W budget, 8.5 W used (the printed draw)');
   }
 }
 
@@ -123,7 +123,7 @@ if (r8 && radio) {
   if (entry) {
     const p = budget(entry, 'eth3');
     ok(!!p && p.powered === true, 'eth3 powers the radio (' + JSON.stringify(p) + ')');
-    ok(entry.used === 12.95, 'and only 12.95 W of the 284 W is counted');
+    ok(entry.used === 8.5, 'and only 8.5 W of the 284 W is counted');
   }
 }
 

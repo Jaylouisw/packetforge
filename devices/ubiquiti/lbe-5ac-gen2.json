@@ -12,14 +12,15 @@
     "nat",
     "firewall",
     "dhcp-server",
-    "dhcp-client"
+    "dhcp-client",
+    "passive-poe"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 7
     },
     {
       "name": "radio0",
@@ -27,5 +28,6 @@
       "speed": "867M"
     }
   ],
-  "sourceUrl": "https://dl.ui.com/datasheets/LiteBeam/LiteBeam_AC_Gen2_DS.pdf"
+  "sourceUrl": "https://dl.ui.com/datasheets/LiteBeam/LiteBeam_AC_Gen2_DS.pdf",
+  "notes": "Vendor figures from the LiteBeam AC Gen2 datasheet, https://dl.ui.com/datasheets/LiteBeam/LiteBeam_AC_Gen2_DS.pdf (HTTP 200, read 2026-12-07): Power Supply - \"24V, 0.3A Gigabit PoE Adapter (Included)\"; Max. Power Consumption - \"7W\"; Power Method - \"Passive PoE (Pairs 4, 5+; 7, 8 Return)\"; Supported Voltage Range - \"24V ± 10%\"; Networking Interface - \"(1) 10/100/1000 Ethernet Port\". The inlet now states the printed 7 W in place of the 12.95 W 802.3af Class 3 allotment the sheet carried as a stand-in: 12.95 W is what a PSE reserves for a Class 3 negotiator, and this CPE does no negotiation at all - 24 V on the spare pairs means no 802.3af PSE can power it, so the old figure both over-billed a passive injector and described a handshake the box cannot perform. The sheet carries passive-poe and neither 802.3af/802.3at nor poe-pd, per the rule in docs/DEVICE_SCHEMA.md. The second model on the same datasheet, LBE-5AC-LR (26 dBi reflector), prints the same 7 W and is not a separate catalogue entry."
 }
