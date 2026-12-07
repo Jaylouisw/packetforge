@@ -4920,6 +4920,16 @@ class CliSession {
     if (t[0] === 'voice' && t[1] === 'vlan') {
       // The voice VLAN was in the config shape, validated and printed, and read by nothing: a phone on a
       // port configured for voice traffic landed in the data VLAN (#1368).
+      //
+      // One id - or the word `none` - is the whole grammar, so a word after it is surplus. This branch applied
+      // the id and dropped the word, answering with a change the operator did not type: `switchport voice
+      // vlan 30 extra` stored 30 and never mentioned `extra`, and `switchport voice vlan none extra` cleared
+      // the voice VLAN in the same silence. Refused before anything is written, in the sentence the `no` form
+      // uses for the same defect (#1894).
+      if (t.length > 3) {
+        return ['% switchport voice vlan takes one VLAN id or "none" and nothing after it: the word "' +
+          tokens.slice(3).join(' ') + '" was not used, and the voice VLAN is unchanged'];
+      }
       const arg = String(t[2] === undefined ? '' : t[2]).toLowerCase();
       if (arg === 'none') {
         const was = vlanLib.normalizePortConfig(iface.vlan || {}).voiceVlan;
@@ -4950,6 +4960,13 @@ class CliSession {
       return ['Voice VLAN ' + id + ' on ' + iface.name + note];
     }
     if (t[0] === 'trunk' && t[1] === 'native' && t[2] === 'vlan') {
+      // Same door, same close as its `no` form and the access/voice forms above: one id is the whole grammar,
+      // and this branch dropped whatever followed it, so `switchport trunk native vlan 20 extra` stored 20 and
+      // never mentioned the word.
+      if (t.length > 4) {
+        return ['% switchport trunk native vlan takes one VLAN id and nothing after it: the word "' +
+          tokens.slice(4).join(' ') + '" was not used, and the trunk native VLAN is unchanged'];
+      }
       const bad = this._vlanIdRefusal(tokens[3], 'a trunk native VLAN');
       if (bad) return [bad];
       const id = parseInt(t[3], 10);
