@@ -93,6 +93,14 @@ leave untagged and the far end files them under VLAN 1.
   for the subinterface, use the no form of this command"), and this console still answers
   `% Unrecognized interface command` to it. That is a missing grammar form, not a wrong answer to this
   question, so it was left for its own pass rather than half-added here.
+* **The VLAN id is a whole number.** The id was read with `parseInt`, which stops at the first non-digit, so
+  `encapsulation dot1q 100abc` tagged the subinterface VLAN 100, `1e2` VLAN 1 and `10.5` VLAN 10 - each
+  accepted, with the receipt naming a number the operator never typed and the running-config keeping it -
+  while `encapsulation dot1q` alone was answered `% VLAN out of range: `, a range complaint about an empty
+  string. The word *after* the id was already strict; the id in front of it was the way around that check.
+  It is now digits and nothing else, 1-4094, as the VRRP group and the BGP AS are read
+  (`test/encapsulation-dot1q-vlan-id.test.js`), and a short line is `% Incomplete command`. `% VLAN out of
+  range: <id>` is kept for a number above 4094, the sentence `test/subinterface-number.test.js` pins.
 * **The receipt.** A box prints nothing when the line is accepted; the console's
   `Subinterface Gi0/0.10 encapsulation dot1q 10 native` is its own receipt, in the shape every other
   accepted line here uses.
