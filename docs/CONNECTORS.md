@@ -211,13 +211,18 @@ Two consequences worth knowing:
 
 ## 4. What will not mate, and why
 
-`canMate` answers in a fixed order and returns the **first** verdict:
+`canMate` asks its questions in a fixed order and returns the **first** verdict, so the answer
+never depends on which refusal you had in mind. There are seven checks, and ten distinct codes fall out of them:
 
-1. `antenna` against anything that is not `antenna` → `E_WIRELESS_TO_WIRED`
-2. `cagesMate()` fails and the polishes differ → `E_POLISH_MISMATCH`
-3. `cagesMate()` fails → `E_CONNECTOR_MISMATCH`
-4. no shared medium → `E_NO_COMMON_MEDIA`
-5. no common speed → `E_NO_COMMON_SPEED`
+| # | The check | The verdict |
+|---|---|---|
+| 1 | either port is missing | `E_NO_PORT` |
+| 2 | exactly one end is an `antenna` | `E_WIRELESS_TO_WIRED` |
+| 3 | exactly one end is console-only (`console` or `usb`) | `E_PROTOCOL_MISMATCH` |
+| 4 | `cagesMate()` fails | `E_POLISH_MISMATCH` when the ferrule shapes match and the polishes do not; otherwise `E_CONNECTOR_MISMATCH` — unless a copper SFP module in the cage bridges the pair (section 4.1), which falls through rather than returning |
+| 5 | both ends are console-only | `E_BAUD_MISMATCH` |
+| 6 | no shared medium | `E_PROTOCOL_MISMATCH` when one end is Fibre Channel and the other Ethernet, `E_BIDI_SAME_WAVELENGTH` or `E_BIDI_MISMATCH` for single-strand optics, `E_NO_COMMON_MEDIA` otherwise |
+| 7 | a shared medium, no shared rate | `E_NO_COMMON_SPEED` |
 
 | Refused pair | Code | Reason |
 |--------------|------|--------|
@@ -228,7 +233,10 @@ Two consequences worth knowing:
 | SFP28 into QSFP-DD, QSFP28 into SFP+ | `E_CONNECTOR_MISMATCH` | Different shell size |
 | Antenna into anything wired | `E_WIRELESS_TO_WIRED` | A radio has no cable |
 | Two radios on different bands | `E_NO_COMMON_MEDIA` | They mate, but share no radio band |
-| Console into a data port | `E_CONSOLE_TO_DATA` | Management only |
+| Console into a data port | `E_CONSOLE_TO_DATA` from `validateConnection`, which suppresses the `canMate` verdict; `canMate` on its own says `E_PROTOCOL_MISMATCH` | Management only |
+| A console port at 9600 baud into one at 115200 | `E_BAUD_MISMATCH` | The cable fits and both ends are consoles, so nothing but the baud rate can explain the noise |
+| Two 1000BASE-BX-U modules | `E_BIDI_SAME_WAVELENGTH` | Both ends are the same half of a single-strand pair: two transmitters face each other |
+| A 1000BASE-BX-U into a duplex optic | `E_BIDI_MISMATCH` | The duplex optic may hear the 1310 nm transmit, but its own transmit never lands on the 1490 nm the BiDi receives |
 | Combo RJ45 half while the SFP half is cabled | `E_COMBO_OCCUPIED` | One physical position, two logical ports |
 
 ### 4.1 Copper into an optical cage, and fibre into RJ45
@@ -477,8 +485,10 @@ port hardware  { cage, media[], speedCaps[], maxSpeedMbps, poeOut, poeIn }
    v
 validateConnection({portA, portB, ...})            engine/validation.js
       E_NO_PORT -> E_SELF_LINK -> E_PORT_IN_USE -> E_CONSOLE_TO_DATA
-      -> canMate() verdict (E_WIRELESS_TO_WIRED / E_POLISH_MISMATCH /
-         E_CONNECTOR_MISMATCH / E_NO_COMMON_MEDIA / E_NO_COMMON_SPEED)
+      -> canMate() verdict, the first that applies, in section 4's order:
+         E_NO_PORT / E_WIRELESS_TO_WIRED / E_PROTOCOL_MISMATCH / E_POLISH_MISMATCH /
+         E_CONNECTOR_MISMATCH / E_BAUD_MISMATCH / E_BIDI_SAME_WAVELENGTH /
+         E_BIDI_MISMATCH / E_NO_COMMON_MEDIA / E_NO_COMMON_SPEED
       -> E_MEDIA_NOT_SUPPORTED (only when the caller names a mediaId)
       -> speed = max(common caps), clamped by the chosen medium
       -> E_OPTICAL_BUDGET (PON only) / W_OPTICAL_HEADROOM
@@ -513,6 +523,9 @@ Everything the rules engine can emit, and where it comes from:
 | `E_SERIAL_TWO_CLOCKS` | error | validation | Both ends of a serial link supply a clock; a serial cable has one DCE end |
 | `E_CONSOLE_TO_DATA` | error | validation | Console port paired with a data port |
 | `E_PROTOCOL_MISMATCH` | error | media `canMate` | Ends carry different protocols (console against data, Fibre Channel against Ethernet): the connector may mate, no frame crosses |
+| `E_BAUD_MISMATCH` | error | media `canMate` | Two console ports with no shared baud rate: the cable fits and every character arrives as noise |
+| `E_BIDI_SAME_WAVELENGTH` | error | media `canMate` | Both ends are the same half of a single-strand (BiDi) pair |
+| `E_BIDI_MISMATCH` | error | media `canMate` | One end is a single-strand optic and the other is not its complementary half |
 | `E_WIRELESS_TO_WIRED` | error | media `canMate` | Radio against a wired cage |
 | `E_POLISH_MISMATCH` | error | media `canMate` | Same ferrule shape, different polish |
 | `E_PATCH_CORD_UNKNOWN` | error | validation | Declared patch cord is not in the catalogue |
@@ -538,12 +551,15 @@ Everything the rules engine can emit, and where it comes from:
 `RULES` in `validation.js` is the declared catalogue, and `validateTopology`
 uses it for severity. Every code above that `validation.js` itself emits is in
 `RULES`; `test/validation.test.js` reads the source and fails if one is missing
-or if `RULES` lists a code nothing emits. The single exception is
-`E_COMBO_OCCUPIED`, which is emitted by `topology.js` and therefore outside that
-module's surface. Codes from other modules are still classified when they reach
-`validateTopology` — anything starting `W_` is a warning, everything else an
-error — but if you add a code, add it to `RULES` so the UI can document it and
-the counts stay honest.
+or if `RULES` lists a code nothing emits. Four codes come from outside that
+module's surface and so are outside that scan: `E_COMBO_OCCUPIED` is emitted by
+`topology.js`, and `E_BAUD_MISMATCH`, `E_BIDI_SAME_WAVELENGTH` and
+`E_BIDI_MISMATCH` are returned by `canMate()` (the last two through
+`biDiRefusal()`). None of the four is in `RULES`, so none of them carries a
+`RULES` description for the UI to render. Codes from other modules are still
+classified when they reach `validateTopology` — anything starting `W_` is a
+warning, everything else an error — but if you add a code, add it to `RULES` so the UI
+can document it and the counts stay honest.
 
 ### At runtime: every cable carries a verdict
 
@@ -968,9 +984,10 @@ A multi-baud console (the ladder in `speedCaps` or `baud: [9600, 115200]`) negot
 the highest rate both ends share, so a 9600-only terminal links to a 115200 switch at 9600 rather
 than pretending to run at 115200.
 
-A console port cabled to a data port refuses with `E_PROTOCOL_MISMATCH`: the connectors may be
-different shapes, but the more useful explanation is that a console carries an operator typing
-rather than frames from a network stack.
+A console port cabled to a data port refuses with `E_PROTOCOL_MISMATCH` at `canMate`; through
+`validateConnection` the same pair is `E_CONSOLE_TO_DATA`, which is the sentence the console
+actually prints. The connectors may be different shapes, but the more useful explanation is that
+a console carries an operator typing rather than frames from a network stack.
 
 Specs state the rate the way a datasheet does, in baud:
 
