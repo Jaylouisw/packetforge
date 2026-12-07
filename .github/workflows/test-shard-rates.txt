@@ -3,42 +3,61 @@
 # A bucket is the first character of the suite's file name, because that is the
 # granularity `scripts/run-tests.js --filter=` offers: a substring match on the path,
 # not a regex. The number beside each letter is what that bucket cost per suite on run
-# 47707862113: the wall time the shard reported for the bucket on its `N suite(s) in
-# S s` line, divided by the bucket's suite count.
+# 47735412942 (main, 562 suites): the wall time the shard reported for the bucket on its
+# `N suite(s) in S s` line, divided by the bucket's suite count.
 #
 # A bucket's wall time is not the sum of its suites' timings, and the difference is the
-# point: four workers idle at the end of a small bucket, and `w` is one 5.1 s suite
-# beside five quick ones, so its six suites cost a shard 0.88 s each while `s`'s 108
-# cost 0.12 s each. That idle time is part of what the shard pays, so it stays in the
+# point: four workers idle at the end of a small bucket, and `w` is one 5.4 s suite
+# beside five quick ones, so its six suites cost a shard 0.90 s each while `s`'s 109
+# cost 0.18 s each. That idle time is part of what the shard pays, so it stays in the
 # rate. The split multiplies these by the suite count each tree actually has, so a
 # bucket that grows keeps its rate.
 #
 # Refresh when the character of a bucket changes - a suite that waits on a clock, a
 # socket or a child process moves in - not when a suite is merely added: take the
 # bucket's wall time from a recent run's shard log and divide it by its suite count.
+# Refresh all of them together from one run, or the split compares boxes from two.
+#
+# A bucket the split cannot place - one whose own cost is more than an even share - is
+# cut into two-character units (`s` into `sh`, `st`, ...) by ci.yml. A two-character key
+# is read like any other rate; a prefix this file does not name is worth its parent
+# bucket's rate, so the table only needs the pieces that are not average. The `s` pieces
+# below come from run 47736265602, the first run of the cut, as their wall over their
+# count: `st`'s 28 suites cost 10.1 s and `se`'s 12 cost 5.9 s while `sh`'s 49 cost
+# 4.3 s, so a count-weighted cut of `s` puts five times the work on the shard that took
+# `se`. That is why these are measured rather than assumed.
 #
 # A letter this file does not name is worth 134 ms a suite, the median of the rates
 # below, which is the count-weighted split this job used to run.
 #
-a 140
-b 155
-c 133
-d 94
-e 95
-f 171
-g 138
-h 138
-i 134
-j 330
-l 123
-m 126
-n 101
-o 106
-p 181
-q 383
-r 176
-s 120
-t 134
-u 95
-v 87
-w 878
+a 132
+b 233
+c 218
+d 100
+e 100
+f 247
+g 100
+h 108
+i 128
+j 200
+l 133
+m 123
+n 92
+o 93
+p 177
+q 300
+r 162
+s 180
+t 182
+u 97
+v 80
+w 900
+sf 300
+se 492
+sh 88
+sk 100
+so 300
+sp 120
+st 361
+su 200
+sw 100

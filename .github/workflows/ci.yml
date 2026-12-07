@@ -336,10 +336,34 @@ jobs:
   # take work off `s`; it only adds another checkout and another shard's fixed cost. The
   # partition, the per-shard reconciliation and the five check names are unchanged.
   #
-  # The shards are a partition by the *first character of the suite's file name*, because
-  # that is the granularity `scripts/run-tests.js --filter=` offers: it is a substring match
-  # on the path, not a regex. Bucket weights are read from the tree at run time - each suite
-  # costs what the last measured run spent in that bucket, which is what a count cannot
+  # What six boxes measured, and why a bucket is no longer the unit: run 47735412942 sent
+  # every shard's own bucket walls in, and they were 19.6 s for `s` alone, 20.6 s for
+  # `c f t`, 14.0, 12.8, 12.6 and 11.7 s for the rest - against an even share of 15.2 s
+  # (91.3 s of bucket wall over 562 suites). The model had predicted 13 s apiece, so it was
+  # not the placement that was wrong: `s` at 109 suites and 19.6 s is simply more than a
+  # sixth of the work, and no assignment can make the shard carrying it lighter than `s`.
+  # The rates in `test-shard-rates.txt` were stale in the same direction (`c` measured 218
+  # ms a suite against the 133 it was charged, `b` 233 against 155, `s` 180 against 120).
+  # Both are fixed by the same idea: a unit is one character of the name *unless* that
+  # character's own cost exceeds an even share, in which case it is handed out as its
+  # two-character prefixes (`sh` 49 suites, `st` 28, ...). Nothing moves between runtimes
+  # and no suite is dropped - the six units above are still a partition of the same flat
+  # `test/` discovery, and each shard still reconciles its own count against it.
+  #
+  # The pieces of a cut bucket are weighted by what they measured, not by their share of
+  # it: on run 47736265602 `st`'s 28 suites cost 10.1 s and `se`'s 12 cost 5.9 s while
+  # `sh`'s 49 cost 4.3 s, so a count-weighted cut hands the shard that drew `se` five
+  # times the work of the one that drew `sh` - and that run's pole was 34 s, worse than the
+  # 28 s the whole bucket cost. Split by measurement the same tree packed to 15.8 s a
+  # shard (run 47736360640: pole 24 s against the 27-29 s the one-character split ran at).
+  # A two-character key in `test-shard-rates.txt` is what a piece is worth; a piece the
+  # file does not name falls back to its parent bucket's rate.
+  #
+  # The shards are a partition by *prefix of the suite's file name* - one character, or
+  # two where that one was cut - because that is the granularity `scripts/run-tests.js
+  # --filter=` offers: it is a substring match on the path, not a regex. Bucket weights
+  # are read from the tree at run time - each suite costs what the last measured run spent
+  # in that bucket, which is what a count cannot
   # see (run 47707862113: equal counts, 86.3 s of suite time on one shard against 57.1 s
   # on another) - and each bucket goes to whichever shard is lightest, so a suite added to
   # a bucket rebalances the split instead of needing a hand-maintained list.
@@ -354,7 +378,7 @@ jobs:
     name: Test (Node ${{ matrix.node }}) shard ${{ matrix.shard }}/6
     runs-on: ubuntu-latest
     # 10 min is a hard kill and a hard kill takes the log with it. A sixth of the suite
-    # costs about a sixth of what the whole one did (13 s of clock on a healthy box, 20 s
+    # costs about a sixth of what the whole one did (15 s of clock on a healthy box, 21 s
     # on the slowest one measured); the bound stays where it was so a shard that hangs is
     # still cheap to read.
     timeout-minutes: 10
@@ -491,9 +515,33 @@ jobs:
           fi
           awk '{ n=$0; sub(/^test\//, "", n); print substr(n, 1, 1) }' "$all" \
             | sort | uniq -c | sort -k1,1nr -k2,2 > "$dir/counts.txt"
+          # The same suites keyed by their first two characters, which is the finest cut
+          # the runner's substring filter can express. The split below only reaches for it
+          # when a one-character bucket cannot be placed anywhere small enough.
+          awk '{ n=$0; sub(/^test\//, "", n); print substr(n, 1, 2) }' "$all" \
+            | sort | uniq -c | sort -k1,1nr -k2,2 > "$dir/prefixes.txt"
           awk 'FILENAME == ARGV[1] { sub(/^#.*/, ""); if (NF) rate[$1] = $2; next }
                { r = ($2 in rate) ? rate[$2] : 134; print $1, $1 * r, $2 }' \
             "$dir/rates.txt" "$dir/counts.txt" | sort -k2,2nr -k3,3 > "$dir/buckets.txt"
+          # A *unit* is what one shard hands the runner: a bucket, or - when that bucket is
+          # heavier than an even share - one second-character prefix of it. A bucket over the
+          # share is a floor no placement can lower (it is indivisible at one character), so
+          # the other shards pack up to the same ceiling while that one shard sits on it.
+          # Cutting it is the only thing that moves the pole.
+          total=$(awk '{ s += $2 } END { print s + 0 }' "$dir/buckets.txt")
+          share=$((total / SHARDS))
+          awk -v share="${share}" '
+            FILENAME == ARGV[1] { sub(/^#.*/, ""); if (NF) rate[$1] = $2; next }
+            FILENAME == ARGV[2] { cnt[$2] = $1; next }
+            { w = $2; k = $3
+              if (length(k) == 1 && w > share) {
+                for (p in cnt) if (substr(p, 1, 1) == k) {
+                  r = (p in rate) ? rate[p] : (w / $1)
+                  print cnt[p], int(cnt[p] * r), p
+                }
+              } else print $1, w, k
+            }' "$dir/rates.txt" "$dir/prefixes.txt" "$dir/buckets.txt" \
+            | sort -k2,2nr -k3,3 > "$dir/units.txt"
           : > "$mine"
           awk -v want="${SHARD}" -v n="${SHARDS}" -v out="$mine" '
             { w = $2; k = $3
@@ -502,15 +550,15 @@ jobs:
               s[pick] += w; c[pick] += $1; t += w
               if (pick == want) print k > out }
             END { for (i = 1; i <= n; i++) print "shard " i " of " n ": " c[i] " suites, " s[i] / 1000 " s of suite time" }
-          ' "$dir/buckets.txt"
-          expected=$(awk 'FILENAME == ARGV[1] { c[$3]=$1; next } { s+=c[$1] } END { print s+0 }' "$dir/buckets.txt" "$mine")
-          weight=$(awk 'FILENAME == ARGV[1] { w[$3]=$2; next } { s+=w[$1] } END { print s+0 }' "$dir/buckets.txt" "$mine")
-          buckets=$(wc -l < "$mine" | tr -d ' ')
-          if [ "$expected" -eq 0 ]; then
+          ' "$dir/units.txt"
+          expected=$(awk 'FILENAME == ARGV[1] { c[$3]=$1; next } { s+=c[$1] } END { print s+0 }' "$dir/units.txt" "$mine")
+          weight=$(awk 'FILENAME == ARGV[1] { w[$3]=$2; next } { s+=w[$1] } END { print s+0 }' "$dir/units.txt" "$mine")
+          units=$(wc -l < "$mine" | tr -d ' ')
+          if [ "$share" -gt 0 ] && [ "$expected" -eq 0 ]; then
             echo "::error title=Shard partition::shard ${SHARD} of ${SHARDS} was assigned no suites out of ${listed} - the split would report a green leg that ran nothing"
             exit 1
           fi
-          echo "this shard: ${expected} of ${listed} suites in ${buckets} bucket(s), weight ${weight}: $(tr '\n' ' ' < "$mine")"
+          echo "this shard: ${expected} of ${listed} suites in ${units} unit(s), weight ${weight}: $(tr '\n' ' ' < "$mine")"
           echo "expected=${expected}" >> "$GITHUB_OUTPUT"
           echo "listed=${listed}" >> "$GITHUB_OUTPUT"
 
@@ -563,10 +611,11 @@ jobs:
             timeout --signal=TERM --kill-after=10 60 node scripts/check-control-bytes.ts > "$dir/check-control-bytes.log" 2>&1 &
             control_pid=$!
           fi
-          # One invocation per bucket: the runner is the thing that counts suites, names a
-          # failing one and re-runs it alone, and every bucket gets all of that. The buckets
+          # One invocation per unit: the runner is the thing that counts suites, names a
+          # failing one and re-runs it alone, and every unit gets all of that. The units
           # are summed afterwards, and the sum is checked against the count the split said
-          # this shard was worth.
+          # this shard was worth - a two-character unit is counted exactly like a one-
+          # character bucket, so cutting a bucket cannot hide a suite.
           test_rc=0
           ran=0
           while IFS= read -r bucket; do
@@ -589,7 +638,7 @@ jobs:
             wait "$control_pid"; control_rc=$?
           fi
           # A shard that ran less than its share is the failure this split could invent, so
-          # it is the one this step checks: same tree, same discovery, the buckets
+          # it is the one this step checks: same tree, same discovery, the units
           # re-counted against what the runner actually reported.
           if [ "$ran" -ne "${EXPECTED}" ]; then
             echo "::error title=Shard coverage::this shard is worth ${EXPECTED} of ${LISTED} suites and the runner reported ${ran} - the shards no longer add up to the whole, so this leg has a gap"
@@ -636,7 +685,7 @@ jobs:
             cat "$dir/${log}.log"
           done
           if [ "$test_rc" -eq 124 ] || [ "$test_rc" -eq 137 ]; then
-            echo "::error title=Full test suite::a bucket was still running after 300 s and was stopped - a sixth of a leg takes about 10-20 s here, so this is a hung suite, not a slow one; the suites that had already reported are above"
+            echo "::error title=Full test suite::a bucket was still running after 300 s and was stopped - a sixth of a leg takes about 10-15 s here, so this is a hung suite, not a slow one; the suites that had already reported are above"
           elif [ "$test_rc" -ne 0 ]; then
             echo "::error title=Full test suite::a bucket exited ${test_rc} - the suites it named are above"
           fi
