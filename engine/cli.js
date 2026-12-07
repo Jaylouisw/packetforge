@@ -4755,6 +4755,23 @@ class CliSession {
           ' (back to 1)');
       }
       if (leaf[0] === 'trunk' && leaf[1] === 'native' && leaf[2] === 'vlan') {
+        // The access spelling learned to read its id (#1887); this one and the voice line below were left
+        // reading nothing at all. `no switchport trunk native vlan 30` on a port whose native VLAN was 20
+        // removed 20 and answered with a receipt for a line nobody typed, `... vlan abc` did the same in
+        // silence, and a word after the id was dropped. The id is now held to the same shape rule and
+        // compared with what is stored, and a surplus word is refused before anything is written.
+        if (leaf.length > 4) {
+          return ['% no switchport trunk native vlan takes one VLAN id and nothing after it: the word "' +
+            tokens.slice(5).join(' ') + '" was not used, and the native VLAN is unchanged'];
+        }
+        if (leaf[3] !== undefined) {
+          const bad = this._vlanIdRefusal(leaf[3], 'a trunk native VLAN');
+          if (bad) return [bad + ' - nothing was removed'];
+        }
+        const wanted = leaf[3] === undefined ? null : parseInt(leaf[3], 10);
+        if (wanted !== null && wanted !== Number(cur.nativeVlan)) {
+          return ['% ' + iface.name + ' trunk native VLAN is ' + cur.nativeVlan + ', not ' + wanted];
+        }
         if (Number(cur.nativeVlan) === 1) {
           return ['% ' + iface.name + ' trunk native VLAN is already the default (1)'];
         }
@@ -4769,6 +4786,21 @@ class CliSession {
         return written({ allowedVlans: 'all' }, 'Trunk on ' + iface.name + ' allows all VLANs again');
       }
       if (leaf[0] === 'voice' && leaf[1] === 'vlan') {
+        // Same door, same close: `no switchport voice vlan 999` cleared voice VLAN 40 without a word about
+        // the number, because the id was never read. One id, checked and compared.
+        if (leaf.length > 3) {
+          return ['% no switchport voice vlan takes one VLAN id and nothing after it: the word "' +
+            tokens.slice(4).join(' ') + '" was not used, and the voice VLAN is unchanged'];
+        }
+        if (leaf[2] !== undefined) {
+          const bad = this._vlanIdRefusal(leaf[2], 'a voice VLAN');
+          if (bad) return [bad + ' - nothing was removed'];
+        }
+        const wanted = leaf[2] === undefined ? null : parseInt(leaf[2], 10);
+        if (wanted !== null && wanted !== Number(cur.voiceVlan)) {
+          return ['% ' + iface.name + ' voice VLAN is ' +
+            (cur.voiceVlan === null ? 'not set' : cur.voiceVlan) + ', not ' + wanted];
+        }
         if (cur.voiceVlan === null) return ['% ' + iface.name + ' has no voice VLAN'];
         const was = cur.voiceVlan;
         return written({ voiceVlan: null }, 'Voice VLAN ' + was + ' removed from ' + iface.name);

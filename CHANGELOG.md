@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`no switchport trunk native vlan` and `no switchport voice vlan` ignored their id, and removed whichever
+  VLAN was set.** Both `no` branches never looked at the argument, so `no switchport trunk native vlan 30` on a
+  port whose native VLAN was 20 removed 20 and answered `Trunk native VLAN 20 removed from Fa0/1 (back to 1)` — a
+  receipt for a line nobody typed — `no switchport trunk native vlan abc` did the same without mentioning the word,
+  and `no switchport voice vlan 999` cleared voice VLAN 40. The id now goes through the shared shape check
+  (`% Invalid VLAN id "20abc": a trunk native VLAN is a whole number from 1 to 4094 - nothing was removed`), is
+  compared with the stored value (`% Fa0/1 trunk native VLAN is 20, not 30`), and a surplus word is refused
+  (`% no switchport voice vlan takes one VLAN id and nothing after it: the word "extra" was not used, and the
+  voice VLAN is unchanged`). Bare `no switchport trunk native vlan` / `no switchport voice vlan` and the id that
+  is really set still remove the leaf. `test/switchport-negation.test.js` (23 assertions).
 - **`no switchport access vlan` read its id out of any word, removed the VLAN in front of the typo, and printed a
   NaN.** The `no` branch parsed the id with `parseInt`, so `no switchport access vlan 10abc` removed VLAN 10 and
   answered `Access VLAN 10 removed from Fa0/1 (back to 1)` — a receipt for a line nobody typed — `1e1` read as
