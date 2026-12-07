@@ -71,10 +71,10 @@ each is the durable half, because the console grows and they move:
 | `bgp.js:626-663` `advertise(routes, opts)` | prepends AS on eBGP, sets next hop, copies `localPreference` and `med` unconditionally | strip `LOCAL_PREF` on eBGP, apply the MED non-transitivity rule, apply community suppression, honour `nextHopSelf` |
 | `bgp.js:310-319` `pathIsLoopFree` | correct already (AS_SET members included) | keep, no change |
 | `simulator.js:2328-2381` advertisement loop | `if (e.from === adj.peer.dev.id) continue;` (line 2337), prepend at 2343, the next hop at 2348, and the iBGP→iBGP suppression at 2342 (landed with #41, §6.3) | call `advertise()`/`applyRouteMap()` instead of re-deriving AS path and next hop; keep the iBGP→iBGP suppression |
-| `cli.js:2292-2330` config-mode BGP dispatch | `router bgp` / `no router bgp` / `neighbor` / `bgp` | add `route-map`, `match`, `set` branches |
-| `cli.js:4048` `_bgp(tokens)` | `as`, `router-id`, `<ip> remote-as` | add `always-compare-med`, `default local-preference`, `<ip> route-map`, `<ip> next-hop-self` |
-| `cli.js:4146` `this._dnsZone` | sticky "current zone" context, no new prompt mode | same pattern for the current route-map (§9.2) |
-| `cli.js:9817` `_help()` | command list | add the new lines |
+| `cli.js:2292-2336` config-mode BGP dispatch | `router bgp` / `no router bgp` / `neighbor` / `bgp` | add `route-map`, `match`, `set` branches |
+| `cli.js:4054` `_bgp(tokens)` | `as`, `router-id`, `<ip> remote-as` | add `always-compare-med`, `default local-preference`, `<ip> route-map`, `<ip> next-hop-self` |
+| `cli.js:4169` `this._dnsZone` | sticky "current zone" context, no new prompt mode | same pattern for the current route-map (§9.2) |
+| `cli.js:9840` `_help()` | command list | add the new lines |
 
 Design invariants that must survive the change, because every existing test
 relies on them:
@@ -770,7 +770,7 @@ routed to `_bgp(tokens.slice(1))` at `cli.js:2141`, so
 There is no `(config-route-map)#` prompt. `route-map NAME permit 10` sets
 `this._routeMap = { name, seq, action }`, and subsequent bare `match` / `set`
 commands in config mode apply to it. This mirrors `this._dnsZone`
-(`cli.js:4048`), the existing precedent for a sticky sub-context, and keeps
+(`cli.js:4054`), the existing precedent for a sticky sub-context, and keeps
 `prompt()` and the four mode constants untouched. `this._routeMap` is cleared by
 `exit`/`end` (mode change to exec) and by `no route-map` on the same name.
 
@@ -795,20 +795,25 @@ three words and cleared the process, so a half-typed command already deleted a l
 `no router bgp`, Enter, and the process, its neighbours and the `router bgp` stanza were gone. It now answers
 `% Incomplete command: no router bgp <as>` — naming the AS that is still running, or saying there is no
 process to remove — and changes nothing, and a number outside 1-4294967295 is refused by the same
-`% Invalid AS number "<x>"` check the create path runs. research/no-router-bgp-argument.md has the evidence
+`% Invalid AS number "<x>"` check the create path runs. **The AS is a number, not a prefix of one.** The
+local AS, the remote AS of `neighbor <ip> remote-as` and the AS of `no router bgp` are read as a whole number
+1..4294967295: `router bgp 65001abc`, `router bgp 1e5` and `neighbor 10.0.0.2 remote-as 65002abc` used to be
+truncated to a value that was in range, applied, and printed back in a receipt, and `no router bgp 65001xyz`
+removed the live 65001 process. Each is now refused, quoting the word, with nothing applied or removed; a line
+that stops before its AS answers `% Incomplete command:`, and a word after it is named. research/no-router-bgp-argument.md has the evidence
 and the two questions beside it that are still open: a *mismatched* AS (this console still treats the number
 as a name for its one process, and removes it) and `no router bgp <as>` with no process to remove (it still
 answers `BGP disabled`).
 
 | Mode | Command | Success output | Error output |
 |---|---|---|---|
-| config | `router bgp <as>` | `BGP enabled, local AS <as>` on a box with no process; `BGP is already running as <as>, so there was nothing to enable` typed again on the same AS | `% Invalid AS number "<x>"`, `BGP is already running; AS is <running>` for a different AS — no `%`, no full stop, nothing changed |
-| config | `no router bgp <as>` | `BGP disabled` | `% Incomplete command: no router bgp <as> (...)` for the three words alone, `% Invalid AS number "<x>"` for a value that is not an AS |
+| config | `router bgp <as>` | `BGP enabled, local AS <as>` on a box with no process; `BGP is already running as <as>, so there was nothing to enable` typed again on the same AS | `% Invalid AS number "<x>"` (a word, or a number outside 1..4294967295), `% Incomplete command: router bgp <as>` for the word alone, `% Unexpected word "<x>": router bgp <as> has no slot for it; nothing was changed` for a word after the AS, `BGP is already running; AS is <running>` for a different AS — no `%`, no full stop, nothing changed |
+| config | `no router bgp <as>` | `BGP disabled` | `% Incomplete command: no router bgp <as> (...)` for the three words alone, `% Invalid AS number "<x>"` for a value that is not an AS (a whole number 1..4294967295 or nothing is removed), `% Unexpected word "<x>": no router bgp <as> has no slot for it; nothing was changed` for a word after it |
 | config | `bgp router-id <ip>` | `BGP router-id <ip>` | `% Invalid router-id "<x>"`, `% BGP is not enabled (use "router bgp <as>")` |
 | config | `bgp always-compare-med` | `BGP always-compare-med enabled` | `% BGP is not enabled (use "router bgp <as>")` |
 | config | `no bgp always-compare-med` | `BGP always-compare-med disabled` | `% BGP is not enabled (use "router bgp <as>")` |
 | config | `bgp default local-preference <n>` | `BGP default local-preference <n>` | `% local-preference must be 0..4294967295, got "<x>"` |
-| config | `neighbor <ip> remote-as <as>` | `BGP neighbor <ip> remote-as <as>` | `% Invalid remote AS "<x>"`, `% BGP is not enabled (use "router bgp <as>" first)` |
+| config | `neighbor <ip> remote-as <as>` | `BGP neighbor <ip> remote-as <as>` | `% Invalid remote AS "<x>"`, `% Incomplete command: neighbor <ip> remote-as <as>` for the two words alone, `% Unexpected word "<x>": neighbor <ip> remote-as <as> has no slot for it; nothing was changed`, `% BGP is not enabled (use "router bgp <as>" first)` |
 | config | `neighbor <ip> route-map <name> in\|out` | `BGP neighbor <ip> route-map <name> <dir>` (+ note line if §2.2 case) | `% No such neighbor <ip>`, `% Route map "<name>" does not exist` |
 | config | `no neighbor <ip> route-map in\|out` | `Neighbor <ip> route-map <dir> removed` | `% No such neighbor <ip>` |
 | config | `neighbor <ip> next-hop-self` | `BGP neighbor <ip> next-hop-self` | `% No such neighbor <ip>` |
@@ -845,7 +850,7 @@ duplicates" behaviour already required of `neighbor ... remote-as`
 
 ### 9.4 `_help()` additions
 
-Append these lines to `_help()` (`cli.js:9817`), keeping the existing column
+Append these lines to `_help()` (`cli.js:9840`), keeping the existing column
 alignment:
 
 ```
