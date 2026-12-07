@@ -3,7 +3,7 @@
   "model": "RB5009UPr+S+IN",
   "label": "RB5009UPr+S+IN",
   "category": "router",
-  "description": "MikroTik RB5009UPr+S+IN - PoE-in/PoE-out version of the RB5009: 1x 2.5G RJ45, 7x 1G RJ45 and 1x 10G SFP+ cage.",
+  "description": "MikroTik RB5009UPr+S+IN - 7x 1G RJ45 plus 1x 2.5G RJ45, every one both a PoE inlet and a PoE outlet (802.3af/at in on ether1, Mode B in on ether2-ether8, 802.3af/at out on ether1-ether8 at 25 W a port and 130 W total), and 1x 10G SFP+. The board draws 16 W.",
   "capabilities": [
     "l2-forward",
     "l3-forward",
@@ -11,7 +11,11 @@
     "nat",
     "firewall",
     "dhcp-server",
-    "dhcp-client"
+    "dhcp-client",
+    "poe-pd",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
   ],
   "portTemplate": {
     "prefix": "eth",
@@ -19,13 +23,20 @@
     "count": 7,
     "type": "ethernet",
     "speed": "1G",
-    "connector": "rj45"
+    "connector": "rj45",
+    "poeIn": 16,
+    "poeOut": 25,
+    "poeOutClass": "PoE+"
   },
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "2.5G"
+      "connector": "rj45",
+      "speed": "2.5G",
+      "poeIn": 16,
+      "poeOut": 25,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "SFP+1",
@@ -39,5 +50,12 @@
     }
   ],
   "icon": "router",
-  "color": "#14b8a6"
+  "color": "#14b8a6",
+  "poe": {
+    "budgetW": 130,
+    "sourceUrl": "https://mikrotik.com/product/rb5009upr_s_in",
+    "note": "130 W is the board's own combined PoE-out limit: \"Each PoE-out port can supply up to 25W of power. All the ports combined are limited to 130W.\" The single-pack ships a 48V2A96W (96 W) adapter, so the vendor's 130 W needs a larger supply; MikroTik also says the board reserves 20 W of it for itself. The page prints no separate PD reserve, so no subtraction is invented here."
+  },
+  "sourceUrl": "https://mikrotik.com/product/rb5009upr_s_in",
+  "notes": "Vendor rows read 2026-12-07 from https://mikrotik.com/product/rb5009upr_s_in (specification table): **Number of DC inputs 3 (DC jack, PoE-IN, 2-pin terminal)**; **Max power consumption 150 W**; **Max power consumption without attachments 16 W**; **PoE in 802.3af/at (ether1), Mode B (ether2-ether8)**; **PoE in input Voltage 24-57 V**; **PoE-out ports Ether1-Ether8**; **PoE out 802.3af/at**; **Low voltage PoE-Out current limit 900 mA** / **High voltage PoE-Out current limit 440 mA**; **Total output power 130**; **10/100/1000 Ethernet ports 7**; **Number of 1G Ethernet ports with Reverse PoE (PoE-in) 7**; **Number of 2.5G Ethernet ports 1**; **Number of 2.5G Ethernet ports with Reverse PoE (PoE-in) 1**; **SFP+ ports 1**. The overview says the same in prose - \"we have added PoE-in & PoE-out on all eight Ethernet ports\" and \"Each PoE-out port can supply up to 25W of power. All the ports combined are limited to 130W\" - and its footnote pins which socket takes an IEEE handshake: \"*802.3af/at PoE-In only on Ether1!\". So each copper socket is both a powered device and a power source, which is why every one now states the board's 16 W draw and the 25 W ceiling it supplies, with poeOutClass PoE+ for the 802.3af/at pair. The 10G SFP+ cage states neither: a fibre cage cannot carry watts. Before this sheet spelt no poeIn and no poeOut at all and claimed neither capability, so the engine gave the box no PSE ports (a router is not a switch) and no PD load either - a 130 W PoE router that could power nothing and be powered by nothing. The ports keep their previous names: eth1 is the 2.5G socket, eth2-eth8 the seven 1G ones from the port template."
 }

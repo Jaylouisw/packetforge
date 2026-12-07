@@ -3,7 +3,7 @@
   "model": "RB5009UPr+S+OUT",
   "label": "RB5009UPr+S+OUT",
   "category": "router",
-  "description": "MikroTik RB5009UPr+S+OUT (RB5009UPr+S+OUT) \u2014 7x 1G RJ45, 1x 2.5G RJ45, 1x 10G SFP+. ARM 64bit 4-core 88F7040.",
+  "description": "MikroTik RB5009UPr+S+OUT (IP66 outdoor) - 7x 1G RJ45 plus 1x 2.5G RJ45, every one both a PoE inlet and a PoE outlet (802.3af/at in and out on ether1-ether8, 25 W a port and 130 W total), and 1x 10G SFP+. The board draws 15 W; no power supply is in the box.",
   "capabilities": [
     "l3-forward",
     "nat",
@@ -12,51 +12,83 @@
     "firewall",
     "cli",
     "http-server",
+    "poe-pd",
     "poe-pse",
-    "802.3at",
     "802.3af",
-    "poe-pd"
+    "802.3at"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "2.5G"
+      "speed": "2.5G",
+      "connector": "rj45",
+      "poeIn": 15,
+      "poeOut": 25,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "connector": "rj45",
+      "poeIn": 15,
+      "poeOut": 25,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "eth3",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "connector": "rj45",
+      "poeIn": 15,
+      "poeOut": 25,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "eth4",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "connector": "rj45",
+      "poeIn": 15,
+      "poeOut": 25,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "eth5",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "connector": "rj45",
+      "poeIn": 15,
+      "poeOut": 25,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "eth6",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "connector": "rj45",
+      "poeIn": 15,
+      "poeOut": 25,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "eth7",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "connector": "rj45",
+      "poeIn": 15,
+      "poeOut": 25,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "eth8",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "connector": "rj45",
+      "poeIn": 15,
+      "poeOut": 25,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "SFP+1",
@@ -71,5 +103,11 @@
   ],
   "icon": "router",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/rb5009_out"
+  "sourceUrl": "https://mikrotik.com/product/rb5009_out",
+  "poe": {
+    "budgetW": 130,
+    "sourceUrl": "https://mikrotik.com/product/rb5009_out",
+    "note": "130 W is the vendor's combined PoE-out ceiling - \"Each PoE-out port can supply up to 25W of power. All the ports combined are limited to 130W\" - and the table prints \"Total output power 130\". The box ships no power supply at all (included parts are two fastening sets and a hose clamp), so both the board's 15 W and the 130 W depend on what is wired to the 2-pin terminal; the page also warns the included 96 W supply of the indoor model is short of 130 W. No PD reserve is printed, so none is subtracted."
+  },
+  "notes": "Vendor rows read 2026-12-07 from https://mikrotik.com/product/rb5009_out (specification table): **Number of DC inputs 2 (PoE-IN, 2-pin terminal)**; **2-pin terminal input Voltage 24-57 V**; **Max power consumption 150 W**; **Max power consumption without attachments 15 W**; **PoE in 802.3af/at**; **PoE in input Voltage 24-57 V**; **PoE-out ports Ether1-Ether8**; **PoE out 802.3af/at**; **Low voltage PoE-Out current limit 900 mA** / **High voltage PoE-Out current limit 440 mA**; **Total output power 130**; **10/100/1000 Ethernet ports 7**; **Number of 1G Ethernet ports with Reverse PoE (PoE-in) 7**; **Number of 2.5G Ethernet ports 1**; **Number of 2.5G Ethernet ports with PoE-out 1**. The overview settles the count and the socket list: \"the unit offers 9 possible ways of powering. There's a 2-pin (5.08mm 1x2pin) power connector on the front, as well as PoE-in and PoE-out on all eight Ethernet ports\" - nine options is that 2-pin plus the eight RJ45 sockets, so no copper socket is excluded - and \"RB5009 takes up to 21W to power itself\" sits beside the table's 15 W without attachments. Before this edit the sheet claimed poe-pd and poe-pse but spelt no poeIn and no poeOut: isPoePd() matched the capability and put a 12.95 W 802.3af guess on all eight copper sockets (103.6 W of PD demand on a 15 W board), while isPoePse() answered false because the box is a router and not a switch, so the 8x25 W / 130 W PSE side sourced nothing at all. eth1-eth8 now state 15 W in and 25 W out each; the SFP+ cage states neither. The 10G SFP+ row carries no connector override because the sheet already named it sfp+."
 }
