@@ -4447,8 +4447,8 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:2949`) reads the vrid, and then the word after it; its `no vrrp`
-branch is at `:2897-2968`:
+handler (`_ifaceMode()`, `engine/cli.js:2951`) reads the vrid, and then the word after it; its `no vrrp`
+branch is at `:3036-3108`:
 
 ```
 R1(config-if)#vrrp 10 priority 150
