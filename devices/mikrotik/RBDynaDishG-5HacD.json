@@ -3,7 +3,7 @@
   "model": "RBDynaDishG-5HacD",
   "label": "DynaDish 5",
   "category": "ptp",
-  "description": "5 GHz point-to-point dish radio, 25 dBi, 867 Mbps; 1x GigE port, RouterOS.",
+  "description": "5 GHz point-to-point dish radio, 25 dBi, 867 Mbps; 1x GigE port, RouterOS. Discontinued.",
   "capabilities": [
     "l3-forward",
     "wireless",
@@ -12,14 +12,17 @@
     "nat",
     "firewall",
     "dhcp-server",
-    "dhcp-client"
+    "dhcp-client",
+    "poe-pd",
+    "802.3af",
+    "802.3at"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 9
     },
     {
       "name": "radio0",
@@ -29,5 +32,6 @@
   ],
   "icon": "ptp",
   "color": "#14b8a6",
-  "notes": "Power method from the mikrotik.com spec table (MikroTik &middot; DynaDish 5): **PoE in: 802.3af/at** (11-60 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port. Max power consumption 9 W."
+  "notes": "Power method from the mikrotik.com product table (MikroTik &middot; DynaDish 5): **PoE in 802.3af/at** on `eth1`. Read again 2026-12-07, quoting the Powering and Ethernet rows: \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 9 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 11-60 V\", \"10/100/1000 Ethernet ports 1\". The table DC input count is 1 (PoE-IN), so no DC jack sits beside the socket and the method-and-voltage row can mean only that one copper port - no first-port convention is needed here. The sheet had spelled `poeIn: true` and declared no power capability at all. a boolean is not watts: `numOrNull()` (`engine/validation.js:363`) answers 0 for it, while the allocator charges the PSE a literal 1 W, so the dish asked a PSE for 1 W where the vendor prints 9 W. It now states the printed 9 W on its one copper socket and carries the `poe-pd`, `802.3af` and `802.3at` its inlet row describes. The product page carries the \"Discontinued\" badge, which the description now says.",
+  "sourceUrl": "https://mikrotik.com/product/RBDynaDishG-5HacDr3"
 }
