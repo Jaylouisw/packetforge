@@ -18,6 +18,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`no switchport trunk native vlan ?` was answered as the whole-port reset.** The help-key refusal on a `no`
+  line is written in the words of the branch the line would have run, and the table behind it knew only
+  `no switchport`: every leaf under it came back as `` `no switchport` resets this port's switching - nothing was
+  changed`` - a command the operator did not type, and a change that `no switchport trunk native vlan 20` would not
+  have made. The leaves and their one-word heads are rows of their own now (`access vlan`, `trunk native vlan`,
+  `trunk allowed vlan`, `voice vlan`, `mode`), so the answer names the branch - `` `no switchport trunk native vlan
+  [<id>]` puts the trunk native VLAN back to 1 - nothing was changed`` - while the bare `no switchport ?` keeps its
+  sentence, because that line really does reset the port. `test/no-form-help-key.test.js` (33 assertions; against
+  the old table, 10 failed).
+- **`switchport trunk native vlan` and `switchport voice vlan` swallowed a word after the id.** Both positive
+  forms read the id and dropped the rest, so `switchport trunk native vlan 30 extra` stored 30 and
+  `switchport voice vlan none extra` cleared the voice VLAN — each without mentioning `extra` in the line the
+  operator reads. A surplus word is now refused before anything is written
+  (`% switchport trunk native vlan takes one VLAN id and nothing after it: the word "extra" was not used, and the
+  trunk native VLAN is unchanged`), the sentence their `no` forms use since #1894; the plain forms and `none`
+  alone still write. `test/switchport-negation.test.js` (11 assertions).
 - **`sh ip int br` was called an invalid view.** The word after `show ip` was compared with `===`, so the most-typed
   line in every pasted session log answered `% Invalid show command: ip int br` — the sentence a misspelt view gets,
   about a view the console prints. It is now resolved against the image's own `show ip ?` list: a prefix one word

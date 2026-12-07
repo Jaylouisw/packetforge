@@ -1791,6 +1791,19 @@ Each still removes its leaf when the id is the one that is set, and bare `no swi
 `no switchport voice vlan` still remove it without naming a number
 (`research/switchport-native-voice-negation-id.md`).
 
+The two positive forms take that same single id, and they now refuse a surplus word the same way. They used to
+store the id and drop whatever followed it:
+
+```
+sw1(config-if)#switchport trunk native vlan 20 extra
+% switchport trunk native vlan takes one VLAN id and nothing after it: the word "extra" was not used, and the trunk native VLAN is unchanged
+sw1(config-if)#switchport voice vlan none extra
+% switchport voice vlan takes one VLAN id or "none" and nothing after it: the word "extra" was not used, and the voice VLAN is unchanged
+```
+
+`switchport trunk native vlan 20 extra` stored 20 and `switchport voice vlan none extra` cleared the voice VLAN,
+neither mentioning the word — the silence `switchport mode access flurbish` is refused for.
+
 Three of those five doors take a **single** id, and that is the whole grammar: an access, native or voice VLAN
 is one VLAN. The two global commands are the exception, because on a box their argument is a **list** - Cisco's `vlan`
 reference says it in one sentence: *"You can enter a single VLAN ID, a series of VLAN IDs separated by commas, or
@@ -4510,8 +4523,8 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3030`) reads the vrid, and then the word after it; its `no vrrp`
-branch is at `:3115-3205`:
+handler (`_ifaceMode()`, `engine/cli.js:3046`) reads the vrid, and then the word after it; its `no vrrp`
+branch is at `:3131-3221`:
 
 ```
 R1(config-if)#vrrp 10 priority 150
@@ -5122,13 +5135,30 @@ sw1(config-if)#no description ?
 % "?" is the help key, not a value: `no description` clears the description on this port - nothing was cleared
 ```
 
-The table behind it is `NO_FORMS` in `engine/cli.js`: 33 branches — 16 in config mode, 9 at an interface, 8 in a
+The table behind it is `NO_FORMS` in `engine/cli.js`: 41 branches — 16 in config mode, 17 at an interface, 8 in a
 DHCP pool — and the longest match wins, so `no ip nat pool <name>` is named rather than the `no ip nat` beside it.
 A head the table does not know is refused without inventing a syntax it never had:
 
 ```
 sw1(config)#no flurbish ?
 % "?" is the help key, not a value: a `no` line undoes a command that is already configured - nothing was changed
+```
+
+`switchport` is the one family whose leaves each undo a setting rather than the port: `no switchport ?` really is
+the whole-port reset, but a key after a leaf was answered with that reset's sentence, so `no switchport trunk native
+vlan ?` said `% "?" is the help key, not a value: `no switchport` resets this port's switching - nothing was
+changed` — a command the operator did not type, and a change the line would not have made. Each leaf is a row of its
+own now, and the heads name their forms:
+
+```
+sw1(config-if)#no switchport trunk native vlan ?
+% "?" is the help key, not a value: `no switchport trunk native vlan [<id>]` puts the trunk native VLAN back to 1 - nothing was changed
+sw1(config-if)#no switchport trunk allowed vlan ?
+% "?" is the help key, not a value: `no switchport trunk allowed vlan` lets the trunk allow all VLANs again - nothing was changed
+sw1(config-if)#no switchport voice vlan ?
+% "?" is the help key, not a value: `no switchport voice vlan [<id>]` clears the voice VLAN on this port - nothing was changed
+sw1(config-if)#no switchport ?
+% "?" is the help key, not a value: `no switchport` resets this port's switching - nothing was changed
 ```
 
 `no ?` is the one line where the key really is a question — the word it wanted is missing, so the answer is where
@@ -5142,11 +5172,11 @@ sw1(config)#no ?
 Only a whole token is the key. A `?` inside a longer word is part of the word and is left alone, so on a box
 with VLAN 42, `no vlan 42 name lab?1` is still a `no vlan 42` and answers `VLAN 42 removed`.
 
-`test/no-form-help-key.test.js` holds the lot: eight groups covering the three destructive lines above and the
+`test/no-form-help-key.test.js` holds the lot: nine groups covering the three destructive lines above and the
 state each one left behind (`show vlan` still lists VLAN 42, the running-config still prints the hostname, the port
-keeps its description), the other `no` heads that ignore trailing tokens, `no network ?` and `no pool ?` in pool
-mode, the whole-token rule, the bare `no ?`, and an unrecognised head. 81 checks; with the old handler, 13 passed
-/ 68 failed.
+keeps its description), the other `no` heads that ignore trailing tokens, the four `switchport` leaves and the bare
+`no switchport ?` beside them, `no network ?` and `no pool ?` in pool mode, the whole-token rule, the bare `no ?`,
+and an unrecognised head. 114 checks; against the old table 10 of them failed.
 
 ## A stated range is the range the check applies
 

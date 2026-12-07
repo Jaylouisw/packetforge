@@ -234,11 +234,13 @@ whose one inlet is the 14 W PoE+ on its 10G uplink (#1740), and four on
 `devices/ubiquiti/u6-enterprise-iw.json`, an in-wall access point whose datasheet
 names one data-in socket (21 W, excluding PoE output) and four data-out sockets that its own
 built-in switch feeds - the four now say `poeIn: false` where the guess had them drawing 51.8 W
-between them, and six on the other three in-wall APs: `devices/ubiquiti/uap-ac-iw.json`'s one
-`Data` socket, `devices/ubiquiti/uap-iw-hd.json`'s LAN 2-4 and `devices/ubiquiti/u7-iw.json`'s
-`eth1`/`eth2`. The three had been asking for 38.85 W, 64.75 W and 38.9 W of PD load on boxes whose
-own figures are 7, 11 and 13 W - 142.5 W between them, now 31 - and each now carries its published
-draw on the one socket a cable can feed. The two older ones also name their passthrough socket:
+between them, and four on `devices/ubiquiti/u6-iw.json`, the U6 In-Wall whose one inlet `eth0`
+draws the printed 13.5 W beside four cold `eth1`–`eth4` ports (#1866), and six on the other three
+in-wall APs: `devices/ubiquiti/uap-ac-iw.json`'s one `Data` socket, `devices/ubiquiti/uap-iw-hd.json`'s LAN 2-4
+and `devices/ubiquiti/u7-iw.json`'s `eth1`/`eth2`. The three had been asking for 38.85 W, 64.75 W
+and 38.9 W of PD load on boxes whose own figures are 7, 11 and 13 W - 142.5 W between them, now 31 -
+and each now carries its published draw on the one socket a cable can feed.
+The two older ones also name their passthrough socket:
 Ubiquiti's Quick Start Guides print "PoE Out + LAN 1 ... The maximum PoE passthrough output is
 12W" (and on the AC In-Wall the same sentence over "PoE Out + Data"), so `eth1` is a 12 W PSE port
 in both files, `poeOutClass` `PoE`, with `poe.passthrough: true` and no `budgetW` - the watts are
@@ -247,8 +249,10 @@ WiFi 5 AC access points whose second GbE socket only bridges: `devices/ubiquiti/
 `uap-ac-m-pro.json`, `uap-ac-mesh-pro.json`, `uap-ac-hd.json` and `uap-ac-shd.json`, one cold
 socket each - Ubiquiti labels the powered socket `Main` and the other `Secondary`, "used for
 bridging", and prints no PoE row for it. Each Main socket now draws the printed maximum (9, 9,
-9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Forty-five MikroTik
-sheets hold 209: the
+9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Fifty-eight MikroTik
+sheets hold 238 - the 45 sheets and 209 sockets first counted here, plus the 13 sheets and 29 sockets
+the later inlet repairs made cold (four apiece on the 2025 hEX S, the hAP be lite and the three hAP ax
+lite/ax S boards, two on the RB953GS-5HnT-RP and one on each of the seven wAP boards): the
 twelve copper sockets of `devices/mikrotik/rb1100dx4.json` beside the one inlet its manual names
 (`eth13`, 25.5 W), five apiece on fifteen Chateau/d53g/s53ug sheets that declare no inlet on any
 port, and 38 on the five single-inlet boards - every socket beside the inlet, five of them the

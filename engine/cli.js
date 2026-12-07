@@ -1093,6 +1093,37 @@ function resolveShowIpViewWord(typed) {
   return { rivals: matches.sort() };
 }
 
+// The twelve words a Catalyst offers after `show mac address-table`, in the order the 2960-X 15.2(7)E index
+// lists them - address, aging-time, count, dynamic, interface, learning, move, multicast, notification, secure,
+// static, vlan:
+// https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960x/software/15-2_7_e/command_reference/b_1527_2960x_cr/1527_2960x_cr_CLT_chapter.html
+// A 3560-class box prints the same twelve for `show mac address-table ?` in a pasted session, with `move` and
+// `secure` included (`INE-SW1#show mac address-table ?` ->
+// https://learningnetwork.cisco.com/s/question/0D53i00000Kt34SCAR/show-mac-addresstable-show-macaddresstable).
+// The list is carried whole although this console prints two of these views, because the *prefix* question can
+// only be answered against the whole list: `s` begins `secure` and `static`, `m` begins `move` and `multicast`,
+// and `a` begins `address` and `aging-time`, so those three spellings are `% Ambiguous command` on the image;
+// `i` (interface alone), `d`, `c`, `l`, `n` and `v` are unique and a box takes them. The branch below used to
+// take the literal `int` and call every other spelling a word the command does not have - wrong twice over:
+// `i` is unique on the image and prints the table, and `s` is not a word the command lacks but a prefix two of
+// its words share (research/mac-table-filter-word-abbreviation.md).
+const MAC_TABLE_WORDS = ['address', 'aging-time', 'count', 'dynamic', 'interface', 'learning', 'move',
+  'multicast', 'notification', 'secure', 'static', 'vlan'];
+
+// What the word after `show mac address-table` resolves to, by the rule every other slot in this console uses:
+// an exact word is itself, a prefix one word alone begins is that word, a prefix two or more begin is `rivals`,
+// and a token no word begins is `null` (the caller's existing refusal). A word this console does not print
+// resolves to itself and is refused by that same sentence, which names the two views it does print.
+function resolveMacTableWord(typed) {
+  const w = String(typed === undefined || typed === null ? '' : typed).trim().toLowerCase();
+  if (!w) return null;
+  if (MAC_TABLE_WORDS.indexOf(w) !== -1) return { word: w };
+  const matches = MAC_TABLE_WORDS.filter(function (x) { return x.indexOf(w) === 0; });
+  if (!matches.length) return null;
+  if (matches.length === 1) return { word: matches[0] };
+  return { rivals: matches };
+}
+
 // What `show` may be followed by, for the operator who presses `?` instead of guessing. Built from
 // `SHOW_VIEW_WORDS` - the same table the dispatcher resolves against - so the list cannot name a view that `show`
 // then refuses, and each alias is printed beside the word it reaches, because `show port-channel summary` is how
@@ -1202,7 +1233,23 @@ const NO_FORMS = [
   { modes: ['iface'], match: ['ip', 'nat'], syntax: 'no ip nat inside | no ip nat outside', effect: "clears this port's NAT role", undo: 'cleared' },
   { modes: ['iface'], match: ['vrrp'], syntax: 'no vrrp <vrid>', effect: 'removes a VRRP group from this port', undo: 'removed' },
   { modes: ['iface'], match: ['shutdown'], syntax: 'no shutdown', effect: 'opens this port', undo: 'changed' },
+  // `no switchport ?` is the whole-port reset and says so. The leaves under it are separate commands, and the
+  // table knew only the head: a `?` after any of them came back as "`no switchport` resets this port's
+  // switching", naming a line the operator did not type and describing a change the leaf would not make -
+  // `no switchport trunk native vlan 20` moves one setting and leaves the rest of the port where it was. The
+  // leaves are in the table now, so the longest match names the branch that would have run; the bare
+  // `no switchport ?` keeps its old sentence, because that one really does reset everything. The one-word
+  // heads (`no switchport trunk ?`, `access ?`, `voice ?`) name their forms too: each position has one form,
+  // and the whole-port reset is not it.
   { modes: ['iface'], match: ['switchport'], syntax: 'no switchport', effect: "resets this port's switching", undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'mode'], syntax: 'no switchport mode <access|trunk>', effect: 'puts this port back into access mode', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'access'], syntax: 'no switchport access vlan [<id>]', effect: 'puts the access VLAN back to 1', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'access', 'vlan'], syntax: 'no switchport access vlan [<id>]', effect: 'puts the access VLAN back to 1', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'trunk'], syntax: 'no switchport trunk native vlan [<id>] | no switchport trunk allowed vlan', effect: 'puts the native VLAN back to 1, or lets the trunk allow all VLANs again', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'trunk', 'native', 'vlan'], syntax: 'no switchport trunk native vlan [<id>]', effect: 'puts the trunk native VLAN back to 1', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'trunk', 'allowed', 'vlan'], syntax: 'no switchport trunk allowed vlan', effect: 'lets the trunk allow all VLANs again', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'voice'], syntax: 'no switchport voice vlan [<id>]', effect: 'clears the voice VLAN on this port', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'voice', 'vlan'], syntax: 'no switchport voice vlan [<id>]', effect: 'clears the voice VLAN on this port', undo: 'changed' },
   { modes: ['iface'], match: ['channel-group'], syntax: 'no channel-group <id>', effect: 'removes this port from its LAG', undo: 'removed' },
   { modes: ['iface'], match: ['speed'], syntax: 'no speed', effect: 'returns this port to auto-negotiation', undo: 'changed' },
   { modes: ['iface'], match: ['duplex'], syntax: 'no duplex', effect: 'returns this port to auto-duplex', undo: 'changed' },
@@ -4920,6 +4967,16 @@ class CliSession {
     if (t[0] === 'voice' && t[1] === 'vlan') {
       // The voice VLAN was in the config shape, validated and printed, and read by nothing: a phone on a
       // port configured for voice traffic landed in the data VLAN (#1368).
+      //
+      // One id - or the word `none` - is the whole grammar, so a word after it is surplus. This branch applied
+      // the id and dropped the word, answering with a change the operator did not type: `switchport voice
+      // vlan 30 extra` stored 30 and never mentioned `extra`, and `switchport voice vlan none extra` cleared
+      // the voice VLAN in the same silence. Refused before anything is written, in the sentence the `no` form
+      // uses for the same defect (#1894).
+      if (t.length > 3) {
+        return ['% switchport voice vlan takes one VLAN id or "none" and nothing after it: the word "' +
+          tokens.slice(3).join(' ') + '" was not used, and the voice VLAN is unchanged'];
+      }
       const arg = String(t[2] === undefined ? '' : t[2]).toLowerCase();
       if (arg === 'none') {
         const was = vlanLib.normalizePortConfig(iface.vlan || {}).voiceVlan;
@@ -4950,6 +5007,13 @@ class CliSession {
       return ['Voice VLAN ' + id + ' on ' + iface.name + note];
     }
     if (t[0] === 'trunk' && t[1] === 'native' && t[2] === 'vlan') {
+      // Same door, same close as its `no` form and the access/voice forms above: one id is the whole grammar,
+      // and this branch dropped whatever followed it, so `switchport trunk native vlan 20 extra` stored 20 and
+      // never mentioned the word.
+      if (t.length > 4) {
+        return ['% switchport trunk native vlan takes one VLAN id and nothing after it: the word "' +
+          tokens.slice(4).join(' ') + '" was not used, and the trunk native VLAN is unchanged'];
+      }
       const bad = this._vlanIdRefusal(tokens[3], 'a trunk native VLAN');
       if (bad) return [bad];
       const id = parseInt(t[3], 10);
@@ -9254,18 +9318,26 @@ class CliSession {
       // consolidated guide print the same shape. So the CPU block is suppressed here for the same reason a port
       // filter suppresses it: the criterion excludes it, and the total is the rows the criterion printed.
       // research/mac-table-dynamic-view.md.
-      // A keyword is matched by an unambiguous prefix, as a box matches one, and `d` names only `dynamic` among
-      // this command's words (address, aging-time, count, dynamic, interface, multicast, notification, static,
-      // vlan): `d`, `dyn` and `dynamic` are the one filter.
+      // The filter word is matched by an unambiguous prefix against the image's whole list, as the box matches
+      // it: `d`, `dyn` and `dynamic` are the one filter, and so are `i`, `in`, `int` and `interface` - the branch
+      // used to take the literal `int` and nothing else, so the shortest spelling a box accepts was refused.
+      // A prefix two of the image's words share is `% Ambiguous command`, the class a box answers with, and the
+      // sentence names the words so the operator can type one more character.
       let dynamicOnly = false;
-      const word0 = tail.length ? String(tail[0]).toLowerCase() : '';
-      if (word0 && word0.length <= 'dynamic'.length && 'dynamic'.startsWith(word0)) {
-        dynamicOnly = true;
-        tail.shift();
+      if (tail.length) {
+        const word0 = resolveMacTableWord(tail[0]);
+        if (word0 && word0.rivals) {
+          return ['% Ambiguous command "show mac address-table ' + String(tail[0]) + '": ' +
+            word0.rivals.join(' | ') + ' (type more characters)'];
+        }
+        if (word0 && word0.word === 'dynamic') {
+          dynamicOnly = true;
+          tail.shift();
+        }
       }
       if (tail.length) {
-        const word = String(tail[0]).toLowerCase();
-        if (word !== 'interface' && word !== 'int') {
+        const word = resolveMacTableWord(tail[0]);
+        if (!word || word.word !== 'interface') {
           return ['% show mac address-table does not take "' + tail.join(' ') +
             '": this console filters by `dynamic` or `interface <port>`'];
         }
