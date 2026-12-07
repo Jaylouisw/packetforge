@@ -524,10 +524,23 @@ no PoE row anywhere (https://mikrotik.com/product/hap_ax_lite and .../hap_ax_lit
 but category `wireless` is enough for `isPoePd()`, so the guess was putting 51.8 W on each box's four
 sockets. All four now say `poeIn: false` on each. Thirteen sockets that had been guessing state a figure
 instead (5 + 4 + 4), and the PSE census rose 428 -> 431. The hAP ax S (E62iUGS-2axD5axT) was left alone on
-purpose: its brochure and manual print "PoE-In Passive PoE, 18-28 V" and "PoE-out ports Ether5" but never
-name which socket is the inlet, and a guessed socket is exactly what this catalogue refuses to write.
-`test/mikrotik-2025-hex-hap-poe.test.js` pins all three packages, socket by socket, bills a CRS328 5 W for
-one cable into the hEX S, and asserts the lite pair draws and sources nothing.
+purpose at that point: its brochure and product page printed "PoE-In Passive PoE, 18-28 V" and "PoE-out
+ports Ether5" but did not name which socket is the inlet, and a guessed socket is exactly what this
+catalogue refuses to write. The manual has since published the missing row - "The device accepts power
+from a DC jack or from the first Ethernet port: PoE-in: passive PoE on Ether1, 18-28 V. DC jack: 12-28 V.
+PoE-out: passive PoE on Ether5, up to 0.6 A and 16.8 W in total."
+(https://manual.mikrotik.com/hardware/hap-ax-s/, read 2026-12-07) - so `devices/mikrotik/e62iugs-2axd5axt.json`
+now states all six power facts: `eth1` draws the printed 11 W ("Max power consumption without attachments
+11 W"; the 34 W row is the same box with its 16.8 W of downstream PoE and USB load), `eth2`-`eth4` say
+`false`, and `eth5` is the passive outlet at the vendor's own total, `poeOut: 16.8` with `poeOutClass`
+`passive` and `poe.budgetW: 16.8`. Capabilities take `poe-pd` and keep `poe-pse`/`passive-poe`, but name
+no 802.3 class: an 18-28 V passive inlet does not speak a 48 V standard, so a PSE cannot read it as an
+802.3af load. The guess had asked 64.75 W of five sockets on an 11 W box and left the outlet dead.
+`test/mikrotik-2025-hex-hap-poe.test.js` pins the hEX S and the lite pair, socket by socket, bills a
+CRS328 5 W for one cable into the hEX S, and asserts the lite pair draws and sources nothing;
+`test/mikrotik-hap-ax-s-poe.test.js` pins the hAP ax S the same way and bills 11 W in, 0 W on a LAN
+socket, and 9 W out of `eth5`. Five inferred sockets went to stated rows, so the inferred census fell
+424 -> 412 on 291 devices while the PSE census rose 431 -> 432 - the outlet that had been invisible.
 
 The 2026 Wi-Fi 7 desktop boxes came next, and the same category rule had filled their sockets. `devices/mikrotik/a42g-hbep.json` (hAP be lite, A42G-HbeP) prints no PoE row at all - "Number of DC inputs 1 (USB-C)", "USB C input Voltage 5 V", "Max power consumption 12 W", "10/100/1000 Ethernet ports 3", "Number of 2.5G Ethernet ports 1" (https://mikrotik.com/product/hap_be_lite and https://manual.mikrotik.com/hardware/hap-be-lite/, read 2026-12-07) - so its four copper sockets now state `poeIn: false` where the guess had asked 51.8 W of a 12 W USB-C box. `devices/mikrotik/wapg-5haxd2haxd.json` (wAP ax) really does take PoE, and its manual names the socket: "Number of 1G Ethernet ports: 2", "PoE-in: Ether1" (https://manual.mikrotik.com/hardware/wap-ax/), beside "Max power consumption 9 W", "PoE in 802.3af/at" and "PoE in input Voltage 18-57 V" on the product page. `eth1` now draws the printed 9 W and carries `poe-pd`/`802.3af`/`802.3at`; `eth2` says `false`, where the guess had put a second 12.95 W inlet on the LAN socket (25.9 W asked of a 9 W AP). Six inferred sockets went to zero across the pair, and the census fell 430 -> 424 on 293 devices. `test/mikrotik-2026-wireless-poe.test.js` pins both sheets socket by socket and bills a CRS328 0 W and 9 W for the two cables.
 
