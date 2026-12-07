@@ -13,13 +13,15 @@
     "cli",
     "http-server",
     "wireless",
+    "poe-pd",
     "passive-poe"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 5
     },
     {
       "name": "radio0",
@@ -33,5 +35,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/lhg_2",
-  "notes": "Vendor page (read 2026-12-07): \"The Light Head Grid (LHG) is a compact and light 2.4 GHz 802.11b/g/n wireless device\"; table \"Wireless 2.4 GHz Max data rate 300 Mbit/s\", \"802.11b/g/n\", \"QCA9533\", \"Wi-Fi 4\". One 2.4 GHz radio and no 5 GHz row, so `radio0` declares `bands: [\"2.4\"]` rather than leaving the band to the rate alone."
+  "notes": "Vendor page (read 2026-12-07, https://mikrotik.com/product/lhg_2): \"The Light Head Grid (LHG) is a compact and light 2.4 GHz 802.11b/g/n wireless device\"; specification rows \"Product code RBLHG-2nD\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 5 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 10-30 V\", \"Wireless 2.4 GHz Max data rate 300 Mbit/s\", \"802.11b/g/n\", \"QCA9533\", \"Wi-Fi 4\", \"10/100 Ethernet ports 1\". One 2.4 GHz radio and no 5 GHz row, so `radio0` declares `bands: [\"2.4\"]`. `eth1` is the one inlet and states the printed 5 W; it is a passive-PoE PD (10-30 V, no 802.3af/at row), which is why the sheet carries `poe-pd` and `passive-poe` and no `802.3af`/`802.3at` token."
 }
