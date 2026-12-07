@@ -18,6 +18,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`ipv6 route <prefix>/<len> <interface>` was refused as a misspelt next hop** (#1807). The interface form
+  is the vendor's directly attached static route - `ipv6 route ipv6-prefix/prefix-length {ipv6-address |
+  interface-id [ipv6-address]}`, where "the destination is assumed to be directly attached to this interface,
+  so the packet destination is used as the next-hop address" (Cisco IOS XE IP Routing, "IPv6 Static Routing")
+  - and `ipv6 route 2001:db8:8::/64 Gi0` answered `% Invalid IPv6 next hop "Gi0"` on a box that has port
+  `Gi0`. The model already carried the field (`config.routes6` rows are `{ dest, prefix, nextHop, iface }`,
+  and `route6To()` reads `iface`), so only the parser was missing: both forms now read the second word as an
+  address or an interface, take the optional address after the interface, store the panel's spelling, and
+  print the interface first (`ipv6 route 2001:db8:8::/64 Gi0`) so the config line reads back in. The undo
+  names the row by `on <interface>` and/or `via <addr>`, a bare prefix still names every row for it, and a
+  port the box does not have keeps the old sentence. The distance slot is still refused (#1796), and a line
+  that stops before the second word is now an `Incomplete command` rather than `Invalid IPv6 next hop ""`.
+  `test/ipv6-route-interface.test.js` (36 checks), `docs/CLI.md`, `docs/BGP-POLICY.md` citations re-anchored.
 - **A route that lost a tie was told it lost on price** (#1793). `show ip route` printed two statics for one
   prefix, both `[1/0]`, and marked the second `(not installed: the S route for this prefix has distance 1)` -
   naming a distance the winning row carries too. The two rows were separated by order, because the model installs

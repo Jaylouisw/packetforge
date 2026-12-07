@@ -3820,71 +3820,117 @@ class CliSession {
   // no distance slot. Half-reading the slot is the worst of the three options (a floating static silently
   // becomes a distance-1 route), so the surplus word is refused, in the console's own surplus-word shape
   // (`switchport mode`), quoting the word back and saying what did not happen.
-  _ipv6Surplus(verb, typed, nh, rest, outcome) {
+  _ipv6Surplus(verb, words, rest, outcome) {
     const extra = rest.join(' ');
     const distance = /^[0-9]+$/.test(rest[0])
       ? ' (' + rest[0] + " is the vendor's [administrative distance] slot, and this console stores no IPv6 " +
         'route distance)'
       : '';
-    return '% ' + verb + ' ' + typed + (nh === undefined ? '' : ' ' + nh) +
+    return '% ' + verb + ' ' + words +
       ' takes one next hop and nothing after it: the word "' + extra + '" was not used, and ' + outcome +
       distance;
+  }
+
+  // The words after the prefix, in the vendor's own order:
+  //   ipv6 route ipv6-prefix/prefix-length { ipv6-address | interface-id [ipv6-address] } [administrative distance]
+  // so the second word is a next-hop address or an interface, the third may be a next hop only when the second
+  // was an interface, and anything past that is surplus (#1796). An interface is resolved through the same
+  // `resolvePortName` the `ip route` and `interface` doors use, so the stored row carries the panel's spelling.
+  // A word that is neither an address nor a port on this box keeps the sentence it had (`Invalid IPv6 next hop
+  // "..."`): #1807 was that an *existing* interface was refused by it, not that the sentence is wrong for a
+  // word no port answers to.
+  _ipv6RouteSlots(tokens) {
+    const v6 = require('./ipv6');
+    let iface = null, nh = null;
+    const rest = [];
+    for (const tok of tokens) {
+      const port = (!nh && !iface) ? resolvePortName(this.device, tok) : null;
+      if (port) { iface = port; continue; }
+      if (!nh && v6.validateAddress6(tok).ok) { nh = tok; continue; }
+      if (!iface && !nh) return { error: '% Invalid IPv6 next hop "' + tok + '"' };
+      rest.push(tok);
+    }
+    return { iface: iface, nh: nh, rest: rest };
+  }
+
+  // One IPv6 static row, in the words that name it: `via <next hop>` and `on <interface>`, each only when the
+  // row carries it. An address row therefore prints exactly what it printed before interfaces existed, and the
+  // undo's "is not configured" sentence is built from the same words as the receipt that would have removed it.
+  _ipv6RouteText(r) {
+    return 'IPv6 route ' + r.dest + '/' + r.prefix +
+      (r.nextHop ? ' via ' + r.nextHop : '') + (r.iface ? ' on ' + r.iface : '');
   }
 
   _ipv6NoRoute(tokens) {
     const v6 = require('./ipv6');
     const typed = tokens[0];
     if (typed === undefined || typed === '') {
-      return ['% Incomplete command: no ipv6 route <prefix>/<len> (a next hop may follow; nothing was removed)'];
+      return ['% Incomplete command: no ipv6 route <prefix>/<len> (a next hop or an interface may follow; nothing was removed)'];
     }
     const p = v6.parsePrefix6(typed);
     if (!p.valid) return ['% Invalid IPv6 prefix "' + typed + '"'];
-    const nh = tokens[1];
-    if (nh !== undefined && !v6.validateAddress6(nh).ok) return ['% Invalid IPv6 next hop "' + nh + '"'];
-    if (tokens.length > 2) {
-      return [this._ipv6Surplus('no ipv6 route', typed, nh, tokens.slice(2), 'nothing was removed')];
+    const slots = this._ipv6RouteSlots(tokens.slice(1));
+    if (slots.error) return [slots.error];
+    const iface = slots.iface, nh = slots.nh;
+    const words = [typed].concat(iface ? [iface] : []).concat(nh ? [nh] : []).join(' ');
+    if (slots.rest.length) {
+      return [this._ipv6Surplus('no ipv6 route', words, slots.rest, 'nothing was removed')];
     }
     const net = v6.networkAddress6(typed);
     const rows = this.device.config.routes6 || [];
+    // A row is named by the fields the positive form set: the stored network, the prefix length, and the
+    // interface and/or next hop. `via <addr>` alone therefore names the address row (no interface) and
+    // `on <iface>` names the interface row, with a next hop when one is given and any of that interface's
+    // rows when not; the prefix alone still names every row for it (#1790, #1807).
     const gone = rows.filter(function (r) {
-      return !!r && r.dest === net && Number(r.prefix) === p.prefixLen && (nh === undefined || r.nextHop === nh);
+      if (!r || r.dest !== net || Number(r.prefix) !== p.prefixLen) return false;
+      const rIface = r.iface || null, rNh = r.nextHop || null;
+      if (iface) return rIface === iface && (nh === null || rNh === nh);
+      if (nh) return rNh === nh && rIface === null;
+      return true;
     });
     if (!gone.length) {
-      return ['% IPv6 route ' + net + '/' + p.prefixLen +
-        (nh === undefined ? '' : ' via ' + nh) + ' is not configured'];
+      return ['% ' + this._ipv6RouteText({ dest: net, prefix: p.prefixLen, nextHop: nh, iface: iface }) +
+        ' is not configured'];
     }
     this.device.config.routes6 = rows.filter(function (r) { return gone.indexOf(r) === -1; });
     return gone.map(function (r) {
-      return 'IPv6 route ' + r.dest + '/' + r.prefix + ' via ' + r.nextHop + ' removed';
-    });
+      return this._ipv6RouteText(r) + ' removed';
+    }, this);
   }
 
   _ipv6Route(tokens) {
     const v6 = require('./ipv6');
     const dest = tokens[0];
-    const nh = tokens[1];
     const p = v6.parsePrefix6(dest);
     if (!p.valid) return ['% Invalid IPv6 prefix "' + (dest || '') + '"'];
-    if (!v6.validateAddress6(nh).ok) return ['% Invalid IPv6 next hop "' + (nh || '') + '"'];
-    if (tokens.length > 2) {
-      return [this._ipv6Surplus('ipv6 route', dest, nh, tokens.slice(2), 'nothing was added')];
+    const slots = this._ipv6RouteSlots(tokens.slice(1));
+    if (slots.error) return [slots.error];
+    const iface = slots.iface, nh = slots.nh;
+    if (!iface && !nh) {
+      return ['% Incomplete command: ipv6 route <prefix>/<len> <next-hop|interface>'];
+    }
+    const words = [dest].concat(iface ? [iface] : []).concat(nh ? [nh] : []).join(' ');
+    if (slots.rest.length) {
+      return [this._ipv6Surplus('ipv6 route', words, slots.rest, 'nothing was added')];
     }
     if (!this.device.config.routes6) this.device.config.routes6 = [];
     const net = v6.networkAddress6(dest);
     // The same idempotence the IPv4 form has (see `ip route`): a route typed again is the route that is
     // already there, not a second copy of it. The push built a duplicate row that `show running-config`
     // printed twice, so replaying a backup onto the box it came from grew the file by one `ipv6 route`
-    // line per paste. The prefix is stored as its network address above, so the three fields the command
-    // sets are compared directly; another next hop for the same prefix is still a second row.
+    // line per paste. The prefix is stored as its network address above, so the fields the command sets are
+    // compared directly; another next hop or another interface for the same prefix is still a second row.
     const already = this.device.config.routes6.some(function (r) {
-      return !!r && r.dest === net && Number(r.prefix) === p.prefixLen && r.nextHop === nh;
+      return !!r && r.dest === net && Number(r.prefix) === p.prefixLen &&
+        (r.nextHop || null) === nh && (r.iface || null) === iface;
     });
+    const row = { dest: net, prefix: p.prefixLen, nextHop: nh, iface: iface };
     if (already) {
-      return ['IPv6 route ' + net + '/' + p.prefixLen + ' via ' + nh +
-        ' is already configured: nothing was added'];
+      return [this._ipv6RouteText(row) + ' is already configured: nothing was added'];
     }
-    this.device.config.routes6.push({ dest: net, prefix: p.prefixLen, nextHop: nh });
-    return ['IPv6 route ' + net + '/' + p.prefixLen + ' via ' + nh];
+    this.device.config.routes6.push(row);
+    return [this._ipv6RouteText(row)];
   }
 
   // ---------- BGP ----------
@@ -9070,7 +9116,14 @@ class CliSession {
       // reader could copy to another device without pinning a gateway that should keep following its router.
       if (dev.config.gateway6 && !dev.config.gateway6Learned) out.push('ipv6 gateway ' + dev.config.gateway6);
       for (const r6 of (dev.config.routes6 || [])) {
-        if (r6 && r6.dest) out.push('ipv6 route ' + r6.dest + '/' + r6.prefix + ' ' + r6.nextHop);
+        // The interface first and the next hop after it, which is the vendor's order and therefore the order
+        // the box reads the line back in: `ipv6 route 2001:db8:8::/64 Gi0` for a directly attached row, and
+        // `ipv6 route 2001:db8:8::/64 Gi0 2001:db8:9::1` when an address follows the interface (#1807). An
+        // address row has no interface and prints exactly as it always did.
+        if (r6 && r6.dest) {
+          out.push('ipv6 route ' + r6.dest + '/' + r6.prefix +
+            (r6.iface ? ' ' + r6.iface : '') + (r6.nextHop ? ' ' + r6.nextHop : ''));
+        }
       }
       if (dev.config.ospf) {
         if (dev.config.ospf.routerId) out.push('ospf router-id ' + dev.config.ospf.routerId);
