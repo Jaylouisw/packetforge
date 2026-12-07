@@ -18,6 +18,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`no ipv6 route` removed every route, and `no ipv6 gateway` removed them too** (#1785). The IPv6 no-form
+  had one branch, the whole-family clear, and every line that began with those two words reached it: naming one
+  route answered `IPv6 routes cleared` and took the other routes and the default gateway with it, `no ipv6
+  gateway` did the same, and `no ipv6 frobnicate` was a wipe rather than an unrecognized command. The bare form
+  was a receipt for nothing as well - `IPv6 routes cleared` on a box that held no IPv6 configuration at all.
+  `no ipv6 route <prefix>/<len> [<next-hop>]` and `no ipv6 gateway` are branches of their own now: the named
+  rows go and everything else stays, a prefix on its own names every row for that prefix, and a bad prefix or
+  next hop is refused in the words `ipv6 route` prints for it. A line that matches nothing answers
+  `% IPv6 route <prefix> via <nh> is not configured` and changes nothing; the bare clear keeps clearing both
+  and now names what went, answering `No IPv6 routes or default gateway are configured, nothing changed` when
+  there was nothing. The IPv4 sibling never had the defect: `no ip route` has always filtered the rows whose
+  fields the line repeats. `test/ipv6-route-undo.test.js` (28 checks), `docs/CLI.md`, and
+  `docs/plans/static-route-statement.md` step 3 marked landed.
+- **A `no` over a value that was already the default reported a change** (#1779). Seven branches wrote their
+  receipt before reading the value - `no ip ospf cost` twice, `no ip ospf area`, `no ip ospf priority` (a reset
+  whose own text admitted `(it was already the default)`), `no ip ospf passive`, `no speed` and `no duplex` -
+  and `no clock rate` on an RJ45 port, where `clock rate` is refused by name, answered "this end is now DTE".
+  Each branch reads first now and prints the fact followed by `nothing changed`; VRRP's three rows route through
+  the same helper; the non-serial `no clock rate` gives the positive form's refusal. Change sentences are
+  untouched. `test/no-form-receipts.test.js` (131 checks).
 - **`switchport ?` reported the help key as a typo of itself, in every position of the command.** A Catalyst
   answers the key with its keyword menu (`access Set access mode characteristics of the interface`, `mode Set
   trunking mode of the interface`, `trunk Set trunking characteristics of the interface`, `voice Voice appliance
