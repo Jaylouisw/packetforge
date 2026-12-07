@@ -391,11 +391,22 @@ ones keep `passive-poe`. Four pages carry the "Discontinued" badge (both DynaDis
 and those descriptions now say so. `test/mikrotik-dish-poe-in.test.js` pins all eight, socket by socket
 and at the PSE.
 
-Fifteen sockets still spell `poeIn: true` - 14 MikroTik (the QRT, Sextant and SXTsq sheets, plus the
-RB411/RB711 boards, the RB953, the mAP pair, the Wire Cube Pro, the L11UG/L23UGSR pair and the two
-ATLGM LTE models) and `devices/ubiquiti/pbe-5ac-gen2.json` - and ten tests ratchet that census at 15
-(the nine `test/mikrotik-*-poe-in` suites that predate this family, plus
-`test/mikrotik-dish-poe-in.test.js`), so it may only shrink.
+The two ATL outdoor CPEs went next - the ATL LTE18 kit (ATLGM&EG18-EA) and the ATL 5G R16
+(ATLGM&RG520F-EU) - where the sheet had the method right and the wattage wrong: both already
+carried `poe-pd`, `802.3af` and `802.3at` from their "PoE in 802.3af/at" row, and both still spelled
+`poeIn: true`, so the PSE was billed one watt. Their tables print one inlet each, "Number of DC
+inputs 1 (PoE-IN)", and the 5G page goes further, naming the port population in "Number of 1G
+Ethernet ports with Reverse PoE (PoE-in) 1", so no first-port convention is involved. The printed
+ceilings - 8 W at 12-57 V and 10 W at 12-56 V, with the attachments row agreeing on both - are the
+whole kit, the LTE/5G modem included, which each sheet models as `lte1`; the modem draws inside the
+figure, not on top of it. Against the Aruba 370 W PSE the pair asked 2 W and now ask 18 W.
+`test/mikrotik-atl-poe-in.test.js` pins both, socket by socket and at the PSE.
+
+Thirteen sockets still spell `poeIn: true` - 12 MikroTik (the QRT, Sextant and SXTsq sheets, plus the
+RB411/RB711 boards, the RB953, the mAP pair, the Wire Cube Pro and the L11UG/L23UGSR pair) and
+`devices/ubiquiti/pbe-5ac-gen2.json` - and eleven tests ratchet that census at 13 (the nine
+`test/mikrotik-*-poe-in` suites that predate the dish family, plus `test/mikrotik-dish-poe-in.test.js`
+and `test/mikrotik-atl-poe-in.test.js`), so it may only shrink.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
