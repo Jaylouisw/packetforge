@@ -1647,6 +1647,18 @@ Two neighbours of that rule live here too, because they are the same mistake in 
   Two shapes stay two rows, because they are two routes: another next hop for the same prefix (the model has
   no ECMP, and both lines are real config - [SIMULATION.md](SIMULATION.md)) and the floating static, the same
   next hop at another distance.
+  Those two shapes can meet at one distance: two statics for one prefix, different next hops, both at
+  distance 1, are two rows and the table keeps the first typed. The marked row used to read `(not installed:
+  the S route for this prefix has distance 1)` beside a row printed `[1/0]` - a price neither row pays, and
+  the same non-answer #1657 removed for a line typed twice. It now names the tie-break instead:
+
+  ```
+  S   10.9.0.0/16 [1/0] via 10.0.0.254
+  S   10.9.0.0/16 [1/0] via 10.0.0.253  (not installed: no ECMP - the S route for this prefix is the one the table keeps)
+  ```
+
+  The reason is the model's: one best route, one egress port, no ECMP ([SIMULATION.md](SIMULATION.md)). A
+  floating static keeps its own sentence, because there the lower distance really is why the other row wins.
 
 ### A VLAN id is a number
 

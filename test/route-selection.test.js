@@ -131,6 +131,64 @@ console.log('Exactly one row per prefix is installed, and it is the one the look
 }
 
 console.log('');
+console.log('Two routes at one distance: neither of them lost on price');
+{
+  // `routeTo()` picks the longest prefix, then the lowest distance. Two rows at the SAME distance are separated
+  // by nothing but their order, which is this model's lack of ECMP: `docs/SIMULATION.md`, "No ECMP. One best
+  // route, one egress port." The note used to read "(not installed: the S route for this prefix has distance 1)"
+  // on a row the console had just printed `[1/0]` - the row that won carries the same number, so the sentence
+  // named a price neither row pays (#1793). Two statics to one prefix with different next hops are two real
+  // config lines - the duplicate refusal compares the next hop, so neither line restates the other - and no
+  // `no` form folds them, so this state is reachable by typing alone.
+  const t = new Topology();
+  const r1 = t.addDevice(spec('ISR 4331'), 'r1');
+  const p = Array.from(r1.interfaces.keys());
+  cli(t, r1, ['interface ' + p[0], 'ip address 10.0.0.1 255.255.255.0', 'no shutdown', 'exit',
+    'ip route 10.9.0.0 255.255.0.0 10.0.0.254',      // typed first, so the tie keeps it
+    'ip route 10.9.0.0 255.255.0.0 10.0.0.253',      // the equal-distance loser
+    'ip route 10.8.0.0 255.255.0.0 10.0.0.252 200',  // the floating static: a real price, so it keeps its sentence
+    'ip route 10.8.0.0 255.255.0.0 10.0.0.251',
+    // Two rows at one distance that the table keeps NEITHER of: the vendor's 255 rule outranks the tie.
+    'ip route 10.7.0.0 255.255.0.0 10.0.0.249 255',
+    'ip route 10.7.0.0 255.255.0.0 10.0.0.248 255']);
+
+  const lines = show(t, r1, 'show ip route').split('\n');
+  const rowsFor = function (pfx) { return lines.filter(function (l) { return l.indexOf('S   ' + pfx) === 0; }); };
+
+  const tied = rowsFor('10.9.0.0/16');
+  ok(tied.length === 2, 'both statics for the prefix are listed, so nothing was folded away', tied.join(' | '));
+  ok(tied.length === 2 && tied[0].indexOf('[1/0]') !== -1 && tied[0].indexOf('not installed') === -1,
+    'the first-typed row is the installed one and prints unmarked', tied[0]);
+  ok(tied.length === 2 && tied[1].indexOf(
+    '(not installed: no ECMP - the S route for this prefix is the one the table keeps)') !== -1,
+    'the equal-distance loser names the tie-break, not a distance it does not pay', tied[1]);
+  ok(tied.length === 2 && !/distance [0-9]/.test(tied[1]),
+    'and that sentence carries no number a reader could mistake for the deciding one', tied[1]);
+
+  const rows = r1.routesTable(t).filter(function (r) { return r.dest === '10.9.0.0'; });
+  const loser = rows.filter(function (r) { return r.installed === false; })[0];
+  ok(!!loser && loser.shadowedBy && loser.shadowedBy.distance === loser.distance,
+    'the losing row still carries the winner as data, and the two distances are equal',
+    JSON.stringify(loser && loser.shadowedBy));
+
+  // The gate: a strictly lower distance IS the reason the other row wins, so its sentence must not move
+  // (`test/static-route-distance.test.js:103` pins it from the other file).
+  const priced = rowsFor('10.8.0.0/16');
+  ok(priced.some(function (l) {
+    return l.indexOf('[200/0]') !== -1 &&
+      l.indexOf('(not installed: the S route for this prefix has distance 1)') !== -1;
+  }), 'a floating static still says which distance beat it', priced.join(' | '));
+
+  // A 255 row is never installed, and that is true of the row that "won" the tie as well - so neither row may
+  // be described as the one the table keeps.
+  const never = rowsFor('10.7.0.0/16');
+  ok(never.length === 2 && never.every(function (l) {
+    return l.indexOf('(not installed: a route with administrative distance 255 is never installed)') !== -1 &&
+      l.indexOf('no ECMP') === -1;
+  }), 'a tie at 255 says neither row is installed, rather than naming a keeper', never.join(' | '));
+}
+
+console.log('');
 console.log('What the console prints, and what the panel is served, are the same rows');
 {
   const text = show(lab.t, lab.r1, 'show ip route');
