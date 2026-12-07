@@ -97,7 +97,7 @@ fifteen. `_run()`'s drain 3571-3577 -> 3586-3592, the 100 000-iteration guard 35
 and the forwarding gate 3899-3909 -> 3914-3924. The `engine/device.js`, `engine/media.js` and `engine/flow.js`
 cells needed nothing - #1771 did not touch those files, and each number still sits on the line it names.
 
-One number had gone stale on its own: the `dhcp-server` gate the Approximate list names is `engine/cli.js:2167`,
+One number had gone stale on its own: the `dhcp-server` gate the Approximate list names is `engine/cli.js:2186`,
 the line in `ip dhcp pool` that refuses a box without the capability, not 2038, which is the access-VLAN
 carrier push in switchport configuration.
 
@@ -121,7 +121,7 @@ carrier push in switchport configuration.
   left it stale. `poe-pse` and `poe-pd` are read by the PoE predicates in
   `engine/media.js:1159` and `engine/media.js:1177`, and `dhcp-server` by the data
   path's listener table (`engine/flow.js:84` - a `dhcp-server` terminates UDP/67)
-  and by the DHCP-server gate in `engine/cli.js:2167`. A token nothing reads is
+  and by the DHCP-server gate in `engine/cli.js:2186`. A token nothing reads is
   still what the guard forbids, so the three are pending decisions rather than
   behaviour. VLANs, LAGs and STP apply to any `l2-forward` device whether or not it
   claims them, which is why `vlan`, `lacp` and `stp` are no longer in the
@@ -195,7 +195,7 @@ them below `resolveName()` has moved at least the same fifteen lines, on top of 
 | **Modelled** | Frames are really tagged on the wire: `_emitFrame` sets `wireTagged`/`wireVid` from `classifyEgress`, so the event log distinguishes a tagged trunk frame from an untagged access frame. | `engine/simulator.js:3501-3577` (`_emitFrame()`) |
 | **Modelled** | MAC tables are per VLAN; VLAN 1 keeps the flat legacy table. Flooding is scoped to the VLAN. A dynamically learned entry ages out after `MAC_AGE_MS` (300 s) of silence, and the same aged lookup decides forwarding: an entry the table only remembers is not a port a frame may be sent to. | `engine/device.js` `learnMac()`, `macLookup()`, `macRows()`; `engine/simulator.js` |
 | **Modelled** | VLANs 1–4094; 1002–1005 are rejected as reserved. | `engine/vlan.js:24-25`, `engine/vlan.js:28-33` (`RESERVED_VLANS`) |
-| **Approximate** | Router-on-a-stick via subinterfaces works (`Gi0/0.10` creates a tagged logical interface), and `portPvid()` gives an untagged frame the VLAN its port carries untagged - the trunk's `nativeVlan`, or the access VLAN. | `engine/simulator.js:167-173` (`portPvid()`), `engine/device.js:338-373` (`addSubinterface()`), `engine/cli.js:2075-2089` (the `interface <parent>.<n>` door) |
+| **Approximate** | Router-on-a-stick via subinterfaces works (`Gi0/0.10` creates a tagged logical interface), and `portPvid()` gives an untagged frame the VLAN its port carries untagged - the trunk's `nativeVlan`, or the access VLAN. | `engine/simulator.js:167-173` (`portPvid()`), `engine/device.js:338-373` (`addSubinterface()`), `engine/cli.js:2094-2108` (the `interface <parent>.<n>` door) |
 | **Modelled** | The voice VLAN. On an access port `switchport voice vlan <id>` is live: `classifyEgress` sends that
 VLAN tagged while the access VLAN goes untagged, `classifyIngress` accepts a tagged frame in it and still refuses
 every other tag, and `show vlan` lists the port under both VLANs. On a trunk the parameter is stored and not
@@ -213,7 +213,7 @@ nineteen lines into the ingress classifier. `_emitFrame()` is `3210-3286`: `3156
 function grew, because the inactive-VLAN gate (#1568) and the subinterface outbound ACL (#1517) both sit inside it,
 so its tail moved sixteen lines further down than its head. The router-on-a-stick row was wrong in all three cells:
 `portPvid()` is `167-173` (the old range took the blank line after it), `addSubinterface()` is `338-373` (`330-360`
-is the comment above it and stops inside the body), and the `interface Gi0/0.10` door is `engine/cli.js:2075-2089`,
+is the comment above it and stops inside the body), and the `interface Gi0/0.10` door is `engine/cli.js:2094-2108`,
 where `internalConfig` calls `addSubinterface()` - `1754` is a device-name assignment. Re-read off the tree at
 `afc27808`; the behaviour each row describes is unchanged.
 
@@ -417,7 +417,7 @@ begins at 2089 there and at 2104 at HEAD. What both rows say is unchanged.
 | Verdict | Behaviour | Where |
 |---|---|---|
 | **Modelled** | Hop limit starts at 64, decrements per router, expiry drops the packet. | `engine/simulator.js:761`, `engine/simulator.js:1045-1049` |
-| **Modelled** | Static IPv6 routes and an IPv6 default gateway, longest prefix wins. | `engine/device.js:1185-1210` (`route6To()`), `engine/cli.js:3277` (`_ipv6Route()`) |
+| **Modelled** | Static IPv6 routes and an IPv6 default gateway, longest prefix wins. | `engine/device.js:1185-1210` (`route6To()`), `engine/cli.js:3355` (`_ipv6Route()`) |
 | **Approximate** | IPv6 route selection has **no administrative distance**: connected is installed first and only a strictly longer static prefix displaces it, so there is no OSPFv3/BGP-v6 to rank. | `engine/device.js:1189-1200` |
 | **Absent** | ICMPv6 errors (time exceeded, destination unreachable, packet too big), fragmentation, OSPFv3, MP-BGP for IPv6, IPv6 ACLs (see [§5.3](#53-acls)), IPv6 NAT. | — |
 
@@ -473,8 +473,8 @@ snooping, lease expiry during a run (leases are computed at run start, not aged)
 |---|---|---|
 | **Modelled** | Standard (1–99, 1300–1999) and extended (100–199, 2000–2699) lists, wildcard masks, `host`/`any`, `eq`/`gt`/`lt`, service names. | `engine/acl.js:11-26` |
 | **Modelled** | First match wins; falling off the end is the **implicit deny**, marked `implicit: true` so a tool can say why. | `engine/acl.js:443-451` |
-| **Modelled** | Bound per interface and direction (`ip access-group`), evaluated inbound after learning — on the port and, where one is bound, on the VLAN interface the frame lands on — and outbound on the interface the frame leaves by: the subinterface when a list is bound there, the physical port it rides otherwise (#1517). | `engine/cli.js:4473-4524` (`_accessGroup()`), `engine/simulator.js:2968-2988` (`_aclCheck()`), `engine/simulator.js:3197-3198` (out) and `engine/simulator.js:3449` and `:3459` (in: the port, then the VLAN interface) |
-| **Modelled** | Per-rule match counters: each evaluation tallies the line that matched, and the implicit deny separately, so `show access-lists` can name the rule that is doing the denying. A rule that matched nothing prints no count, and a list never tested says so rather than showing zeros (#1267). The implicit deny's own tally is never printed, because a box counts explicit denies only (research/acl-implicit-deny-counter.md). | `engine/simulator.js:2996-3025` (`_countAclHit()`), `engine/cli.js:7080-7139` |
+| **Modelled** | Bound per interface and direction (`ip access-group`), evaluated inbound after learning — on the port and, where one is bound, on the VLAN interface the frame lands on — and outbound on the interface the frame leaves by: the subinterface when a list is bound there, the physical port it rides otherwise (#1517). | `engine/cli.js:4551-4602` (`_accessGroup()`), `engine/simulator.js:2968-2988` (`_aclCheck()`), `engine/simulator.js:3197-3198` (out) and `engine/simulator.js:3449` and `:3459` (in: the port, then the VLAN interface) |
+| **Modelled** | Per-rule match counters: each evaluation tallies the line that matched, and the implicit deny separately, so `show access-lists` can name the rule that is doing the denying. A rule that matched nothing prints no count, and a list never tested says so rather than showing zeros (#1267). The implicit deny's own tally is never printed, because a box counts explicit denies only (research/acl-implicit-deny-counter.md). | `engine/simulator.js:2996-3025` (`_countAclHit()`), `engine/cli.js:7158-7217` |
 | **Approximate** | Extended rules can match protocol and ports, but only the fields the engine carries: src/dst IP, protocol, src/dst port. No flags, no ICMP type/code, no TOS, no fragments. | `engine/simulator.js:2974-2980` |
 | **Approximate** | ACLs are **IPv4-only**: anything that is not `0x0800` with an `ip` header passes untouched, including all ARP and all IPv6. | `engine/simulator.js:2971` |
 | **Absent** | Any state. No `established`, no reflexive ACLs, no CBAC/zone-based policy, no connection table consultation — each packet is judged alone. No logging, no time-ranges, no IPv6 ACLs, no VTY/SNMP ACLs. | — |
@@ -542,10 +542,10 @@ Three OSPF defects were found here — [#42, #43, #44](#10-fixed-defects-kept-vi
 | **Approximate** | The FSM exists (`idle→connect→active→opensent→openconfirm→established`) but is never fed: hold/keepalive timers are validated and carried, never expire, and no session ever drops. | `engine/bgp.js:14-21`, `engine/bgp.js:220-266` |
 | **Approximate** | Next hop is rewritten to the advertising router's address on every advertisement, which is right for eBGP and wrong for an iBGP relay — see defect #41. | `engine/simulator.js:2009` |
 | **Absent** | Route reflectors, confederations, peer groups/templates, AFI/SAFI negotiation, IPv6 unicast, communities, route-maps, prefix-lists, `next-hop-self`, dampening, graceful restart. | — |
-| **Absent in the CLI** | `router bgp`, `neighbor … remote-as`, `router-id` only. | `engine/cli.js:2193` (`router bgp`), `engine/cli.js:3752` (`_bgp()`), `engine/cli.js:3789` (`as`) and `engine/cli.js:3815-3825` (`neighbor ... remote-as`) |
+| **Absent in the CLI** | `router bgp`, `neighbor … remote-as`, `router-id` only. | `engine/cli.js:2212` (`router bgp`), `engine/cli.js:3830` (`_bgp()`), `engine/cli.js:3867` (`as`) and `engine/cli.js:3893-3903` (`neighbor ... remote-as`) |
 
 All three pointers in that last row were re-read off this tree (#2399, #2406). The row cited
-`engine/cli.js:1933-1934`, `:3200` and `:3234-3243`, which is where they sat when `eb5159fd` measured them; #2399
+`engine/cli.js:1952-1953`, `:3200` and `:3234-3243`, which is where they sat when `eb5159fd` measured them; #2399
 inserted 36 lines above the `router bgp` door and #2406 a further 35 above `_bgp()`, so `1901` now falls inside the
 `no dns zone` handler and `3168`/`3202` inside `_ipv6Nd()`'s prefix parser - a reader following either learned how a
 zone is deleted, or how a router-advertisement lifetime is validated, not what BGP commands this console has.
@@ -633,7 +633,7 @@ pair and stops short of the walk that does the selecting (`dnsServers` at 308, t
 | **Modelled** | `W_SPEED_DOWNGRADE` warns when the link runs below **either** port's maximum — both ends (two 10G cages with a 1G module), or one end against a slower peer (10G RJ45 into 1G RJ45 negotiates 1000). A link running at an installed module's own rate is exempt, because the part was chosen. | `engine/validation.js:904-949` |
 | **Modelled** | `E_NO_COMMON_SPEED` blocks a pair with no shared rate. | `engine/media.js:1511-1516` `canMate()` |
 | **Approximate** | A radio association deliberately does **not** require an exact match: the client takes the best rate both sides and the band can sustain. | `engine/media.js:1315-1331` `negotiateSpeed()` |
-| **Modelled** | A port's rate and duplex are pinnable from the console — `speed auto\|<mbps>` (`speed 100`, `speed 1G`; a rate the catalogue ladder has not got is refused, naming what the port does support) and `duplex auto\|full\|half` — and the write goes back through the same mating rule, so a forced rate no peer shares takes the link down instead of being ignored. `W_DUPLEX_MISMATCH` becomes reachable once one end is forced to half. | `engine/cli.js:3104-3129` (the dispatch branches), `engine/cli.js:3821` `_speed()`, `engine/cli.js:3921` `_duplex()`; the link is re-judged by `engine/topology.js:420-448` `renegotiate()` |
+| **Modelled** | A port's rate and duplex are pinnable from the console — `speed auto\|<mbps>` (`speed 100`, `speed 1G`; a rate the catalogue ladder has not got is refused, naming what the port does support) and `duplex auto\|full\|half` — and the write goes back through the same mating rule, so a forced rate no peer shares takes the link down instead of being ignored. `W_DUPLEX_MISMATCH` becomes reachable once one end is forced to half. | `engine/cli.js:3182-3207` (the dispatch branches), `engine/cli.js:3899` `_speed()`, `engine/cli.js:3999` `_duplex()`; the link is re-judged by `engine/topology.js:420-448` `renegotiate()` |
 | **Absent** | Autonegotiation as a process (no FLP bursts, no parallel detection), half-duplex collisions, duplex mismatch as anything but a warning. | `engine/validation.js:891-902` |
 
 ### 6.3 PoE
@@ -747,7 +747,7 @@ actually true.
 | "There are real timers." | Nothing sleeps, nothing interleaves, no thread runs against another — but simulated time is real to the model. A MAC entry ages out after 300 s and an ARP entry after 4 h, measured against the instant a question asks (`MAC_AGE_MS`, `ARP_AGE_MS`); STP, OSPF, the DHCP exchange and the VRRP election finish on a schedule rather than at t=0. See [§8](#8-time-what-rtt-means-and-what-it-does-not) and the convergence section at the end. | `engine/device.js:6`, `engine/device.js:12`, `engine/convergence.js:318` (`buildSchedule()`) |
 | "It's a stateful firewall." | ACLs are per-packet, stateless, IPv4-only. The `firewall` capability is inert. | `engine/simulator.js:3310-3324` (every frame through `evaluate()`, and an IPv6 frame returns `permit` before a list is read), `engine/acl.js:455` (`evaluate()`), `test/capability-vocabulary.test.js:45` |
 | "Routes redistribute." | They do not. Connected → OSPF and connected → BGP only; no OSPF→BGP, no BGP→OSPF, no static→anything. | `engine/simulator.js:1983-2000` (OSPF installs nothing the connected route already covers), `engine/simulator.js:2302` (BGP originates every connected prefix) |
-| "MPLS / VXLAN / GRE / IPsec / LISP / SRv6." | None of them. `grep -rni "mpls\|vxlan" engine/` finds three comment lines in `engine/cli.js:6539-6544` (BGP research notes) and no code. | — |
+| "MPLS / VXLAN / GRE / IPsec / LISP / SRv6." | None of them. `grep -rni "mpls\|vxlan" engine/` finds three comment lines in `engine/cli.js:6617-6622` (BGP research notes) and no code. | — |
 | "DAI, DHCP snooping, IP Source Guard, RA guard." | None. ARP and ND are trusted completely. | — |
 | "IPv6 is first-class." | ND and SLAAC are good; ACLs, NAT, routing protocols and first-hop redundancy are IPv4-only or absent. | `engine/device.js:1231` (`route6To()`: on-link, static, default, and no protocol), `engine/simulator.js:3310` (an ACL is not consulted for an IPv6 frame) |
 | "HA exists." | VRRP is in the data path (#1052), so a virtual gateway fails over. Still absent: HSRP/GLBP, BFD, LACP failure detection, graceful restart, and detection of a master that goes quiet rather than down. | `engine/simulator.js` `computeVrrp()` |

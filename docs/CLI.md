@@ -224,6 +224,37 @@ device-level fact that holds whatever was typed. `show access-lists` on a device
 no port name can change that. Nor is `% No interface X on <device>` a refusal of the words — it is the answer to
 them.
 
+### A config command holds one value, and says which word it could not use
+
+The same rule reaches config mode. `ip default-gateway` is the L2 switch's way to a router, and the vendor's
+syntax block has one slot and no second one - `ip default-gateway ip-address` /
+`no ip default-gateway ip-address` (Cisco IOS IP Addressing Services Command Reference, `ip default-gateway`),
+with the 2960 guide's own removal step being the bare `no ip default-gateway`. This console read the first
+address and dropped the rest of the line, so four different typos all "worked":
+
+```
+sw1(config)#ip default-gateway 10.0.0.1 10.0.0.2
+% ip default-gateway 10.0.0.1 10.0.0.2 takes one address and nothing after it: the word "10.0.0.2" was not used, and the default gateway is still unset (a box keeps one default gateway, so a second address is not a backup)
+
+sw1(config)#ip default-gateway
+% Incomplete command: ip default-gateway <address> (the default gateway is unchanged, and none is set)
+
+sw1(config)#no ip default-gateway frobnicate
+% Invalid address: "frobnicate" is not an IPv4 address, so nothing was cleared (the default gateway is unset)
+
+sw1(config)#no ip default-gateway
+No default gateway is set, nothing changed
+```
+
+The bare positive line used to **clear** the gateway and the bare negative line used to claim it had cleared one
+that was never set; both are the missing-argument and `no`-over-the-default faults #1497 and #1779 closed
+elsewhere, in the last branch that still had them. The parenthetical about one default gateway is for operators
+arriving from Cisco's small-business switches (Catalyst 1200/1300, CBS 250/350), which really do keep several
+gateways and take `no ip default-gateway [ip-address]` to delete all or one. The one inference in the set is the
+mismatched undo (`no ip default-gateway 10.9.9.9` over `10.0.0.1`), which refuses on the rule `no ip address`
+keeps rather than on a capture; `research/ip-default-gateway-arguments.md` records it, and the four questions a
+capture would settle.
+
 ### A `|` is an output modifier, not a word of the name
 
 The one place where the rest of the line is **not** the object being asked about is the pipe. A box's grammar is
@@ -424,7 +455,7 @@ unapplied in`), and the bare `no ip access-group`, which clears both directions 
 actually cleared: in the session above - 102 inside, nothing outside - it answers `Interface Gi0/0/1:
 access list unapplied in`, and `access list unapplied in and out` only when both directions were bound.
 Reading a direction word as the number is the code's to fix
-(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:5070` - the
+(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:5148` - the
 guard asks whether a word arrived, not whether it is a number, so `in` still parses to `NaN`); until it is,
 this page does not advertise the direction on its own.
 
@@ -569,7 +600,8 @@ being put into a VLAN, the refusal stands.
 | `no interface <port>.<n>` | remove a subinterface and its block; a physical port is refused, because a port is not something the console created |
 | `ip route <dest> <mask> <gw> [iface] [<distance 1-255>]` | add static route, at that administrative distance (default 1). The vendor's fully specified order puts the interface first - `ip route <dest> <mask> <iface> <gw> [<distance>]` - and is accepted too (`research/ip-route-fully-specified.md`); a next hop that is one of this box's own addresses is refused in the box's words, `%Invalid next hop address (it's this router)` (`research/static-route-own-next-hop.md`) |
 | `no ip route <dest> <mask> [gw|iface] [gw] [<distance>]` | remove static route, in the words that made it (`no ip route <dest> <mask> <iface> <gw> <distance>` for a fully specified one) - with a distance, only that one |
-| `ip default-gateway <gw>` | set default gateway (hosts) |
+| `ip default-gateway <gw>` | set default gateway (hosts). **One** address: a word after it is refused and nothing is stored, and a line with no address at all is `% Incomplete command` rather than a clear (`research/ip-default-gateway-arguments.md`) |
+| `no ip default-gateway [<gw>]` | clear it. The bare form is the vendor's own removal step; an address is taken only when it is the one in force, and a word that is not an address is `% Invalid address` - neither clears anything. Over a box with no gateway it answers `No default gateway is set, nothing changed`, the words the IPv6 sibling uses |
 | `no vlan <id>` | remove a VLAN. A trunk that carries it does not refuse the line: the switchport configuration is left exactly as typed and the trunk simply stops carrying it, and the receipt names those ports (`ge1 stops carrying VLAN 22: the switchport configuration is unchanged (vlan 22 brings it back)`), marking a native VLAN `(native)`. It is refused while a port only **stores** a trunk parameter naming it (a port not in trunk mode yet) or holds it as its voice VLAN - `% VLAN 22 is still referenced by 1 port(s): ge1 (trunk allowed, stored) - clear that first` |
 | `no ip dhcp pool <name>` | remove a DHCP pool |
 | `no dns zone <name>` | remove a DNS zone and its records |
@@ -3044,7 +3076,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:4438`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:4516`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:3739`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -4396,7 +4428,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:2871`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:2949`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:2897-2968`:
 
 ```

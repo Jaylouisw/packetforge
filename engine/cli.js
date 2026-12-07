@@ -1642,6 +1642,25 @@ class CliSession {
     return text + ', nothing changed';
   }
 
+  // A word after `ip default-gateway <address>`, in the surplus-word shape the rest of the console uses: the
+  // command's one argument is spent, the extra words are quoted back, and the state that did *not* move is named.
+  // `nothing changed` is already a sentence about state here, so this one names the setting instead of repeating
+  // it: "the default gateway is still 10.0.0.1".
+  //
+  // The parenthetical is for the case an operator can have arrived from a real family that differs: Cisco's
+  // small-business switches (Catalyst 1200/1300, CBS 250/350) keep several default gateways and take
+  // `no ip default-gateway [ip-address]` to delete one, or all with no argument. IOS keeps one - the command
+  // reference shows a single `ip-address` slot and the usage note defines "a default gateway (router)" - so a
+  // second address on this line is surplus, and saying why is cheaper than leaving the operator to guess.
+  _gatewaySurplus(verb, address, rest, held, positive) {
+    const extra = rest.join(' ');
+    const backup = (positive && require('./net').isIp(rest[0]))
+      ? ' (a box keeps one default gateway, so a second address is not a backup)' : '';
+    return '% ' + verb + ' ' + address + ' ' + extra +
+      ' takes one address and nothing after it: the word "' + extra + '" was not used, and the default ' +
+      'gateway is still ' + (held || 'unset') + backup;
+  }
+
   // `ip routing` / `no ip routing` - the switch that turns forwarding between networks on and off (#fidelity:
   // ip routing default).
   //
@@ -2613,9 +2632,68 @@ class CliSession {
       if (gw !== undefined && !net.isIp(gw)) {
         return ['% Invalid default gateway "' + gw + '": not an IPv4 address'];
       }
-      this.device.config.defaultGateway = gw || null;
-      out.push('Default gateway: ' + (gw || '(none)'));
+      // The command holds ONE address and takes nothing else:
+      //   ip default-gateway ip-address
+      //   no ip default-gateway ip-address
+      // (Cisco IOS IP Addressing Services Command Reference, `ip default-gateway`,
+      // https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr/command/ipaddr-cr-book/ipaddr-i1.html, and the
+      // same two lines in the IOS 12.x command reference, https://www.cisco.com/E-Learning/bulk/public/tac/cim/
+      // cib/using_cisco_ios_software/cmdrefs/ip_default-gateway.htm, which also says what the line is for: "To
+      // define a default gateway (router) when IP routing is disabled"). Neither reference has a second slot,
+      // so every word past the address is surplus and the line is one a box refuses at the caret. This branch
+      // read `tokens[2]` and nothing else: `ip default-gateway 10.0.0.1 10.0.0.2` stored 10.0.0.1 and dropped
+      // the second address in silence, and a bare `ip default-gateway` - a line missing the one thing it needs
+      // - *cleared* the gateway, the same silent wipe the missing-argument rule was written against (#1497).
+      // Both now refuse and change nothing.
+      //
+      // The refusal is the console's own sentence, in the surplus-word shape `ipv6 route` and `switchport mode`
+      // use, because this console prints no caret lines at all (research/parse-error-caret.md: a made-up `^`
+      // would claim a parser error nobody sees). The parenthetical on a second *address* earns its line: the
+      // small-business lineage really does keep several default gateways and deletes them one at a time -
+      // `no ip default-gateway [ip-address]`, "delete one default gateway ... delete all default gateways"
+      // (Cisco Catalyst 1200 CLI Guide, IP Addressing Commands) - so an operator arriving from that family can
+      // reasonably expect `ip default-gateway a b` to hold both, and IOS does not.
+      const heldGw = this.device.config.defaultGateway || null;
+      if (gw === undefined) {
+        return ['% Incomplete command: ip default-gateway <address> (the default gateway is ' +
+          (heldGw ? 'still ' + heldGw : 'unchanged, and none is set') + ')'];
+      }
+      if (tokens.length > 3) {
+        return [this._gatewaySurplus('ip default-gateway', gw, tokens.slice(3), heldGw, true)];
+      }
+      this.device.config.defaultGateway = gw;
+      out.push('Default gateway: ' + gw);
     } else if (head === 'no' && tokens[1] === 'ip' && tokens[2] === 'default-gateway') {
+      // The no form's documented argument is the address itself, and it was ignored: `no ip default-gateway
+      // frobnicate` cleared the gateway, so a typo destroyed the setting it was meant to name. The rules are
+      // the ones the sibling undo already keeps. A word that is not an address cannot be the argument
+      // (`Invalid address`, the two words `no ip address` answers with; see that branch's sources). A word
+      // that IS an address and is not the one in force clears nothing, exactly as `no ip address 10.0.0.9
+      // 255.255.255.0` refuses rather than removing the address the port actually holds - that half is
+      // inference from the sibling rule and not a capture, because no transcript in hand shows a mismatched
+      // `no ip default-gateway`, so research/ip-default-gateway-arguments.md records it as open.
+      const held = this.device.config.defaultGateway || null;
+      const named = tokens.slice(3);
+      if (named.length) {
+        if (!net.isIp(named[0])) {
+          return ['% Invalid address: "' + named[0] + '" is not an IPv4 address, so nothing was cleared ' +
+            '(the default gateway is ' + (held ? 'still ' + held : 'unset') + ')'];
+        }
+        if (named.length > 1) {
+          return [this._gatewaySurplus('no ip default-gateway', named[0], named.slice(1), held, false)];
+        }
+        if (!held) return [this._nothingChanged('No default gateway is set')];
+        if (named[0] !== held) {
+          return ['% Invalid address: the default gateway is ' + held + ', not ' + named[0] +
+            ', and nothing was cleared'];
+        }
+      }
+      if (!held) {
+        // The IPv6 sibling has answered this way since it was written (`No IPv6 default gateway is set` plus
+        // `, nothing changed`): a `no` over the default reports the state, not a change (#1779's rule). This
+        // branch was the one left saying "Default gateway cleared" over a gateway that was never set.
+        return [this._nothingChanged('No default gateway is set')];
+      }
       this.device.config.defaultGateway = null;
       out.push('Default gateway cleared');
     } else if (head === 'exit' || head === 'end') {
