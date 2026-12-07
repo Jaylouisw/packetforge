@@ -369,6 +369,22 @@ jobs:
   # A two-character key in `test-shard-rates.txt` is what a piece is worth; a piece the
   # file does not name falls back to its parent bucket's rate.
   #
+  # The seventh and eighth boxes were tried and measured, and they bought nothing. Sixteen
+  # shards (eight a leg) did take the suite down: the pole shard's own test step measured
+  # 18, 18 and 18 s over three runs against 22, 20 and 22 s at twelve, and the same replay
+  # above predicts 13.7 s for eight boxes against 17.7 s for six. None of that reached the
+  # clock. Runs 47893146405, 47893377879 and 47893464093 reached their last gate at 48, 47
+  # and 44 s; the twelve-shard runs either side of them (47890392208, 47890181011,
+  # 47887942906, 47887712559) were 40, 43, 43 and 54 s, and seven shards a leg (runs
+  # 47893922860, 47894247733, 47894535127) were 42, 51 and 46 s. The reason is that the
+  # pole is a maximum over the shards, and what a shard spends before its first suite -
+  # checkout 2-7 s, `setup-node` 0-6 s, the pull-request read - is as variable as the 4 s
+  # of suite work the extra boxes take off it. A pole taken over sixteen draws of that is
+  # no lower than one taken over twelve, and four more VMs per run is not free. So six
+  # stays: what was kept from the experiment is that `SHARDS` and the check name are read
+  # from the matrix, so the next person to change the count cannot leave the split
+  # disagreeing with the number of jobs.
+  #
   # The shards are a partition by *prefix of the suite's file name* - one character, or
   # two where that one was cut - because that is the granularity `scripts/run-tests.js
   # --filter=` offers: it is a substring match on the path, not a regex. Bucket weights
@@ -385,7 +401,7 @@ jobs:
   # claim) fails the shard instead of going unrun; and the required check is a gate job that
   # requires every shard of its leg to succeed.
   test22:
-    name: Test (Node ${{ matrix.node }}) shard ${{ matrix.shard }}/6
+    name: Test (Node ${{ matrix.node }}) shard ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
     # 10 min is a hard kill and a hard kill takes the log with it. A sixth of the suite
     # costs about a sixth of what the whole one did (15 s of clock on a healthy box, 21 s
@@ -465,16 +481,17 @@ jobs:
           # declares 22.18, which is where node strips types with no flag.
           node scripts/check-node-floor.js --title "Test (Node ${want})"
 
-      - name: Which sixth of the suites this shard runs
+      - name: Which suites this shard runs
         id: half
         if: steps.still_open.outputs.closed != 'true'
         env:
           SHARD: ${{ matrix.shard }}
-          # How many shards this leg is cut into. It is the matrix's length above;
-          # the split assigns every bucket to exactly one of `SHARDS` shards, so a
-          # count that disagreed with the matrix would leave a shard worth nothing,
-          # which the check below fails on, rather than a quiet gap.
-          SHARDS: 6
+          # How many shards this leg is cut into. It is read from the matrix rather than
+          # written here, so the count and the number of jobs cannot drift: the split
+          # assigns every bucket to exactly one of `SHARDS` shards, and a count that
+          # disagreed with the matrix would leave a shard worth nothing, which the check
+          # below fails on, rather than a quiet gap.
+          SHARDS: ${{ strategy.job-total }}
         run: |
           set -eu
           dir="${RUNNER_TEMP:-/tmp}"
@@ -732,7 +749,7 @@ jobs:
           exit "$rc"
 
   test24:
-    name: Test (Node ${{ matrix.node }}) shard ${{ matrix.shard }}/6
+    name: Test (Node ${{ matrix.node }}) shard ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: always()
