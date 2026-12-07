@@ -2290,7 +2290,9 @@ class CliSession {
       out.push(hadRoutes && hadGateway ? 'IPv6 routes and default gateway cleared'
         : hadRoutes ? 'IPv6 routes cleared' : 'IPv6 default gateway cleared');
     } else if (head === 'router' && tokens[1] === 'bgp') {
-      out.push.apply(out, this._bgp(['as', tokens[2]]));
+      // The whole tail, not `tokens[2]` alone: the AS branch is the one that reads a value, and handing it the
+      // single word hid everything after it (`router bgp 65001 junk` enabled the process over `junk`).
+      out.push.apply(out, this._bgp(['as'].concat(tokens.slice(2))));
     } else if (head === 'no' && tokens[1] === 'router' && tokens[2] === 'bgp') {
       // The no-form carries the AS as a required argument - `no router bgp autonomous-system-number`, outside
       // any brackets in both the IOS and the IOS XE command reference (IOS XR is the family's exception and
@@ -2303,15 +2305,19 @@ class CliSession {
       // evidence, and records the two neighbours of this rule it does not settle.
       const typedAs = tokens[3];
       const runningAs = this.device.config.bgp ? this.device.config.bgp.as : null;
-      const asn = parseInt(typedAs, 10);
       if (typedAs === undefined || typedAs === '') {
         return ['% Incomplete command: no router bgp <as> (' + (runningAs === null
           ? 'there is no BGP process to remove'
           : 'BGP is still running as ' + runningAs) + ')'];
       }
       // The same value check the create path runs, so `no router bgp foo` and `router bgp foo` cannot
-      // disagree about what an AS number is.
-      if (!(asn >= 1 && asn <= 4294967295)) return ['% Invalid AS number "' + typedAs + '"'];
+      // disagree about what an AS number is - and it reads the number whole, the same way (#1870).
+      // `no router bgp 65001abc` used to match the live 65001 process and delete it: one mistyped keystroke
+      // taking BGP off the router, with a receipt about a number the operator never wrote.
+      const asn = wholeNumberIn(typedAs, 1, 4294967295);
+      if (asn === null) return ['% Invalid AS number "' + typedAs + '"'];
+      const extra = tokens.slice(4);
+      if (extra.length) return [unexpectedWord(extra.join(' '), 'no router bgp <as>')];
       this.device.config.bgp = null;
       this.device.bgpRoutes = [];
       out.push('BGP disabled');
@@ -4083,8 +4089,18 @@ class CliSession {
     // answers with the receipt the rest of this console uses for a line that changed nothing - the same
     // shape as `vlan 20` on an existing VLAN.
     if (t[0] === 'as') {
-      const asn = parseInt(t[1], 10);
-      if (!(asn >= 1 && asn <= 4294967295)) return ['% Invalid AS number "' + (t[1] || '') + '"'];
+      // The AS is a number the operator types, and it is read whole (#1870): `parseInt` stops at the first
+      // character that is not a digit, so `router bgp 65001abc` enabled a process as 65001 and answered
+      // "BGP enabled, local AS 65001" - a receipt naming a number that was not in the line - and `router bgp 1e5`
+      // became AS 1, `router bgp 65001.7` AS 65001. The range check below let every one of them through, because
+      // the truncated value was in range. A line that stops before its AS is incomplete, not invalid: it used to
+      // answer `% Invalid AS number "undefined"`, quoting a word the operator never typed.
+      if (t[1] === undefined) return ['% Incomplete command: router bgp <as>'];
+      const asn = wholeNumberIn(t[1], 1, 4294967295);
+      if (asn === null) return ['% Invalid AS number "' + t[1] + '"'];
+      // A word after the AS is a word this syntax does not have: `router bgp 65001 junk` enabled the process and
+      // said nothing about `junk`, the same silently dropped slot `vrrp 7 ip 10.0.0.7 junk` had (#1868).
+      if (t.length > 2) return [unexpectedWord(t.slice(2).join(' '), 'router bgp ' + asn)];
       const running = dev.config.bgp ? dev.config.bgp.as : null;
       if (running !== null && running !== undefined) {
         if (Number(running) !== asn) return ['BGP is already running; AS is ' + running];
@@ -4109,8 +4125,15 @@ class CliSession {
     }
     // neighbor <ip> remote-as <as>
     if (isIp(t[0]) && String(t[1] || '').toLowerCase() === 'remote-as') {
-      const asn = parseInt(t[2], 10);
-      if (!(asn >= 1 && asn <= 4294967295)) return ['% Invalid remote AS "' + (t[2] || '') + '"'];
+      // The remote AS is read whole, by the same rule as the local one (#1870): `neighbor 10.0.0.2 remote-as
+      // 65002abc` stored a peer at 65002 and answered "BGP neighbor 10.0.0.2 remote-as 65002". A line that stops
+      // before the AS is incomplete; a word after it is named and nothing is stored.
+      if (t[2] === undefined) return ['% Incomplete command: neighbor <ip> remote-as <as>'];
+      const asn = wholeNumberIn(t[2], 1, 4294967295);
+      if (asn === null) return ['% Invalid remote AS "' + t[2] + '"'];
+      if (t.length > 3) {
+        return [unexpectedWord(t.slice(3).join(' '), 'neighbor ' + t[0] + ' remote-as <as>')];
+      }
       if (!dev.config.bgp) return ['% BGP is not enabled (use "router bgp <as>" first)'];
       const list = dev.config.bgp.neighbors;
       let n = null;
