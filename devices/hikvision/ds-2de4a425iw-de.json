@@ -14,9 +14,9 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": 25.5
+      "poeIn": 18
     }
   ],
   "sourceUrl": "https://www.hikvision.com/en/products/IP-Products/PTZ-Cameras/Pro-Series/ds-2de4a425iw-de-s6-/",
-  "notes": "PoE class 802.3at (PoE+), 25.5 W at the PSE, 18 W actual - the device that fails on an 802.3af-only switch. Wired only; 12 VDC alternative. Pan/tilt burst current is the reason to leave headroom on the port."
+  "notes": "Hikvision prints the draw, twice over and in two revisions of the sheet. The (S6) datasheet's General/Power row reads 'Power 12 VDC, Max. 18 W; PoE (802.3at)' and its Ethernet row is a bare '1 RJ45 10M/100M self-adaptive Ethernet port' (https://download.discomp.cz/hikvision/datasheets/DS-2DE4A425IW-DE_S6.pdf, read 2026-12-07, HTTP 200). The earlier (B) revision splits the same figure: 'Power 12 VDC, 3.33 A & PoE (802.3 at), 42.5 to 57 VDC, 0.6 A, class4' and 'Max.:18 W, including max. 5W for IR' - so 18 W is the whole box with the illuminator at full, and the 0.6 A is the class-4 current limit the standard sets, not a consumption figure (https://download.discomp.cz/hikvision/Datasheets/DS-2DE4A425IW-DE-B.pdf, same day). The inlet carried 25.5 W, the 802.3at Class 4 PD allotment, while this entry's own description and notes already said 18 W. The class still matters and is not modelled: 18 W is above the 15.4 W an 802.3af PSE reserves, so the camera needs an at port even though it draws 3.5 W less than that port's allotment. Pan/tilt burst current is real but it is inside the 18 W maximum; the port does not need a second reservation on top of it."
 }
