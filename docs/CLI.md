@@ -4440,6 +4440,27 @@ interface GigabitEthernet0/0
  no vrrp <vrid> priority|preempt|timers advertise   # put one setting back to its default
 ```
 
+**A VRID is digits and nothing else, and a word the syntax has no slot for is named.** `parseInt` used to
+stop at the first non-digit, so `vrrp 12abc ip 10.0.0.5` configured a group 12 nobody had typed and
+`no vrrp 7abc` deleted group 7 - a typo taking a virtual gateway off the wire. The positive and the `no`
+spelling now read the vrid (and the priority) as a whole number or refuse the line, quoting the word, and
+nothing is configured or removed:
+
+```
+R1(config-if)#vrrp 12abc ip 10.0.0.5
+% Invalid virtual router id "12abc": expected a whole number 1-255; the line was not applied
+R1(config-if)#no vrrp 7abc
+% Invalid virtual router id "7abc": expected a whole number 1-255; no group was removed
+R1(config-if)#vrrp 7 priority 50abc
+% Invalid priority "50abc": expected a whole number 1-254; the priority was not changed
+R1(config-if)#vrrp 7 ip 10.0.0.7 junk
+% Unexpected word "junk": vrrp <vrid> ip <address> has no slot for it; nothing was changed
+```
+
+The last shape is the same rule for every slot: `vrrp <vrid> preempt junk`, `vrrp <vrid> priority 50 junk`,
+`vrrp <vrid> timers advertise 3 junk`, `no vrrp <vrid> preempt junk` and `no vrrp <vrid> priority now` name
+the word instead of applying the line over it.
+
 **A second `ip` line adds an address, and that is a decision rather than a measurement.**
 `vrrp 10 ip A` then `vrrp 10 ip B` leaves the group holding both, and a line typed with `secondary` is
 stored the same way - the keyword is accepted and not written back, so the printed config cannot say
@@ -4451,8 +4472,8 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:2951`) reads the vrid, and then the word after it; its `no vrrp`
-branch is at `:3036-3108`:
+handler (`_ifaceMode()`, `engine/cli.js:2970`) reads the vrid, and then the word after it; its `no vrrp`
+branch is at `:3055-3141`:
 
 ```
 R1(config-if)#vrrp 10 priority 150
