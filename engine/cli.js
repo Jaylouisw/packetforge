@@ -4205,19 +4205,59 @@ class CliSession {
       // answered `reset` whether or not anything had been set - the one question it exists to answer, given
       // the wrong answer (#1685). The no-op names the cost the box uses instead: the rate's own, from the
       // same division the SPF uses (ospf.costForSpeed, 100 Mbps reference).
-      if (negate) {
-        if (ov.cost === undefined || ov.cost === null) {
-          const derived = ospfLib.costForSpeed(iface.speed);
-          return [this._nothingChanged('OSPF cost on ' + iface.name + " is already the rate's own " +
-            derived + (iface.speed ? ' (' + iface.speed + ')' : ''))];
-        }
-        delete ov.cost;
-        return ['OSPF cost reset on ' + iface.name];
+      //
+      // The line holds one slot and no second one:
+      //   ip ospf cost interface-cost
+      //   no ip ospf cost interface-cost
+      // "interface-cost  Unsigned integer value expressed as the link-state metric. It can be a value in the
+      // range from 1 to 65535." (Cisco IOS XE Catalyst SD-WAN Qualified Command Reference, IP Routing: OSPF
+      // Commands, `ip ospf cost`; the same block in the Cisco IOS IP Routing: OSPF Command Reference). This
+      // branch read `rest[1]` through `parseInt` and nothing else, so `ip ospf cost 10 flurbish` stored 10
+      // and dropped the word, `ip ospf cost 12abc` stored 12, a bare line was answered with a range error
+      // although the vendor's error table calls a missing value `% Incomplete command.`, and
+      // `no ip ospf cost frobnicate` cleared the cost (#1826). The line is now read whole; every refusal
+      // quotes the word it did not use and names the cost that is still in force.
+      const words = (negate ? tokens.slice(1) : tokens).map(function (x) { return String(x); });
+      const value = words[1];
+      const extra = words.slice(2);
+      const inForce = (ov.cost === undefined || ov.cost === null)
+        ? "the rate's own " + ospfLib.costForSpeed(iface.speed) +
+          (iface.speed ? ' (' + iface.speed + ')' : '')
+        : String(ov.cost);
+      const held = 'the cost on ' + iface.name + ' is still ' + inForce +
+        (negate ? ', so nothing was reset' : '');
+      const verb = negate ? 'no ip ospf cost' : 'ip ospf cost';
+      if (!negate && value === undefined) {
+        return ['% Incomplete command: ip ospf cost <1-65535>, and ' + held];
       }
-      const c = parseInt(rest[1], 10);
-      if (!(c >= 1 && c <= 65535)) return ['% Cost must be 1..65535'];
-      ov.cost = c;
-      return ['OSPF cost ' + c + ' on ' + iface.name];
+      if (extra.length) {
+        return ['% ' + verb + ' ' + words.slice(1).join(' ') +
+          ' takes one cost and nothing after it: the word "' + extra.join(' ') +
+          '" was not used (a cost is 1..65535), and ' + held];
+      }
+      if (value !== undefined) {
+        if (!/^\d+$/.test(value)) {
+          return ['% Invalid cost "' + value + '": an OSPF cost is an unsigned integer in the range ' +
+            '1..65535, and ' + held];
+        }
+        const c = parseInt(value, 10);
+        if (!(c >= 1 && c <= 65535)) {
+          return ['% Cost must be 1..65535, not "' + value + '": ' + held];
+        }
+        if (!negate) {
+          ov.cost = c;
+          return ['OSPF cost ' + c + ' on ' + iface.name];
+        }
+        // `no ip ospf cost <value>` validates its one word like the positive form. Whether a named value
+        // must MATCH the cost in force is still open (no transcript in hand shows a mismatched undo), so a
+        // value the box could hold still resets whatever the cost is.
+      }
+      if (ov.cost === undefined || ov.cost === null) {
+        return [this._nothingChanged('OSPF cost on ' + iface.name + " is already the rate's own " +
+          ospfLib.costForSpeed(iface.speed) + (iface.speed ? ' (' + iface.speed + ')' : ''))];
+      }
+      delete ov.cost;
+      return ['OSPF cost reset on ' + iface.name];
     }
     if (rest[0] === 'area') {
       // The same question from the other attribute: an interface nobody has given an area to is in the

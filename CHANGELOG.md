@@ -18,6 +18,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`ip ospf cost` truncated its argument, dropped the word after it, and called a missing cost a range
+  error.** The vendor's syntax block has one slot - `ip ospf cost interface-cost`, "Unsigned integer value
+  expressed as the link-state metric. It can be a value in the range from 1 to 65535" (Cisco IOS XE
+  Catalyst SD-WAN Qualified Command Reference, IP Routing: OSPF Commands) - but the branch read
+  `parseInt(rest[1])` and nothing else. `ip ospf cost 10 flurbish` stored 10 and discarded the word,
+  `ip ospf cost 12abc` stored 12, a bare line was answered `% Cost must be 1..65535` where the vendor's
+  error table calls a missing value `% Incomplete command.`, and `no ip ospf cost frobnicate` cleared the
+  cost. The line is now read whole: a surplus word, a token that is not an unsigned integer and a value
+  outside the range are each refused with the word quoted, the range stated and the cost still in force
+  named, a bare positive line is `% Incomplete command`, and the undo validates its one word the same way
+  (whether it must *match* the cost in force stays open - no transcript in hand shows a mismatched undo).
+  `test/ip-ospf-cost-arguments.test.js` (66 checks), `docs/CLI.md`.
+
 - **`ip default-gateway` read one token and dropped the rest of the line, and the `no` form cleared on a word
   it did not understand.** The vendor's syntax block has one slot and no second one - `ip default-gateway
   ip-address` / `no ip default-gateway ip-address` (Cisco IOS IP Addressing Services Command Reference;

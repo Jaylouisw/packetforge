@@ -455,7 +455,7 @@ unapplied in`), and the bare `no ip access-group`, which clears both directions 
 actually cleared: in the session above - 102 inside, nothing outside - it answers `Interface Gi0/0/1:
 access list unapplied in`, and `access list unapplied in and out` only when both directions were bound.
 Reading a direction word as the number is the code's to fix
-(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:5148` - the
+(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:5234` - the
 guard asks whether a word arrived, not whether it is a number, so `in` still parses to `NaN`); until it is,
 this page does not advertise the direction on its own.
 
@@ -2273,6 +2273,24 @@ first dot, so every dotted area became area 0 and two routers in *different* are
 `0.0.0.1` back in `show running-config` and in the `Area` column; what decides an adjacency is the 32-bit
 value the Hello carries (RFC 2328 §9), so `0.0.0.1` and `1` are one area. A dotted area makes the `Area`
 column wider rather than running into `Cost`.
+`ip ospf cost` holds **one** unsigned integer, 1-65535, and the line is read whole. A word after the cost, a
+token that is not an unsigned integer (`12abc`, `1.5`) and a value outside the range are each refused with the
+word quoted, the range stated and the cost still in force named; a bare positive line is `% Incomplete
+command`; and `no ip ospf cost` validates the one word it is given instead of clearing on a typo. Whether that
+word must *match* the cost in force is still open, so a value the box could hold resets whatever the cost is
+(`test/ip-ospf-cost-arguments.test.js`):
+
+```
+r1(config-if)#ip ospf cost 25
+OSPF cost 25 on Gi0/0/0
+r1(config-if)#ip ospf cost 12abc
+% Invalid cost "12abc": an OSPF cost is an unsigned integer in the range 1..65535, and the cost on Gi0/0/0 is still 25
+r1(config-if)#ip ospf cost 10 flurbish
+% ip ospf cost 10 flurbish takes one cost and nothing after it: the word "flurbish" was not used (a cost is 1..65535), and the cost on Gi0/0/0 is still 25
+r1(config-if)#no ip ospf cost frobnicate
+% Invalid cost "frobnicate": an OSPF cost is an unsigned integer in the range 1..65535, and the cost on Gi0/0/0 is still 25, so nothing was reset
+```
+
 Until now the console could not report any of it: the only place OSPF appeared was an `O` in `show ip route`. You
 could set a cost and had no way to find out whether the engine used it.
 
