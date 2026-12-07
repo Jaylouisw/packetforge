@@ -8,6 +8,7 @@
     "wireless",
     "poe-pd",
     "802.3af",
+    "passive-poe",
     "http-server",
     "cli"
   ],
@@ -17,7 +18,7 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 10.5
     },
     {
       "name": "wlan0",
@@ -31,5 +32,5 @@
     }
   ],
   "sourceUrl": "https://www.tp-link.com/us/business-networking/omada-sdn-access-point/eap225-outdoor/v1/",
-  "notes": "Vendor figures from the TP-Link datasheet: 1x gigabit Ethernet RJ-45 port; 802.11ac 5 GHz 6.5-867 Mbps and 2.4 GHz 78-300 Mbps (802.11a/b/g/n/ac); powered by 802.3af PoE or 24 V passive PoE via the included injector. Gigabit uplink here, unlike the EAP225-Wall."
+  "notes": "Max. Power Consumption 10.5 W, quoted from the US product page, https://www.tp-link.com/us/business-networking/omada-sdn-access-point/eap225-outdoor/v1/ (HTTP 200, 250,319 B, text/html, read 2026-12-07): Interface - \"1x Gigabit Ethernet RJ-45 port\"; Power Supply - \"802.3af PoE and 24 Passive PoE(PoE injector included)\"; Max. Power Consumption - \"10.5W\"; Weatherproof Enclosure IP65; 8.5 x 1.8 x 1.1 in (215 x 46 x 27 mm). Two more reads of the same HARDWARE FEATURES table agree on 10.5 W: the UK page https://www.tp-link.com/uk/business-networking/omada-sdn-access-point/eap225-outdoor/v1/ (HTTP 200, 227,788 B) and the Omada shelf page https://www.omadanetworks.com/us/business-networking/omada-wifi-outdoor/eap225-outdoor/ (HTTP 200, 209,748 B), both printing \"Max. Power Consumption 10.5W\" against the same 215 mm IP65 body. The US page heads that table \"EAP225-Wall Specifications\" - a template slip on the vendor page, not a different device: one port, 215 x 46 x 27 mm and IP65 describe this outdoor unit, while the wall plate is a four-port 10/100 indoor box modelled separately at devices/tp-link/eap225-wall.json. The spec carried 12.95 W, the 802.3af class-3 allotment, as a stand-in for the vendor figure; 10.5 W is the printed maximum and fits inside 802.3af with room to spare, so no port-class change follows. 24 V passive PoE is a second feed path on the same jack and is now declared as passive-poe. Radios are AC1200 (300M + 867M) and the uplink is gigabit, unlike the fast-Ethernet EAP225-Wall."
 }
