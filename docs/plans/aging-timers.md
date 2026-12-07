@@ -1,0 +1,106 @@
+# Plan: both ageing timers are constants, and the keys that set them are unrecognized
+
+Status: forward plan, no code. Measured on `50a87548`, 2026-12-07, one `CX 6000 24G 4SFP` (switch) and one
+`ISR 4331` (router) driven through `CliSession`. Closes **no** open issue - the tracker holds zero open issues on
+2026-12-07. Steps 2 and 4 add a config key that a box already has, so they **need Jay's approval**; nothing else
+here invents surface. Boundary with `docs/plans/stp-show-header.md`: that plan owns the header block's layout and
+already landed the `Aging Time` line; this one owns the number in it.
+
+## What exists today
+
+| fact | evidence |
+|---|---|
+| both timers are module constants, not state | `MAC_AGE_MS = 300000` `engine/device.js:6`, `ARP_AGE_MS = 14400000` `:12` |
+| four readers, every one of them the constant | `arpLookup()` `:413`, `ageArps()` `:423`, `macLookup()` `:1004`, `ageMacs()` `:1017` |
+| both are exported and pinned by value in tests | `module.exports` `:1966`; `test/arp-ageing.test.js:67`, `test/mac-ageing.test.js:70` |
+| one view prints the MAC timer, straight from the import | `show spanning-tree` `Aging Time 300 sec`, `engine/cli.js:8619`, fed by `const { isConsoleLine, MAC_AGE_MS }` `:19`; pinned by `test/show-spanning-tree-header-block.test.js:83` |
+| the vendor's own word is already written in a comment | `engine/cli.js:8995` lists `aging-time` among `show mac address-table`'s words (`address`, `aging-time`, `count`, `dynamic`, `interface`, `multicast`, `notification`, `static`, `vlan`) |
+| that word is refused by the very next branch | the filter at `:9006` accepts only `dynamic` or `interface`, so the console's comment names a word its own parser rejects; `research/mac-table-dynamic-view.md:120` already records it as still refused |
+| the MAC timer's vendor facts are already researched | `research/show-spanning-tree-aging-time.md`: `mac address-table aging-time {0, 10-1000000} [vlan vlan-id]`, **default 300 s**; TAC capture at `:80` shows `show mac address-table aging-time` giving `Global Aging Time: 300` |
+| the docs state both timers as fixed defaults | `docs/CLI.md:3718` (the IOS default `arp timeout 14400`), `docs/SIMULATION.md:330` |
+| the ARP cache already knows which port taught it the entry | `this.arpPorts` `engine/device.js:246` (`ip -> port name`), written by `learnArp()` `:396` |
+| the running-config has a global section and a per-port stanza to hold the lines | globals `engine/cli.js:9217-9220`; stanza `:9394-9395` (`ip address` is where `arp timeout` sits on a box) |
+
+Measured, this box:
+
+```
+s1(config)#arp timeout 600
+% Unrecognized config command: arp timeout 600
+s1(config)#mac address-table aging-time 60
+% Unrecognized config command: mac address-table aging-time 60
+s1#show mac address-table aging-time
+% show mac address-table does not take "aging-time": this console filters by `dynamic` or `interface <port>`
+```
+
+## What is missing, ranked
+
+1. **No config key for either timer.** `config` holds `stpPriority`, `dnsServers`, `nat`, `ospf`, `bgp` - and nothing
+   about ageing. A lab that wants a 60 s MAC age or a 10-minute ARP timeout cannot say so, and the running-config
+   has no line to print, so the setting could not survive a backup even if it existed.
+2. **The ARP command is per-interface and the cache is per-box.** `arp timeout seconds` is `config-if` (Cisco IP
+   Addressing Services Command Reference: default 14,400 s; the CRS book prints a 30-4294967295 range and the IOS XE
+   ARP guide merely *recommends* above 60). So "is this neighbour stale" is a function of the port it was heard on -
+   data the model has (`arpPorts` `:246`) and has never consulted for ageing.
+3. **`show mac address-table aging-time` is refused although the word is in the command's own list** (`:8995` vs
+   `:9006`). A refusal that contradicts the comment three lines above it is the same defect class as an accepted
+   command that is inert.
+4. **`show spanning-tree` would keep printing 300 after the knob exists.** It reads the constant through the module
+   import (`:19`, `:8619`), so the view would disagree with the table it describes.
+5. **No `no` form, so no restore path.** Every other knob here has one (`no spanning-tree priority`, `no ip
+   name-server`); a timer with only a positive form makes the running-config a one-way door.
+
+## Ordered steps
+
+Each is one PR by one worker.
+
+1. **S - the research note.** `research/aging-time-commands.md`: pin `mac address-table aging-time` (`0` or
+   10-1000000, default 300, `0` = never age - already sourced in `research/show-spanning-tree-aging-time.md`) and
+   settle `arp timeout`: interface mode, default 14,400 s, and **which range and what `0` means** on the platform
+   this console claims (the two Cisco books disagree: 30-4294967295 vs a recommendation of above 60). Also settle
+   whether a host's interface takes it at all. No code; steps 2 and 4 cite this note rather than re-deriving it.
+2. **S - `mac address-table aging-time`, stored and printed. Needs Jay's approval.** Global config command taking
+   `0` or `10-1000000`, plus a `no` form, writing `config.macAgingSec` (default 300, stored only when it differs).
+   Refused on a box that is neither `switch` nor `l3-switch`, by the same test `show mac address-table` uses at
+   `:9036`, and refused by name for a `vlan <id>` tail - a different object the research note lists unresolved. One
+   helper `macAgeMs(dev)` beside the constant, so `macLookup()` and `ageMacs()` read state and no call site moves.
+3. **S - the readers and the one view.** `show spanning-tree` `Aging Time` (`:8619`) reads `macAgeMs()` instead of
+   the import, so the header agrees with the table; `show mac address-table aging-time` prints the vendor's
+   `Global Aging Time: <n>` (the shape in the TAC capture at `research/show-spanning-tree-aging-time.md:80`) instead
+   of the `does not take "aging-time"` refusal. `test/mac-ageing.test.js:70` and
+   `test/show-spanning-tree-header-block.test.js:83` stop asserting the constant's value and assert the *default*
+   through the helper, plus one configured case.
+4. **M - `arp timeout` in interface mode. Needs Jay's approval.** The command and its `no` form write
+   `iface.arpTimeoutSec`; the stanza prints it right after `ip address` (`:9394-9395`); `arpLookup()` and `ageArps()`
+   resolve the timeout from the entry's port (`arpPorts`), falling back to the box default when the entry has no
+   port - the case `show arp` already prints as `-`. Range and the `0` reading come from step 1, as does the gating
+   decision (only an interface holding an address, or any interface), which is recorded there and not invented here.
+5. **S - the property.** One round trip: set both timers, `show running-config`, paste it onto a fresh box, assert
+   the same two numbers come back and that a MAC and an ARP entry age at the configured instant and not at 300 /
+   14,400. Extend `test/config-roundtrip.test.js` rather than adding a fourth home for it.
+
+## Risks and test strategy
+
+- **Signature ripple.** `arpLookup` and `macLookup` are called from the data plane at `engine/simulator.js:3448`,
+  `:3994`, `:4106` with `(key, nowMs)`. Reading the config inside `Device` keeps every call site where it is; a third
+  parameter would move three call sites and every fixture.
+- **Counts are part of the contract.** `ageArps()` and `ageMacs()` return how many entries they dropped, and a
+  report reads that number. The sweep still has to count, whatever value it aged against.
+- **Three pins on a constant.** `test/arp-ageing.test.js:67`, `test/mac-ageing.test.js:70` and
+  `test/show-spanning-tree-header-block.test.js:83` assert exact seconds. They become default assertions; if any of
+  them keeps asserting the constant, step 2 has quietly done nothing.
+- **Two timers, one sentence.** `docs/CLI.md:3718` and `docs/SIMULATION.md:330` both describe the ARP age as *the*
+  four-hour default. Both move in step 4, in the same PR, or the docs teach the old rule.
+- **The `Age` columns still count from the last time heard**, never a lifetime (the rule
+  `test/mac-ageing.test.js:147` pins by wrapping `macLookup`). A configured timer changes the threshold, not the
+  anchor.
+- **Test strategy:** a new `test/aging-time-config.test.js` (both commands, both `no` forms, out-of-range refusals,
+  the `vlan` tail, a switch beside a router, the `show` answer), the step-5 round trip, then `npm test` and
+  `npm run syntax`.
+
+## Intentionally out of scope
+
+`mac address-table aging-time <n> vlan <id>` (per-VLAN ageing - the research note's own unresolved item, and the
+model's tables are per-VLAN already, so it is a second PR once the global one exists), `show mac address-table
+notification` and its thresholds, the STP "accelerated aging to forward delay" behaviour on a topology change (an
+event this model has no instant for), `clear arp-cache`, and `bridge-group aging-time` (the CRB spelling of the same
+timer on a different object).
