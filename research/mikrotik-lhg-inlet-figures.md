@@ -38,11 +38,9 @@ a separate question with its own evidence need.
 
 **Unresolved.**
 
-1. `RBLHGG-5HPacD2HPnD-XL` (LHG XL 52 ac, <https://mikrotik.com/product/lhg_xl_52_ac>) still bills
-   the 12.95 W guess. Its page prints "Max power consumption 18 W", "Max power consumption without
-   attachments 16 W", "PoE in 802.3af/at", "PoE in input Voltage 12-57 V" - a real class-negotiating
-   PD, so the figure and the capability tokens are a second decision (16 W or 18 W, and whether the
-   sheet should name `802.3af`/`802.3at`), not this one.
+1. ~~`RBLHGG-5HPacD2HPnD-XL` still bills the 12.95 W guess~~ - resolved: the board prints
+   "Max power consumption without attachments 16 W" and "PoE in 802.3af/at", so its `eth1` now
+   states 16 W. See `research/mikrotik-lhg-xl-52-ac-inlet.md`.
 2. The 60 GHz CPEs (`RBLHG-60ad`, `RBLHGG-60ad`) and the LTE gateways (`LHGGM&EG18-EA`,
    `LHGR&R11e-LTE*`, `LHGGR&R11e-LTE*`) are still silent inlets billed 12.95 W; their pages were
    not read in this run.
