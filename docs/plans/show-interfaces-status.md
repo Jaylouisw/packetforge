@@ -102,9 +102,17 @@ cable}`. Every cell of the refused table is one of those facts.
 - **`inactive` must be decided before step 1 lands.** Either a capture settles the cell (`:201`) or the
   table prints `disabled` for it - defensible, nothing forwards - and the choice is written down, not
   guessed.
-- **Combo cages print twice, and should.** An `ISR 4331` exposes `Gi0/0/0` and `Gi0/0/0-sfp` as two
-  interfaces sharing one cage (`comboWith`/`comboRole`, `engine/device.js:82-88`), and a real box
-  exposes the pair the same way. The standby half prints `notconnect`; collapsing the pair is not a fix.
+- **Combo cages print twice here and once on the box.** An `ISR 4331` exposes `Gi0/0/0` and
+  `Gi0/0/0-sfp` as two interfaces sharing one cage (`comboWith`/`comboRole`, `engine/device.js:82-88`),
+  and this bullet used to claim a real box exposes the pair the same way. It does not: a live
+  `C1000-8P-E-2G-L` prints **ten** rows in `show ip interface brief` and **ten** rows in
+  `show interface status` for its ten positions, with no `-sfp` name at all, and Cisco's 4000-series
+  guide prints one row per `Gi0/0/x` and no `-sfp` name either
+  (`research/combo-port-cli-name.md`, "What changed since: the capture arrived"). So a table that
+  walks the interface map prints twelve rows where the box prints ten, and step 1's port list has to
+  yield **positions**, not keys, or the new view inherits the defect. That same capture also settles
+  step 3's empty-cage cell - `Gi1/0/9 ... notconnect 12 auto auto Not Present` - and shows a shut
+  port reading `disabled`, a cabled one `connected`, and a trunk's `Vlan` cell reading `trunk`.
 - **Subinterfaces are not in this table** but they are in `show interfaces` and in `show ip interface
   brief`. Three views disagreeing about which ports exist is worse than the view being absent, so step
   1 asserts its port list against the brief's.

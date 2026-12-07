@@ -13,7 +13,10 @@ sfp}`. PacketForge stores the pair as two interfaces that name each other
 even match the row above it. **No engine code was changed this run**: the printed name is the visible
 edge of the storage decision, and the ways to fix it are a model choice with different costs (below),
 not a wording correction. The note records the vendor sentence, the measured defect, the census of
-what carries it, and what the choice needs before code moves.
+what carries it, and what the choice needs before code moves. **Both open observables that the first
+version of this note asked for arrived on 2026-12-07** - a live `C1000-8P-E-2G-L` `show ip interface
+brief` and its `show running-config` - and they confirm the box prints ten rows and ten stanzas for
+its ten positions; see the closing section.
 
 ## What the vendor says
 
@@ -153,9 +156,9 @@ alone would put a tidy table over an L2 split that is the more damaging of the t
 
 ## What is unresolved, and what would settle it
 
-* **What a real `show ip interface brief` prints for this chassis.** Ten rows is the inference from
-  the hardware guide's port table; one command on a `C1000-8P-2G-L` turns it into fact. Same for
-  `show running-config` - one `interface GigabitEthernet1/0/9` stanza, or one per front end.
+* ~~**What a real `show ip interface brief` prints for this chassis.**~~ **Settled 2026-12-07** by a
+  live `C1000-8P-E-2G-L`: ten rows and ten `interface ` stanzas, no `-sfp` name anywhere - see "What
+  changed since: the capture arrived" below, which also settles the same question on the ISR 4331.
 * **What `show interfaces GigabitEthernet1/0/9` prints with an empty cage and with an optic in it.**
   The `media-type` sentence says the switch "activates only one connector of the pair", but no sample
   in hand shows the `Media type is ...` line for the empty case, which is what a simulator would have
@@ -175,3 +178,148 @@ alone would put a tidy table over an L2 split that is the more damaging of the t
 * `docs/CONNECTORS.md` §4.5: a caution that the second half's name is printed verbatim by the console
   and is **not** a vendor name on the Cisco specs, pointing here, so an operator reading `Gi1/0/9-sfp`
   does not go looking for it on the box.
+
+## What changed since: the capture arrived - ten rows, ten stanzas (2026-12-07)
+
+The first item under "What is unresolved" asked for one command on a `C1000-8P` to turn the ten-row
+inference into fact, and for a `show running-config` to say whether a combo position is one stanza or
+two. Both arrived in the same Cisco Community thread, from a live `C1000-8P-E-2G-L` (the externally
+powered twin of the `C1000-8P-2G-L` in the catalogue - same 8+2 chassis, same combo uplinks, same
+port table), on 15.2(7)E1:
+
+<https://community.cisco.com/t5/network-management/vlan-tagging-issue-on-cisco1000/td-p/4145191>
+
+```
+cisco1000#show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+Vlan1                  192.168.11.21   YES manual up                    up
+Vlan10                 192.168.101.2   YES manual up                    up
+GigabitEthernet1/0/1   unassigned      YES unset  administratively down down
+GigabitEthernet1/0/2   unassigned      YES unset  administratively down down
+GigabitEthernet1/0/3   unassigned      YES unset  administratively down down
+GigabitEthernet1/0/4   unassigned      YES unset  administratively down down
+GigabitEthernet1/0/5   unassigned      YES unset  administratively down down
+GigabitEthernet1/0/6   unassigned      YES unset  administratively down down
+GigabitEthernet1/0/7   unassigned      YES unset  up                    up
+GigabitEthernet1/0/8   unassigned      YES unset  down                  down
+GigabitEthernet1/0/9   unassigned      YES unset  down                  down
+GigabitEthernet1/0/10  unassigned      YES unset  up                    up
+cisco1000#
+```
+
+Ten interfaces for a ten-position chassis, and **no `Gi1/0/9-sfp` / `Gi1/0/10-sfp` row**: the two combo
+positions are named once each, `GigabitEthernet1/0/9` and `GigabitEthernet1/0/10`, exactly as the
+hardware guide's port-mapping table lists them
+(<https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst1000/hardware/installation/8_16_port_hig/b_c1000_8_16_hig/product_overview.html>,
+"1-GigabitEthernet ports: GigabitEthernet1/0/9, GigabitEthernet1/0/10"). The same post carries this
+box's `show running-config`, whose only uplink stanza is:
+
+```
+interface GigabitEthernet1/0/10
+ description **TRUNK TO 3960**
+ switchport mode trunk
+!
+interface Vlan1
+ ip address 192.168.11.21 255.255.255.0
+```
+
+One stanza, one name - not one per front end. So both halves of unresolved item 1 are settled by a
+single box: **the unit a Cisco box counts is the front-panel position, not the connector.**
+
+The same thread prints the second table that counts positions, `show interface status`, and it also has
+ten rows and no second name for a combo position:
+
+```
+cisco1000#show interface status
+
+Port      Name               Status       Vlan       Duplex  Speed Type
+Gi1/0/1                      disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/2                      disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/3                      disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/4                      disabled     12           auto   auto 10/100/1000BaseTX
+Gi1/0/5                      disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/6                      disabled     1            auto   auto 10/100/1000BaseTX
+Gi1/0/7                      connected    10         a-full a-1000 10/100/1000BaseTX
+Gi1/0/8                      notconnect   1            auto   auto 10/100/1000BaseTX
+Gi1/0/9                      notconnect   12           auto   auto Not Present
+Gi1/0/10  **TRUNK TO 3960**  connected    trunk      a-full a-1000 10/100/1000BaseTX
+```
+
+Three facts in that table are worth more than the row count, and none of them was settled before:
+
+* **An empty combo cage prints `Not Present` in the `Type` cell and `notconnect` in `Status`** - the
+  empty-cage case `docs/plans/show-interfaces-status.md` step 3 had to guess at, on the very chassis
+  family it names. The row exists; the optic does not, and the cell says so.
+* **A shut port reads `disabled`**, an unplugged one `notconnect`, a cabled one `connected` - the
+  three words `research/port-status-vocabulary-notconnect-disabled.md` mapped from other captures,
+  all three in one box's output.
+* **The `Vlan` cell prints `trunk` for a trunk port** and a bare number for an access port, which is
+  the `switchportSentence` mapping the plan proposed.
+
+### The same answer on the ISR 4331, from Cisco's own manual
+
+The catalogue's `ISR 4331` declares three combo pairs (`Gi0/0/0`-`2` and their `-sfp` twins), so the
+router is the other chassis that has to answer this question. Cisco's 4000 Series ISRs Software
+Configuration Guide prints a `show ip interface brief` sample with one row per GE position and no
+second name for any of them, plus the `GigabitEthernet0` management port:
+
+<https://www.cisco.com/c/en/us/td/docs/routers/access/4400/software/configuration/xe-16-12/isr4400swcfg-xe-16-12-book/isr4400swcfg-xe-16-9-book_chapter_011010.html>
+
+```
+Router#show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0/0   unassigned      YES NVRAM  administratively down down
+GigabitEthernet0/0/1   unassigned      YES NVRAM  administratively down down
+GigabitEthernet0/0/2   unassigned      YES NVRAM  administratively down down
+GigabitEthernet0/0/3   unassigned      YES NVRAM  administratively down down
+GigabitEthernet0       10.0.0.1        YES manual up                    up
+```
+
+Three field captures of the 4331's three-port variant agree, and they also show what else a 4331's
+table carries (a `Service-Engine`, a `Cellular`, a `Vlan1`) - never a `-sfp` name:
+
+* Cisco Community, "How to configure the ISR 4000 4331 to enable logging to rsyslog":
+  `GigabitEthernet0/0/0`, `GigabitEthernet0/0/1`, `GigabitEthernet0/0/2`, methods `NVRAM`
+  <https://community.cisco.com/t5/routing/how-to-configure-the-isr-4000-4331-to-enable-logging-to-rsyslog/m-p/2818938>
+* Cisco/Zscaler, *Cisco SD-WAN Deployment Guide* (PDF), `WAN_EdgeE#sh ip interface brief`:
+  `GigabitEthernet0/0/0`-`2` plus `Service-Engine0/4/0`
+  <https://help.zscaler.com/downloads/zscaler-technology-partners/network/zscaler-and-cisco-sd-wan-deployment-guide/Zscaler-Cisco-SD-WAN-Deployment-Guide-FINAL.pdf>
+* Cisco, *Planning and Configuration Guide for Verizon LTE Static IP Internet Service with NAT* (PDF),
+  `4331LTE#sh ip int brief`: `GigabitEthernet0/0/0`-`2`, `Cellular0/2/0`, `GigabitEthernet0`, `Vlan1`
+  <https://cisco.com/c/en/us/td/docs/routers/access/interfaces/software/deployment/guide/guide_c07-720267.pdf>
+
+Measured again in this worktree, `cisco/C1000-8P-2G-L`, nothing configured, `show ip interface brief`
+and the `interface ` stanzas of `show running-config`:
+
+```
+GigabitEthernet1/0/1 ... GigabitEthernet1/0/8
+GigabitEthernet1/0/9   unassigned      YES unset  down                  down
+Gi1/0/9-sfp            unassigned      YES unset  down                  down   <- a row no box has
+GigabitEthernet1/0/10  unassigned      YES unset  down                  down
+Gi1/0/10-sfp           unassigned      YES unset  down                  down   <- and a second
+```
+
+Twelve rows and twelve `interface ` stanzas for a ten-position chassis, against the box's ten and ten.
+
+### What this does and does not settle
+
+* **Settled:** the row count, the stanza count and the name. One position, one interface name, one row
+  in `show ip interface brief`, one row in `show interface status`, one `interface` stanza.
+* **Settled on the way past:** the `Type` cell for an empty combo cage is `Not Present`; a shut port's
+  `Status` is `disabled`; a trunk's `Vlan` cell is `trunk`. All three were open or inferred in
+  `docs/plans/show-interfaces-status.md`.
+* **Still open, unchanged:** what `show interfaces GigabitEthernet1/0/9` prints (`Media type is ...`)
+  with an empty cage and with an optic fitted; whether speed/duplex are per front end; and whether any
+  non-Cisco vendor in the 39-spec census really exposes two names. Nothing in the captures above
+  speaks to those.
+* **Still a model choice, not a wording fix:** the three options in "Why nothing was changed this run"
+  stand, and the first is now measurably more expensive than it looked - `-sfp` appears in 102 test
+  files, `show interfaces status` would print twelve rows unless it deduped the pair exactly as
+  `show ip interface brief` must, and `Topology.validateLink`'s `E_COMBO_OCCUPIED` rules and the
+  panel's two sockets both still assume two keys. The distinction the captures do force is between
+  **the key** (which may stay two, so a cable is recorded in whichever front end was used) and **the
+  row** (which must be one): every printed table in this console walks the interface map directly, so
+  the fix is one walk that yields positions instead of keys, applied at each table, not to the storage.
+* **Corrected:** `docs/plans/show-interfaces-status.md`'s risk bullet said "Combo cages print twice,
+  and should ... a real box exposes the pair the same way". A real box does not; the bullet now quotes
+  this capture instead, so the plan's step 1 cannot ship a twelve-row table on the strength of it.
