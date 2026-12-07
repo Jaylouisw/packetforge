@@ -7,15 +7,18 @@
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "802.3af"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 11
     }
   ],
-  "sourceUrl": "https://www.hanwhavision.com/vn/products/camera/network/dome/xnv-6081z/"
+  "sourceUrl": "https://www.hanwhavision.com/us/products/product-details/XNV-6081Z",
+  "notes": "Vendor figures from the Hanwha Vision product page, Environmental & Electrical table (read 2026-12-07): **Input Voltage** `PoE(IEEE802.3af, Class3), 12VDC, 24VAC`, **Power Consumption -> PoE** `Max 11W, typical 4.80W`, 12VDC `Max 8.5W, typical 3.71W`, 24VAC `Max 11W, typical 5.00W`, **Ethernet** `RJ-45(10/100BASE-T)`. The 11 W PoE row is the printed ceiling and sits 1.95 W under the Class 3 allotment, which the sheet had been reserving in full. The previous `sourceUrl` (`hanwhavision.com/vn/products/camera/network/dome/xnv-6081z/`) now answers HTTP 404; this file cites the US product page that serves the same table."
 }

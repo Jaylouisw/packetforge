@@ -3,20 +3,22 @@
   "model": "QNV-8080R",
   "label": "QNV-8080R 5MP IR dome camera",
   "category": "camera",
-  "description": "Hanwha Vision QNV-8080R is a 5 MP vandal-resistant IR dome with a 3.2-10 mm varifocal lens and one RJ-45 10/100BASE-T port powered by PoE Class 3.",
+  "description": "Hanwha Vision QNV-8080R is a 5 MP vandal-resistant IR dome with a 3.2-10 mm varifocal lens and one RJ-45 10/100BASE-T port powered by PoE Class 3, 8.9 W max.",
   "capabilities": [
     "host",
     "dhcp-client",
     "http-server",
-    "poe-pd"
+    "poe-pd",
+    "802.3af"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 8.9
     }
   ],
-  "sourceUrl": "https://www.hanwhavision.com/us/products/product-details/QNV-8080R"
+  "sourceUrl": "https://www.hanwhavision.com/us/products/product-details/QNV-8080R",
+  "notes": "Vendor figures from the Hanwha Vision product page, Environmental & Electrical table (read 2026-12-07): **Input Voltage** `PoE(IEEE802.3af, Class3)`, **Power Consumption -> PoE** `Max. 8.90W, typical 6.60W`, **Ethernet** `RJ-45(10/100BASE-T)`. The 8.9 W is the printed ceiling, not the 12.95 W Class 3 allotment a PSE holds back for a Class 3 device, so the sheet frees about 4 W on every port it takes. PoE is the only input: this model prints no 12 VDC or 24 VAC terminal, so a non-PoE install needs an injector. IR reach 30 m, IP66/IK10, micro SD to 128 GB."
 }

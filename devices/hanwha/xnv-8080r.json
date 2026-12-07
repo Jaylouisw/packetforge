@@ -3,20 +3,22 @@
   "model": "XNV-8080R",
   "label": "Wisenet X 5MP vandal dome IP camera",
   "category": "camera",
-  "description": "5 MP vandal-resistant outdoor dome from the Wisenet X series with a 10/100/1000 RJ45 port. PoE 802.3af Class 3, max 12.95 W, with 12 VDC and 24 VAC alternatives.",
+  "description": "5 MP vandal-resistant outdoor dome from the Wisenet X series with one RJ-45 10/100BASE-T port. PoE 802.3af Class 3, max 12.95 W, with 12 VDC and 24 VAC alternatives.",
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "802.3af"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
-      "speed": "1G",
+      "speed": "100M",
       "poeIn": 12.95
     }
   ],
   "sourceUrl": "https://www.hanwhavision.com/us/products/product-details/XNV-8080R",
-  "notes": "PoE class 802.3af Class 3, 12.95 W (the datasheet quotes 12.95 W as the PoE maximum, i.e. it uses the whole class). Wired only, but gigabit. Rare case of a camera that also takes 24 VAC, so legacy installs can bypass the PoE switch entirely."
+  "notes": "Vendor figures from the Hanwha Vision product page, Environmental & Electrical table (read 2026-12-07): **Input Voltage** `PoE(IEEE802.3af, Class3), 12VDC, 24VAC`, **Power Consumption -> PoE** `Max 12.95W`, 12VDC `Max 11.5W`, 24VAC `Max 14W`, **Ethernet** `RJ-45(10/100BASE-T)`. Two corrections here. The port is 10/100, not gigabit - the Ethernet row prints 10/100BASE-T, so the sheet's 1G was wrong. And the 12.95 W PoE figure is the one number in this family that cannot be told apart from a guess: it is exactly the Class 3 allotment. It stays because the vendor prints it as the PoE maximum, and because the 24 VAC row reaches 14 W, above any PoE figure - a smaller inlet number would be this catalogue's guess rather than Hanwha's row. 12 VDC and 24 VAC are real alternatives for legacy installs that have no PoE switch."
 }

@@ -628,6 +628,24 @@ six EAP230-Wall at 7 W fill exactly 42 W, and a mixed rack of two EAP615-Wall pl
 from a guess: 7 W is exactly the 802.3af Class 2 PD allotment, so the sheet's printed maximum and a class-2 ask
 are the same number - the note is what says which it is.
 
+The three Hanwha Vision Wisenet domes came next, and two of them were the same allotment again - while the
+third was that number with a vendor row behind it. `devices/hanwha/qnv-8080r.json` (QNV-8080R) prints a single
+power row, "Power Consumption -> PoE: Max. 8.90W, typical 6.60W", beside "Input Voltage: PoE(IEEE802.3af,
+Class3)" and "Ethernet: RJ-45(10/100BASE-T)", so its inlet now draws 8.9 W instead of holding back 12.95 W on
+every port it takes. `devices/hanwha/xnv-6081z.json` (XNV-6081Z) prints "PoE: Max 11W, typical 4.80W", 12VDC
+"Max 8.5W, typical 3.71W" and 24VAC "Max 11W, typical 5.00W" under "PoE(IEEE802.3af, Class3), 12VDC, 24VAC",
+and its `description` had said 11 W while its inlet still said 12.95 - the sheet contradicted itself, which is
+what a class-allotment guess looks like once someone writes the real figure down in prose. Its `sourceUrl` was
+also dead: the `/vn/products/camera/network/dome/xnv-6081z/` path answers HTTP 404 now, and the sheet cites the
+US product page that serves the same table (all read 2026-12-07, HTTP 200). `devices/hanwha/xnv-8080r.json`
+(XNV-8080R) is the one that keeps 12.95 W, because Hanwha prints it as the PoE maximum - "PoE: Max 12.95W" -
+and its 24VAC row reaches "Max 14W", above any PoE figure, so a smaller inlet number would be this catalogue's
+guess rather than the vendor's row. What was wrong there was the port: "Ethernet: RJ-45(10/100BASE-T)" beside a
+sheet that modelled 1G, so three cameras now state `100M`. All three gained the `poe-pd` and `802.3af` their
+Input Voltage row already described. `test/hanwha-wisenet-dome-draws.test.js` pins all three socket by socket
+and bills four QNV-8080R 35.6 W on a 42 W USW-16-POE - where the old ceiling refuses the fourth - and eight
+XNV-6081Z 88 W on a 95 W USW-24-POE, where it fitted only seven.
+
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
 boolean, so the connection validator sees a socket that draws nothing but no longer sees that the
