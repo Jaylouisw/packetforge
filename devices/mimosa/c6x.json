@@ -3,7 +3,7 @@
   "model": "c6x",
   "label": "Mimosa C6x OFDMA PtP/PtMP Radio",
   "category": "ptp",
-  "description": "Mimosa C6x OFDMA radio: 2.0 Gbps IP PtP / 1.75 Gbps IP PtMP aggregate (2402 Mbps PHY). 1x 1G RJ45 with passive PoE-in (24 V).",
+  "description": "Mimosa C6x OFDMA radio: 2.0 Gbps IP PtP / 1.75 Gbps IP PtMP aggregate (2402 Mbps PHY). 1x 1G RJ45 with passive PoE-in (24 V), 20 W max.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -21,7 +21,7 @@
         100,
         10
       ],
-      "poeIn": 25.5
+      "poeIn": 20
     },
     {
       "name": "radio0",
@@ -29,5 +29,6 @@
       "speed": "2.4G"
     }
   ],
-  "notes": "Vendor figures from the C6x datasheet: **Gigabit Ethernet 10/100/1000-BASE-T**, **passive PoE 24 V** (injector not included), **PTP 2.0 Gbps IP aggregate / PTMP 1.75 Gbps IP aggregate (2402 Mbps PHY)**. **The radio outruns its own port**: 1.75 Gbps of airside throughput behind a single 1G copper link, so the wire is the ceiling in PtP use - a detail the datasheet states and the model keeps."
+  "notes": "Vendor figures from the C6x datasheet, https://mimosa.co/sites/default/files/2026-07/Mimosa-Radisys-DS-2026-07-C6x.pdf (DS-2026-04, text layer read 2026-12-07, HTTP 200, 486,839 B): **Gigabit Ethernet: 10/100/1000-BASE-T**, **Max Power Consumption: 20 W**, **System Power Method: Passive PoE**, **PoE Power Supply: Compliant, 24 V (PoE injector not included)**, **Compatible PoE: 502-00030 PoE Injector 24V 30W**, **Part Number: 100-00111**, **PTP 2.0 Gbps IP aggregate / PTMP 1.75 Gbps IP aggregate (2402 Mbps PHY)**. **The radio outruns its own port**: 1.75 Gbps of airside throughput behind a single 1G copper link, so the wire is the ceiling in PtP use - a detail the datasheet states and the model keeps.\n\npoeIn is the printed 20 W max. The 25.5 W it used to carry was not a Mimosa number at all: it is the 802.3at Type 2 allotment, and the C6x is not an 802.3 PD - its power row is passive 24 V with a 502-00030 24 V 30 W injector. 5.5 W of every port was held back for a class the radio never negotiated.",
+  "sourceUrl": "https://mimosa.co/sites/default/files/2026-07/Mimosa-Radisys-DS-2026-07-C6x.pdf"
 }
