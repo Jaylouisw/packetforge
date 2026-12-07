@@ -17,9 +17,9 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 14
     }
   ],
   "sourceUrl": "https://techspecs.ui.com/unifi/integrations/eav-bridge",
-  "notes": "Vendor figures from the Ubiquiti tech specs page: Networking Interface **(1) GbE RJ45 PoE+ In Etherlighting port**, versatile port **(1) USB Type-C 5V 1A**, IR **(1) 3.5 mm input or output**, power method PoE+, max power consumption **14 W**, 1.3 inch touchscreen. It is an **AV endpoint**, so the useful questions are PoE class (PoE+ for 14 W) and the IR/USB-C control path, not switching throughput. The USB-C port (5V 1A) and the 3.5 mm IR jack are recorded here rather than as interfaces: they are power and control paths, not data ports, and the catalogue's interface types do not cover them."
+  "notes": "Vendor figures from the Ubiquiti tech specs page: Networking Interface **(1) GbE RJ45 PoE+ In Etherlighting port**, versatile port **(1) USB Type-C 5V 1A**, IR **(1) 3.5 mm input or output**, power method PoE+, max power consumption **14 W**, 1.3 inch touchscreen. The inlet draws the printed **14 W** - the 802.3af ceiling is 12.95 W, so the 12.95 W this sheet used to ask for under-provisioned the box and PoE+ is the class it actually needs. It is an **AV endpoint**, so the useful questions are PoE class (PoE+ for 14 W) and the IR/USB-C control path, not switching throughput. The USB-C port (5V 1A) and the 3.5 mm IR jack are recorded here rather than as interfaces: they are power and control paths, not data ports, and the catalogue's interface types do not cover them."
 }
