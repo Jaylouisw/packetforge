@@ -5255,23 +5255,73 @@ class CliSession {
   _accessGroup(tokens, iface) {
     const aclLib = require('./acl');
     const dev0 = this.device;
+    const isDir = function (w) {
+      const s = String(w == null ? '' : w).toLowerCase();
+      return s === 'in' || s === 'out';
+    };
+    // A list number is digits and nothing else: `parseInt` read `101abc` as 101 and `1e2` as 1, so the number
+    // in the line was not the number the box used.
+    const aclNumber = function (w) {
+      const t = String(w == null ? '' : w).trim();
+      if (!/^\d+$/.test(t)) return null;
+      const n = Number(t);
+      return aclLib.aclKind(n) ? n : null;
+    };
     if (String(tokens[0]).toLowerCase() === 'no') {
       // `ip access-group` had no `no` form at all: an interface could be given an access list, the config
       // printed the line, and there was no way to take it off again from the console.
-      const rest = tokens.slice(1);
-      const want = rest[0] != null ? parseInt(rest[0], 10) : null;
-      const dir = String(rest[1] || '').toLowerCase();
-      if (dir && dir !== 'in' && dir !== 'out') return ['% Usage: no ip access-group [<acl>] [in|out]'];
+      //
+      // Both slots are optional in the vendor's block - `no ip access-group [access-list-number |
+      // access-list-name] [in | out]` (Cisco IOS IP Addressing Services Command Reference, `ip access-group`;
+      // the same block is in the IOS XE Security Commands guide) - so `no ip access-group in` is a spelling the
+      // block allows, and the one an operator reaches for after reading `ip access-group 101 in` in `show
+      // running-config`. This branch read `rest[0]` as the list number with a lenient `parseInt` and only
+      // `rest[1]` as the direction, so a direction in the number slot became `parseInt('in')` = NaN: `NaN !=
+      // null` is true, `Number(binds[d]) !== NaN` is true for every list, and the line was refused with
+      // "% Access list 101 is applied in on Gi0, not NaN" - a refusal naming a list nobody typed, leaving the
+      // binding applied. The same lenient parse read `no ip access-group foo` as list NaN, and a third word was
+      // dropped without a mention. The line is read by meaning now: at most one list number, at most one
+      // direction, anything else named in the refusal.
+      const rest = tokens.slice(1).map(function (w) { return String(w); });
+      const usage = 'no ip access-group [<acl>] [in|out]';
+      let want = null;
+      let dir = '';
+      let at = 0;
+      if (rest.length && !isDir(rest[0])) {
+        const n = aclNumber(rest[0]);
+        if (n === null) {
+          return ['% Invalid access list "' + rest[0] + '": expected an access list number or in|out (' +
+            usage + '); nothing was unapplied'];
+        }
+        want = n;
+        at = 1;
+      }
+      if (rest.length > at) { dir = String(rest[at]).toLowerCase(); at++; }
+      if (rest.length > at) {
+        return ['% Unexpected word "' + rest[at] + '": ' + usage + ' takes one access list and one direction' +
+          (dir ? ' (the direction is already "' + dir + '")' : '') + '; nothing was unapplied'];
+      }
       const binds = (dev0.aclBindings && dev0.aclBindings[iface.name]) || {};
       const dirs = dir ? [dir] : ['in', 'out'];
+      // Never unbind a different list than the one named: silently clearing whatever happened to be there
+      // would take away a policy the operator did not ask about. The check runs over every direction the line
+      // names BEFORE the first `delete`: with 101 in and 102 out, `no ip access-group 101` used to clear the
+      // `in` binding and then refuse about the `out` one, so the refusal changed the config it said it had not
+      // touched (the `in` half was gone, `show running-config` one line lighter, and the operator told only
+      // about 102).
+      const blocked = dirs.filter(function (d) {
+        return binds[d] != null && want != null && Number(binds[d]) !== want;
+      });
+      if (blocked.length) {
+        return [blocked.length === 1
+          ? '% Access list ' + binds[blocked[0]] + ' is applied ' + blocked[0] + ' on ' + iface.name +
+            ', not ' + want
+          : '% Access lists ' + blocked.map(function (d) { return binds[d] + ' (' + d + ')'; })
+            .join(' and ') + ' are applied on ' + iface.name + ', not ' + want];
+      }
       const cleared = [];
       for (const d of dirs) {
         if (binds[d] == null) continue;
-        // Never unbind a different list than the one named: silently clearing whatever happened to be there
-        // would take away a policy the operator did not ask about.
-        if (want != null && Number(binds[d]) !== want) {
-          return ['% Access list ' + binds[d] + ' is applied ' + d + ' on ' + iface.name + ', not ' + want];
-        }
         delete binds[d];
         cleared.push(d);
       }
@@ -5291,10 +5341,18 @@ class CliSession {
       }
       return ['Interface ' + iface.name + ': access list unapplied ' + cleared.join(' and ')];
     }
-    const num = parseInt(tokens[0], 10);
+    // The positive form has the same two slots and neither is optional: `ip access-group <acl> in|out`. It read
+    // the number with a lenient `parseInt`, so `ip access-group 101abc in` applied list 101 - a number the
+    // operator did not type - and a third word was dropped without a mention. Both are named now.
+    const numTok = tokens[0] == null ? '' : String(tokens[0]);
+    const num = aclNumber(numTok);
     const dir = String(tokens[1] || '').toLowerCase();
-    if (!aclLib.aclKind(num)) return ['% Invalid access list number: ' + (tokens[0] || '')];
+    if (num === null) return ['% Invalid access list number: ' + (numTok || '(none)')];
     if (dir !== 'in' && dir !== 'out') return ['% Usage: ip access-group <acl> in|out'];
+    if (tokens.length > 2) {
+      return ['% Unexpected word "' + String(tokens[2]) + '": ip access-group <acl> in|out takes an access list ' +
+        'and a direction; nothing was applied'];
+    }
     const dev = this.device;
     if (!dev.config.acls || !dev.config.acls[String(num)]) {
       return ['% Access list ' + num + ' does not exist'];
