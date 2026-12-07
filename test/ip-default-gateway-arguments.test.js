@@ -199,5 +199,24 @@ section('10. A refused line leaves the box exactly as it was');
   ok(/Default gateway is 10\.0\.0\.1/.test(table), 'the box still has its gateway', table);
 }
 
+section('11. The help key in the undo position names the address the undo reads');
+{
+  const s = build();
+  s.run('ip default-gateway 10.0.0.1');
+  const before = cfg(s);
+  const bare = s.run('no ip default-gateway ?');
+  ok(/^% "\?" is the help key, not a value: `no ip default-gateway \[<address>\]`/.test(bare),
+    'the sentence shows the address slot the undo now reads', bare);
+  ok(/or the one named when it is the one the box holds/.test(bare),
+    'and says the undo compares the address it is given', bare);
+  ok(/nothing was cleared/.test(bare), 'and that asking for help changed nothing', bare);
+  ok(!/`no ip default-gateway` clears/.test(bare),
+    'it no longer describes the one-word undo that never read its argument', bare);
+  const named = s.run('no ip default-gateway 10.0.0.1 ?');
+  ok(named === bare, 'the same sentence when the key follows the address the box holds', named);
+  ok(s.dev.config.defaultGateway === '10.0.0.1' && cfg(s) === before,
+    'the gateway survived both help lines', cfg(s));
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) process.exit(1);

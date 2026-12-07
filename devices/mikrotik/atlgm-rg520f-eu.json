@@ -22,7 +22,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 10
     },
     {
       "name": "lte1",
@@ -33,5 +33,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/atl_5g_r16",
-  "notes": "Power method from the mikrotik.com spec table for this chassis (`atl_5g_r16`): **PoE in: 802.3af/at** (12-56 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port. This SKU is a kit; the PoE figure comes from the base chassis page, which the kit shares."
+  "notes": "Power method from the mikrotik.com spec table (MikroTik - ATL 5G R16): \"PoE in 802.3af/at\" (12-56 V) on `eth1` - the table's own \"PoE in input Voltage 12-56 V\" row; \"Max power consumption 10 W\", with the attachments row agreeing (\"Max power consumption without attachments 10 W\") and \"Number of 1G Ethernet ports with Reverse PoE (PoE-in) 1\" naming the powered port population. The same table prints \"Number of DC inputs 1 (PoE-IN)\" - no DC jack beside it - so the single copper socket is the only way power enters, and no first-port convention is needed. Read again from that table on 2026-12-07: the one copper socket had spelled `poeIn: true`, and a boolean is not watts: the allocator charged the PSE a literal `true`, one watt, where the vendor prints 10 W for the whole kit - LTE modem included, which is modelled here as `lte1` and draws inside that figure, not on top of it."
 }

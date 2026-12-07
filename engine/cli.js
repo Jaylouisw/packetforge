@@ -1114,7 +1114,7 @@ const NO_FORMS = [
   { modes: ['config'], match: ['access-list'], syntax: 'no access-list <number>', effect: 'removes an access list', undo: 'removed' },
   { modes: ['config'], match: ['spanning-tree'], syntax: 'no spanning-tree', effect: 'clears the bridge priority', undo: 'cleared' },
   { modes: ['config'], match: ['ip', 'route'], syntax: 'no ip route <prefix> <mask> <gateway>', effect: 'removes a static route', undo: 'removed' },
-  { modes: ['config'], match: ['ip', 'default-gateway'], syntax: 'no ip default-gateway', effect: 'clears the default gateway', undo: 'cleared' },
+  { modes: ['config'], match: ['ip', 'default-gateway'], syntax: 'no ip default-gateway [<address>]', effect: 'clears the default gateway, or the one named when it is the one the box holds', undo: 'cleared' },
   { modes: ['config'], match: ['ip', 'routing'], syntax: 'no ip routing', effect: 'stops this box forwarding between networks', undo: 'disabled' },
   { modes: ['config'], match: ['ip', 'name-server'], syntax: 'no ip name-server <address>', effect: 'removes a name server', undo: 'removed' },
   { modes: ['config'], match: ['ip', 'nat', 'pool'], syntax: 'no ip nat pool <name>', effect: 'removes a NAT pool', undo: 'removed' },

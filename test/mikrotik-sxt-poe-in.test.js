@@ -160,12 +160,12 @@ catalog.forEach(function (s) {
 });
 const familyLeft = booleanInlets.filter(function (n) { return /RBSXT/.test(n) && !/SXTsq/.test(n); });
 ok(familyLeft.length === 0, 'not one SXT sheet spells poeIn: true', familyLeft.join(','));
-// A ratchet, not a rule: 18 sockets still spell the boolean (17 MikroTik - the QRT, DynaDish, LDF,
-// Disc, Sextant and SXTsq sheets plus the RB411/RB711 boards, the RB953, the mAP pair, the Wire Cube
-// Pro, the L11UG/L23UGSR pair and the two ATLGM LTE models - and the Ubiquiti PowerBeam).
-ok(booleanInlets.length <= 18,
-  'at most 18 sockets still spell poeIn: true, down from 70 (' + booleanInlets.length + ')',
-  booleanInlets.length > 18 ? booleanInlets.slice(0, 5).join(', ') : '');
+// A ratchet, not a rule: 13 sockets still spell the boolean (12 MikroTik - the QRT, Sextant and
+// SXTsq sheets plus the RB411/RB711 boards, the RB953, the mAP pair, the Wire Cube Pro and the
+// L11UG/L23UGSR pair - and the Ubiquiti PowerBeam).
+ok(booleanInlets.length <= 13,
+  'at most 13 sockets still spell poeIn: true, down from 70 (' + booleanInlets.length + ')',
+  booleanInlets.length > 13 ? booleanInlets.slice(0, 5).join(', ') : '');
 
 console.log('');
 console.log(passed + ' passed, ' + failed + ' failed');
