@@ -7,7 +7,8 @@
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd"
   ],
   "interfaces": [
     {
@@ -15,9 +16,9 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 10
     }
   ],
-  "sourceUrl": "https://www.axis.com/dam/public/3b/17/c3/datasheet-axis-p3275-lve-dome-camera-en-US-521399.pdf",
-  "notes": "From the Axis datasheet: Connectors - 'Network: RJ45 10BASE-T/100BASE-TX PoE', 'I/O: 4-pin 2.5 mm terminal block for 1 alarm input and 1 output', 'Audio: 3.5 mm mic/line in'; Power - PoE 802.3af/802.3at Type 1 Class 3, max 10 W, typical 3.4 W (heater off, IR off); microSD and NAS recording; 802.1X, MACsec, signed video; 2 GB RAM / 8 GB flash. The 3.4 W typical versus 10 W max spread is the useful lab fact: an 802.3af 15.4 W port is enough, but a 4-port 802.3af budget sized on typical draw will brown out in cold weather when the heater runs. Not confirmed: Axis does not publish a peak figure with heater and IR both active, so 10 W is the ceiling to budget with. 100 Mbps only."
+  "sourceUrl": "https://www.axis.com/dam/public/34/28/b8/datasheet-axis-p3275-lve-dome-camera-en-US-555341.pdf",
+  "notes": "From the Axis datasheet read 2026-12-07 (HTTP 200, 1,257,831 B): Power - 'Power over Ethernet (PoE) IEEE 802.3af/802.3at Type 1 Class 3' / 'Max 10 W, typical (heater off, IR off) 3.4 W', 'Features: power meter'; Connectors - 'Network: RJ45 10BASE-T/100BASE-TX PoE', 'I/O: 4-pin 2.5 mm terminal block for 1 alarm input and 1 output', 'Audio: 3.5 mm mic/line in'. Variants: AXIS P3275-LVE 10 mm / AXIS P3275-LVE 29 mm.\n\npoeIn is the printed 10 W max. The sheet used to carry 12.95 W, the 802.3af Class 3 PD allotment - a figure about what a PSE must reserve, not what this camera draws - and computePoe() spends poeIn as demand, so each P3275-LVE reservation was 2.95 W too large.\n\nThe 3.4 W typical is measured with heater and IR both off, so it is the wrong number to budget with: an 802.3af 15.4 W port is plenty, but a four-port budget sized on typical draw browns out in cold weather when the heater runs. Axis publishes no peak with heater and IR both active, so 10 W stays the ceiling to plan with."
 }

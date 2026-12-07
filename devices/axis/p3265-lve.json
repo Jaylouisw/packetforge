@@ -3,20 +3,21 @@
   "model": "P3265-LVE",
   "label": "2MP outdoor IR dome IP camera",
   "category": "camera",
-  "description": "2 MP outdoor vandal-resistant dome with OptimizedIR and deep-learning analytics, 10/100 RJ45. PoE 802.3af/802.3at Type 1 Class 3, 4.8 W typical, 10.7 W max with IR on.",
+  "description": "2 MP outdoor vandal-resistant dome with OptimizedIR and deep-learning analytics, 10/100 RJ45. PoE 802.3af/802.3at Type 1 Class 3, typical 4.8 W, max 10.7 W with IR on.",
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 10.7
     }
   ],
-  "sourceUrl": "https://www.axis.com/products/axis-p3265-lve",
-  "notes": "PoE class 802.3af (Type 1 Class 3), 12.95 W. Wired only. IR illuminator pushes draw to 10.7 W, which is the number to use for switch budget planning, not the 4.8 W typical figure."
+  "sourceUrl": "https://www.axis.com/dam/public/a6/e6/1b/datasheet-axis-p3265-lve-dome-camera-en-US-506683.pdf",
+  "notes": "Axis datasheet read 2026-12-07 (HTTP 200, 5,610,450 B): Power - 'Power over Ethernet (PoE) IEEE 802.3af/802.3at Type 1 Class 3' / 'Typical 4.8 W, max 10.7 W'; Connectors - 'RJ45 10BASE-T/100BASE-TX PoE'. Two variants (9 mm and 22 mm) print the same power row.\n\npoeIn is the printed 10.7 W max. The 12.95 W it used to carry is the 802.3af Class 3 PD allotment, i.e. what a PSE must hold back, and computePoe() treats poeIn as demand - so the class ceiling billed 2.25 W per dome that the camera never draws. The 4.8 W typical is the other bad choice: IR at night is exactly when the switch is loaded, and the datasheet's own max already includes it."
 }

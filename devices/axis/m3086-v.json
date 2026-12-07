@@ -7,16 +7,17 @@
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 4.2
     }
   ],
-  "sourceUrl": "https://www.axis.com/products/axis-m3086-v",
-  "notes": "PoE class 802.3af (Type 1 Class 2), 12.95 W at the PSE, 4.2 W actual - a very light load. Wired only, no Wi-Fi. 10/100 only despite the small frame size."
+  "sourceUrl": "https://www.axis.com/dam/public/b2/9f/e9/datasheet-axis-m3086-v-dome-camera-en-US-555390.pdf",
+  "notes": "Axis datasheet read 2026-12-07 (HTTP 200, 3,685,253 B): Power - 'Power over Ethernet (PoE) IEEE 802.3af/802.3at Type 1 Class 2' / 'Typical 3.6 W, max 4.2 W'; Connectors - 'Network: Shielded RJ45 10BASE-T/100BASE-TX PoE'. Variants listed: AXIS M3086-V / AXIS M3086-V Mic; the Mic variant adds a built-in microphone and prints the same power row.\n\nWhy poeIn is 4.2 and not 12.95: this is a Class 2 PD, and 802.3af allots a Class 2 device 6.49 W at the PSE, not the 12.95 W of Class 3. The 12.95 W this sheet used to carry was neither its class nor its draw - it was the Class 3 ceiling borrowed from a bigger camera, and computePoe() bills poeIn straight against the switch budget, so every M3086-V reservation was 8.75 W larger than the box can ever ask for. 4.2 W is the printed max, which is the figure to budget with; 3.6 W is the typical draw and is not a ceiling.\n\nWired only, no Wi-Fi, one network socket; audio and I/O arrive through accessories on the multi-connector, not as extra ports. 10/100 only despite the small frame size."
 }
