@@ -31,7 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lineage that really keeps several), a line with no address is `% Incomplete command`, the undo reads its
   argument (`Invalid address` for a non-address, a refusal for an address the box does not hold), and the bare
   undo over nothing answers `No default gateway is set, nothing changed` - the words the IPv6 sibling has used
-  since it shipped (#1779's rule). `test/ip-default-gateway-arguments.test.js` (41 checks),
+  since it shipped (#1779's rule). The help key at the undo (`no ip default-gateway ?`) now names the address
+  slot the branch reads and says the address is compared, instead of advertising the one-word clear it no
+  longer is. `test/ip-default-gateway-arguments.test.js` (47 checks),
   `research/ip-default-gateway-arguments.md`, `docs/CLI.md`.
 - **`ipv6 route <prefix>/<len> <interface>` was refused as a misspelt next hop** (#1807). The interface form
   is the vendor's directly attached static route - `ipv6 route ipv6-prefix/prefix-length {ipv6-address |
