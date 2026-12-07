@@ -3,20 +3,23 @@
   "model": "DS-2CD2143G2-I",
   "label": "4MP AcuSense fixed dome IP camera",
   "category": "camera",
-  "description": "4 MP AcuSense dome with 120 dB WDR and human/vehicle classification, one RJ45 10/100 port. PoE 802.3af Class 3, max 6.5 W; also accepts 12 VDC.",
+  "description": "4 MP AcuSense fixed dome with 120 dB WDR and human/vehicle classification, one RJ45 10/100 self-adaptive port. PoE 802.3af Class 3, max 6.5 W; also accepts 12 VDC (0.4 A, max 5 W).",
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "802.3af"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
+      "connector": "rj45",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 6.5
     }
   ],
-  "sourceUrl": "https://www.hikvision.com/en/products/IP-Products/Network-Cameras/Pro-Series-EasyIP-/ds-2cd2143g2-i-s-/",
-  "notes": "PoE class 802.3af Class 3, 12.95 W reserved at the switch, 6.5 W drawn. Wired only. Has a 12 VDC barrel jack as an alternative, so it can be powered without a PoE switch."
+  "sourceUrl": "https://www.hikvision.com/content/dam/hikvision/mena/support/sira/admcc-2023-oliver/DS-2CD2143G2-IS_Datasheet_V5.5.113_20230303.pdf",
+  "notes": "Read 2026-12-07 from Hikvision's own datasheet for this model, DS-2CD2143G2-I(S) V5.5.113 dated 2023-03-03 (this row's sourceUrl, HTTP 200, application/pdf, 1,468,107 B, text layer extracted). The Power Supply block prints `12 VDC ± 25%, reverse polarity protection` and `PoE: 802.3af, Class 3`; Power Consumption and Current prints `12 VDC, 0.4 A, max. 5 W` and `PoE (802.3af, 36 V to 57 V), 0.2 A to 0.15 A, max. 6.5 W`; Ethernet Interface prints `1 RJ45 10M/100M self-adaptive Ethernet port`; Protection prints `IP67 (IEC 60529-2013), IK10 (IEC 62262: 2002)`; and the available-model list names `DS-2CD2143G2-I (2.8/4 mm)` and `DS-2CD2143G2-IS (2.8/4 mm)`. Two corrections. The inlet said 12.95 W, the 802.3af Class 3 PD allotment - a ceiling a PSE holds back, not a draw - which billed 6.45 W more per port than the camera asks for: four of these on the 32 W HPE OfficeConnect 1420 5G need 26 W, where the allotment made the third port look unaffordable at 38.85 W. And the row was citing the hikvision.com product page, which now answers HTTP 403 to a plain fetch and rendered empty, so it cites the sheet instead. 12 VDC is a real alternative (5 W on the barrel jack), so a non-PoE install does not need an injector."
 }
