@@ -3,25 +3,37 @@
   "model": "C5c",
   "label": "Mimosa C5c",
   "category": "ptp",
-  "description": "5 GHz (4.9-6.4 GHz) 2x2:2 connectorized client radio with 2x RP-SMA, 500 Mbps PTMP / 700 Mbps PTP and 27 dBm. Single 1G RJ45, 9.2 W max from passive PoE (24-56 V); no SFP.",
+  "description": "Mimosa C5c connectorized 5 GHz (4.9-6.4 GHz) client radio: 2x2:2 MIMO OFDM up to 256-QAM, 27 dBm, 700 Mbps IP (866 Mbps PHY) in either PTMP-client or PTP-backhaul mode, IP55. One 10/100/1000BASE-T RJ45 fed by passive PoE (24-56 VDC; the 48-56 V injector ships in the box), 12.9 W max. No SFP and no 802.3 class - a standard PoE switch will not power it.",
   "capabilities": [
     "l2-forward",
     "wireless",
     "cli",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "passive-poe"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
+      "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "speedCaps": [
+        1000,
+        100,
+        10
+      ],
+      "poeIn": 12.9
     },
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "867M"
+      "speed": "866M",
+      "bands": [
+        "5"
+      ]
     }
   ],
-  "sourceUrl": "https://mimosa.co/sites/default/files/2024-06/Mimosa-Radisys-C5c-Datasheet_DS-2024-01.pdf"
+  "sourceUrl": "https://mimosa.co/sites/default/files/2024-06/Mimosa-Radisys-C5c-Datasheet_DS-2024-01.pdf",
+  "notes": "Columns read 2026-12-07 from the C5c datasheet on this sheet's sourceUrl (HTTP 200, application/pdf, 1,304,208 B). Power block: \"Max Power Consumption 12.9 W\", \"System Power Method Passive PoE (24-56VDC)\", \"PoE Power Supply Passive PoE compliant, 48-56 V Power over Ethernet supply (included)\". Radio block: \"MIMO and Modulation 2x2:2 MIMO OFDM up to 256-QAM\", \"Frequency Range PTMP: 4900-6400 MHz PTP: 4900-6400 MHz\", \"Max Output Power 27 dBm\", \"Gigabit Ethernet 10/100/1000-BASE-T\", \"Max Throughput PTP/PTMP: 700 Mbps IP (866 Mbps PHY)\", \"Modes PTMP Client PTP Backhaul\", \"Outdoor Ingress Protection Rating IP55\". Datasheet prose: \"The C5c has dual RP-SMA connectors\". This sheet used to state 12.95 W - the 802.3af class-0 ceiling - on an inlet whose own power method is passive 24-56 VDC and which negotiates no class, and its description claimed 9.2 W and \"500 Mbps PTMP\", neither of which appears in any column of the sheet: the datasheet prints 12.9 W and 700 Mbps IP in both modes. It also carried no poe-pd/passive-poe capability and no notes at all. The radio carries 5 GHz alone: both PTMP and PTP rows print 4900-6400 MHz and the sheet names no 2.4 GHz path, so `radio0` states `bands: [\"5\"]` - the 866 Mbps rate alone infers an 802.11ac part and hands it the 2.4 GHz band the radio does not have."
 }

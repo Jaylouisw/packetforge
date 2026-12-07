@@ -558,6 +558,22 @@ All three now state the printed figure on `eth1` and carry `poe-pd` + `passive-p
 `test/mikrotik-lhg-5-family-inlet.test.js` pins them socket by socket and bills the Aruba CX 6000 PSE 18 W for the
 three cables where the guess had asked 38.85 W.
 
+The Mimosa C5c was the reverse fault - a declared inlet carrying an invented number, three guesses stacked on
+one socket. `devices/mimosa/c5c.json` spelled `poeIn: 12.95`, the 802.3af class-0 ceiling, on a radio whose own
+power block reads "System Power Method Passive PoE (24-56VDC)": it negotiates no class at all, so the figure
+named a standard the box cannot speak and landed 0.05 W from the number the sheet prints. Its description
+claimed "9.2 W max" and "500 Mbps PTMP" and its radio was drawn at "867M", none of which is in a column - the
+C5c datasheet (https://mimosa.co/sites/default/files/2024-06/Mimosa-Radisys-C5c-Datasheet_DS-2024-01.pdf, read
+2026-12-07) prints "Max Power Consumption 12.9 W", "Gigabit Ethernet 10/100/1000-BASE-T", "Max Throughput
+PTP/PTMP: 700 Mbps IP (866 Mbps PHY)", "Modes PTMP Client PTP Backhaul", "Max Output Power 27 dBm" and
+"Outdoor Ingress Protection Rating IP55", with "PoE Power Supply Passive PoE compliant, 48-56 V Power over
+Ethernet supply (included)" as its only supply row. `eth0` now draws 12.9 W and carries `poe-pd` + `passive-poe`
+with no 802.3 token; `radio0` states `bands: ["5"]`, because both printed frequency rows say 4900-6400 MHz and an
+866 Mbps 802.11ac rate had been handing the sheet the 2.4 GHz band it does not have. `test/mimosa-c5c-inlet.test.js`
+pins all of it and bills the Ubiquiti POE-48-24W passive injector 12.9 W of its 24 W. No inferred socket was
+involved, so the inferred census is unchanged; the measure that moved is the declared one - sheets whose every
+copper socket sits exactly on an 802.3 class value, 69 -> 68.
+
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
 boolean, so the connection validator sees a socket that draws nothing but no longer sees that the
