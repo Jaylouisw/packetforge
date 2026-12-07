@@ -26,7 +26,10 @@ function ok(cond, msg, detail) {
 const catalog = loadCatalog(path.join(__dirname, '..', 'devices')).filter(function (s) { return !s.error; });
 const SWITCH = catalog.find(function (s) { return s.vendor === 'netgear' && s.model === 'GS305EPP'; });
 // 25.5 W is the class-4 draw the budget arithmetic below uses; the AP is only a load.
-const AP = catalog.find(function (s) { return s.vendor === 'aruba' && s.model === 'AP-515'; });
+// A Class-4 802.3at PD at 25.5 W: the Catalyst 9162I prints "Max PoE Power Consumption
+// 25.5W" on 802.3at (9162 Series datasheet, Power Source matrix). The AP-515 used to
+// stand in here, but Aruba prints 20.8 W for it, so it is no longer a class-4 load.
+const AP = catalog.find(function (s) { return s.vendor === 'cisco' && s.model === 'Catalyst 9162I'; });
 
 console.log('The manual states the budget, the class and the uplink:');
 ok(!!SWITCH, 'GS305EPP is in the catalogue');

@@ -42,10 +42,13 @@ const find = function (model) { return catalog.filter(function (s) { return s.mo
 const RUG = find('PSW-8-240W-RUG');
 const SW24 = find('PSW-24-850W');
 const SW48 = find('PSW-48-800W');
-const AP = catalog.filter(function (s) { return s.vendor === 'aruba' && s.model === 'AP-515'; })[0];
+// A Class-4 802.3at PD at 25.5 W: the Catalyst 9162I prints "Max PoE Power Consumption
+// 25.5W" on 802.3at (9162 Series datasheet, Power Source matrix). The AP-515 stood in
+// here until Aruba's own 510 Series datasheet showed it draws 20.8 W, not 25.5.
+const AP = catalog.filter(function (s) { return s.vendor === 'cisco' && s.model === 'Catalyst 9162I'; })[0];
 
 if (!RUG || !SW24 || !SW48 || !AP) {
-  console.error('  \u2717 the three PSW specs or the AP-515 are not in the catalogue');
+  console.error('  \u2717 the three PSW specs or the 9162I are not in the catalogue');
   process.exit(1);
 }
 

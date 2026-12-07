@@ -32,5 +32,6 @@
       "speed": "2.5G"
     }
   ],
-  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9100ax-access-points/cat-9162-series-access-points-ds.html"
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9100ax-access-points/cat-9162-series-access-points-ds.html",
+  "notes": "Cisco Catalyst 9162 Series datasheet (updated 2026-09-01), \"Power Source\" matrix: 802.3bt/UPOE and 802.3at/PoE+ both give 2x2 on 2.4/5/6 GHz, 2.5G link and USB at \"Max PoE Power Consumption 25.5W\"; on 802.3af the AP drops to 1x1 on 5 and 6 GHz, a 1G link, no USB, and 13.3 W. Input power requirements also list 12 VDC via MA-PWR-30W and the AIR-PWRINJ6/7 and MA-INJ-6 injectors. 25.5 W is Cisco's printed figure here, not the class ceiling copied in: verified 2026-12-07 because the neighbouring APs (Aruba AP-515, Juniper AP45, Cambium XV2-2, Meraki MR46/56) all carried the same suspicious 25.5. Low-power indoor 6 GHz only; no 6 GHz standard-power mode."
 }

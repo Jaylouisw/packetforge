@@ -2,8 +2,9 @@
 // The USW-Ultra chassis sourced power it could not account for: all seven PoE+ ports carried
 // `poeOut: true`, the bare direction bit, which `Device.poeDraw()` (engine/device.js) adds as
 // 1 W and which `pseDraw()` (engine/validation.js) sums against the budget. On the 42 W model
-// two 25.5 W access points cabled to eth0/eth1 were both accepted by the cabling guard
-// (2 W of 42 W), and `poeDraw()` answered 2 W for 51 W of real load.
+// two full-class access points cabled to eth0/eth1 were both accepted by the cabling guard
+// (2 W of 42 W), and `poeDraw()` answered 2 W for 51 W of real load. (The AP below
+// has since been corrected from the 25.5 W class allotment to Aruba's printed 20.8 W.)
 //
 // Ubiquiti's own tech-spec pages, all read 2026-11-21 (200, server-rendered):
 //   https://techspecs.ui.com/unifi/switching/usw-ultra       628,685 B
@@ -35,7 +36,7 @@ function spec(v, m) {
 const ULTRA = spec('ubiquiti', 'USW-Ultra');
 const ULTRA_60 = spec('ubiquiti', 'USW-Ultra-60W');
 const ULTRA_210 = spec('ubiquiti', 'USW-Ultra-210W');
-const AT_PD = spec('aruba', 'AP-515');   // 25.5 W, an 802.3at draw
+const AT_PD = spec('aruba', 'AP-515');   // 20.8 W, an 802.3at draw (510 Series datasheet)
 
 function show(dev, t, sim, cmd) {
   return (new CliSession(dev, t, sim).run(cmd).output || []).map(String);
@@ -82,7 +83,7 @@ console.log('\nOne cabled port is counted at its 30 W ceiling, not at one watt:'
   const sim = new Simulator(r.t);
   sim.computePoe();
   const lines = show(r.dev, r.t, sim, 'show power inline');
-  ok(lines[0] === 'Available:42.0(w) Used:25.5(w) Remaining:16.5(w)',
+  ok(lines[0] === 'Available:42.0(w) Used:20.8(w) Remaining:21.2(w)',
     'the summary line is the vendor budget: ' + lines[0]);
 }
 
