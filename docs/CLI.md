@@ -128,14 +128,16 @@ r1(dhcp-config)#e
 % Ambiguous DHCP pool command "e": excluded-address | exit | end (type more characters)
 ```
 
-The rule stops where this console has no complete list of the words that could appear. The words after `show ip`
-are not shortened - type `show ip interface brief` in full; `sh ip int br` is refused as an unknown view - nor is a
-value such as a port name: `sh int Fa` names no port rather than guessing one. A *tail* keyword is shortened where
-the vendor's own syntax for that slot lists nothing else beginning with the same letters - `show vlan br`,
-`show lldp nei`, `show etherchannel summ` and `show ip interface br` print, line for line, what the whole spelling
-prints - while the positions where an image may hold a rival keep their refusal: a shortened `mac` tail (`mac add`)
-is accepted on one image and `% Ambiguous command` on another, and the word after `show ip` is `interface` on a
-switch but `interface | inspect` on a router. `research/show-tail-abbreviation.md` has the captures, the four slots and the boundary. The **second** word of a config line is at that boundary too: `ip ro 10.0.0.0 255.0.0.0
+The rule stops where this console has no complete list of the words that could appear, and a *value* is never
+shortened: `sh int Fa` names no port rather than guessing one. The view word after `show ip` is a keyword, and it has
+a list - the whole `show ip ?` of a router image, not just the doors this console prints - so `sh ip int br` is
+`show ip interface brief` and prints the table, while `show ip i` is `interface | icmp | igmp | inspect | ips | irdp`
+on that image and is refused `% Ambiguous command`. A *tail* keyword is shortened where the vendor's own syntax for
+that slot lists nothing else beginning with the same letters - `show vlan br`, `show lldp nei`, `show etherchannel
+summ` and `show ip interface br` print, line for line, what the whole spelling prints - and the positions where an
+image may hold a rival keep their refusal: a shortened `mac` tail (`mac add`) is accepted on one image and
+`% Ambiguous command` on another. `research/show-tail-abbreviation.md` and
+`research/show-ip-view-word-abbreviation.md` have the captures, the slots and the boundary. The **second** word of a config line is at that boundary too: `ip ro 10.0.0.0 255.0.0.0
 10.0.0.1` is still refused, because this console cannot enumerate the words after `ip`. An interface block's
 keyword positions are the exception, because their sets are closed: the word after `ip`, `ipv6`, `switchport`,
 `encapsulation`, `clock` and `no`, the value of `switchport mode` (`access|trunk`), and the eight words a DHCP pool
@@ -4491,8 +4493,8 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:2970`) reads the vrid, and then the word after it; its `no vrrp`
-branch is at `:3055-3141`:
+handler (`_ifaceMode()`, `engine/cli.js:3030`) reads the vrid, and then the word after it; its `no vrrp`
+branch is at `:3115-3205`:
 
 ```
 R1(config-if)#vrrp 10 priority 150

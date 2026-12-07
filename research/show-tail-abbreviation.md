@@ -18,8 +18,10 @@ input - and where can this console apply the answer without claiming something a
 **Verdict: a box accepts it; the boundary is the keyword set of the image, not the position; and the console now
 applies the rule at the four slots where the vendor's own syntax leaves no rival - `brief` after `show vlan` and
 after `show ip interface`, `summary` among `show etherchannel`'s views, and `neighbors` after `show lldp`.** The two
-everyday spellings that need a *rival set* to answer honestly - `show mac add` and `show ip int br` - are left
-refused, and this note says exactly why and what would settle them.
+everyday spellings that need a *rival set* to answer honestly were `show mac add` and `show ip int br`. The second
+was settled in a later run from a pasted `R1#show ip ?`, which is the capture this note asked for:
+`int` is unique in that image's list, so it is accepted, while `show ip i` is now refused `% Ambiguous command`
+(research/show-ip-view-word-abbreviation.md). `show mac add` is still left refused, for the reason this note gives.
 
 ## What is known
 
@@ -94,14 +96,12 @@ for byte (including `show   vlan   br` with doubled spaces, and `do show vlan br
 
 ## What is inferred, and where the rule deliberately stops
 
-* **`show ip int br` is still refused, and that is a gap, not a principle.** `int` collides with none of the box's
-  rivals under `show ip` (`inspect`, `igmp`, `input`), and `br` collides with nothing under `show ip interface`, so
-  that spelling is safe on every image read here - it is also the most-typed form in the captures above. What is
-  missing is a rival list for the `show ip` position: resolving a prefix there against *this console's* table alone
-  would accept `show ip i` and `show ip in`, which a router image answers `% Ambiguous command`. Splitting the
-  table (the console's words plus the box words it does not model) is a design change, and
-  `test/command-word-abbreviation.test.js` currently pins `show ip int br` as refused, so flipping it belongs in the
-  run that adds the rival list and asserts the ambiguous half too.
+* **`show ip int br` was refused, and that was a gap, not a principle.** `int` collides with none of the box's
+  rivals under `show ip`, and `br` collides with nothing under `show ip interface`, so the spelling is safe on every
+  image read here - it is also the most-typed form in the captures above. The gap was a rival list for the `show ip`
+  position; it was added from a pasted `R1#show ip ?` in the next run
+  (research/show-ip-view-word-abbreviation.md), which is the design split this bullet asked for: the console's
+  doors plus the image's other words, so `int` is accepted and `show ip i` / `show ip in` are `% Ambiguous command`.
 * **`show mac add` is left refused because two images disagree.** Accepting it would be right on a 3750 and a 6509
   and wrong on the image in the CCNA lab; answering `% Ambiguous command` would be right there and wrong on the
   other two. The console keeps its old sentence rather than pick an image silently. It is still the wrong *class*
@@ -113,9 +113,10 @@ for byte (including `show   vlan   br` with doubled spaces, and `do show vlan br
 
 ## What is unresolved
 
-1. **The `show ip` rival set.** What would settle `show ip int br` and `show ip i` in one change: a pasted
-   `show ip ?` from a router image and from a LAN-switch image, which enumerates the words that make a prefix
-   ambiguous (`inspect`, `igmp`, `input`, `rpf`, `admission`, ...). One capture of each would be enough.
+1. **The `show ip` rival set - router half done, switch half open.** A pasted `R1#show ip ?` settled `show ip int
+   br` and the ambiguous half in a later run (research/show-ip-view-word-abbreviation.md). What is still missing is
+   the same capture from a LAN-switch image: a 2960 has fewer of those words (`lisp`, `mobile`, `mfib`), so the
+   router list can only over-report ambiguity, never under-report it.
 2. **Whether `sh mac add` is ambiguous on the 2960 line itself.** The 2960-X 15.2(7)E page read here lists only
    `show mac address-table` and no `show mac address` form, which suggests `add` is unique there - but no 2960
    capture of `sh mac add` was found either way, and the one lab that shows the refusal does not name its model. A
