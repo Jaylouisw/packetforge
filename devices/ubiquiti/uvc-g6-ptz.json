@@ -3,7 +3,7 @@
   "model": "UVC-G6-PTZ",
   "label": "UniFi G6 PTZ",
   "category": "camera",
-  "description": "UniFi G6 PTZ (UVC-G6-PTZ) - 1x 100M RJ45. 802.3at PoE-in; 4K; 24.5 W max.",
+  "description": "UniFi G6 PTZ (UVC-G6-PTZ) - 1x 10/100 RJ45 with 802.3at PoE+ in; 4K; 24.5 W max, 42.5-57 V DC.",
   "capabilities": [
     "l2-forward",
     "http-server",
@@ -16,10 +16,12 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 24.5
     }
   ],
   "icon": "camera",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-g6-ptz"
+  "sourceUrl": "https://techspecs.ui.com/unifi/cameras-nvrs/uvc-g6-ptz",
+  "notes": "Port and power census from Ubiquiti's tech specs page (https://techspecs.ui.com/unifi/cameras-nvrs/uvc-g6-ptz, read 2026-12-07). The page states, in the Hardware block: \"Max. Power Consumption 24.5W\", \"Supported Voltage Range 42.5-57V DC\", \"Power Method PoE+\"; in Networking: \"10/100 MbE RJ45 port\" (so the single uplink really is 100M, not GbE - the speed in this sheet was already right and stays); and in Expansion Slot: MicroSD. Because the vendor calls the method PoE+ and the draw is 24.5 W, only 802.3at can feed it: the 802.3at PSE ceiling is 25.5 W, while an 802.3af PSE offers 15.4 W and its PD side 12.95 W. Before this pass eth0 carried no poeIn, so derivePortHardware() filled it from isPoePd() - the camera matches on capability poe-pd and on category camera - at the 12.95 W 802.3af default. That is 11.55 W short of the printed draw, and worse, it made the PTZ look like a device an 802.3af port could feed: a lab cabling it to an af switch would see the port grant 15.4 W and the camera still brown out under pan/tilt and IR load. The inlet now asks for the 24.5 W Ubiquiti prints, which no 802.3af PSE can satisfy and every 802.3at PSE can."
 }
