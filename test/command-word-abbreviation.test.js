@@ -128,13 +128,15 @@ console.log('A word that is no command here is refused exactly as before, and ne
   ok(/^% show version does not take "flurbish"/.test(r.said), 'a shortened command answers about the word after it', r.said);
 })();
 
-// The boundary, asserted so it stays a decision: the words *after* a resolved one have no table here, so `int` and
-// `br` there are left alone. A console that guessed them would accept lines a box refuses for other reasons.
+// The boundary, asserted so it stays a decision: a *value* is never resolved by prefix, even where a keyword is.
+// The view word after `show ip` now has a table of its own (the image's whole `show ip ?` list), so `int` there is
+// `interface` and `br` after it is `brief` - research/show-ip-view-word-abbreviation.md - but a port name is still
+// read as typed, and `sh int Fa` goes looking for a socket called `Fa`.
 (function () {
   const r = typed('show ip int br');
-  ok(/^% Invalid show command: ip int br$/.test(r.said), 'the words after `show ip` are not resolved', r.said);
+  ok(/^Interface\s+IP-Address/.test(r.said), 'the view word and the tail are both resolved', r.said.split(String.fromCharCode(10))[0]);
   const p = typed('sh int Fa');
-  ok(/No interface Fa/.test(p.said), 'a port name is not resolved by prefix either', p.said);
+  ok(/No interface Fa/.test(p.said), 'a port name is not resolved by prefix', p.said);
 })();
 
 // ---- the same rule at `(config)#` ----
