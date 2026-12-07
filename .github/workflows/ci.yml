@@ -1349,7 +1349,7 @@ jobs:
             # verdict about the tree it replaced - `merged ${HEAD_SHA}` printed for a head
             # that is no longer the head. `--match-head-commit` is the merge API's own
             # `sha`, so the call is refused instead, at no cost on the green path.
-            if out=$(gh pr merge "$NUMBER" --repo "$repo" --squash --match-head-commit "$HEAD_SHA" 2>&1); then
+            if out=$(gh pr merge "$NUMBER" --repo "$repo" --match-head-commit "$HEAD_SHA" --squash 2>&1); then
               echo "#${NUMBER}: merged ${HEAD_SHA} - every check on it was green"
               merged=1
             else
