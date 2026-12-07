@@ -440,24 +440,28 @@ and `no vlan` printed "VLAN 42 removed" whether or not a VLAN 42 existed:
 | `hostname <name>` | `no hostname` | `% No hostname set (the device is named …)` |
 | `ip dhcp pool <name>` | `no ip dhcp pool <name>` | `% No DHCP pool named <name>` |
 | `dns zone <name>` | `no dns zone <name>` | `% No DNS zone named <name>` |
-| `ip access-group <n> in\|out` | `no ip access-group <n> [in\|out]` | `% No access list <n> applied in on <port>` |
+| `ip access-group <n> in\|out` | `no ip access-group [<acl>] [in\|out]` | `% No access list <n> applied in on <port>` |
 | `vlan <id>` | `no vlan <id>` | `% VLAN <id> does not exist` |
 
-**The direction on its own is not a direction.** `help` prints this form as
-`no ip access-group [<acl>] [in|out]`, so the number reads as optional - and the parser reads the word
-standing in the number's place as the number: `parseInt('in', 10)` is `NaN`, every comparison against it
-is true, and nothing is unbound. With 102 applied inside, `no ip access-group in` answers
-`% Access list 102 is applied in on Gi0/0/1, not NaN`; with nothing applied, `% No access list NaN applied
-in or out on Gi0/0/1`. The direction word is never reached - it is consumed as the number - so
-`no ip access-group out` answers about `in` in the same words. The two lines that do what the index
-promises are `no ip access-group 102 in`, which takes that one off (`Interface Gi0/0/1: access list
-unapplied in`), and the bare `no ip access-group`, which clears both directions and names the ones it
-actually cleared: in the session above - 102 inside, nothing outside - it answers `Interface Gi0/0/1:
-access list unapplied in`, and `access list unapplied in and out` only when both directions were bound.
-Reading a direction word as the number is the code's to fix
-(`_accessGroup()`, `const want = rest[0] != null ? parseInt(rest[0], 10) : null` at `engine/cli.js:5262` - the
-guard asks whether a word arrived, not whether it is a number, so `in` still parses to `NaN`); until it is,
-this page does not advertise the direction on its own.
+**The direction on its own is a direction.** `help` prints this form as `no ip access-group [<acl>]
+[in|out]`, and both slots are optional in the vendor's block, so the direction is enough to name what to take
+off: with 102 applied inside, `no ip access-group in` answers `Interface Gi0/0/1: access list unapplied in` and
+the line is gone from `show running-config`; with only `in` bound, `no ip access-group out` answers `% No access
+list applied out on Gi0/0/1` and leaves `in` where it was. The bare `no ip access-group` clears both directions
+and names the ones it actually cleared: in the session above - 102 inside, nothing outside - it answers
+`Interface Gi0/0/1: access list unapplied in`, and `access list unapplied in and out` only when both directions
+were bound. A word that is neither a list number nor a direction is quoted back
+(`% Invalid access list "foo": expected an access list number or in|out (no ip access-group [<acl>] [in|out]);
+nothing was unapplied`), a third word is named the same way, and `no ip access-group 101` on an interface where
+101 is bound in and another list out refuses whole (`% Access list 102 is applied out on Gi0/0/1, not 101`)
+rather than clearing the half that matched first. The positive form reads its number whole as well: `ip
+access-group 101abc in` is `% Invalid access list number: 101abc`, not an application of list 101.
+
+Until recently this page had to say the opposite. The branch read `rest[0]` as the number with `parseInt` and
+only `rest[1]` as the direction, so `parseInt('in')` was `NaN`, every comparison against it was true, and with
+102 applied inside `no ip access-group in` answered `% Access list 102 is applied in on Gi0/0/1, not NaN` and
+unbound nothing - the direction word was consumed as the number, so `out` answered about `in` in the same
+words. `test/access-group-direction-slot.test.js` holds both readings.
 
 **Two printed lines do not have one yet.** `show running-config` writes `bgp router-id <ip>` in the BGP
 block and `dns add <name> <type> <value>` under its zone, and both are removed only by `no router bgp <as>`

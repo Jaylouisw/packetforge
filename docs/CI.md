@@ -53,20 +53,24 @@ shard did: a leg that is five shards green is not green, and a leg whose last sh
 cancelled is not green either. The required check names did not change, because the gate job
 took the old job's name; it is the shards that are named `shard 1/6` … `shard 6/6`.
 
-The shards are a partition of the suite by the **first character of the suite's file name**,
-which is the granularity `scripts/run-tests.js --filter=` offers — a substring match on the
-path, not a regex. Each bucket is weighted by what a measured run spent in it: the seconds per
-suite recorded for that letter in `.github/workflows/test-shard-rates.txt` — 134 ms a suite
-for a letter the file does not name — times the suites the tree actually holds, and it goes to
-whichever shard is lightest at run time, so a suite added to a bucket rebalances the split
-instead of drifting from a hand-written list. A count is not that weight: run 47707862113 split
-551 suites 139/138/137/137 whose own timings summed to 86.3, 66.1, 62.6 and 57.1 s — 51 % more
-work on one shard — so where the count split poles at 27.2 s against 15.0 s the rates, on the
-four-shard split this replaced, predicted 19.2 s (18.9/19.2/19.0/19.2) from the same buckets.
-Every shard then compares the suites the runner reported against the number its own buckets are
-worth and fails on any difference, and every discovery path has to be a flat
-`test/<name>.test.js|.ts`, so a suite no bucket would claim fails the shard instead of going
-unrun. One shard cannot report the leg's coverage.
+The shards are a partition of the suite by the **first character of the suite's file name** —
+or, for a bucket that is heavier than an even sixth of the tree, by its **first two**: a bucket is
+indivisible at one character, so the shard carrying it can never be lighter than the bucket, and
+handing it out as its two-character prefixes (`s` as `sh`, `st`, `se`, …) is the only thing that
+lowers that floor. One character or two is the finest cut `scripts/run-tests.js --filter=` can
+express — a substring match on the path, not a regex. Each unit is weighted by what a measured run
+spent in it: the seconds per suite recorded for that key in
+`.github/workflows/test-shard-rates.txt` — 134 ms a suite for a key the file does not name, and a
+two-character piece the file does not name is worth its parent bucket's rate — times the suites the
+tree actually holds, and it goes to whichever shard is lightest at run time, so a suite added to a
+bucket rebalances the split instead of drifting from a hand-written list. A count is not that
+weight: run 47707862113 split 551 suites 139/138/137/137 whose own timings summed to 86.3, 66.1,
+62.6 and 57.1 s — 51 % more work on one shard — so where the count split poles at 27.2 s against
+15.0 s the rates, on the four-shard split this replaced, predicted 19.2 s (18.9/19.2/19.0/19.2)
+from the same buckets. Every shard then compares the suites the runner reported against the number
+its own units are worth and fails on any difference, and every discovery path has to be a flat
+`test/<name>.test.js|.ts`, so a suite no unit would claim fails the shard instead of going unrun.
+One shard cannot report the leg's coverage.
 
 The extra boxes are the only thing that shortened the leg. The suite is CPU-bound — one process
 per suite on the four cores a hosted runner has — and eight-way concurrency on the same four
@@ -86,22 +90,29 @@ flat. The cause is a bucket no box count can divide: `s` is 109 of the 558 suite
 of the model, so the shard carrying it can never be lighter than `s`, and the greedy split
 piles the small buckets onto that same shard to keep the others level (`c` at 61 suites and
 10.3 s, `w` at 6 suites and 5.2 s, are the same shape a shade smaller — `w` is one suite that
-waits on a socket). Six boxes is where that bucket stops deciding the pole: `s` at 13.1 s
-against a 12.9 s even share, with the partition predicting 13.1, 12.7, 12.8, 12.7, 12.7 and
-13.2 s. A seventh box buys nothing, because it cannot take work off `s`.
+waits on a socket). Six boxes did not settle it. Run 47735412942 measured the six shards' own
+bucket walls at 19.6 s for `s` alone, 20.6 s for `c f t`, then 14.0, 12.8, 12.6 and 11.7 s,
+against a 15.2 s even share (91.3 s of bucket wall over 562 suites), where the model had predicted
+about 13 s apiece: `s` is simply more than a sixth of the work, and no assignment can make the
+shard carrying it lighter. A seventh box buys nothing — it cannot take work off `s` — so the
+bucket is cut in two instead, and each piece is weighted by what it measured rather than by its
+share of the bucket (run 47736265602: `st`'s 28 suites cost 10.1 s, `se`'s 12 cost 5.9 s and `sh`'s
+49 cost 4.3 s, so a count-weighted cut would have given the shard that drew `se` five times the
+work of the one that drew `sh`).
 
 Each shard of a leg runs its sixth of the suite, the three audits in front of it, and the
 example labs (`ci.yml`, the `test22` and `test24` jobs):
 
 - the four commands of `npm test` — `audit:ports`, then `audit:devices`, then `check:bytes`,
-  then `scripts/run-tests.js` with `--filter=test/<bucket>`, once per bucket the shard was
-  assigned, instead of over the whole tree. That is how a shard runs its share, and between the
-  six shards it covers **every** `test/*.test.js` **and** `test/*.test.ts` that
-  `scripts/run-tests.js` discovers. The three audits start as the suite starts and are waited
-  on at the end of the same step, so they cost no wall clock. The step first checks that
-  `package.json`'s `scripts.test` is still that four-command chain; if that chain has drifted it
-  runs the three audits one after another rather than beside the suite, and says so in the log,
-  because the overlap is only sound while the chain it copies is the chain `npm test` runs;
+  then `scripts/run-tests.js` with `--filter=test/<unit>`, once per unit — a one-character bucket
+  or a two-character piece of one — the shard was assigned, instead of over the whole tree. That is
+  how a shard runs its share, and between the six shards it covers **every** `test/*.test.js`
+  **and** `test/*.test.ts` that `scripts/run-tests.js` discovers. The three audits start as the
+  suite starts and are waited on at the end of the same step, so they cost no wall clock. The step
+  first checks that `package.json`'s `scripts.test` is still that four-command chain; if that chain
+  has drifted it runs the three audits one after another rather than beside the suite, and says so
+  in the log, because the overlap is only sound while the chain it copies is the chain `npm test`
+  runs;
 - `examples/build-examples.js`, then `scripts/missing-devices.js examples --no-issues`, which
   cross-checks every model the built labs name.
 
