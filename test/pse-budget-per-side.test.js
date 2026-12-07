@@ -75,7 +75,7 @@ console.log('The passthrough AP cables to a PoE+ port without spending its own b
   const swEntry = sim.poe.filter(function (p) { return p.dev === sw2.id; })[0];
   const row = swEntry && swEntry.ports.filter(function (p) { return p.iface === '1/1/2'; })[0];
   ok(!!row && row.powered === true, 'the switch powers the AP (' + JSON.stringify(row) + ')');
-  ok(!!row && row.draw === 12.95, "drawing the AP's declared 12.95 W (" + (row && row.draw) + ')');
+  ok(!!row && row.draw === 9, "drawing the AP's printed 9 W (" + (row && row.draw) + ')');
 }
 
 console.log('\nA genuine over-budget is still refused, and blames only its own ports');

@@ -19,25 +19,28 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 9
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": false
     },
     {
       "name": "eth2",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
       "connector": "rj45",
       "speed": "100M",
+      "poeIn": false,
       "poeOut": 13,
       "poeOutClass": "PoE+"
     },
@@ -53,7 +56,7 @@
     }
   ],
   "sourceUrl": "https://www.tp-link.com/us/business-networking/omada-sdn-access-point/eap225-wall/v2/",
-  "notes": "Vendor figures from the TP-Link/Omada page for the UK model, https://www.omadanetworks.com/uk/business-networking/omada-wifi-wall-plate/eap225-wall/ (HTTP 200, 153,844 B, text/html, read 2026-11-21; www.tp-link.com/uk/... 301s here): Interface - \"Uplink: 1x 10/100 Mbps Ethernet Port / Downlink: 3x 10/100 Mbps Ethernet Ports (One port supports PoE OUT. The PoE OUT feature requires 802.3at PoE+ input and the maximum output is 13 W.)\"; Power Supply - \"802.3af/802.3at PoE\"; Max. Power Consumption - \"9 watts /25.5 watts (PoE Out Included)\". The US v2 page named in sourceUrl, https://www.tp-link.com/us/business-networking/omada-sdn-access-point/eap225-wall/v2/ (HTTP 200, 224,096 B, read 2026-11-21; the same v2 content is also served under the /omada-wifi-wall-plate/ shelf slug, 181,584 B), carries the same port census as \"1 x 10/100Mbps with PoE pass-thru (requires 802.3at PoE+ power supply on PD port.)\" but prints no output wattage - which is why the 13 W traces to the UK page. The two consumption rows are the check on that figure: 25.5 - 9 is 16.5 W, more than the 13 W the jack is allowed to pass, so 25.5 W is the 802.3at class-4 ceiling the box may draw rather than a measured sum, and the vendor's stated output - not the subtraction - is what is modelled. The UK page also marks the model \"Product EOL : Replace with EAP235- Wall\"; the successor is already catalogued at devices/tp-link/eap235-wall.json, whose passthrough is the same 13 W. The uplink keeps the 12.95 W 802.3af class-3 allowance because 9 W is what the AP alone draws; the box asks for the 802.3at class only once the passthrough is in use. The passthrough's 802.3at precondition is not expressible in the spec schema today - `poe.budgetW` is unconditional - which the poe note says outright. Radios are AC1200 (300M + 867M from the interface rows), the family class rather than a per-band row quoted on this page; the uplink being fast Ethernet while the radios are AC is the real planning constraint on this model.",
+  "notes": "Vendor figures from the TP-Link/Omada page for the UK model, https://www.omadanetworks.com/uk/business-networking/omada-wifi-wall-plate/eap225-wall/ (HTTP 200, 153,844 B, text/html, read 2026-11-21; www.tp-link.com/uk/... 301s here): Interface - \"Uplink: 1x 10/100 Mbps Ethernet Port / Downlink: 3x 10/100 Mbps Ethernet Ports (One port supports PoE OUT. The PoE OUT feature requires 802.3at PoE+ input and the maximum output is 13 W.)\"; Power Supply - \"802.3af/802.3at PoE\"; Max. Power Consumption - \"9 watts /25.5 watts (PoE Out Included)\". The US v2 page named in sourceUrl, https://www.tp-link.com/us/business-networking/omada-sdn-access-point/eap225-wall/v2/ (HTTP 200, 224,096 B, read 2026-11-21; the same v2 content is also served under the /omada-wifi-wall-plate/ shelf slug, 181,584 B), carries the same port census as \"1 x 10/100Mbps with PoE pass-thru (requires 802.3at PoE+ power supply on PD port.)\" but prints no output wattage - which is why the 13 W traces to the UK page. The two consumption rows are the check on that figure: 25.5 - 9 is 16.5 W, more than the 13 W the jack is allowed to pass, so 25.5 W is the 802.3at class-4 ceiling the box may draw rather than a measured sum, and the vendor's stated output - not the subtraction - is what is modelled. The UK page also marks the model \"Product EOL : Replace with EAP235- Wall\"; the successor is already catalogued at devices/tp-link/eap235-wall.json, whose passthrough is the same 13 W. The uplink now states that 9 W - the printed ceiling without attachments, the convention docs/DEVICE_SCHEMA.md sets for a box that both draws and sources power, because the PD on eth3 is billed to this AP's own 13 W budget and recording the passthrough load on the inlet would charge the upstream PSE twice for one cable. It replaces the 12.95 W 802.3af class-3 allotment the sheet carried as a stand-in, 3.95 W of demand a 42 W switch was reserving for a 9 W AP; the box still asks for the 802.3at class only once the passthrough is in use. The passthrough's 802.3at precondition is not expressible in the spec schema today - `poe.budgetW` is unconditional - which the poe note says outright. Radios are AC1200 (300M + 867M from the interface rows), the family class rather than a per-band row quoted on this page; the uplink being fast Ethernet while the radios are AC is the real planning constraint on this model. The three downlink jacks now say poeIn: false, where the device-wide guess billed 12.95 W apiece: they are data sockets and eth3 is a PSE besides, so none of them can be a powered device - the same repair docs/DEVICE_SCHEMA.md records for the Ubiquiti in-walls.",
   "poe": {
     "budgetW": 13,
     "standard": "802.3at",
