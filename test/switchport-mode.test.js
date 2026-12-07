@@ -79,6 +79,19 @@ console.log('And staging an access VLAN leaves a trunk a trunk:');
 }
 
 console.log('');
+console.log('Moving an access port twice leaves one answer to "which VLAN?":');
+{
+  const env = lab();
+  env.say('interface ' + env.p);
+  env.say('switchport access vlan 30');
+  env.say('switchport access vlan 40');
+  ok(env.vlan().accessVlan === 40, 'the access VLAN is the second one', JSON.stringify(env.vlan()));
+  ok(!('pvid' in env.vlan()), 'and no PVID is left behind from the first', JSON.stringify(env.vlan()));
+  const inb = vlanLib.classifyIngress(env.vlan(), { tagged: false });
+  ok(inb.action === 'accept' && inb.vlanId === 40, 'an untagged frame is filed under 40', JSON.stringify(inb));
+}
+
+console.log('');
 console.log('The data plane follows the mode, not the parameters:');
 {
   const env = lab();

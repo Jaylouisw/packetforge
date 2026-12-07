@@ -1726,7 +1726,7 @@ class CliSession {
   _vlanRefusal(chk, what) {
     const first = chk && chk.errors && chk.errors[0];
     if (!first) return '% Invalid VLAN';
-    return '% ' + String(first.message).replace(/^(accessVlan|nativeVlan|pvid|voiceVlan)\b/, what);
+    return '% ' + String(first.message).replace(/^(accessVlan|nativeVlan|voiceVlan)\b/, what);
   }
 
   // The VLAN-table entry a port's access VLAN needs, written in the same words `vlan <id>` uses, so a VLAN
@@ -2235,7 +2235,7 @@ class CliSession {
         const parent = this.device.interfaces.get(vi.parent);
         if (parent && Number(parent.vlan.nativeVlan) === Number(vi.encapVid)) {
           const vlanLib = require('./vlan');
-          parent.vlan = vlanLib.normalizePortConfig(Object.assign({}, parent.vlan, { nativeVlan: 1, pvid: 1 }));
+          parent.vlan = vlanLib.normalizePortConfig(Object.assign({}, parent.vlan, { nativeVlan: 1 }));
         }
       }
       out.push('Subinterface ' + name + ' removed');
@@ -3738,8 +3738,8 @@ class CliSession {
       // default VLAN 1 becomes the native VLAN 1" (Cisco IOS *Configuring Routing Between VLANs with IEEE 802.1Q
       // Encapsulation*).
       const next = { mode: 'trunk' };
-      if (wantNative) { next.nativeVlan = vid; next.pvid = vid; }
-      else if (wasNative && Number(parent.vlan.nativeVlan) === oldVid) { next.nativeVlan = 1; next.pvid = 1; }
+      if (wantNative) { next.nativeVlan = vid; }
+      else if (wasNative && Number(parent.vlan.nativeVlan) === oldVid) { next.nativeVlan = 1; }
       parent.vlan = vlanLib.normalizePortConfig(Object.assign({}, parent.vlan, next));
     }
     return ['Subinterface ' + iface.name + ' encapsulation dot1q ' + vid + (wantNative ? ' native' : '')];
