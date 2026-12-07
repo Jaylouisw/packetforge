@@ -417,9 +417,18 @@ begins at 2089 there and at 2104 at HEAD. What both rows say is unchanged.
 | Verdict | Behaviour | Where |
 |---|---|---|
 | **Modelled** | Hop limit starts at 64, decrements per router, expiry drops the packet. | `engine/simulator.js:761`, `engine/simulator.js:1045-1049` |
-| **Modelled** | Static IPv6 routes and an IPv6 default gateway, longest prefix wins. | `engine/device.js:1185-1210` (`route6To()`), `engine/cli.js:3355` (`_ipv6Route()`) |
-| **Approximate** | IPv6 route selection has **no administrative distance**: connected is installed first and only a strictly longer static prefix displaces it, so there is no OSPFv3/BGP-v6 to rank. | `engine/device.js:1189-1200` |
+| **Modelled** | Static IPv6 routes and an IPv6 default gateway, longest prefix wins. | `engine/device.js:1238-1263` (`route6To()`), `engine/cli.js:3980-4012` (`_ipv6Route()`) |
+| **Approximate** | IPv6 route selection has **no administrative distance**: connected is installed first and only a strictly longer static prefix displaces it, so there is no OSPFv3/BGP-v6 to rank. | `engine/device.js:1242-1253` |
 | **Absent** | ICMPv6 errors (time exceeded, destination unreachable, packet too big), fragmentation, OSPFv3, MP-BGP for IPv6, IPv6 ACLs (see [§5.3](#53-acls)), IPv6 NAT. | — |
+
+Both IPv6 routing cells pointed at the IPv4 resolver. `engine/device.js:1185-1197` is the tail of that
+resolver - the DHCP-lease default at 1185-1187 and the `ip default-gateway` fallback at 1189-1194 - and
+`engine/cli.js:3355` is the `no clock` branch in the interface handler, not `_ipv6Route()`. `route6To()` runs
+1238-1263 and `_ipv6Route()` 3980-4012. The administrative-distance cell carried the same 1189-1200 range, so it
+described `routeTo()`'s gateway rule while claiming to explain why an IPv6 static beats a connected route: that
+decision is the single comparison `r.prefix > best.prefix` at 1249, after the connected loop at 1242-1246. §9's
+"IPv6 is first-class" row carried `engine/device.js:1231`, which is inside `interfaceWithIp6()`; it names
+1238-1263 now.
 
 ---
 
@@ -754,7 +763,7 @@ actually true.
 | "Routes redistribute." | They do not. Connected → OSPF and connected → BGP only; no OSPF→BGP, no BGP→OSPF, no static→anything. | `engine/simulator.js:1983-2000` (OSPF installs nothing the connected route already covers), `engine/simulator.js:2302` (BGP originates every connected prefix) |
 | "MPLS / VXLAN / GRE / IPsec / LISP / SRv6." | None of them. `grep -rni "mpls\|vxlan" engine/` finds three comment lines in `engine/cli.js:6617-6622` (BGP research notes) and no code. | — |
 | "DAI, DHCP snooping, IP Source Guard, RA guard." | None. ARP and ND are trusted completely. | — |
-| "IPv6 is first-class." | ND and SLAAC are good; ACLs, NAT, routing protocols and first-hop redundancy are IPv4-only or absent. | `engine/device.js:1231` (`route6To()`: on-link, static, default, and no protocol), `engine/simulator.js:3310` (an ACL is not consulted for an IPv6 frame) |
+| "IPv6 is first-class." | ND and SLAAC are good; ACLs, NAT, routing protocols and first-hop redundancy are IPv4-only or absent. | `engine/device.js:1238-1263` (`route6To()`: on-link, static, default, and no protocol), `engine/simulator.js:3310` (an ACL is not consulted for an IPv6 frame) |
 | "HA exists." | VRRP is in the data path (#1052), so a virtual gateway fails over. Still absent: HSRP/GLBP, BFD, LACP failure detection, graceful restart, and detection of a master that goes quiet rather than down. | `engine/simulator.js` `computeVrrp()` |
 | "Multicast is routed." | Multicast floods like broadcast inside a VLAN and is never routed between subnets. No IGMP, no PIM. | `engine/simulator.js:3818-3820` (`isMulticastMac()` folded into `flood`) |
 | "QoS exists." | No marking, no queues, no shaping, no policing, no CoS/DSCP anywhere. | — |
