@@ -16,10 +16,12 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 4.2
     }
   ],
   "icon": "camera",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-g5-dome-ultra"
+  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-g5-dome-ultra",
+  "notes": "Port and power census from Ubiquiti G5 Dome Ultra tech specs (https://techspecs.ui.com/unifi/physical-security/uvc-g5-dome-ultra, read 2026-12-07). Reads Max. Power Consumption 4.2W; Supported Voltage Range 37-57V DC; Power Method PoE; Networking Interface 10/100 MbE RJ45 port; Tamper Resistance IK06; IR Night Vision 20 m (65 ft). The page prints no weatherproofing row, so this is an indoor dome. eth0 carried no poeIn and inherited the 12.95 W 802.3af default; it now asks the printed 4.2 W."
 }
