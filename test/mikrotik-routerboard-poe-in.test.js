@@ -1,8 +1,9 @@
 'use strict';
-// The last ten RouterBOARD sheets that spelled `poeIn: true` - a boolean where the schema asks for a
-// wattage. The engine bills a truthy `poeIn` as one watt (`Math.round(true * 1000)`), so ten boards
-// that draw 107.3 W between them asked their PSEs for 10 W. Measured before this change, with an
-// Aruba 370 W PSE on eth1: 1 W on every one of them.
+// The last seven RouterBOARD sheets that spelled `poeIn: true` - a boolean where the schema asks for a
+// wattage. The engine bills a truthy `poeIn` as one watt (`Math.round(true * 1000)`), so seven boards
+// that draw 76.5 W between them asked their PSEs for 7 W. Measured before this change, with an
+// Aruba 370 W PSE on eth1: 1 W on every one of them. The other three of the ten (QRT 2, SEXTANT G,
+// SXTsq Lite5) landed in #1837 and are pinned by test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js.
 //
 // Every figure below was read 2026-12-07 from the sheet's own `sourceUrl`; the two boards whose
 // product page prints no consumption row (RB411UAHR, RB711-5Hn) take theirs from the brochure that
@@ -44,17 +45,11 @@ const ROWS = [
   { file: 'rb953gs-5hnt-rp', model: 'RB953GS-5HnT-RP', watts: 25, copper: 3, volt: '11-30 V',
     rows: ['"PoE in Passive PoE"', '"Max power consumption 25 W"', '"10/100/1000 Ethernet ports 3"',
       '"Number of DC inputs 2 (DC jack, PoE-IN)"'], pd: 'passive', falsePorts: ['eth2', 'eth3'] },
-  { file: 'rbqrtg-2shpnd', model: 'RBQRTG-2SHPnD', watts: 11, copper: 1, volt: '13-30 V',
-    rows: ['"PoE in Passive PoE"', '"Max power consumption 11 W"', '"Number of DC inputs 1"'], pd: 'passive' },
-  { file: 'rbsextantg-5hpnd', model: 'RBSEXTANTG-5HPnD', watts: 13.8, copper: 1, volt: '10-28 V',
-    rows: ['"PoE in Passive PoE"', '"Max power consumption 13.8 W"', '"Number of DC inputs 1"'], pd: 'passive' },
-  { file: 'rbsxtsq5nd', model: 'RBSXTsq5nD', watts: 6, copper: 1, volt: '10-30 V',
-    rows: ['"PoE in Passive PoE"', '"Max power consumption 6 W"', '"Number of DC inputs 1"'], pd: 'passive' },
   { file: 'wireless-wire-cube-pro', model: 'Wireless Wire Cube Pro', watts: 10, copper: 1, volt: '18-48 V',
     rows: ['"PoE in 802.3af/at"', '"Max power consumption 10 W"', '"Number of DC inputs 1"'], pd: 'ieee' }
 ];
-const BEFORE = 10;              // ten sockets at the boolean's one watt apiece
-const AFTER = 107.3;            // the sum of the ten printed ceilings
+const BEFORE = 7;               // seven sockets at the boolean's one watt apiece
+const AFTER = 76.5;             // the sum of the seven printed ceilings
 
 function spec(model) {
   return catalog.filter(function (s) { return s.vendor === 'mikrotik' && s.model === model; })[0];
