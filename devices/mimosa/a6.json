@@ -3,7 +3,7 @@
   "model": "a6",
   "label": "Mimosa A6 8x8 6 GHz PTMP Access Point",
   "category": "ptp",
-  "description": "Mimosa A6 carrier-grade 6 GHz PTMP access point, 8x8 beamforming, up to 4.53 Gbps IP aggregate. 1x 1G RJ45 with PoE-in plus 2x 10G SFP+.",
+  "description": "Mimosa A6 carrier-grade 6 GHz PTMP access point, 8x8 beamforming, up to 4.53 Gbps IP aggregate. 1x 1G RJ45 with PoE-in (40 W max) plus 2x 10G SFP+.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -22,7 +22,7 @@
         100,
         10
       ],
-      "poeIn": 25.5
+      "poeIn": 40
     },
     {
       "name": "sfp+1",
@@ -50,5 +50,6 @@
       "speed": "4.53G"
     }
   ],
-  "notes": "Vendor figures from the A6 datasheet: **1 x GbE copper PoE, 2 x 10GbE SFP+ (optical, MM or SM)**, passive PoE **48-56 VDC @ 1200 mA** or a separate DC inlet, **8x8 beamforming**, **up to 4.53 Gbps IP aggregate**. The **internal switch is the useful part: two 10G cages on an access point** mean a sector can be backhauled and daisy-chained without an external switch in the tower box."
+  "notes": "Vendor figures from the A6 datasheet, https://mimosa.co/sites/default/files/2026-07/Mimosa-Radisys-DS-2026-07-A6.pdf (DS-2026-04, text layer read 2026-12-07, HTTP 200, 445,243 B): **Max Power Consumption: 40 W**, **System Power Method: PoE port, or via the separate DC port**, **PoE Power Supply: Passive, 48-56vdc @ 1200mA**, **Network Interface: (1) GbE copper PoE, (2) 10 GbE SFP+ (optical)**, **Part Number: 100-00113**, **8x8 MU-MIMO**, **up to 4.53 Gbps IP aggregate**. The **internal switch is the useful part: two 10G cages on an access point** mean a sector can be backhauled and daisy-chained without an external switch in the tower box.\n\npoeIn is the printed 40 W max, and it went the other way from the rest of this shelf: the 25.5 W it used to carry was the 802.3at Type 2 allotment, so the catalogue **under**-counted the AP by 14.5 W and would happily plan a second A6 onto a port that cannot feed the first. A 40 W draw does not fit an 802.3at port at all; the sheet's own supply is passive 48-56 V at 1200 mA.",
+  "sourceUrl": "https://mimosa.co/sites/default/files/2026-07/Mimosa-Radisys-DS-2026-07-A6.pdf"
 }
