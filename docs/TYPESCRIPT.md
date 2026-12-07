@@ -300,9 +300,12 @@ These are not hypothetical. Each one was hit while this toolchain was built.
    ```
    SyntaxError: Missing initializer in const declaration
    ```
-   It parses annotations as JavaScript. So `scripts/syntax-check.js` covers `.js` only, and
-   `tsc --noEmit` is what covers `.ts`. This is also exactly why Node 18 and 20 left the matrix:
-   it is the same parser, and the same error.
+   It parses annotations as JavaScript, which is why `scripts/syntax-check.js` never hands a `.ts`
+   file to `node --check`: it strips the types with the runtime's own stripper
+   (`module.stripTypeScriptTypes`) and parses the result with `vm.Script`, the same pass the loader
+   will use. The sweep covers both spellings, and it fails on a `.ts` file outside `tsconfig.json`'s
+   `include` — the one `tsc --noEmit` never looks at. Types remain `tsc`'s job. Node 18 and 20 left
+   the matrix for the same parser and the same error: neither can strip the types to get there.
 
 4. **`enum`, `namespace` and parameter properties are refused** — `TS1294` from
    `erasableSyntaxOnly`, and a hard load failure at runtime. Use a `const` object with
@@ -324,6 +327,6 @@ These are not hypothetical. Each one was hit while this toolchain was built.
 | `npm run check:no-any` (`scripts/check-no-any.ts`) | `any` — annotation, assertion, generic or `Record` value |
 | `npm run check:module-paths` (`scripts/check-module-paths.ts`) | a `require()` whose specifier CommonJS will not resolve, and a `.ts` file still requiring a `.js` sibling |
 | `npm test` → `scripts/run-tests.js` | `.test.ts` suites, discovered beside the `.js` ones |
-| `node scripts/syntax-check.js` | a `.js` file that does not parse (`.ts` is `tsc`'s job) |
+| `node scripts/syntax-check.js` | a `.js` or `.ts` file that does not parse — `.ts` is type-stripped and parsed the way the loader will, so a file `tsc --noEmit` cannot see is still covered (its types are still `tsc`'s job) |
 | `node scripts/check-node-surface.js` | an API newer than Node 18, which is stricter than the 22.18 floor — in every `.js`, `.mjs`, `.cjs` and `.ts` file, because `node` runs all four |
 | `Typecheck` in CI | `tsc`, `check:no-any` and `check:module-paths` — three steps, three `::error` titles — on every push and pull request |
