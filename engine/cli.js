@@ -81,6 +81,25 @@ function interfaceRangeRefusal(tail, effect) {
     'port in it, and this console opens one port per line - ' + effect;
 }
 
+// A number in a line is digits and nothing else. `parseInt` stopped at the first non-digit, so
+// `vrrp 12abc ip 10.0.0.5` configured a group 12 nobody typed, `vrrp 2.5` a group 2, and `no vrrp 7abc` deleted
+// group 7 - a typo removing a virtual gateway. The access-list number and the VLAN id were already read this way
+// (#1207, #1409); a VRID is a whole number 1-255 and a VRRP priority is 1-254 (`vrrp 1 priority ?` answers
+// `<1-254>`), and both are read by that rule here.
+function wholeNumberIn(token, min, max) {
+  const text = String(token === undefined || token === null ? '' : token).trim();
+  if (!/^[0-9]+$/.test(text)) return null;
+  const n = Number(text);
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+}
+
+// A word in a slot the syntax does not have is named, never swallowed: `vrrp 7 ip 10.0.0.7 junk` applied the
+// address and said nothing about `junk`, and `no vrrp 7 preempt junk` disabled preemption over a word the
+// operator never saw drop.
+function unexpectedWord(word, form) {
+  return '% Unexpected word "' + String(word) + '": ' + form + ' has no slot for it; nothing was changed';
+}
+
 function pad(s, w) { s = String(s); return s + ' '.repeat(Math.max(0, w - s.length)); }
 
 // A table cell that **fills** its field keeps the single space the field would have added, so a value as long as
@@ -3034,7 +3053,14 @@ class CliSession {
       if (res) return res;
     }
     if (head === 'no' && tokens[1] === 'vrrp') {
-      const vrid = parseInt(tokens[2], 10);
+      if (tokens[2] === undefined) {
+        return ['% Incomplete command: no vrrp <vrid> [priority|preempt|timers advertise]'];
+      }
+      const vrid = wholeNumberIn(tokens[2], 1, 255);
+      if (vrid === null) {
+        return ['% Invalid virtual router id "' + String(tokens[2]) +
+          '": expected a whole number 1-255; no group was removed'];
+      }
       const groups = (this.device.config.vrrp || []);
       const mine = groups.filter(function (g) {
         return g.vrid === vrid && g.interface === this.iface;
@@ -3054,6 +3080,13 @@ class CliSession {
       // virtual gateway with it. A printed line must not destroy the object it describes.
       // See research/vrrp-no-form-scope.md and docs/plans/undo-granularity.md step 2.
       const undo = String(tokens[3] || '').toLowerCase();
+      // Each form has an exact length, and the word past it is named rather than dropped: `no vrrp 42 preempt
+      // junk` used to disable preemption and leave the operator to guess what `junk` had done.
+      const formLen = undo === 'timers' ? 5 : (undo === 'preempt' || undo === 'priority' ? 4 : -1);
+      if (formLen !== -1 && tokens[formLen] !== undefined) {
+        return [unexpectedWord(tokens.slice(formLen).join(' '), 'no vrrp <vrid> ' + undo +
+          (undo === 'timers' ? ' advertise' : ''))];
+      }
       if (!undo) {
         this.device.config.vrrp = groups.filter(function (g) {
           return !(g.vrid === vrid && g.interface === this.iface);
@@ -5372,9 +5405,10 @@ class CliSession {
     const out = [];
     const dev = this.device;
     if (!this.iface) return ['% vrrp must be configured inside an interface'];
-    const vrid = parseInt(tokens[1], 10);
-    if (!Number.isInteger(vrid) || vrid < 1 || vrid > 255) {
-      return ['% Invalid virtual router id: ' + (tokens[1] || '(none)') + ' (1-255)'];
+    const vrid = wholeNumberIn(tokens[1], 1, 255);
+    if (vrid === null) {
+      return ['% Invalid virtual router id "' + (tokens[1] === undefined ? '(none)' : String(tokens[1])) +
+        '": expected a whole number 1-255; the line was not applied'];
     }
     if (!Array.isArray(dev.config.vrrp)) dev.config.vrrp = [];
 
@@ -5399,6 +5433,9 @@ class CliSession {
       // `vrrp 1 ip` with no address is a short line, not a bad address (#1497).
       if (!ip) return ['% Incomplete command: vrrp <vrid> ip <address>'];
       if (!net.isIp(ip)) return ['% Invalid address "' + ip + '": not an IPv4 address'];
+      if (tokens[4] !== undefined) {
+        return [unexpectedWord(tokens.slice(4).join(' '), 'vrrp <vrid> ip <address>')];
+      }
       // A virtual gateway is only a gateway for hosts on its own wire. Cisco refuses the line
       // ("% 10.0.0.254 is not in the subnet of Gi0/0"), and without this check the election happily
       // makes the router master of a group whose address belongs to a network it cannot reach - the
@@ -5420,16 +5457,25 @@ class CliSession {
       out.push('VRRP group ' + vrid + ' on ' + this.iface + ' owns ' + ip);
     } else if (what === 'priority') {
       if (!group) return ['% No VRRP group ' + vrid + ' on ' + this.iface + ': give it an address first'];
-      const p = parseInt(tokens[3], 10);
+      const p = wholeNumberIn(tokens[3], 1, 254);
       // 255 is not a configurable priority: on IOS the parser's own range for this keyword is 1-254
       // (`vrrp 1 priority ?` answers `<1-254>  Priority level(default 100)`), and 255 is the value the
       // group takes when this router owns the virtual address. Accepting it here let an operator type a
       // priority that means "I am the address owner" on a box that is not one.
-      if (!Number.isInteger(p) || p < 1 || p > 254) return ['% Invalid priority: ' + (tokens[3] || '(none)') + ' (1-254)'];
+      if (p === null) {
+        return ['% Invalid priority "' + (tokens[3] === undefined ? '(none)' : String(tokens[3])) +
+          '": expected a whole number 1-254; the priority was not changed'];
+      }
+      if (tokens[4] !== undefined) {
+        return [unexpectedWord(tokens.slice(4).join(' '), 'vrrp <vrid> priority <1-254>')];
+      }
       group.priority = p;
       out.push('VRRP group ' + vrid + ' priority ' + p);
     } else if (what === 'preempt') {
       if (!group) return ['% No VRRP group ' + vrid + ' on ' + this.iface];
+      if (tokens[3] !== undefined) {
+        return [unexpectedWord(tokens.slice(3).join(' '), 'vrrp <vrid> preempt')];
+      }
       group.preempt = !(tokens[0] === 'no');
       out.push('VRRP group ' + vrid + ' preempt ' + (group.preempt ? 'enabled' : 'disabled'));
     } else if (what === 'timers') {
@@ -5468,6 +5514,9 @@ class CliSession {
       if (tokens[4] === undefined) return ['% Incomplete command: vrrp <vrid> timers advertise <seconds>'];
       const a = Number(tokens[4]);
       if (!Number.isFinite(a) || a <= 0) return ['% Invalid advertisement interval: ' + tokens[4]];
+      if (tokens[5] !== undefined) {
+        return [unexpectedWord(tokens.slice(5).join(' '), 'vrrp <vrid> timers advertise <seconds>')];
+      }
       group.advertSec = a;
       out.push('VRRP group ' + vrid + ' advertises every ' + a + ' s');
     } else if (what === 'advertise' || what === 'advertisement') {
