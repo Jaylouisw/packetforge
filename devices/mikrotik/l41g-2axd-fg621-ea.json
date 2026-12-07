@@ -18,22 +18,26 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth4",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -48,5 +52,6 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/hap_ax_lite_lte6"
+  "sourceUrl": "https://mikrotik.com/product/hap_ax_lite_lte6",
+  "notes": "Vendor rows read 2026-12-07 from https://mikrotik.com/product/hap_ax_lite_lte6 (product code L41G-2axD&FG621-EA): \"Number of DC inputs 1 (USB-C) (USB-C)\", \"Supported Voltage 5 V\", \"Max power consumption 12 W\", \"Max power consumption without attachments 12 W\", \"USB C input Voltage 5 V\", \"10/100/1000 Ethernet ports 4\". The Powering block has no PoE row of any kind - no PoE in, no PoE out, no PoE-out ports, no voltage range beyond the 5 V USB-C inlet - and the only power accessory in the box is a 5 V 2.4 A USB adapter.\n\nWHAT WAS WRONG - the sheet spelt no poeIn field, and the engine's category rule (engine/media.js, isPoePd(): a wireless device is assumed PoE-powered) filled all four copper sockets with the 12.95 W 802.3af guess - 51.8 W of demand on a box whose whole ceiling is 12 W. This box cannot take power over Ethernet at all: it is fed from USB-C only, at 5 V.\n\nNOW MODELLED - every copper socket states poeIn: false, so nothing is left for isPoePd() to fill. No capabilities change: the sheet never claimed poe-pd, poe-pse or an 802.3 class, and the vendor prints none."
 }

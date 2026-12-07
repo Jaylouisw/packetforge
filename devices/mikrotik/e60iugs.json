@@ -22,27 +22,34 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 5
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth4",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth5",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false,
+      "poeOut": true,
+      "poeOutClass": "passive"
     },
     {
       "name": "SFP1",
@@ -57,5 +64,11 @@
   ],
   "icon": "router",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/hex_s_2025"
+  "sourceUrl": "https://mikrotik.com/product/hex_s_2025",
+  "poe": {
+    "budgetUnknown": true,
+    "sourceUrl": "https://mikrotik.com/product/hex_s_2025",
+    "note": "MikroTik prints a per-port current limit, never a total: \"PoE-out ports Ether5\", \"PoE out Passive PoE up to 57V\", \"Low voltage PoE-Out current limit 0.5 A\", \"High voltage PoE-Out current limit 0.5 A\". The box has no PoE-out converter - it passes the input voltage (12-57 V) through - so watts follow the supply and a budgetW would be a multiplication the vendor never printed. Left unknown, as crs318-16p-2s-out.json and css610-8p-2s-out.json already are."
+  },
+  "notes": "Vendor rows read 2026-12-07 from https://mikrotik.com/product/hex_s_2025 (the E60iUGS page, \"hEX S (2025)\"): \"5 x 1G ethernet\", \"PoE Input & PoE Output\"; overview \"5x Gigabit Ethernet ports (including PoE Input on port #1 and PoE Output on port #5), plus a 2.5 Gigabit SFP cage\"; powering \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"DC jack input Voltage 12-57 V\", \"Max power consumption 23 W\", \"Max power consumption without attachments 5 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\"; PoE-out \"PoE-out ports Ether5\", \"PoE out Passive PoE up to 57V\", \"Low voltage PoE-Out current limit 0.5 A\", \"High voltage PoE-Out current limit 0.5 A\"; Ethernet \"Number of 1G Ethernet ports with PoE-out 1\"; Fiber \"SFP ports 1 (2.5G supported)\".\n\nWHAT WAS WRONG - the sheet claimed poe-pd, poe-pse, passive-poe and 802.3af/at but spelt no per-port field on any of its five copper sockets. isPoePd() then put the 12.95 W 802.3af guess on all five (64.75 W of demand on a board that prints 5 W without attachments), while isPoePse() answered false - the hEX is a router, and the rule that lets a switch source power off its whole port population deliberately stops at routers - so the one port the page names as a PoE outlet, ether5, sourced nothing at all. The page is explicit in both directions: port #1 takes 802.3af/at, port #5 gives passive PoE at up to 57 V with a 0.5 A limit.\n\nNOW MODELLED - ether1 is the inlet and states 5 W, the printed board ceiling without attachments; the 23 W row is the board plus whatever a PD on ether5 draws, so charging it to the upstream PSE would bill this box for a load it is paying forward. ether2-ether4 state poeIn: false - plain sockets the guess had been filling. ether5 is the passive PoE outlet (poeOutClass \"passive\", not 802.3af: the page prints \"PoE out Passive PoE\"), so it carries poeOut and poeIn: false; the 802.3af/802.3at tokens in capabilities describe the inlet, not what it sources. The SFP cage carries no watts either way. No budgetW: MikroTik publishes only a per-port current limit and no total, and the box passes its 12-57 V input through, so the watts follow the supply - budgetUnknown, as the netPower sheets already are."
 }
