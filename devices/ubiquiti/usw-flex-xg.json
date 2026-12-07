@@ -3,11 +3,13 @@
   "model": "USW-Flex-XG",
   "label": "UniFi Flex 10 GbE",
   "category": "switch",
-  "description": "UniFi Flex 10 GbE (USW-Flex-XG) - 1x 1G RJ45 + 4x 10G RJ45. 82 Gbps switching capacity.",
+  "description": "UniFi Flex 10 GbE (USW-Flex-XG) - 1x 1G RJ45 (the 802.3at PoE+ inlet, 25 W) + 4x 10G RJ45; USB-C or PoE+ powered, no PoE output. 82 Gbps switching capacity.",
   "capabilities": [
     "l2-forward",
     "cli",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "802.3at"
   ],
   "interfaces": [
     {
@@ -18,34 +20,40 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": 25
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "10G"
+      "speed": "10G",
+      "poeIn": false
     },
     {
       "name": "eth2",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "10G"
+      "speed": "10G",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "10G"
+      "speed": "10G",
+      "poeIn": false
     },
     {
       "name": "eth4",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "10G"
+      "speed": "10G",
+      "poeIn": false
     }
   ],
   "icon": "switch",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/switching/usw-flex-xg"
+  "sourceUrl": "https://techspecs.ui.com/unifi/switching/usw-flex-xg",
+  "notes": "Vendor rows read 2026-12-07 from https://dl.ui.com/ds/usw-flex-xg_ds.pdf: **Networking Interfaces (1) 10/100/1000 Mbps RJ45 Ethernet / (4) 100/1,000/2,500/5,000/10,000 Mbps RJ45 Ethernet**; **Power Method (1) 802.3at PoE, 50-57VDC, 25W / (1) USB Type-C, 5VDC, 5A**; **Power Supply 802.3at PoE (Pins 1, 2+/3, 6- or 4, 5+/7, 8-)**; **Max Power Consumption 25W**; and the summary line **High Performance Managed Layer 2 Multi-Gigabit switch with (1) PoE input and (4) 10GbE Ethernet ports.** That sentence settles the socket without a port convention: the one PoE input is a 1G copper port beside four 10G ones, and this model has exactly one 1G socket, so eth0 is the inlet. The sheet had spelled no poeIn, so derivePortHardware() billed five 12.95 W 802.3af guesses - 64.75 W of PD demand from a 25 W switch. eth0 now states the vendor's 25 W ceiling and eth1-eth4 say poeIn: false; the class token is 802.3at alone, because Ubiquiti prints 50-57 V, the PoE+ range, not 44-57 V."
 }

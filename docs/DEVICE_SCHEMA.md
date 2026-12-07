@@ -217,8 +217,8 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 106 specs spell
-887 sockets this way, counted over `devices/` with the MikroTik inlet rows below. 50 Ubiquiti
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 115 specs spell
+903 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows below. 50 Ubiquiti
 sheets hold 651: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
@@ -454,6 +454,21 @@ that ratchet the census - the nine `test/mikrotik-*-poe-in` suites that predate 
 `test/mikrotik-dish-poe-in.test.js`, `test/mikrotik-atl-poe-in.test.js`, `test/mikrotik-map-poe-in.test.js`,
 `test/ubiquiti-powerbeam-poe-in.test.js`, `test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js` and
 `test/mikrotik-routerboard-poe-in.test.js` - now assert zero, the floor rather than a ceiling.
+
+Two Ubiquiti desk switches came next - the USW-Flex-Mini and the USW-Flex-XG - where no socket spelled
+`poeIn` at all and the `/unifi/` label did the rest: five 12.95 W 802.3af guesses apiece, 64.75 W per
+box on hardware whose sheets print 2.5 W and 25 W. Neither sheet prints a PoE-out row, a `poe-pse`
+claim or a budget, so the four sockets beside the inlet say `poeIn: false` and the inlet is the only
+socket that draws. Which socket: the Mini's Quick Start Guide
+(https://dl.ui.com/qsg/USW-Flex-Mini/USW-Flex-Mini_EN.html, read 2026-12-07) lists the front panel as
+"PoE In Port ... 802.3af/at PoE input" and then "Ports 2 - 5 ... Ethernet connections", so the inlet is
+Port 1 (`eth0`); the XG datasheet (https://dl.ui.com/ds/usw-flex-xg_ds.pdf) prints "(1) PoE input and
+(4) 10GbE Ethernet ports" beside "Networking Interfaces (1) 10/100/1000 Mbps RJ45 Ethernet / (4)
+100/1,000/2,500/5,000/10,000 Mbps RJ45 Ethernet", and the box has exactly one 1G socket, so `eth0` is
+the inlet there too. The Mini draws its published 2.5 W and carries `802.3af` and `802.3at`; the XG
+draws 25 W and carries `802.3at` alone, because its row prints 50-57 V, the PoE+ range, not the 44-57 V
+an af claim would need. Against the Aruba 370 W PSE the pair asked 129.5 W and now ask 27.5 W.
+`test/ubiquiti-flex-desk-poe-in.test.js` pins both, socket by socket and at a real PSE.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
