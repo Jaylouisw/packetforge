@@ -35,15 +35,22 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "300M"
+      "speed": "300M",
+      "bands": [
+        "2.4"
+      ]
     },
     {
       "name": "radio1",
       "type": "wireless",
-      "speed": "867M"
+      "speed": "867M",
+      "bands": [
+        "5"
+      ]
     }
   ],
   "icon": "ptp",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/lhg_xl_52_ac"
+  "sourceUrl": "https://mikrotik.com/product/lhg_xl_52_ac",
+  "notes": "Dual-band sheet: the 5 GHz row is \"802.11ac ... speed up to 600 Mbps\" and 802.11ac is a 5 GHz-only PHY, so `radio1` (867 Mbit/s) declares `bands: [\"5\"]`; `radio0` (300 Mbit/s, 802.11n) keeps the 2.4 GHz set the 2.4 GHz row means."
 }

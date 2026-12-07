@@ -26,11 +26,14 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "300M"
+      "speed": "300M",
+      "bands": [
+        "5"
+      ]
     }
   ],
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBLHG-5nD",
-  "notes": "Product table on this sheet's `sourceUrl`: \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 6 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 11-30 V\"; the series manual (manual.mikrotik.com/hardware/lhg-series/) prints \"LHG 5 ... Maximum power consumption 6 W\". The board has one 10/100 socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling."
+  "notes": "Product table on this sheet's `sourceUrl`: \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 6 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 11-30 V\"; the series manual (manual.mikrotik.com/hardware/lhg-series/) prints \"LHG 5 ... Maximum power consumption 6 W\". The board has one 10/100 socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling. Wireless row: \"Wireless 5 GHz Max data rate 300 Mbit/s\", \"Wireless 5 GHz standards 802.11a/n\", \"Wireless 5 GHz generation Wi-Fi 4\" - the page prints no 2.4 GHz row at all, so `radio0` declares `bands: [\"5\"]`. The rate alone said otherwise: 300 Mbit/s is the 802.11n ceiling, and the engine placed the board's only radio on 2.4 GHz."
 }
