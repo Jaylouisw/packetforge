@@ -3,38 +3,50 @@
   "model": "U6-IW",
   "label": "UniFi U6 In-Wall",
   "category": "wireless",
-  "description": "In-wall Wi-Fi 6 AP (4x4 5 GHz + 2x2 2.4 GHz, no dedicated backhaul radio) with a built-in 4-port GbE switch: one data-in GbE uplink plus four data-out GbE ports, one of which can pass 802.3af PoE through. Powered by 802.3at PoE+ (25.5 W, required for the PoE output).",
+  "description": "In-wall Wi-Fi 6 AP (4x4 5 GHz + 2x2 2.4 GHz, no dedicated backhaul radio) with a built-in 4-port GbE switch: one data-in GbE uplink plus four data-out GbE ports, one of which can pass 802.3af PoE (15.4 W at the PSE, and a PoE+ input is required to use it). The AP draws 13.5 W excluding that passthrough output.",
   "capabilities": [
     "wireless",
     "l2-forward",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "802.3af",
+    "802.3at"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
+      "connector": "rj45",
       "speed": "1G",
-      "poeIn": 25.5
+      "poeIn": 13.5
     },
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth4",
       "type": "ethernet",
-      "speed": "1G"
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -47,5 +59,6 @@
       "speed": "5G"
     }
   ],
-  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/u6-iw"
+  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/u6-iw",
+  "notes": "Port census and power figures read 2026-12-07 from Ubiquiti's datasheet https://dl.ui.com/ds/u6-iw_ds.pdf (HTTP 200, application/pdf, 883,322 B) and the tech specs table https://techspecs.ui.com/unifi/wifi/u6-iw. Datasheet: 'Networking interface (1) GbE RJ45 port (Data in) (4) GbE RJ45 ports (Data out)'; 'Ethernet (1) PoE in (1) PoE out'; 'Power method PoE PoE+ (Required for PoE output)'; 'Power supply UniFi PoE switch / 48V, 0.5A PoE adapter (optional)'; 'Max. power consumption 13.5W (Excluding PoE output)'; 'Max. PoE wattage per port by PSE 15.4W* (*Requires a PoE+ switch)'; 'Voltage range PoE mode 44-57V DC'. The tech specs page prints the same rows with 'Max. Power Consumption 13W (Excluding PoE output)' and 'Built-In Switch (4) GbE ports with (1) PoE output'; the 0.5 W difference is the page rounding the datasheet's 13.5 W, and the sheet takes the datasheet's larger figure. So eth0 is the single data-in socket and the only inlet: it draws the printed 13.5 W, not the 25.5 W 802.3at class ceiling this file used to carry, and not the 12.95 W class-0 default engine/media.js would have filled had the field been absent. eth1-eth4 are the four data-out sockets of the built-in switch and say poeIn: false; before this pass they were silent and derivePortHardware() filled each from the poe-pd capability at 12.95 W apiece - 51.8 W of guesswork on a 13.5 W access point. No poeOut is declared: the datasheet and the tech specs page both print '(1) PoE out' and the 15.4 W per-port PSE ceiling but neither names which of the four data-out sockets carries it, so an index here would cable the wrong jack. That passthrough is why 802.3at joins 802.3af in capabilities: 'PoE+ (Required for PoE output)'. Note that even the AP-only draw of 13.5 W sits 0.55 W above 802.3af's 12.95 W PD ceiling, so an af outlet is measurably short of the printed figure despite the page's bare 'PoE' power method."
 }
