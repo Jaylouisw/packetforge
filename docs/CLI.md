@@ -5142,8 +5142,15 @@ the range in the same words the neighbouring refusals use; a value that is merel
 the box's own allowed-values table, and every value in that table is one the check accepts (the regression walks
 all sixteen).
 
-Measured at the same time and correct as it stands: `encapsulation dot1q` and `ip access-group` refuse a *physical
-port* and a *list that does not exist*, and both answer in terms of the real problem rather than the number.
+Measured at the same time and correct as it stands: `encapsulation dot1q` refuses a *physical port*
+(`% encapsulation dot1q is only valid on a subinterface (e.g. Fa0/1.10)`), and `ip access-group` refuses a
+*list that does not exist* (`% Access list 102 does not exist`, with 101 the only list defined), each in
+terms of the real problem. They are not one rule in two places, though, and this sentence used to say they
+were: `ip access-group` **accepts** a physical port, because a port policy is a thing this console models -
+`ip access-group 101 in` on `Fa0/1` answers `Interface Fa0/1: access list 101 applied in` and the line
+appears in `show running-config`. The binding that was accepted and read by nothing was on a subinterface:
+[plans/acl-binding-path.md](plans/acl-binding-path.md) is the write-up, and #1517 is fixed in both
+directions (`test/acl-vlan-interface.test.js`).
 
 ## An all-numeric hostname is warned about, then taken - the vendor's own line
 
