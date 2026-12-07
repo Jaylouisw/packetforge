@@ -7,16 +7,17 @@
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 4
     }
   ],
   "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-g5-bullet",
-  "notes": "PoE class 802.3af, 12.95 W reserved, 4 W drawn. Wired only, no Wi-Fi, and only a 10/100 port. Adopts only from a UniFi Protect controller - it will not talk ONVIF to a third-party NVR."
+  "notes": "Port and power census from Ubiquiti G5 Bullet tech specs (https://techspecs.ui.com/unifi/physical-security/uvc-g5-bullet, read 2026-12-07). Hardware block reads Max. Power Consumption 4W; Supported Voltage Range 37-57V DC; Power Method PoE. Overview block reads Weatherproofing IP55; Tamper Resistance IK04; IR Night Vision 9 m (30 ft). Performance block reads Networking Interface 10/100 MbE RJ45 port. The inlet used to spell 12.95 W, the 802.3af Class 3 PD limit - what a PSE may offer, not what this box draws - while the description already said 4 W max; eth0 now asks the printed 4 W. Wired only, no Wi-Fi, and only a 10/100 port. Adopts only from a UniFi Protect controller and will not talk ONVIF to a third-party NVR."
 }
