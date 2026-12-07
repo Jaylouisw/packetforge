@@ -450,11 +450,12 @@ records the second: a miniPCIe or USB accessory the sheet does not model is not 
 should pay for, the rule the cAP ax sheet already follows. The RB953GS-5HnT-RP also spells `poeIn: false`
 on `eth2`/`eth3`: with one inlet and three copper sockets, the category-wide PD guess had been filling the
 other two with 12.95 W of 802.3af demand (measured 2026-12-07 on that board: 25, 12.95, 12.95). The Cube
-Pro is the one standards inlet: its "PoE in 802.3af/at" row is now carried in full. The fourteen tests
+Pro is the one standards inlet: its "PoE in 802.3af/at" row is now carried in full. The fifteen tests
 that ratchet the census - the nine `test/mikrotik-*-poe-in` suites that predate the dish family, plus
 `test/mikrotik-dish-poe-in.test.js`, `test/mikrotik-atl-poe-in.test.js`, `test/mikrotik-map-poe-in.test.js`,
 `test/ubiquiti-powerbeam-poe-in.test.js`, `test/mikrotik-qrt-sextant-sxtsq-poe-in.test.js` and
-`test/mikrotik-routerboard-poe-in.test.js` - now assert zero, the floor rather than a ceiling.
+`test/mikrotik-routerboard-poe-in.test.js`, and `test/mikrotik-2025-hex-hap-poe.test.js` below - now
+assert zero, the floor rather than a ceiling.
 
 Two Ubiquiti desk switches came next - the USW-Flex-Mini and the USW-Flex-XG - where no socket spelled
 `poeIn` at all and the `/unifi/` label did the rest: five 12.95 W 802.3af guesses apiece, 64.75 W per
@@ -491,6 +492,31 @@ went 428 -> 430; the SFP+ cage stays silent in both, because a fibre cage carrie
 share one socket, this is the one family where a port is a PD and a PSE at once rather than one or the other.
 `test/mikrotik-rb5009-family-poe.test.js` pins both socket by socket, bills a CRS328 16 W and 15 W for one cable
 instead of 103.6, and refuses the sixth 25 W load on the 130 W envelope.
+
+The 2025 small boxes came next, and they split both ways. The hEX S (2025) - `devices/mikrotik/e60iugs.json`,
+E60iUGS - claimed `poe-pd`, `poe-pse`, `passive-poe` and 802.3af/at but spelt no per-port field, so the guess
+filled all five copper sockets with 12.95 W (64.75 W of demand on a board that prints 5 W without
+attachments) while `isPoePse()` answered false for a router and the one socket the page names as an outlet,
+Ether5, sourced nothing. The page is explicit both ways: "5x Gigabit Ethernet ports (including PoE Input on
+port #1 and PoE Output on port #5), plus a 2.5 Gigabit SFP cage", "Max power consumption without attachments
+5 W", "PoE in 802.3af/at", "PoE in input Voltage 18-57 V", "PoE-out ports Ether5", "PoE out Passive PoE
+up to 57V", "Low voltage PoE-Out current limit 0.5 A", "Number of 1G Ethernet ports with PoE-out 1",
+"SFP ports 1 (2.5G supported)" (https://mikrotik.com/product/hex_s_2025, read 2026-12-07). So `eth1`
+states 5 W, `eth2`-`eth4` state `false`, and `eth5` is a passive outlet that is not a PD. No `budgetW`: the
+vendor prints a per-port current limit and no total, and the box passes its 12-57 V input through, so the
+sheet carries `poe.budgetUnknown` like the netPower sheets - and because `computePoe()` skips a zero budget,
+the outlet is named on the port list rather than handed a watt ceiling nobody printed. The two hAP ax lite
+sheets are the other direction: `devices/mikrotik/l41g-2axd.json` (L41G-2axD) and
+`devices/mikrotik/l41g-2axd-fg621-ea.json` (L41G-2axD&FG621-EA) claim no PoE at all and print none - their
+Powering blocks read "Number of DC inputs 1 (USB-C) (USB-C)", "Supported Voltage 5 V" and 8 W / 12 W, with
+no PoE row anywhere (https://mikrotik.com/product/hap_ax_lite and .../hap_ax_lite_lte6, read 2026-12-07) -
+but category `wireless` is enough for `isPoePd()`, so the guess was putting 51.8 W on each box's four
+sockets. All four now say `poeIn: false` on each. Thirteen sockets that had been guessing state a figure
+instead (5 + 4 + 4), and the PSE census rose 428 -> 431. The hAP ax S (E62iUGS-2axD5axT) was left alone on
+purpose: its brochure and manual print "PoE-In Passive PoE, 18-28 V" and "PoE-out ports Ether5" but never
+name which socket is the inlet, and a guessed socket is exactly what this catalogue refuses to write.
+`test/mikrotik-2025-hex-hap-poe.test.js` pins all three packages, socket by socket, bills a CRS328 5 W for
+one cable into the hEX S, and asserts the lite pair draws and sources nothing.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
