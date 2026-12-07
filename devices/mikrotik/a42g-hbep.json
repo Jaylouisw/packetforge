@@ -18,22 +18,26 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "2.5G"
+      "speed": "2.5G",
+      "poeIn": false
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth4",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -48,5 +52,6 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/hap_be_lite"
+  "sourceUrl": "https://mikrotik.com/product/hap_be_lite",
+  "notes": "Vendor rows read 2026-12-07 from https://mikrotik.com/product/hap_be_lite (product code A42G-HbeP): \"Number of DC inputs 1 (USB-C)\", \"USB C input Voltage 5 V\", \"Max power consumption 12 W\", \"10/100/1000 Ethernet ports 3\", \"Number of 2.5G Ethernet ports 1\". The Powering block has no PoE row of any kind - no PoE in, no PoE out, no PoE-out ports, no inlet voltage beyond the 5 V USB-C one - and the RouterOS manual for the same board (https://manual.mikrotik.com/hardware/hap-be-lite/, read 2026-12-07) repeats it under Powering: \"Number of DC inputs: 1 (USB-C)\", \"USB C input Voltage: 5 V\", \"Max power consumption 12 W\", with USB-C powering in the product's own one-line description.\n\nWHAT WAS WRONG - the sheet spelt no poeIn field, and the engine's category rule (engine/media.js isPoePd(): category `wireless` is read as \"PoE-powered\") filled all four copper sockets with the 12.95 W 802.3af guess - 51.8 W of demand on a box whose whole ceiling is 12 W and which has no PoE inlet to receive it.\n\nNOW MODELLED - every copper socket states poeIn: false, so nothing is left for isPoePd() to fill. No capabilities change: the sheet never claimed poe-pd, poe-pse or an 802.3 class, and the vendor prints none."
 }
