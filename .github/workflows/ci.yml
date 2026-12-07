@@ -8,9 +8,9 @@ name: CI
 # the same names, because those names are what a branch protection rule reads:
 #
 #   Test (Node 22)                  the floor leg, over all of its suite - carried by a
-#                                   gate job, because each leg now runs a quarter of the
-#                                   suite on four boxes (`Test (Node 22) shard 1/4`,
-#                                   `2/4`..`4/4`); the gate is green only when all four are
+#                                   gate job, because each leg now runs a sixth of the
+#                                   suite on six boxes (`Test (Node 22) shard 1/6`,
+#                                   `2/6`..`6/6`); the gate is green only when all six are
 #   Test (Node 24)                  the newest runtime in the window, split the same way
 #   Typecheck                       tsc --noEmit, no-any, module-paths, and the
 #                                   `node --check` sweep plus the three tree-wide
@@ -304,7 +304,7 @@ jobs:
           fi
           echo "HTTP smoke passed (all checks clean)"
 
-  # Each leg runs *a quarter* of the suite, on four boxes, and a gate job carries the leg's
+  # Each leg runs *a sixth* of the suite, on six boxes, and a gate job carries the leg's
   # name.
   #
   # The measurement that bought the first extra box: the suite is CPU-bound - one process
@@ -322,6 +322,20 @@ jobs:
   # box takes the pole from that 36 s to about 27 s. The split stays a partition of the
   # same buckets, so no suite moves off a runtime and no suite is dropped.
   #
+  # The measurement that bought the fifth and sixth boxes: on four shards this model
+  # predicted 19.3, 19.5, 19.4 and 19.0 s, and run 47722378273 measured those shards' own
+  # bucket wall times at 25.3, 15.6, 22.9 and 15.4 s - a 64 % spread under a split that was
+  # supposed to be flat. The cause is a bucket that cannot be divided: `s` is 109 of the 558
+  # suites and 13.1 s of this model (16.7 s on that run's clock), so the shard that carries
+  # it can never be lighter than `s` itself, and the greedy split piles the small buckets
+  # onto that same shard to keep the others level. `c` (61 suites, 10.3 s) and `w` (6
+  # suites, 5.2 s) are the same shape a shade smaller - `w` is one suite that waits on a
+  # socket, and no box count divides it. Six boxes is where the heavy bucket stops deciding
+  # the pole: `s` at 13.1 s against a 12.9 s even share, and the partition below predicts
+  # 13.1, 12.7, 12.8, 12.7, 12.7 and 13.2 s. A seventh box buys nothing, because it cannot
+  # take work off `s`; it only adds another checkout and another shard's fixed cost. The
+  # partition, the per-shard reconciliation and the five check names are unchanged.
+  #
   # The shards are a partition by the *first character of the suite's file name*, because
   # that is the granularity `scripts/run-tests.js --filter=` offers: it is a substring match
   # on the path, not a regex. Bucket weights are read from the tree at run time - each suite
@@ -337,23 +351,24 @@ jobs:
   # claim) fails the shard instead of going unrun; and the required check is a gate job that
   # requires every shard of its leg to succeed.
   test22:
-    name: Test (Node ${{ matrix.node }}) shard ${{ matrix.shard }}/4
+    name: Test (Node ${{ matrix.node }}) shard ${{ matrix.shard }}/6
     runs-on: ubuntu-latest
-    # 10 min is a hard kill and a hard kill takes the log with it. A quarter of the suite
-    # costs about a quarter of what the whole one did; the bound stays where it was so a
-    # shard that hangs is still cheap to read.
+    # 10 min is a hard kill and a hard kill takes the log with it. A sixth of the suite
+    # costs about a sixth of what the whole one did (13 s of clock on a healthy box, 20 s
+    # on the slowest one measured); the bound stays where it was so a shard that hangs is
+    # still cheap to read.
     timeout-minutes: 10
     # `always()` simply says "never let a previous job's colour decide whether this one
     # reports". A skipped test leg is not a failure - it is a run that reports nothing.
     if: always()
-    # Both versions, always, and each of them four times. The only saving a data-only diff
+    # Both versions, always, and each of them six times. The only saving a data-only diff
     # gets is the job where the slots were actually going: `Server smoke and Docker build`
     # stands itself down. A data-only `if:` that read `matrix.node` died ~2 s into every
     # leg (runs 1398, 1401, 1402) because a job condition is evaluated before the matrix
     # exists, and a matrix built from an expression collapses to one unnamed leg that
     # reports coverage it never had. There is no such thing as a data-only test leg, and
-    # a quarter of a leg is still a quarter of a leg on a closed pull request - liveness
-    # read below is what stands each shard down, once, for all four of them.
+    # a sixth of a leg is still a sixth of a leg on a closed pull request - liveness
+    # read below is what stands each shard down, once, for all six of them.
     strategy:
       fail-fast: false
       # 18 and 20 are gone on purpose rather than by accident: the repository writes
@@ -362,7 +377,7 @@ jobs:
       # `SyntaxError: Missing initializer in const declaration`.
       matrix:
         node: [22]
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps: &test_steps
       - name: Check out this commit
         uses: actions/checkout@v4
@@ -416,7 +431,7 @@ jobs:
           # declares 22.18, which is where node strips types with no flag.
           node scripts/check-node-floor.js --title "Test (Node ${want})"
 
-      - name: Which quarter of the suites this shard runs
+      - name: Which sixth of the suites this shard runs
         id: half
         if: steps.still_open.outputs.closed != 'true'
         env:
@@ -425,7 +440,7 @@ jobs:
           # the split assigns every bucket to exactly one of `SHARDS` shards, so a
           # count that disagreed with the matrix would leave a shard worth nothing,
           # which the check below fails on, rather than a quiet gap.
-          SHARDS: 4
+          SHARDS: 6
         run: |
           set -eu
           dir="${RUNNER_TEMP:-/tmp}"
@@ -442,7 +457,7 @@ jobs:
             exit 1
           fi
           if [ "$listed" -eq 0 ]; then
-            echo "::error title=Shard partition::--list named no suites at all - a quarter of nothing is not a test run"
+            echo "::error title=Shard partition::--list named no suites at all - a sixth of nothing is not a test run"
             exit 1
           fi
           # Weight each bucket by the *seconds* a measured run spent in it, not by how many
@@ -499,7 +514,7 @@ jobs:
           echo "expected=${expected}" >> "$GITHUB_OUTPUT"
           echo "listed=${listed}" >> "$GITHUB_OUTPUT"
 
-      - name: Full test suite, this quarter of it, and the audits that run beside it
+      - name: Full test suite, this sixth of it, and the audits that run beside it
         if: steps.still_open.outputs.closed != 'true'
         env:
           # 4 is the standard GitHub runner's core count. The Forgejo copy ran 12 because
@@ -621,7 +636,7 @@ jobs:
             cat "$dir/${log}.log"
           done
           if [ "$test_rc" -eq 124 ] || [ "$test_rc" -eq 137 ]; then
-            echo "::error title=Full test suite::a bucket was still running after 300 s and was stopped - a quarter of a leg takes about 12-20 s here, so this is a hung suite, not a slow one; the suites that had already reported are above"
+            echo "::error title=Full test suite::a bucket was still running after 300 s and was stopped - a sixth of a leg takes about 10-20 s here, so this is a hung suite, not a slow one; the suites that had already reported are above"
           elif [ "$test_rc" -ne 0 ]; then
             echo "::error title=Full test suite::a bucket exited ${test_rc} - the suites it named are above"
           fi
@@ -658,7 +673,7 @@ jobs:
           exit "$rc"
 
   test24:
-    name: Test (Node ${{ matrix.node }}) shard ${{ matrix.shard }}/4
+    name: Test (Node ${{ matrix.node }}) shard ${{ matrix.shard }}/6
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: always()
@@ -666,7 +681,7 @@ jobs:
       fail-fast: false
       matrix:
         node: [24]
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps: *test_steps
 
   # The name the branch protection rule reads, and nothing else. The shards of a leg are
@@ -689,7 +704,7 @@ jobs:
           case "${RESULT:-}" in
             success) echo "every shard of Test (Node 22) reported success - every suite ran on the floor runtime" ;;
             *)
-              echo "::error title=Test (Node 22)::not every shard of this leg reported success (${RESULT:-<no answer>}) - a leg whose fourth shard never ran is still a leg with a gap"
+              echo "::error title=Test (Node 22)::not every shard of this leg reported success (${RESULT:-<no answer>}) - a leg whose sixth shard never ran is still a leg with a gap"
               exit 1 ;;
           esac
 
@@ -708,7 +723,7 @@ jobs:
           case "${RESULT:-}" in
             success) echo "every shard of Test (Node 24) reported success - every suite ran on the newest runtime in the window" ;;
             *)
-              echo "::error title=Test (Node 24)::not every shard of this leg reported success (${RESULT:-<no answer>}) - a leg whose fourth shard never ran is still a leg with a gap"
+              echo "::error title=Test (Node 24)::not every shard of this leg reported success (${RESULT:-<no answer>}) - a leg whose sixth shard never ran is still a leg with a gap"
               exit 1 ;;
           esac
 
