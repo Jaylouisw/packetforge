@@ -4728,6 +4728,21 @@ class CliSession {
       }
 
       if (leaf[0] === 'access' && leaf[1] === 'vlan') {
+        // The `no` form names the same one id the positive form does, and this branch read it with `parseInt`:
+        // `no switchport access vlan 10abc` removed VLAN 10, `1e1` read as 1, and a word that parses to nothing
+        // fell through to the mismatch refusal as `% Fa0/1 access VLAN is 30, not NaN` - a NaN in the one line
+        // the operator reads, about a token that is not an id at all. The word after the id was dropped as well,
+        // so `no switchport access vlan 30 flurbish` removed VLAN 30 and never mentioned the word. The id is now
+        // checked by the same shape rule the positive form uses, and a surplus word is refused before anything
+        // is written, in the sentence `switchport mode` uses for the same defect.
+        if (leaf.length > 3) {
+          return ['% no switchport access vlan takes one VLAN id and nothing after it: the word "' +
+            tokens.slice(4).join(' ') + '" was not used, and the access VLAN is unchanged'];
+        }
+        if (leaf[2] !== undefined) {
+          const bad = this._vlanIdRefusal(leaf[2], 'an access VLAN');
+          if (bad) return [bad + ' - nothing was removed'];
+        }
         const wanted = leaf[2] === undefined ? null : parseInt(leaf[2], 10);
         if (wanted !== null && wanted !== Number(cur.accessVlan)) {
           return ['% ' + iface.name + ' access VLAN is ' + cur.accessVlan + ', not ' + wanted];
@@ -4781,6 +4796,13 @@ class CliSession {
     }
 
     if (t[0] === 'access' && t[1] === 'vlan') {
+      // One id is the whole grammar, so a word after it is surplus: this branch applied the id and dropped the
+      // word, answering in the shape of a change the operator did not type - the silence `switchport mode access
+      // flurbish` is refused for (research/speed-duplex-grammar.md). Refused before anything is written.
+      if (t.length > 3) {
+        return ['% switchport access vlan takes one VLAN id and nothing after it: the word "' +
+          tokens.slice(3).join(' ') + '" was not used, and the access VLAN is unchanged'];
+      }
       const bad = this._vlanIdRefusal(tokens[2], 'an access VLAN');
       if (bad) return [bad];
       const id = parseInt(t[2], 10);

@@ -18,6 +18,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`no switchport access vlan` read its id out of any word, removed the VLAN in front of the typo, and printed a
+  NaN.** The `no` branch parsed the id with `parseInt`, so `no switchport access vlan 10abc` removed VLAN 10 and
+  answered `Access VLAN 10 removed from Fa0/1 (back to 1)` — a receipt for a line nobody typed — `1e1` read as
+  VLAN 1, and `no switchport access vlan abc` reached the mismatch refusal as `% Fa0/1 access VLAN is 30, not NaN`.
+  The positive form refused a word correctly but dropped whatever followed the id, so
+  `switchport access vlan 40 extra` stored VLAN 40 and never mentioned `extra`. The id is now the whole argument in
+  both directions: a non-id is quoted back
+  (`% Invalid VLAN id "30abc": an access VLAN is a whole number from 1 to 4094 - nothing was removed`) and a surplus
+  word is refused with nothing applied
+  (`% switchport access vlan takes one VLAN id and nothing after it: the word "extra" was not used, and the access
+  VLAN is unchanged`), in the sentence `switchport mode` already uses. Bare `no switchport access vlan` still
+  removes the leaf, and naming a different id is still refused.
+  `test/switchport-negation.test.js` (13 assertions).
 - **`encapsulation dot1q` read its VLAN id out of any word, and tagged the subinterface with the number in front of
   the typo.** `parseInt` stops at the first non-digit, so `encapsulation dot1q 100abc` tagged the subinterface VLAN
   100 and answered `Subinterface Gi0/0.10 encapsulation dot1q 100` - a receipt naming a number that was not in the

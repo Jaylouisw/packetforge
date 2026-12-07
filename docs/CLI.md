@@ -1754,6 +1754,24 @@ sw1(config-if)#switchport voice vlan banana
 % Invalid VLAN id "banana": a voice VLAN is a whole number from 1 to 4094 or "none"
 ```
 
+The id is the **whole** argument, in both directions. `no switchport access vlan 30abc` is not VLAN 30 with a tail
+— the token is not an id, so the leaf is untouched — and a word after the id on the positive form is surplus, not a
+suffix:
+
+```
+sw1(config-if)#no switchport access vlan 30abc
+% Invalid VLAN id "30abc": an access VLAN is a whole number from 1 to 4094 - nothing was removed
+sw1(config-if)#switchport access vlan 40 extra
+% switchport access vlan takes one VLAN id and nothing after it: the word "extra" was not used, and the access VLAN is unchanged
+```
+
+Both lines used to act on the number in front of the typo: the `no` form read its id with `parseInt`, so
+`no switchport access vlan 30abc` removed VLAN 30 and `no switchport access vlan abc` answered
+`% Fa0/1 access VLAN is 30, not NaN`; and `switchport access vlan 40 extra` stored 40 without mentioning the word.
+The `no` form still takes the id as a check on the leaf that is really set (`no switchport access vlan 20` on a
+port in VLAN 30 refuses with both numbers) and bare `no switchport access vlan` still removes it
+(`research/switchport-access-vlan-argument.md`).
+
 Three of those five doors take a **single** id, and that is the whole grammar: an access, native or voice VLAN
 is one VLAN. The two global commands are the exception, because on a box their argument is a **list** - Cisco's `vlan`
 reference says it in one sentence: *"You can enter a single VLAN ID, a series of VLAN IDs separated by commas, or
