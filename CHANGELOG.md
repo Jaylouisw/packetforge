@@ -18,6 +18,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A BGP AS was read out of any word, and `no router bgp 65001xyz` deleted the live process.** `parseInt` stops at
+  the first non-digit, so `router bgp 65001abc` enabled a process as 65001 and answered `BGP enabled, local AS 65001`
+  - a receipt naming a number that was not in the line - `router bgp 1e5` became AS 1 and `router bgp 65001.7` AS
+  65001; `neighbor 10.0.0.2 remote-as 65002abc` stored a peer at 65002; and the `no` spelling matched the running
+  65001 process and removed it, taking BGP, its neighbours and its `router bgp` stanza off the router over one
+  mistyped keystroke. The truncated value was always in range, so the 1-4294967295 check never saw it. The local
+  AS, the remote AS and the AS of the no-form are now read as a whole number or the line is refused, quoting the
+  word. The same three doors answer a short line with `% Incomplete command: router bgp <as>` (they used to quote
+  `% Invalid AS number "undefined"` and `% Invalid remote AS ""`), and a word after the value is named with
+  nothing applied (`router bgp 65001 junk`, `no router bgp 65001 junk`, `neighbor ... remote-as 65002 junk`).
+  `test/bgp-as-number-slot.test.js` (54 checks).
 - **A VRRP line read its VRID out of any word, and `no vrrp 7abc` deleted group 7.** `parseInt` stops at the first
   non-digit, so `vrrp 12abc ip 10.0.0.5` configured a group 12 the operator never typed (`vrrp 1e1` group 1,
   `vrrp 2.5` group 2), the receipt named that number back, and the `no` spelling matched the existing group 7 and

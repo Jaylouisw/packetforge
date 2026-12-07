@@ -574,7 +574,7 @@ Three OSPF defects were found here — [#42, #43, #44](#10-fixed-defects-kept-vi
 | **Approximate** | The FSM exists (`idle→connect→active→opensent→openconfirm→established`) but is never fed: hold/keepalive timers are validated and carried, never expire, and no session ever drops. | `engine/bgp.js:14-21`, `engine/bgp.js:220-266` |
 | **Approximate** | Next hop is rewritten to the advertising router's address on every advertisement, which is right for eBGP and wrong for an iBGP relay — see defect #41. | `engine/simulator.js:2345-2348` |
 | **Absent** | Route reflectors, confederations, peer groups/templates, AFI/SAFI negotiation, IPv6 unicast, communities, route-maps, prefix-lists, `next-hop-self`, dampening, graceful restart. | — |
-| **Absent in the CLI** | `router bgp`, `neighbor … remote-as`, `router-id` only. | `engine/cli.js:2292-2293` (`router bgp`), `engine/cli.js:4048-4124` (`_bgp()`), `engine/cli.js:4085-4094` (`as`) and `engine/cli.js:4110-4121` (`neighbor ... remote-as`) |
+| **Absent in the CLI** | `router bgp`, `neighbor … remote-as`, `router-id` only. | `engine/cli.js:2292-2336` (`router bgp`), `engine/cli.js:4054-4147` (`_bgp()`), `engine/cli.js:4091-4111` (`as`) and `engine/cli.js:4127-4144` (`neighbor ... remote-as`) |
 
 Every pointer in the three rows above was re-read off this tree, and all nine had rotted. The five
 `engine/simulator.js` numbers were right at `29713ba8`, where `computeBgp()` began at 1765: the ~340 lines that
