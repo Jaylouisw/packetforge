@@ -14,7 +14,7 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "5G",
-      "poeIn": 25.5
+      "poeIn": 29.3
     },
     {
       "name": "eth1",
@@ -37,6 +37,6 @@
       "speed": "4.8G"
     }
   ],
-  "sourceUrl": "https://www.juniper.net/us/en/products/access-points/ap45-datasheet.html",
-  "notes": "Eth0 supports 2.5G and 5GBASE-T (802.3bz) - modelled at its 5G maximum. Cloud-only (Mist) management, no local CLI. Eth1 can run a 15.4W PoE-out PSE mode only when Eth0 is fed by 802.3bt; that PSE mode is deliberately not modelled. The 4th radio is a sensor/monitor radio, not a service band."
+  "sourceUrl": "https://www.juniper.net/documentation/us/en/software/mist/mist-wireless/topics/ref/ap-poe-requirements.html",
+  "notes": "Juniper Mist \"PoE Requirements\" table, row Wi-Fi 6E AP45/45E: 29.3 watts for full functionality (\"power required at the power device to support all Wi-Fi radios and all spatial streams\"); the AP45 datasheet's Power Options row says 802.3bt is required for full function, 802.3at caps at two 4x4 radios or tri-radio 2x2/4x4/2x2 with no PSE out or USB, and 802.3af is cloud-connectivity only. Juniper's own EX4100 troubleshooting note shows the AP reporting power_needed/power_draw 29300 mW, so 29.3 W is the draw at the AP, not merely the switch's allocation. Eth0 supports 2.5G and 5GBASE-T (802.3bz) and is modelled at its 5G maximum. Eth1 can run a 15.4 W PoE-out PSE mode only when Eth0 is fed by 802.3bt; that PSE mode is deliberately not modelled. The 4th radio is a sensor/monitor radio, not a service band. The old 25.5 W was the 802.3at class-4 allotment - exactly what an 802.3at port guarantees - and it is 3.8 W short of what this AP asks for."
 }

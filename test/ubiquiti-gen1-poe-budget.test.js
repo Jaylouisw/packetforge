@@ -66,8 +66,10 @@ console.log('\nThe 48 W figure is the one the allocator enforces:');
 {
   const t = new Topology();
   t.addDevice(spec('US-8-60W'), 'sw1');
-  const ap = catalog.find(function (s) { return s.model === 'AP-515'; });
-  if (!ap) { console.error('  \u2717 AP-515 is not in the catalogue'); process.exit(1); }
+  // 25.5 W on 802.3at, the 9162I's printed maximum (9162 Series datasheet). The AP-515 used
+  // to be the load here; Aruba prints 20.8 W for it, so two would fit in this 48 W box.
+  const ap = catalog.find(function (s) { return s.model === 'Catalyst 9162I'; });
+  if (!ap) { console.error('  \u2717 the 9162I is not in the catalogue'); process.exit(1); }
   for (let i = 1; i <= 2; i++) {
     t.addDevice(ap, 'ap' + i);
     t.connect('ap' + i, 'eth0', 'sw1', 'eth' + (i - 1));

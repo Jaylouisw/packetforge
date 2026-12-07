@@ -45,7 +45,8 @@ function spec(m) {
 }
 const WIFI = spec('CRS418-8P-8G-2S+5axQ2axQ-RM');
 const PLAIN = spec('CRS418-8P-8G-2S+RM');
-const AP = catalog.find(function (x) { return x.vendor === 'aruba' && x.model === 'AP-515'; }); // 25.5 W, 802.3at
+// 25.5 W, 802.3at: the Catalyst 9162I's printed 802.3at maximum
+const AP = catalog.find(function (x) { return x.vendor === 'cisco' && x.model === 'Catalyst 9162I'; });
 
 function pseNames(s) {
   return s.interfaces.filter(function (i) { return i.poeOut; }).map(function (i) { return i.name; });

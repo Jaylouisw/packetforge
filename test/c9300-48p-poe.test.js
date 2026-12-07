@@ -31,10 +31,13 @@ function ok(cond, msg, detail) {
 
 const catalog = loadCatalog(path.join(__dirname, '..', 'devices')).filter(function (s) { return !s.error; });
 const SWITCH = catalog.find(function (s) { return s.model === 'C9300-48P'; });
-const AP = catalog.find(function (s) { return s.vendor === 'aruba' && s.model === 'AP-515'; });
+// A Class-4 802.3at PD: the Catalyst 9162I prints "Max PoE Power Consumption 25.5W"
+// (9162 Series datasheet, Power Source matrix). This suite is about the switch's 437 W
+// budget, so the load is whichever AP really draws the class-4 allotment.
+const AP = catalog.find(function (s) { return s.vendor === 'cisco' && s.model === 'Catalyst 9162I'; });
 
 if (!SWITCH || !AP) {
-  console.error('  \u2717 C9300-48P or AP-515 is not in the catalogue');
+  console.error('  \u2717 C9300-48P or the 9162I is not in the catalogue');
   process.exit(1);
 }
 
