@@ -18,6 +18,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`ip ospf cost` read a lenient `parseInt` of its first word and dropped everything after it.** The vendor's
+  block has one slot and the slot is an unsigned integer - `ip ospf cost interface-cost` / `no ip ospf cost
+  interface-cost`, "Unsigned integer value expressed as the link-state metric. It can be a value in the range
+  from 1 to 65535" (Cisco IOS XE Catalyst SD-WAN Qualified Command Reference, IP Routing: OSPF Commands; the
+  same block in the Cisco IOS IP Routing: OSPF Command Reference) - but the branch read `parseInt(rest[1])`
+  and nothing else, so three spellings each stored a number nobody typed: `ip ospf cost 10 flurbish` kept 10
+  and never mentioned the word, `ip ospf cost 12abc` kept 12 (the parse stopped at the first non-digit), and a
+  bare `ip ospf cost` answered `% Cost must be 1..65535`, a *range* error about a line with no argument at all
+  - the case the vendor's error table calls `% Incomplete command.`, "You did not enter all of the keywords or
+  values required by this command." The line is now read whole: a word after the cost is refused
+  (`... takes one cost and nothing after it: the word "flurbish" was not used, and the cost on Gi0/0/0 is
+  unchanged (20, configured)`), a token that is not an unsigned integer is refused as `% Invalid cost "12abc":
+  ...` instead of being truncated, the bare line is `% Incomplete command: ip ospf cost <1-65535>`, and the
+  `no` form no longer clears on a word that is not a cost. `010` is still 10, the four range edges still say
+  `% Cost must be 1..65535` (now with the value that survived), and no refusal changes the stored cost.
+  `test/ip-ospf-cost-arguments.test.js` (71 checks), `research/ip-ospf-cost-argument.md`, `docs/CLI.md`.
 - **`ip default-gateway` read one token and dropped the rest of the line, and the `no` form cleared on a word
   it did not understand.** The vendor's syntax block has one slot and no second one - `ip default-gateway
   ip-address` / `no ip default-gateway ip-address` (Cisco IOS IP Addressing Services Command Reference;
