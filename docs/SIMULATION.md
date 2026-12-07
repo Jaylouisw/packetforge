@@ -221,9 +221,9 @@ where `internalConfig` calls `addSubinterface()` - `1754` is a device-name assig
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | A LAG is one logical port: frames are hashed onto exactly one member, the event log records which. | `engine/simulator.js:4063-4077` (`selectMember()` and the `lag` event), `engine/lag.ts:407` (`selectMember()`) |
+| **Modelled** | A LAG is one logical port: frames are hashed onto exactly one member, the event log records which. | `engine/simulator.js:4036-4093` (the `Collapse LAG members` loop - `selectMember()` at `4078`), `engine/lag.ts:407` (`selectMember()`) |
 | **Modelled** | Hash policies `l2`, `l3`, `l3l4`, deterministic FNV-1a — the same frame always lands on the same member. | `engine/lag.ts:235` (`HASH_POLICIES`), `engine/lag.ts:337` (`fnv1a()`), `engine/lag.ts:372` (`hashFrame()`) |
-| **Modelled** | Spanning tree sees one edge per bundle, so it does not block members against each other. | `engine/simulator.js:922-925` (`computeStp()` groups members under `_logicalPortName()`) |
+| **Modelled** | Spanning tree sees one edge per bundle, so it does not block members against each other. | `engine/simulator.js:970-990` (`computeStp()` groups members under `_logicalPortName()`) |
 | **Modelled** | A frame that arrived on a member never leaves by the same group (no hairpin). | `engine/simulator.js:4134` (`_egressRefusal()` answers `bundle`) |
 | **Approximate** | `mode` (`lacp-active`, `lacp-passive`, `static`) is validated and stored and now decides two things — whether the two ends would negotiate at all, and how wide the group may be (16 members for LACP, 8 for `on`) — but no LACPDU crosses the wire: a passive/passive pair and a one-ended group are answered by rule, not by a protocol. | `engine/lag.ts:488` (`negotiationVerdict()`), `engine/lag.ts:521` (`memberSuspension()`), `engine/lag.ts:260` (`maxMembers()`) |
 | **Approximate** | `minLinks` is normalised and validated but never read at runtime: a bundle keeps forwarding at one member, it never shuts down. | `engine/lag.ts:299-301` (`minLinks` normalisation) |
@@ -255,6 +255,17 @@ The section-1 bullets moved by their own amounts rather than that one, because d
 which is also the cell §3 carries. Fifth pass: every number in the section-1 bullets, in the six rows of §2.1, in
 §2.2's `_emitFrame()` cell and in §2.3's two `engine/simulator.js` cells was read off the definition it belongs to at
 `914559f5`. The tables below §2.3 were not re-measured in this pass either.
+
+Neither `engine/simulator.js` cell of §2.3 points where it says it does. The LAG cell was right at `914559f5` -
+`selectMember()` was called at `4063` - but the fifteen lines #1771 put above the frame path moved it, and the cell
+never followed: the `Collapse LAG members` loop is `4036-4093` now, the call is `4078` and the `lag` event
+`4082-4091`, while the old range opens on the member pool's `.sort()` and stops on the comment above the call. The
+spanning-tree cell was wrong even then: `computeStp()` was at `955` and grouped members under
+`_logicalPortName()` at `971-975`, while `922-925` was the `return` of `_traceProbe()`'s discarded-probe branch -
+which is what it still is. The `bundle` row's `4134` is right (`_egressRefusal()` answers `stp` at `4130` and
+`bundle` at `4134`), and so are the rows citing `engine/lag.ts`, though there are five of them and the note above
+says four: that file has not moved since it became TypeScript (#2504). Re-read off the tree at `0ba1fbed`; the
+tables below §2.3 were not re-measured in this pass either.
 
 ### 2.4 Spanning tree (802.1D)
 
