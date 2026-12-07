@@ -378,11 +378,24 @@ a second way in rather than a second socket, so `eth1` is still the only drawing
 enclosures print one, "1 (PoE-IN)". BaseBox 2's page carries the "Discontinued" badge and its
 description now says so. `test/mikrotik-rb912-poe-in.test.js` pins all four, socket by socket and at the PSE.
 
-Eighteen sockets still spell `poeIn: true` - 17 MikroTik (the QRT, DynaDish, LDF, Disc, Sextant and
-SXTsq sheets, plus the RB411/RB711 boards, the RB953, the mAP pair, the Wire Cube Pro, the
-L11UG/L23UGSR pair and the two ATLGM LTE models) and `devices/ubiquiti/pbe-5ac-gen2.json` - and eight
-tests ratchet that census at 18, so it may only shrink: the seven above and
-`test/mikrotik-rb912-poe-in.test.js`.
+Eight MikroTik dish CPEs came next - DynaDish 5 and 6, DISC Lite5 and Lite5 ac, LDF 2, 5, 5 ac and the
+LDF LTE6 kit - and there the defect had two shapes: three sheets spelled the boolean and five spelled no
+`poeIn` at all, so the inference had its way on the silent ones. Measured with the Aruba 370 W PSE, the
+eight asked 67.75 W: one watt on each boolean and 12.95 W of 802.3af inference on each silent socket.
+Every one of the eight product tables prints "Number of DC inputs 1 (PoE-IN)" - no DC jack beside it -
+so the method-and-voltage row can mean only the single copper socket, and no first-port convention is
+needed: 9 W (DynaDish 5), 10 W (DynaDish 6), 6 W (DISC Lite5), 7 W (DISC Lite5 ac), 7 W (LDF 2), 6 W
+(LDF 5), 8 W (LDF 5 ac) and 6 W (LDF LTE6 kit), 59 W for the family. The two inlets that negotiate
+(DynaDish 5 at 802.3af/at 11-60 V, the LTE6 kit at 12-57 V) carry `802.3af` and `802.3at`; the six passive
+ones keep `passive-poe`. Four pages carry the "Discontinued" badge (both DynaDish and both DISC sheets)
+and those descriptions now say so. `test/mikrotik-dish-poe-in.test.js` pins all eight, socket by socket
+and at the PSE.
+
+Fifteen sockets still spell `poeIn: true` - 14 MikroTik (the QRT, Sextant and SXTsq sheets, plus the
+RB411/RB711 boards, the RB953, the mAP pair, the Wire Cube Pro, the L11UG/L23UGSR pair and the two
+ATLGM LTE models) and `devices/ubiquiti/pbe-5ac-gen2.json` - and ten tests ratchet that census at 15
+(the nine `test/mikrotik-*-poe-in` suites that predate this family, plus
+`test/mikrotik-dish-poe-in.test.js`), so it may only shrink.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
