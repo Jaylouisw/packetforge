@@ -1052,9 +1052,36 @@ jobs:
           draft=$(printf '%s' "$pr" | cut -d, -f1)
           merge_state=$(printf '%s' "$pr" | cut -d, -f2)
 
-          checks=$(gh pr checks "$NUMBER" --repo "$repo" --json name,state,bucket 2>/dev/null || true)
+          # The rollup is the read this gate decides on, and it is asked until it answers
+          # something to decide on. It cannot use `read_retry` above: `gh pr checks` exits
+          # non-zero for a rollup that is pending or failing, and that is an answer, while
+          # `read_retry` repeats anything non-zero. What it must not do is record silence as
+          # an answer. The two CI legs conclude seconds before this job starts, and a read
+          # that lands between a run concluding and its check runs attaching to the pull
+          # request comes back `[]` - which the reader below reports as "no check has
+          # reported yet" and stands down on, leaving a green pull request unmerged with a
+          # warning and nothing else. That is #1648's failure on the one read that never got
+          # its retry. An empty array is therefore retried like a failed read, and a rollup
+          # that is still empty after READ_ATTEMPTS is named as unread rather than judged.
+          checks=""
+          attempt=0
+          while [ "$attempt" -lt "$READ_ATTEMPTS" ]; do
+            attempt=$((attempt + 1))
+            out=$(gh pr checks "$NUMBER" --repo "$repo" --json name,state,bucket 2>"${RUNNER_TEMP:-/tmp}/read-error.txt" || true)
+            case "${out:-}" in
+              "["*"]")
+                if [ "$out" != "[]" ]; then
+                  checks="$out"
+                  break
+                fi ;;
+            esac
+            READ_ERROR=$(tr '\n' ' ' < "${RUNNER_TEMP:-/tmp}/read-error.txt" 2>/dev/null | cut -c1-240)
+            [ -n "$READ_ERROR" ] || READ_ERROR="the rollup was empty"
+            if [ "$attempt" -lt "$READ_ATTEMPTS" ]; then sleep 2; fi
+          done
           if [ -z "${checks:-}" ]; then
-            checks='[]'
+            note "#${NUMBER}: not merging - the checks rollup answered nothing after ${READ_ATTEMPTS} attempts (${READ_ERROR}), so this gate has nothing to judge"
+            exit 0
           fi
           # The reader. The reader has its own check, `pending` while it runs, and that is on
           # the change - it is this decision. Everything else on the head has to have
