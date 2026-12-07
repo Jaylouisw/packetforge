@@ -4,13 +4,13 @@
   "label": "LHG XL 5 ac",
   "category": "ptp",
   "description": "5 GHz long-range point-to-point dish radio, 27 dBi, 867 Mbps; 1x GigE port, RouterOS.",
-  "capabilities": ["l3-forward", "wireless", "cli", "http-server", "nat", "firewall", "dhcp-server", "dhcp-client"],
+  "capabilities": ["l3-forward", "wireless", "cli", "http-server", "nat", "firewall", "dhcp-server", "dhcp-client", "poe-pd", "passive-poe"],
   "interfaces": [
-    { "name": "eth1", "type": "ethernet", "speed": "1G" },
+    { "name": "eth1", "type": "ethernet", "speed": "1G", "poeIn": 8 },
     { "name": "radio0", "type": "wireless", "speed": "867M", "bands": ["5"] }
   ],
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/lhg_xl_5_ac",
-  "notes": "Vendor page (read 2026-12-07): \"The LHG XL 5 ac is Long Range 5GHz 802.11ac wireless device with an integrated dual polarization 27 dBi grid antenna\"; product table \"Wireless 5 GHz Max data rate 867 Mbit/s\", \"802.11a/n/ac\", \"IPQ-4018\", \"Wi-Fi 5\", \"Max power consumption 8 W\", \"PoE in input Voltage 10-30 V\". There is no 2.4 GHz row: this is a single 5 GHz radio, so `radio0` declares `bands: [\"5\"]`. The page names product code RBLHGG-5acD-XL; this sheet keeps its existing model string, and its PoE-in figure is still undeclared (see research/mikrotik-lhg-radio-bands.md)."
+  "notes": "Vendor page (read 2026-12-07, https://mikrotik.com/product/lhg_xl_5_ac): \"The LHG XL 5 ac is Long Range 5GHz 802.11ac wireless device with an integrated dual polarization 27 dBi grid antenna\"; specification rows \"Product code RBLHGG-5acD-XL\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 8 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 10-30 V\", \"Wireless 5 GHz Max data rate 867 Mbit/s\", \"802.11a/n/ac\", \"IPQ-4018\", \"Wi-Fi 5\", \"10/100/1000 Ethernet ports 1\". There is no 2.4 GHz row: this is a single 5 GHz radio, so `radio0` declares `bands: [\"5\"]`. `eth1` states the printed 8 W - the same figure as `RBLHGG-5acD.json`, the same 867 Mbit/s IPQ-4018 board behind a 27 dBi grid instead of 24.5 dBi - and the sheet carries `poe-pd` + `passive-poe` (10-30 V passive, no 802.3af/at row). The page names product code RBLHGG-5acD-XL; this sheet keeps its existing model string (see research/mikrotik-lhg-radio-bands.md for the duplicate-entry question)."
 }

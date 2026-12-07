@@ -43,11 +43,12 @@ its own band.
 1. `RBLHGG-5HPacD-XL` keeps a model string its vendor page does not use (the page's product code is
    `RBLHGG-5acD-XL`, and `RBLHGG-5acD.json` already describes the same 8 W board). Whether to merge
    the two entries or rename this one is a duplicate-model decision, not a band decision.
-2. That sheet still declares no PoE-in figure and no `poe-pd`/`passive-poe` capability; the page
-   prints "Max power consumption 8 W" and "PoE in input Voltage 10-30 V". Same family, separate
-   question.
-3. `RBLHG-2nD` and its XL declare `passive-poe` but no `poeIn` wattage; both pages print "Max power
-   consumption 5 W".
+2. ~~That sheet still declares no PoE-in figure~~ - resolved separately: the page's "Max power
+   consumption 8 W" and "PoE in Passive PoE" are now on `eth1` (`poeIn: 8`, `poe-pd`,
+   `passive-poe`). See `research/mikrotik-lhg-inlet-figures.md`.
+3. ~~`RBLHG-2nD` and its XL declare `passive-poe` but no `poeIn` wattage~~ - resolved separately:
+   both pages' "Max power consumption 5 W" are now `poeIn: 5` on `eth1`
+   (`research/mikrotik-lhg-inlet-figures.md`).
 4. The 60 GHz members (`RBLHG-60ad`, `RBLHGG-60ad`) get `wireless-60` from `wirelessBands()` matching
    "60 GHz" in the model/description text, not from a declared band. That is a string heuristic; a
    declared `bands: ["60"]` would be the explicit form.
