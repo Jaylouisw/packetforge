@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`10.0.0.1x` was an IPv4 address.** `net.ipToInt()` read each octet with `parseInt`, which stops at the
+  first non-digit, so the parser that every address door asks answered `10.0.0.1x` with 10.0.0.1, `10.0.0.+1` with
+  10.0.0.1 and `0x10.0.0.1` with 0.0.0.1. The doors inherited it: `ip address 10.0.0.1x 255.255.255.0` answered
+  `IP address set on Gi0: 10.0.0.1x/24` - echoing a word the table did not hold - `ip route 192.0.2.0
+  255.255.255.0 10.0.0.1x` added a next hop nothing could ARP for, `ip address 10.0.0.1 255.255.255.0x` stored
+  /24, and `ospf area 0.0.2.0x` stored a word the engine read as area 512. An octet is one to three digits and
+  nothing else now, in the one parser every door shares, so the word is refused and quoted at every one of them;
+  leading zeros and surrounding spaces are unchanged. `test/address-rule.test.js` (32 assertions; against the old
+  parser, 3 failed).
+
 - **`access-list 101abc` filed an entry under list 101.** The definition read its number with `parseInt`, so a
   finger-slip stopped at the first non-digit and the rest of the word was dropped: `access-list 101abc permit ip
   any any` was accepted as list 101 and answered `Extended access list 101: permit entry added` - a receipt for a

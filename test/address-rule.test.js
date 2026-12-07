@@ -201,6 +201,70 @@ console.log('Nothing was over-refused: the legal forms still work at every door'
 }
 
 console.log('');
+console.log('An octet is digits: a trailing word is not part of the address');
+{
+  // #1411 pointed every door at `ipToInt()`; this run found `ipToInt()` itself still reading each octet
+  // with `parseInt`, which stops at the first non-digit. So the parser had the octet range right and the
+  // shape wrong, and every door inherited it:
+  //
+  //   r1(config)#ip address 10.0.0.1x 255.255.255.0
+  //   IP address set on Gi0: 10.0.0.1x/24          <- the receipt echoed a word the table did not hold
+  //   r1(config)#ip route 192.0.2.0 255.255.255.0 10.0.0.1x
+  //   Route added: 192.0.2.0/24 via 10.0.0.1x      <- a next hop nothing could ARP for
+  //   r1(config)#ip address 10.0.0.1 255.255.255.0x
+  //   IP address set on Gi0: 10.0.0.1/24           <- the mask's `x` was dropped and /24 stored
+  //   r1(config)#ospf area 0.0.2.0x
+  //   OSPF area 0.0.2.0x                           <- stored as typed, read as 0.0.2.0 (512) by the engine
+  //
+  // The rule is the one every other number slot follows: an octet is one to three digits and nothing else,
+  // and 0-255. Leading zeros and surrounding spaces stay accepted, as they were.
+  const words = ['10.0.0.1x', '10.0.0.1e2', '1e2.0.0.1', '10.0.0.+1', '10.0.0. 1', '0x10.0.0.1'];
+  const accepted = words.filter(function (s) { return net.isIp(s); });
+  ok(accepted.length === 0, 'an octet with a word, a sign or a space in it is not an address', accepted.join(', '));
+  ok(words.every(function (s) {
+    try { net.ipToInt(s); return false; } catch (err) { return true; }
+  }), 'and the parser refuses it instead of stopping at the first non-digit');
+  ok(net.isIp(' 10.0.0.1 ') && net.isIp('010.0.0.1') &&
+    net.ipToInt('010.0.0.1') === net.ipToInt('10.0.0.1'),
+  'leading zeros and surrounding spaces still read the way they did');
+
+  const DOORS = [
+    [['interface PORT', 'ip address 10.0.0.1x 255.255.255.0'], /Invalid IPv4 address: 10\.0\.0\.1x/],
+    [['interface PORT', 'ip address 10.0.0.1 255.255.255.0x'], /Invalid mask: 255\.255\.255\.0x/],
+    [['ip default-gateway 10.0.0.1x'], /Invalid default gateway "10\.0\.0\.1x"/],
+    [['ip name-server 10.0.0.1x'], /Invalid name server "10\.0\.0\.1x"/],
+    [['ip route 192.0.2.0 255.255.255.0 10.0.0.1x'],
+      /"10\.0\.0\.1x" is neither a next-hop address nor an interface/],
+    [['ospf area 10.0.0.1x'], /Invalid area id "10\.0\.0\.1x"/],
+    [['ospf router-id 1.1.1.1', 'interface PORT', 'ip ospf area 10.0.0.1x'], /Invalid area id "10\.0\.0\.1x"/],
+    [['access-list 101 permit ip host 10.0.0.1x any'], /invalid host address "10\.0\.0\.1x"/],
+    [['ip nat inside source static 10.0.0.1x 10.0.0.5'], /Invalid address "10\.0\.0\.1x" in a static NAT rule/]
+  ];
+  const bad = [];
+  for (const row of DOORS) {
+    const cmds = row[0], pattern = row[1];
+    const env = lab();
+    const said = cli(env.t, env.d, cmds.map(function (c) { return c.replace('PORT', env.port); }));
+    const refusal = said.filter(function (l) { return /^%/.test(String(l)); })[0] || '';
+    if (!pattern.test(refusal)) bad.push(cmds.join(' ; ') + ' -> ' + JSON.stringify(said));
+    // Nothing of the refused word reaches the configuration.
+    const rc = show(env.t, env.d, 'show running-config');
+    if (/1x|\.0x/.test(rc)) bad.push(cmds.join(' ; ') + ' was stored: ' +
+      rc.split('\n').filter(function (l) { return /1x|\.0x/.test(l); }).join(' | '));
+  }
+  ok(bad.length === 0, 'all nine lines are refused with the word quoted, and none of it reaches the configuration', bad.slice(0, 3).join(' ;; '));
+
+  // A clean address on the same two doors still goes in: the rule refuses the word, not the command.
+  const env = lab();
+  const good = cli(env.t, env.d, ['interface ' + env.port, 'ip address 10.0.0.1 255.255.255.0',
+    'exit', 'ip name-server 10.0.0.1']);
+  ok(good.some(function (l) { return /IP address set on .*: 10\.0\.0\.1\/24/.test(String(l)); }) &&
+    good.some(function (l) { return /Name server 10\.0\.0\.1/.test(String(l)); }),
+  'a whole address is still accepted by the same doors', JSON.stringify(good));
+  ok(/ip name-server 10\.0\.0\.1/.test(show(env.t, env.d, 'show running-config')),
+    'and it is the value in the running config');
+}
+
 console.log('Measured over the catalogue');
 {
   const leaked = [];
