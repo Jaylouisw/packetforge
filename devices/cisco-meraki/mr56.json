@@ -15,7 +15,7 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "5G",
-      "poeIn": 25.5
+      "poeIn": 30
     },
     {
       "name": "radio0",
@@ -29,5 +29,5 @@
     }
   ],
   "sourceUrl": "https://documentation.meraki.com/Wireless/Install_and_Get_Started/Installation_Guides/MR56_Installation_Guide",
-  "notes": "Port is 1/2.5/5GBASE-T (802.3bz) - modelled at its 5G maximum; a 2.5G or 1G switch port will cap it. 30W max on 802.3at; the separate WIDS/WIPS and BLE radios are not modelled. Single Ethernet port, no USB."
+  "notes": "Port is 1/2.5/5GBASE-T (802.3bz) - modelled at its 5G maximum; a 2.5G or 1G switch port will cap it. Power: the installation guide (https://documentation.meraki.com/Wireless/Install_and_Get_Started/Installation_Guides/MR56_Installation_Guide, Power) prints **\"Power over Ethernet: 42.5 - 57 V (802.3at compliant)\"** and **\"Power consumption: 30W max (802.3at)\"**, and the MR46 datasheet comparison table prints the same 30 W for the MR56 column. The inlet records that printed 30 W ceiling, where it used to spell 25.5 W, the 802.3at PD allotment. 802.3at only, no af mode; the separate WIDS/WIPS and BLE radios are not modelled. Single Ethernet port, no USB."
 }

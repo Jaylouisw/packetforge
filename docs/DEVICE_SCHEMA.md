@@ -702,6 +702,20 @@ and measures the same 32 W switch: four GRP2616 bill 31.2 W, four X6U 27.52 W, a
 each 29.36 W, where the 12.95 W ceiling funded two phones and left 6.1 W unspent;
 `research/af-desk-phone-draw-tail.md` carries the vendor rows and what would settle the Snom.
 
+The last one so far was not a phone, and it was the same contradiction. `devices/hikvision/ds-2de4a425iw-de.json`
+(DS-2DE4A425IW-DE, a 4 MP 25x IR PTZ) said "draws up to 18 W" in its description and "25.5 W at the PSE,
+18 W actual" in its notes, while its inlet held 25.5 - the 802.3at Class 4 allotment. Hikvision prints
+one maximum on both revisions of the sheet: the (S6) revision's "Power 12 VDC, Max. 18 W; PoE (802.3at)"
+(<https://download.discomp.cz/hikvision/datasheets/DS-2DE4A425IW-DE_S6.pdf>, read 2026-12-07, HTTP 200)
+and the (B) revision's "Max.:18 W, including max. 5W for IR" under a class-4 row that also prints
+"0.6 A" - which is the standard's class-4 current limit at 42.5 V, and 0.6 A x 42.5 V is exactly the
+25.5 W the inlet carried. So the allotment was arithmetic over a current row, and the draw is the
+vendor's number. Its inlet now draws 18 W; the 18 W is above the 15.4 W an 802.3af PSE reserves, so
+the at requirement the note claims is still true and is still unmodelled. `test/hikvision-ptz-draw.test.js`
+pins it and bills eight PTZs on the vendor's own 8-port 110 W switch (`ds-3e0510p-e`): six are funded
+at 108 W with two refused 2 W short, where the allotment funded four and left 8 W unspent;
+`research/hikvision-ptz-max-power.md` carries both sheets and the three reseller copies of the older row.
+
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
 boolean, so the connection validator sees a socket that draws nothing but no longer sees that the

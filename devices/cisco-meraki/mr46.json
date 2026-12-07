@@ -15,7 +15,7 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "2.5G",
-      "poeIn": 25.5
+      "poeIn": 30
     },
     {
       "name": "radio0",
@@ -29,5 +29,5 @@
     }
   ],
   "sourceUrl": "https://documentation.meraki.com/Wireless/Product_Information/Overviews_and_Datasheets/MR46_Datasheet",
-  "notes": "Only one Ethernet port - no second RJ45 and no USB. The third (WIDS/WIPS + spectrum) and fourth (BLE) radios are management radios, not client-serving bands, so they are not modelled as wireless interfaces. Needs a 2.5G switch port to avoid capping the 4x4 radios."
+  "notes": "Only one Ethernet port - no second RJ45 and no USB. The third (WIDS/WIPS + spectrum) and fourth (BLE) radios are management radios, not client-serving bands, so they are not modelled as wireless interfaces. Needs a 2.5G switch port to avoid capping the 4x4 radios. Power: Meraki prints **\"Power over Ethernet: 42.5 - 57 V (802.3at compliant)\"** and **\"Power consumption: 30W max (802.3at)\"** in the MR46 installation guide (https://documentation.meraki.com/Wireless/Install_and_Get_Started/Installation_Guides/MR46_Installation_Guide, Power) and repeats 30 W in the datasheet power comparison table (https://documentation.meraki.com/Wireless/Product_Information/Overviews_and_Datasheets/MR46_Datasheet). The inlet records that printed 30 W ceiling - the 802.3at PSE-side budget the vendor quotes - where it used to spell 25.5 W, the PD allotment we had guessed. 802.3at only: no af low-power mode is offered, unlike the MR44 in the same table."
 }

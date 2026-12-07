@@ -16,7 +16,7 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "2.5G",
-      "poeIn": 25.5
+      "poeIn": 21
     },
     {
       "name": "radio0",
@@ -30,5 +30,5 @@
     }
   ],
   "sourceUrl": "https://www.cambiumnetworks.com/wp-content/uploads/2021/03/Cambium_Networks_data_sheet_WiFi-6_XV2-2_AP.pdf",
-  "notes": "21W max, 802.3at PD; on 802.3af (15.4W) it runs only with reduced function. One data port only - the AP's USB 2.0 and 4-pin serial console are not modelled as network interfaces."
+  "notes": "21 W max, 802.3at PD; on 802.3af (15.4 W) it runs only with reduced function settings. The datasheet power cell (https://www.cambiumnetworks.com/wp-content/uploads/2021/03/Cambium_Networks_data_sheet_WiFi-6_XV2-2_AP.pdf, Access Point Specifications -> Power) prints **Max power 21 W, 802.3at powered device**, **15.4 W (802.3af) operation with reduced function settings** and **Typical 11 W (USB disabled)** - so the 25.5 W the inlet used to spell was the 802.3at Class 4 ceiling, not a Cambium figure. Ports row: 1 x IEEE 10/100/1000/2500 Mbps auto-sensing MDIX, 1 x USB 2.0 and 1 x 4-pin serial console; the USB and console are not modelled as network interfaces."
 }

@@ -52,7 +52,7 @@ SCION path: valid, 2 segments, 3 hops, 4 ms, mtu 1500, underlay UDP/30041
 | a `show` view with nothing to report states why | `_showDns()` `engine/cli.js:6709`: `% This device is not a DNS server (no "dns zone" configured)` |
 | the refusal helper for a tail a view does not take | `showNoTail()` `engine/cli.js:884` |
 | the docs promise the config form only | `docs/CLI.md:367`, `docs/SIMULATION.md:625-632` (§5.8) |
-| a doc citation has already drifted | `docs/SIMULATION.md:632` cites `engine/simulator.js:2407` for `pingScion()`; it is at `:3198` |
+| a doc citation had already drifted, and is now fixed | `docs/SIMULATION.md` §5.8 used to cite `engine/simulator.js:2407` for `pingScion()`; the table cites `:3198-3268` |
 
 ## What is missing, ranked
 
