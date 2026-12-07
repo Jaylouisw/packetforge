@@ -1233,7 +1233,23 @@ const NO_FORMS = [
   { modes: ['iface'], match: ['ip', 'nat'], syntax: 'no ip nat inside | no ip nat outside', effect: "clears this port's NAT role", undo: 'cleared' },
   { modes: ['iface'], match: ['vrrp'], syntax: 'no vrrp <vrid>', effect: 'removes a VRRP group from this port', undo: 'removed' },
   { modes: ['iface'], match: ['shutdown'], syntax: 'no shutdown', effect: 'opens this port', undo: 'changed' },
+  // `no switchport ?` is the whole-port reset and says so. The leaves under it are separate commands, and the
+  // table knew only the head: a `?` after any of them came back as "`no switchport` resets this port's
+  // switching", naming a line the operator did not type and describing a change the leaf would not make -
+  // `no switchport trunk native vlan 20` moves one setting and leaves the rest of the port where it was. The
+  // leaves are in the table now, so the longest match names the branch that would have run; the bare
+  // `no switchport ?` keeps its old sentence, because that one really does reset everything. The one-word
+  // heads (`no switchport trunk ?`, `access ?`, `voice ?`) name their forms too: each position has one form,
+  // and the whole-port reset is not it.
   { modes: ['iface'], match: ['switchport'], syntax: 'no switchport', effect: "resets this port's switching", undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'mode'], syntax: 'no switchport mode <access|trunk>', effect: 'puts this port back into access mode', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'access'], syntax: 'no switchport access vlan [<id>]', effect: 'puts the access VLAN back to 1', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'access', 'vlan'], syntax: 'no switchport access vlan [<id>]', effect: 'puts the access VLAN back to 1', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'trunk'], syntax: 'no switchport trunk native vlan [<id>] | no switchport trunk allowed vlan', effect: 'puts the native VLAN back to 1, or lets the trunk allow all VLANs again', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'trunk', 'native', 'vlan'], syntax: 'no switchport trunk native vlan [<id>]', effect: 'puts the trunk native VLAN back to 1', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'trunk', 'allowed', 'vlan'], syntax: 'no switchport trunk allowed vlan', effect: 'lets the trunk allow all VLANs again', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'voice'], syntax: 'no switchport voice vlan [<id>]', effect: 'clears the voice VLAN on this port', undo: 'changed' },
+  { modes: ['iface'], match: ['switchport', 'voice', 'vlan'], syntax: 'no switchport voice vlan [<id>]', effect: 'clears the voice VLAN on this port', undo: 'changed' },
   { modes: ['iface'], match: ['channel-group'], syntax: 'no channel-group <id>', effect: 'removes this port from its LAG', undo: 'removed' },
   { modes: ['iface'], match: ['speed'], syntax: 'no speed', effect: 'returns this port to auto-negotiation', undo: 'changed' },
   { modes: ['iface'], match: ['duplex'], syntax: 'no duplex', effect: 'returns this port to auto-duplex', undo: 'changed' },

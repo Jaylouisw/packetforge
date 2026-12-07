@@ -19,7 +19,7 @@ different failure from a red check: the last section of this page separates the 
 | File | Trigger | What it does |
 |---|---|---|
 | `.github/workflows/ci.yml` | pull request to `main`, push to `main`, manual dispatch | The matrix — the suite on Node 22 and 24, each leg split across six runners and gated by a job of the leg's own name — a `Typecheck` job, a live server smoke test, a Docker build — and, on an open pull request, a final `Arm auto-merge` job that merges it once every other check has reported green — and, for a green head that is behind `main`, updates the branch and gets the new head verified — by approving the run its own push starts, or by dispatching `ci.yml` when that run cannot be approved — before it merges (#1725, #1612, #1679, #1650) |
-| `.forgejo/workflows/ci.yml` | *(archive)* | The same five checks, written for the self-hosted Forgejo runner. Kept for its comments; never named by a branch protection rule |
+| `.forgejo/workflows/ci.yml` | *(archive)* | The same four checks, written for the self-hosted Forgejo runner. Kept for its comments; never named by a branch protection rule |
 | `.forgejo/workflows/auto-rebase.yml` | *(archive)* | Rebases open pull requests onto current `main` and re-arms auto-merge only for a head whose reported checks are all green (#1508, #2180). The green half now lives in `ci.yml`'s `Arm auto-merge`, which updates the branch and approves the held run its push starts, dispatching `ci.yml` on the new head only when that approval is refused (#1612, #1679); the half that touched a head whose checks were not green has not come over |
 | `.forgejo/workflows/pr-rebase.yml` | *(archive)* | The rebase that used to run on every push to a pull request. Not ported yet (`CONTRIBUTING.md` says what a contributor does instead) |
 | `.forgejo/workflows/closed-audit.yml` | *(archive)* | Matches recently closed requests against the catalogue; a report, never a red build. Not ported yet |
@@ -284,7 +284,7 @@ not create workflow runs for events authored by that token. Set the repository s
 `PF_AUTOMERGE_TOKEN` (a PAT) to have the arm merge as a person, which does start it;
 without it the job merges and prints a `::notice::` saying that `main` has to be
 verified by dispatching `ci.yml` on the merge commit. If the required checks in branch
-protection are set to exactly the five names above, the platform refuses to merge
+protection are set to exactly the four names above, the platform refuses to merge
 before they are green anyway — the job reads them first so that a repository without
 that protection is not merged through.
 
@@ -510,8 +510,9 @@ from.
   the run's own token does not start one (*Merging*, above). Set `PF_AUTOMERGE_TOKEN` or
   dispatch `ci.yml` by hand after a bot merge; the job prints a `::notice::` when this
   applies.
-- **Nothing enforces the required checks yet.** The five names above are stable so that
-  a branch protection rule can name them, but a rule has to be created for that to mean
+- **Nothing enforces the required checks yet.** The four names above — `Test (Node 22)`,
+  `Test (Node 24)`, `Typecheck`, `Server smoke and Docker build` — are stable so that a
+  branch protection rule can name them, but a rule has to be created for that to mean
   anything; until then the merge decision is `Arm auto-merge` alone, which is why it
   reads the checks itself rather than trusting the platform to.
 - **A stale pull request costs more than a fresh one.** Its head carries the workflow
