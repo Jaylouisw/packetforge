@@ -25,15 +25,25 @@ name: CI
 #
 #   - The hand-rolled checkout (`git init` + a three-attempt `git fetch <sha>` ladder
 #     with a 90 s bound and a low-speed abort). It existed because the runner's action
-#     cache went stale and its clone raced. `actions/checkout@v4` is the platform's own
+#     cache went stale and its clone raced. `actions/checkout@v7` is the platform's own
 #     contract, and the commit it checks out is `github.sha` by construction.
+#
+#     v7 rather than the v4 this file carried: v4 targets `node20`, and the runner now
+#     force-runs it on node24 and annotates every job that checks out - fourteen
+#     `Node.js 20 is deprecated` warnings on every run (measured on run 47763160566: 14
+#     annotations, all of them this one). v7 is the major built for node24. None of v6's
+#     or v7's behavioural changes reach this file: the credential file v6 separates is a
+#     credential every step here already declines (`persist-credentials: false`), and v7's
+#     one change - refusing to check out a fork head under `pull_request_target` or
+#     `workflow_run` - cannot apply to a workflow that triggers on `pull_request` and
+#     `workflow_dispatch`.
 #   - The pinned static Docker CLI tarball, the `apt-get install docker.io` fallback and
 #     the "no daemon here, so report success" stand-down. `ubuntu-latest` ships a CLI and
 #     a running daemon, so the daemon's absence is now a platform change worth a red
 #     check, not the normal case this job has to tiptoe around.
 #   - The "started during the checkout, collected by the next step" prefetches: a 57 MB
 #     Node tarball, the Docker CLI, `npm ci`. They bought wall clock on a four-slot
-#     runner by overlapping downloads with a clone. `actions/setup-node@v4` is that work,
+#     runner by overlapping downloads with a clone. `actions/setup-node@v7` is that work,
 #     done by the runner, with a cache.
 #   - The `actions/tasks?status=running` read that counted concurrent Docker builds
 #     before pruning. Every GitHub-hosted job gets its own VM and its own daemon, so
@@ -118,7 +128,7 @@ jobs:
     if: always()
     steps:
       - name: Check out this commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # The base commit is read to classify the diff, and a depth-1 clone does not
           # contain it. This is the one job that needs history; the legs do not.
@@ -404,7 +414,7 @@ jobs:
         shard: [1, 2, 3, 4, 5, 6]
     steps: &test_steps
       - name: Check out this commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -782,7 +792,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out this commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
