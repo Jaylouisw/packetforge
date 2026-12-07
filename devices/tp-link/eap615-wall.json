@@ -19,25 +19,28 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 11.5
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth2",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
+      "poeIn": false,
       "poeOut": 12,
       "poeOutClass": "PoE+"
     },
@@ -53,7 +56,7 @@
     }
   ],
   "sourceUrl": "https://www.tp-link.com/us/business-networking/omada-sdn-access-point/eap615-wall/v1/",
-  "notes": "Vendor figures from the TP-Link page for the US model, https://www.tp-link.com/us/business-networking/omada-sdn-access-point/eap615-wall/v1/ (HTTP 200, 230,762 B, read 2026-11-21): Interface - \"Uplink: 1x 10/100/1000 Mbps Ethernet Port / Downlink: 3x 10/100/1000 Mbps Ethernet Ports (One port supports PoE OUT. The PoE OUT feature requires 802.3at PoE+ input. The maximum power output for POE pass-through is 13 W (EU version) or 12 W (US version), based on laboratory testing.)\"; Max. Power Consumption - \"EU: 10W (802.3at PoE, PoE Out off) / US: 11.5W (802.3at PoE, PoE Out off)\". The 12 W modelled is the US figure because this spec is sourced from the /us/ page; the EU unit is 13 W. Radios are AX1800 - 574M on 2.4 GHz and 1.2G on 5 GHz - the 2x2 Wi-Fi 6 split for that class. The uplink keeps the 12.95 W 802.3af class-3 allowance, which covers the 11.5 W the AP draws with the passthrough off. The passthrough's 802.3at precondition is not expressible in the spec schema today - `poe.budgetW` is unconditional - which the poe note says outright.",
+  "notes": "Vendor figures from the TP-Link page for the US model, https://www.tp-link.com/us/business-networking/omada-sdn-access-point/eap615-wall/v1/ (HTTP 200, 230,762 B, read 2026-11-21): Interface - \"Uplink: 1x 10/100/1000 Mbps Ethernet Port / Downlink: 3x 10/100/1000 Mbps Ethernet Ports (One port supports PoE OUT. The PoE OUT feature requires 802.3at PoE+ input. The maximum power output for POE pass-through is 13 W (EU version) or 12 W (US version), based on laboratory testing.)\"; Power Supply - \"802.3af/at PoE\"; Max. Power Consumption - \"EU: 10W (802.3at PoE, PoE Out off) / US: 11.5W (802.3at PoE, PoE Out off)\". The 12 W modelled is the US figure because this spec is sourced from the /us/ page; the EU unit is 13 W. Radios are AX1800 - 574M on 2.4 GHz and 1.2G on 5 GHz - the 2x2 Wi-Fi 6 split for that class. The uplink now states that 11.5 W US figure - the max consumption with \"PoE Out off\", the ceiling without attachments docs/DEVICE_SCHEMA.md prescribes for a box that both draws and sources power, because the PD on eth3 is billed to this AP's own 12 W budget. It replaces the 12.95 W 802.3af class-3 allotment, which happened to cover the US draw but overstated the EU unit by 2.95 W and, being a class ceiling rather than a printed figure, left the sheet unable to say which SKU it described. The passthrough's 802.3at precondition is not expressible in the spec schema today - `poe.budgetW` is unconditional - which the poe note says outright. The three downlink jacks now say poeIn: false, where the device-wide guess billed 12.95 W apiece: they are data sockets and eth3 is a PSE besides, so none of them can be a powered device.",
   "poe": {
     "budgetW": 12,
     "standard": "802.3at",

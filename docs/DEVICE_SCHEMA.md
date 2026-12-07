@@ -220,8 +220,9 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 122 specs spell
-931 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows below. 53 Ubiquiti
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 128 specs spell
+946 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows and the five TP-Link
+wall plates below. 53 Ubiquiti
 sheets hold 666, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
 that number: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
@@ -588,6 +589,24 @@ widens to "Supported input voltage 12 V - 57 V (802.3af/at and passive PoE)"
 now states 4 W with `poe-pd` + `passive-poe` and no 802.3 class, and 5 W with `poe-pd` + `802.3af` +
 `802.3at`; the second sheet gained the `sourceUrl` it lacked. `test/mikrotik-lhg-60g-poe-in.test.js` pins
 both socket by socket and bills the Aruba CX 6000 PSE 9 W for the pair where the guess asked 25.9 W.
+
+The five TP-Link wall plates came next, and they were the same fault in both directions at once. All five
+spelled `poeIn: 12.95` on the uplink - the 802.3af Class 3 allotment - and silence on every downlink jack, which
+the device-wide guess then billed 12.95 W apiece: 207.2 W of demand across sixteen sockets for boxes whose own
+pages print 2.8 to 11.5 W. The printed rows, read 2026-12-07 (all HTTP 200): EAP115-Wall "Max. Power
+Consumption 2.8 W" with "PoE(IEEE 802.3af)" and "10/100Mbps Ethernet (RJ-45) Port *2"
+(<https://www.omadanetworks.com/uk/business-networking/omada-wifi-wall-plate/eap115-wall/>; the US /us/ page
+and its v2 sibling both 404, which is why that sheet's `sourceUrl` moved); EAP225-Wall "9 watts /25.5 watts
+(PoE Out Included)"; EAP230-Wall "7 W"; EAP235-Wall "9.8W (PoE Out Not Included) / 24.4W (PoE Out
+Included)"; EAP615-Wall "EU: 10W (802.3at PoE, PoE Out off) / US: 11.5W" on their own /us/ product pages.
+Each inlet now states the printed ceiling *without* attachments - the rule this section sets - and the eleven
+downlink jacks say `poeIn: false`, because a data jack is not a powered device and the three passthrough jacks
+are PSEs besides. `test/tp-link-wall-plate-poe.test.js` pins all five socket by socket and measures the
+ratchet on a 42 W USW-16-POE: eight EAP115-Wall at 2.8 W draw 22.4 W where three 12.95 W guesses spent 38.85 W,
+six EAP230-Wall at 7 W fill exactly 42 W, and a mixed rack of two EAP615-Wall plus two EAP225-Wall now fits in
+41 W where the ceiling figure refused the fourth. The EAP230-Wall is the one figure that cannot be told apart
+from a guess: 7 W is exactly the 802.3af Class 2 PD allotment, so the sheet's printed maximum and a class-2 ask
+are the same number - the note is what says which it is.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any

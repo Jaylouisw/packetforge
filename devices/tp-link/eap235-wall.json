@@ -19,25 +19,28 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 9.8
     },
     {
       "name": "eth1",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth2",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
+      "poeIn": false,
       "poeOut": 13,
       "poeOutClass": "PoE+"
     },
@@ -53,7 +56,7 @@
     }
   ],
   "sourceUrl": "https://www.tp-link.com/us/business-networking/omada-wifi-wall-plate/eap235-wall/v1.20/",
-  "notes": "Vendor figures from the TP-Link page for the US model, https://www.tp-link.com/us/business-networking/omada-wifi-wall-plate/eap235-wall/v1.20/ (HTTP 200, 188,991 B, read 2026-11-21): Interface - \"Uplink: 1x Gigabit Ethernet Port / Downlink: 3x Gigabit Ethernet Ports (One port supports PoE pass-through.)\"; Power Supply - \"802.3af/at PoE\"; PoE Out - \"PoE Passthrough (Pins 1,2+; 3,6-) / PoE Out (requires 802.3at PoE input and the maximum output is 13 W)\"; Max. Power Consumption - \"9.8W (PoE Out Not Included) / 24.4W (PoE Out Included)\". The two consumption rows are the check on the passthrough figure: 24.4 - 9.8 is 14.6 W, but only 13 W of that can leave the passthrough jack - the vendor's stated output, not the subtraction, is what is modelled, the remaining 1.6 W being the converter's own loss. Radios are AC1200 (300M + 867M) from the product's stated class; the per-band rate row was not captured on this page, so the figure follows the family rather than a quoted row. The uplink stays at the 12.95 W 802.3af class-3 allowance because that is what the AP alone draws (9.8 W); the box requests the 802.3at class only once the passthrough jack is in use. The passthrough's precondition is not expressible in the spec schema today - `poe.budgetW` is unconditional - which is stated in the poe note rather than hidden.",
+  "notes": "Vendor figures from the TP-Link page for the US model, https://www.tp-link.com/us/business-networking/omada-wifi-wall-plate/eap235-wall/v1.20/ (HTTP 200, 188,991 B, read 2026-11-21): Interface - \"Uplink: 1x Gigabit Ethernet Port / Downlink: 3x Gigabit Ethernet Ports (One port supports PoE pass-through.)\"; Power Supply - \"802.3af/at PoE\"; PoE Out - \"PoE Passthrough (Pins 1,2+; 3,6-) / PoE Out (requires 802.3at PoE input and the maximum output is 13 W)\"; Max. Power Consumption - \"9.8W (PoE Out Not Included) / 24.4W (PoE Out Included)\". The two consumption rows are the check on the passthrough figure: 24.4 - 9.8 is 14.6 W, but only 13 W of that can leave the passthrough jack - the vendor's stated output, not the subtraction, is what is modelled, the remaining 1.6 W being the converter's own loss. Radios are AC1200 (300M + 867M) from the product's stated class; the per-band rate row was not captured on this page, so the figure follows the family rather than a quoted row. The uplink now states the 9.8 W printed for \"PoE Out Not Included\" - the ceiling without attachments, the convention docs/DEVICE_SCHEMA.md sets for a box that both draws and sources power, since the PD on eth3 is billed to this AP's own 13 W budget and a passthrough load on the inlet would be paid twice by the upstream PSE. It replaces the 12.95 W 802.3af class-3 allotment the sheet carried as a stand-in, 3.15 W of demand a 42 W switch was reserving for an idle AP; the box asks for the 802.3at class only once the passthrough jack is in use. The passthrough's precondition is not expressible in the spec schema today - `poe.budgetW` is unconditional - which is stated in the poe note rather than hidden. The three downlink jacks now say poeIn: false, where the device-wide guess billed 12.95 W apiece: they are data sockets and eth3 is a PSE besides, so none of them can be a powered device.",
   "poe": {
     "budgetW": 13,
     "standard": "802.3at",
