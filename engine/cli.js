@@ -5473,7 +5473,15 @@ class CliSession {
   _accessList(tokens) {
     const aclLib = require('./acl');
     if (!tokens.length) return ['% Incomplete command'];
-    const num = parseInt(tokens[0], 10);
+    // The list number is digits and nothing else, the rule `wholeNumberIn()` states for every other number
+    // slot. `parseInt` stopped at the first non-digit, so `access-list 101abc permit ip any any` filed the
+    // entry under list 101 and answered "Extended access list 101: permit entry added" - a receipt for a list
+    // the operator did not type. The *binding* already refused the same token (aclNumber in `_accessGroup`),
+    // so one token had two readings and the definition was the lenient one: an entry could be written under a
+    // list `ip access-group 101abc` would not accept (docs/plans/number-slots.md step 2). The sentence is the
+    // one this door already prints for a number outside 1-2699, so a correct line answers as it did.
+    const word = String(tokens[0]).trim();
+    const num = /^[0-9]+$/.test(word) ? Number(word) : NaN;
     const kind = aclLib.aclKind(num);
     if (!kind) return ['% Invalid access list number: ' + tokens[0]];
     const entry = aclLib.parseEntry(tokens.slice(1).join(' '), num);
