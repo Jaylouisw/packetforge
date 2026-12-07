@@ -3,7 +3,7 @@
   "model": "E62iUGS-2axD5axT",
   "label": "hAP ax S",
   "category": "wireless",
-  "description": "MikroTik hAP ax S (E62iUGS-2axD5axT) \u2014 5x 1G RJ45, 1x SFP, Wi-Fi 2.4 GHz + 5 GHz. ARM 32bit 2-core EN7562CT.",
+  "description": "MikroTik hAP ax S (E62iUGS-2axD5axT) — 5x 1G RJ45, 1x SFP, Wi-Fi 2.4 GHz + 5 GHz. ARM 32bit 2-core EN7562CT.",
   "capabilities": [
     "l3-forward",
     "nat",
@@ -13,6 +13,7 @@
     "cli",
     "http-server",
     "wireless",
+    "poe-pd",
     "poe-pse",
     "passive-poe"
   ],
@@ -20,27 +21,34 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 11
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth4",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth5",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false,
+      "poeOut": 16.8,
+      "poeOutClass": "passive"
     },
     {
       "name": "SFP1",
@@ -55,15 +63,27 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "574M"
+      "speed": "574M",
+      "bands": [
+        "2.4"
+      ]
     },
     {
       "name": "radio1",
       "type": "wireless",
-      "speed": "2.4G"
+      "speed": "2.4G",
+      "bands": [
+        "5"
+      ]
     }
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/hap_ax_s"
+  "sourceUrl": "https://mikrotik.com/product/hap_ax_s",
+  "poe": {
+    "budgetW": 16.8,
+    "sourceUrl": "https://mikrotik.com/product/hap_ax_s",
+    "note": "16.8 W is the vendor's own total for the outlet, not a sum of classes: \"PoE-out ports Ether5\", \"PoE out Passive PoE\", \"Low voltage PoE-Out current limit 0.6 A\", \"Max total out (A) 0.6 A\", \"Total output power 16.8\", and the manual repeats \"PoE-out: passive PoE on Ether5, up to 0.6 A and 16.8 W in total\". One outlet, so the per-port ceiling and the total are the same printed number."
+  },
+  "notes": "Vendor rows read 2026-12-07 from https://mikrotik.com/product/hap_ax_s (specification table): \"10/100/1000 Ethernet ports 5\"; \"Number of 1G Ethernet ports with PoE-out 1\"; \"SFP ports 1 (2.5G supported)\"; \"Number of DC inputs 2 (DC jack, PoE-IN)\"; \"DC jack input Voltage 12-28 V\"; \"PoE in Passive PoE\"; \"PoE in input Voltage 18-28 V\"; \"PoE-out ports Ether5\"; \"PoE out Passive PoE\"; \"Low voltage PoE-Out current limit 0.6 A\"; \"Max total out (A) 0.6 A\"; \"Total output power 16.8\"; \"Max power consumption 34 W\"; \"Max power consumption without attachments 11 W\". The page's prose adds \"Dual powering options - DC jack or PoE Input - and a passive PoE Output port to power another MikroTik device\".\n\nPOE - the socket is named by the manual, not the product page. https://manual.mikrotik.com/hardware/hap-ax-s/, Powering: \"The device accepts power from a DC jack or from the first Ethernet port: PoE-in: passive PoE on Ether1, 18-28 V. DC jack: 12-28 V. PoE-out: passive PoE on Ether5, up to 0.6 A and 16.8 W in total.\" The same manual's Extension slots and ports table prints \"10/100/1000 Ethernet Ports (RJ45) 5\", \"1G Ethernet Ports with PoE-Out 1 (Ether5)\", \"Number of DC Inputs 2 (DC jack, PoE-IN)\", \"PoE-IN Type Passive PoE\", \"PoE-IN Voltage 18-28 V\", \"PoE-Out Port Ether5 (Passive PoE)\", \"Total PoE-Out Power 16.8 W\", \"Max Power Consumption 34 W\", \"Max Power (without attachments) 11 W\". So eth1 is the one inlet and takes the printed 11 W (the box's own draw without attachments; the 34 W row is the same box with 16.8 W of downstream PoE and USB load), eth2-eth5 are not PDs, and eth5 is the passive outlet at the printed 16.8 W total.\n\nWHAT WAS WRONG - the sheet carried no poeIn row at all, and isPoePd() reads category `wireless` as a whole-device fact, so every one of the five copper sockets asked 12.95 W: 64.75 W of PD demand on a box whose own draw is 11 W, and 51.8 W of it on four sockets that are not wired for power. In the other direction the outlet was invisible - `poe-pse` alone makes no port sourcing, because isPoePse() also wants a port-name marker on a device that is not a switch, so Ether5 supplied nothing - and the 16.8 W total had no budget behind it. Six sockets are now stated (5 x poeIn, 1 x poeOut), the inlet is on the socket the manual names, and the outlet carries the vendor's own total as `poe.budgetW`.\n\nCapabilities: `poe-pd` is added because a cable can feed the box; no 802.3af/802.3at token is claimed, because the inlet is passive 18-28 V and a 48 V standard PSE does not speak it - the same distinction devices/mikrotik/e60iugs.json keeps between `passive-poe` and its 802.3 class words, except that this box negotiates nothing at all.\n\nRADIOS - the page prints \"Wireless 2.4 GHz Max data rate 574 Mbit/s\" with \"Number of chains 2\", \"MT7916\", 802.11b/g/n/ax, and \"Wireless 5 GHz Max data rate 2400 Mbit/s\" with \"Number of chains 3\", \"MT7976\", 802.11a/n/ac/ax; there is no 6 GHz row. `radio0` is the 574 Mbit/s part and `radio1` the 2400 Mbit/s one, so they now state the band each has - without `bands`, engine/media.js `generationBands()` gives both 802.11ax radios the whole 2.4 + 5 + 6 GHz set and a 6 GHz-only client can associate with a 2.4 GHz radio. Same rule as devices/mikrotik/wapg-5haxd2haxd.json."
 }

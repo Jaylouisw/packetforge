@@ -31,9 +31,9 @@
 //     Voltage 5 V"; "Max power consumption 12 W"; "Max power consumption without attachments
 //     12 W"; no PoE row of any kind
 //
-// The hAP ax S (E62iUGS-2axD5axT) is deliberately NOT here: its brochure and manual print
-// "PoE-In Passive PoE, 18-28 V" and "PoE-out ports Ether5" but never name which socket is
-// the inlet, and a guessed socket is the one thing this catalogue refuses to write.
+// The hAP ax S (E62iUGS-2axD5axT) is not here either, but for the opposite reason: its manual
+// now names the inlet ("PoE-in: passive PoE on Ether1, 18-28 V"), so it states its rows and
+// has its own suite, test/mikrotik-hap-ax-s-poe.test.js.
 const path = require('path');
 const { Topology, Simulator } = require('../engine');
 const { loadCatalog } = require('../devices/registry');
