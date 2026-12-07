@@ -536,7 +536,7 @@ Three OSPF defects were found here — [#42, #43, #44](#10-fixed-defects-kept-vi
 | **Modelled** | Advertisement runs to convergence in rounds (max 12) before the first packet, originating every connected prefix. | `engine/simulator.js:2328-2381` |
 | **Modelled** | Split horizon: a route is never advertised back to the peer it was learned from. | `engine/simulator.js:2337-2342` |
 | **Modelled** | Best path: weight, local-preference, locally originated, shortest AS path, lowest origin, lowest MED, eBGP over iBGP, lowest router ID — in that order. | `engine/bgp.js:526-559` |
-| **Modelled** | AS-path loop prevention including AS_SET members; 4-byte ASNs; eBGP prepend, iBGP no-prepend. | `engine/bgp.js:308`, `engine/bgp.js:503` |
+| **Modelled** | AS-path loop prevention including AS_SET members; 4-byte ASNs; eBGP prepend, iBGP no-prepend. | `engine/bgp.js:310-319` (`pathIsLoopFree()`, AS_SET members flattened by `asSegments()` at `engine/bgp.js:290-304`), called at `engine/simulator.js:2344`; `engine/bgp.js:53-54` (`AS_MAX` 4294967295) read by `parseAs()` at `engine/bgp.js:84-96`; `engine/bgp.js:646` (`advertise()` prepends `localAs` only on an eBGP session) |
 | **Modelled** | Administrative distance 20 for eBGP, 200 for iBGP, installed into the routing table. | `engine/simulator.js:2355` |
 | **Approximate** | MED is compared only between paths learned from the same neighbouring AS - `neighbourAs()` reads the leftmost AS of the AS_PATH, and `medComparable()` skips the comparison only when both paths name one and the two differ, as RFC 4271 9.1.2.2(c) requires. `bgp always-compare-med` and `bgp deterministic-med` are not modelled, and `bestPath()` sorts rather than eliminating, which only matters with three or more candidates. | `engine/bgp.js:18-20`, `engine/bgp.js:488-509` |
 | **Approximate** | The FSM exists (`idle→connect→active→opensent→openconfirm→established`) but is never fed: hold/keepalive timers are validated and carried, never expire, and no session ever drops. | `engine/bgp.js:14-21`, `engine/bgp.js:220-266` |
@@ -557,6 +557,12 @@ surplus-word comment - the same neighbourhoods the earlier readings recorded (#2
 commands are at 2273, 4015, 4052 and 4077. The numbers rot because both files grow above them: a pointer that has
 slipped fifty lines lands in the next handler and reads as confidently as a right one, so grep the branch name
 before trusting the number.
+
+The AS-path row above carried a tenth stale cell, and it failed differently: `engine/bgp.js:503` is
+`medComparable()`, the MED tie-break the row above it already cites at 488-509, so a reader following it
+learned how MED comparability is decided, not how a loop is rejected. Its three facts sit in
+`pathIsLoopFree()` (310-319, reached from `engine/simulator.js:2344`), in `AS_MAX` (53-54, which is why
+`parseAs()` at 84-96 takes a 4-byte AS) and in `advertise()` (646, the eBGP-only prepend).
 
 `docs/BGP-POLICY.md` is a **design document**, not a description of the code:
 its tables read "Today … This design changes it to" (`docs/BGP-POLICY.md:39-50`)
