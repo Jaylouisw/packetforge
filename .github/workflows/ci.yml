@@ -1344,6 +1344,45 @@ jobs:
             update_and_verify
           }
 
+          # A merge call that answered with a forge error has not answered about the change.
+          # A 500 from the mutation says nothing about the tree, and reading it as a refusal
+          # reddened a run and put a "person's problem" comment on a green pull request that
+          # then merged on its own. #1853 is the record (run 47786208865, job 146518825962):
+          # at 09:05:13 the merge answered `GraphQL: Something went wrong while executing your
+          # query`, the gate refused, and the pull request sat 4 min 29 s through two more
+          # runs - the second refused with `the base branch policy prohibits the merge` while
+          # `main` had not moved since 08:52. Neither answer was a verdict on the change: the
+          # same call merged at 09:09:42. A green head refused by a forge hiccup is not a
+          # person's decision, it is a queue that stalls.
+          #
+          # Repeating a merge is safe in a way repeating a read is not: `--match-head-commit`
+          # names the tree, and a call that repeats a merge the forge already made answers
+          # `is already merged` - which is the merge it is, not a failure to report as one.
+          MERGE_ATTEMPTS="${MERGE_ATTEMPTS:-3}"
+          MERGE_RETRY_SECONDS="${MERGE_RETRY_SECONDS:-3}"
+          already_merged() {   # $1 = what the CLI said; returns 0 when that merge already landed
+            case "$1" in
+              *"already been merged"*|*"is already merged"*|*"Pull request is already merged"*) return 0 ;;
+            esac
+            return 1
+          }
+          transient_merge() {   # $1 = what the CLI said; returns 0 when it is a hiccup, not a refusal
+            case "$1" in
+              *"Something went wrong while executing your query"*|*"HTTP 500"*|*"HTTP 502"*|*"HTTP 503"*|*"HTTP 504"*|*"Server Error"*|*"We couldn't respond to your request in time"*) return 0 ;;
+            esac
+            # `the base branch policy prohibits the merge` is what GitHub answers while its
+            # mergeability is still being computed - the same pull request answers `clean`
+            # seconds later. On a *dispatched* run the sentence means something else and is
+            # final: a dispatched run's checks belong to the commit, not to the pull request,
+            # so the rule can never be satisfied from there (12 of 12: #1674 #1677 #1678).
+            # Retrying that would spend six seconds to arrive at the same red, so it is not.
+            if [ "${DISPATCHED:-false}" != "true" ]; then
+              case "$1" in
+                *"the base branch policy prohibits the merge"*) return 0 ;;
+              esac
+            fi
+            return 1
+          }
           if [ "$draft" = "true" ]; then
             note "#${NUMBER}: not merging - the pull request is a draft"
             exit 0
@@ -1386,20 +1425,42 @@ jobs:
             # verdict about the tree it replaced - `merged ${HEAD_SHA}` printed for a head
             # that is no longer the head. `--match-head-commit` is the merge API's own
             # `sha`, so the call is refused instead, at no cost on the green path.
-            if out=$(gh pr merge "$NUMBER" --repo "$repo" --match-head-commit "$HEAD_SHA" --squash 2>&1); then
-              echo "#${NUMBER}: merged ${HEAD_SHA} - every check on it was green"
-              merged=1
-            else
+            # The call is repeated only when its answer was not one: a forge 5xx, a timeout,
+            # or the generic protection sentence a lagging mergeability produces. Every other
+            # answer - a conflict, a head that moved, a branch that cannot be updated - is a
+            # verdict and is handled on the first one. Three attempts three seconds apart
+            # cost at most six seconds, well inside the job's own bound.
+            attempt=0
+            while :; do
+              attempt=$((attempt + 1))
+              if out=$(gh pr merge "$NUMBER" --repo "$repo" --match-head-commit "$HEAD_SHA" --squash 2>&1); then
+                echo "#${NUMBER}: merged ${HEAD_SHA} - every check on it was green"
+                merged=1
+                break
+              fi
               if head_moved "$out"; then
                 note "#${NUMBER}: not merging - the head moved off ${HEAD_SHA} between the read that named it and the merge call, so the verdict above was about a tree that is no longer the head. The pull request's own run for the new head arms it"
                 exit 0
+              fi
+              # A merge that landed under an answer that was lost is still a merge. Reporting
+              # it as refused would redden the run for a change already on the base, and the
+              # dispatch below is what verifies that commit either way.
+              if already_merged "$out"; then
+                echo "#${NUMBER}: ${HEAD_SHA} is already merged - the call that merged it did not answer, so this run reports the merge it made"
+                merged=1
+                break
               fi
               # `mergeable_state` is computed asynchronously and lags a push by a few
               # seconds, so "clean" can still meet a base that moved. The refusal is read
               # once before it is final.
               settle_behind "$out" || true
+              if transient_merge "$out" && [ "$attempt" -lt "$MERGE_ATTEMPTS" ]; then
+                note "#${NUMBER}: the merge of ${HEAD_SHA} answered with a failure that is not a verdict on the change, so it is asked again (${attempt} of ${MERGE_ATTEMPTS}) in ${MERGE_RETRY_SECONDS} s: $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-200)"
+                sleep "$MERGE_RETRY_SECONDS"
+                continue
+              fi
               refuse merge "$out"
-            fi
+            done
           fi
 
           # A merge performed with the run's own token starts no `push` run on `base`:
