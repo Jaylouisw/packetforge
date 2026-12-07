@@ -1093,6 +1093,37 @@ function resolveShowIpViewWord(typed) {
   return { rivals: matches.sort() };
 }
 
+// The twelve words a Catalyst offers after `show mac address-table`, in the order the 2960-X 15.2(7)E index
+// lists them - address, aging-time, count, dynamic, interface, learning, move, multicast, notification, secure,
+// static, vlan:
+// https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960x/software/15-2_7_e/command_reference/b_1527_2960x_cr/1527_2960x_cr_CLT_chapter.html
+// A 3560-class box prints the same twelve for `show mac address-table ?` in a pasted session, with `move` and
+// `secure` included (`INE-SW1#show mac address-table ?` ->
+// https://learningnetwork.cisco.com/s/question/0D53i00000Kt34SCAR/show-mac-addresstable-show-macaddresstable).
+// The list is carried whole although this console prints two of these views, because the *prefix* question can
+// only be answered against the whole list: `s` begins `secure` and `static`, `m` begins `move` and `multicast`,
+// and `a` begins `address` and `aging-time`, so those three spellings are `% Ambiguous command` on the image;
+// `i` (interface alone), `d`, `c`, `l`, `n` and `v` are unique and a box takes them. The branch below used to
+// take the literal `int` and call every other spelling a word the command does not have - wrong twice over:
+// `i` is unique on the image and prints the table, and `s` is not a word the command lacks but a prefix two of
+// its words share (research/mac-table-filter-word-abbreviation.md).
+const MAC_TABLE_WORDS = ['address', 'aging-time', 'count', 'dynamic', 'interface', 'learning', 'move',
+  'multicast', 'notification', 'secure', 'static', 'vlan'];
+
+// What the word after `show mac address-table` resolves to, by the rule every other slot in this console uses:
+// an exact word is itself, a prefix one word alone begins is that word, a prefix two or more begin is `rivals`,
+// and a token no word begins is `null` (the caller's existing refusal). A word this console does not print
+// resolves to itself and is refused by that same sentence, which names the two views it does print.
+function resolveMacTableWord(typed) {
+  const w = String(typed === undefined || typed === null ? '' : typed).trim().toLowerCase();
+  if (!w) return null;
+  if (MAC_TABLE_WORDS.indexOf(w) !== -1) return { word: w };
+  const matches = MAC_TABLE_WORDS.filter(function (x) { return x.indexOf(w) === 0; });
+  if (!matches.length) return null;
+  if (matches.length === 1) return { word: matches[0] };
+  return { rivals: matches };
+}
+
 // What `show` may be followed by, for the operator who presses `?` instead of guessing. Built from
 // `SHOW_VIEW_WORDS` - the same table the dispatcher resolves against - so the list cannot name a view that `show`
 // then refuses, and each alias is printed beside the word it reaches, because `show port-channel summary` is how
@@ -9254,18 +9285,26 @@ class CliSession {
       // consolidated guide print the same shape. So the CPU block is suppressed here for the same reason a port
       // filter suppresses it: the criterion excludes it, and the total is the rows the criterion printed.
       // research/mac-table-dynamic-view.md.
-      // A keyword is matched by an unambiguous prefix, as a box matches one, and `d` names only `dynamic` among
-      // this command's words (address, aging-time, count, dynamic, interface, multicast, notification, static,
-      // vlan): `d`, `dyn` and `dynamic` are the one filter.
+      // The filter word is matched by an unambiguous prefix against the image's whole list, as the box matches
+      // it: `d`, `dyn` and `dynamic` are the one filter, and so are `i`, `in`, `int` and `interface` - the branch
+      // used to take the literal `int` and nothing else, so the shortest spelling a box accepts was refused.
+      // A prefix two of the image's words share is `% Ambiguous command`, the class a box answers with, and the
+      // sentence names the words so the operator can type one more character.
       let dynamicOnly = false;
-      const word0 = tail.length ? String(tail[0]).toLowerCase() : '';
-      if (word0 && word0.length <= 'dynamic'.length && 'dynamic'.startsWith(word0)) {
-        dynamicOnly = true;
-        tail.shift();
+      if (tail.length) {
+        const word0 = resolveMacTableWord(tail[0]);
+        if (word0 && word0.rivals) {
+          return ['% Ambiguous command "show mac address-table ' + String(tail[0]) + '": ' +
+            word0.rivals.join(' | ') + ' (type more characters)'];
+        }
+        if (word0 && word0.word === 'dynamic') {
+          dynamicOnly = true;
+          tail.shift();
+        }
       }
       if (tail.length) {
-        const word = String(tail[0]).toLowerCase();
-        if (word !== 'interface' && word !== 'int') {
+        const word = resolveMacTableWord(tail[0]);
+        if (!word || word.word !== 'interface') {
           return ['% show mac address-table does not take "' + tail.join(' ') +
             '": this console filters by `dynamic` or `interface <port>`'];
         }
