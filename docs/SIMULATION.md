@@ -134,12 +134,12 @@ to; the rest of this page's citations were not re-measured in the same pass.
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Source MAC is learned on ingress, into a table **scoped to the frame's VLAN**. | `engine/simulator.js:3766` (`learnMac()` on the way in), `engine/device.js:987` (`learnMac()`, one table per VLAN) |
-| **Modelled** | Known unicast → one egress port. Unknown unicast, broadcast and multicast → flood within the VLAN only. | `engine/simulator.js:3958-4100` (`_forwardL2()`) |
-| **Modelled** | A flood never returns out of the ingress port, and never out of the LAG it arrived on. | `engine/simulator.js:3964` (the ingress port is not a candidate), `engine/simulator.js:4119` (`_egressRefusal()` answers `bundle`) |
-| **Modelled** | A learned entry pointing back at the ingress port is dropped with `loop`, rather than forwarded. | `engine/simulator.js:3983` |
-| **Approximate** | Learning happens before the ACL and the STP egress checks, so a frame that is then dropped still taught the switch a MAC. Real hardware does the same; worth knowing when reading a table after a denied flow. | `engine/simulator.js:3766` (learning) before `3773` (the inbound ACL) and `4009` (the egress filter, whose first refusal is the spanning tree's) |
-| **Approximate** | Multicast is treated as broadcast: no IGMP snooping, no per-group filtering. This is deliberate — IPv6 neighbour discovery would never arrive otherwise. | `engine/simulator.js:3804` (`isMulticastMac()` folded into `flood`) |
+| **Modelled** | Source MAC is learned on ingress, into a table **scoped to the frame's VLAN**. | `engine/simulator.js:3781` (`learnMac()` on the way in), `engine/device.js:987` (`learnMac()`, one table per VLAN) |
+| **Modelled** | Known unicast → one egress port. Unknown unicast, broadcast and multicast → flood within the VLAN only. | `engine/simulator.js:3973-4115` (`_forwardL2()`) |
+| **Modelled** | A flood never returns out of the ingress port, and never out of the LAG it arrived on. | `engine/simulator.js:3979` (the ingress port is not a candidate), `engine/simulator.js:4134` (`_egressRefusal()` answers `bundle`) |
+| **Modelled** | A learned entry pointing back at the ingress port is dropped with `loop`, rather than forwarded. | `engine/simulator.js:3998` |
+| **Approximate** | Learning happens before the ACL and the STP egress checks, so a frame that is then dropped still taught the switch a MAC. Real hardware does the same; worth knowing when reading a table after a denied flow. | `engine/simulator.js:3781` (learning) before `3788` (the inbound ACL) and `4024` (the egress filter, whose first refusal is the spanning tree's) |
+| **Approximate** | Multicast is treated as broadcast: no IGMP snooping, no per-group filtering. This is deliberate — IPv6 neighbour discovery would never arrive otherwise. | `engine/simulator.js:3819` (`isMulticastMac()` folded into `flood`) |
 | **Modelled** | A dynamically learned entry ages out after **300 s** of silence (`MAC_AGE_MS`), and the aged lookup is what the data path uses, not just what the report prints: an entry the table only remembers is not a port a frame may be sent to. The `Age` column in `show mac address-table` is that silence, refreshed by traffic, not a lifetime. | `engine/device.js:6` (`MAC_AGE_MS`), `macLookup()` and `ageMacs()` |
 | **Absent** | MAC move detection, per-port MAC limits, port security, storm control, error counters, CRC/FCS errors, collisions. | — |
 
@@ -163,6 +163,15 @@ ingress skip 3640 -> 3688, `_egressRefusal()`'s `bundle` answer 3790 -> 3843, th
 inbound ACL 3449 -> 3497, the egress filter 3686 -> 3733, and `isMulticastMac()` 3480 -> 3528. The six rows are
 re-read off the tree at `d7cac843`; what each one names is unchanged.
 
+They moved once more, all by the same fifteen: #1771 gave `resolveName()` a record-type argument and the comment
+that explains it, and those fifteen lines sit above the frame path. `learnMac()` 3766 -> 3781, `_forwardL2()`
+3958-4100 -> 3973-4115, the ingress skip 3964 -> 3979, `_egressRefusal()`'s `bundle` answer 4119 -> 4134, the
+`loop` drop 3983 -> 3998, the inbound ACL 3773 -> 3788, the egress filter 4009 -> 4024, `isMulticastMac()`
+3804 -> 3819, and the `_emitFrame()` cell §2.2 carries 3486-3562 -> 3501-3577. The six rows are re-read off the
+tree at `fd84db5d`; what each one names is unchanged, and `engine/device.js`'s two cells needed nothing because that
+file has not moved. The rest of this page's `engine/simulator.js` numbers were not re-measured here: every one of
+them below `resolveName()` has moved at least the same fifteen lines, on top of whatever the earlier passes left.
+
 ### 2.2 VLANs (802.1Q)
 
 | Verdict | Behaviour | Where |
@@ -170,7 +179,7 @@ re-read off the tree at `d7cac843`; what each one names is unchanged.
 | **Modelled** | Per-port config: `mode: access\|trunk`, `accessVlan`, `nativeVlan`, `allowedVlans`. | `engine/vlan.js:8-14` |
 | **Modelled** | **Access**: egress untagged on `accessVlan`; ingress accepts untagged, drops tagged. | `engine/vlan.js:502-533` (`classifyEgress()`), `engine/vlan.js:537-578` (`classifyIngress()`) |
 | **Modelled** | **Trunk**: egress untagged for `nativeVlan`, tagged for every other allowed VLAN; ingress maps untagged → native VLAN, tagged → VID if allowed, else drops. | `engine/vlan.js:502-533` (`classifyEgress()`), `engine/vlan.js:537-578` (`classifyIngress()`) |
-| **Modelled** | Frames are really tagged on the wire: `_emitFrame` sets `wireTagged`/`wireVid` from `classifyEgress`, so the event log distinguishes a tagged trunk frame from an untagged access frame. | `engine/simulator.js:3486-3562` (`_emitFrame()`) |
+| **Modelled** | Frames are really tagged on the wire: `_emitFrame` sets `wireTagged`/`wireVid` from `classifyEgress`, so the event log distinguishes a tagged trunk frame from an untagged access frame. | `engine/simulator.js:3501-3577` (`_emitFrame()`) |
 | **Modelled** | MAC tables are per VLAN; VLAN 1 keeps the flat legacy table. Flooding is scoped to the VLAN. A dynamically learned entry ages out after `MAC_AGE_MS` (300 s) of silence, and the same aged lookup decides forwarding: an entry the table only remembers is not a port a frame may be sent to. | `engine/device.js` `learnMac()`, `macLookup()`, `macRows()`; `engine/simulator.js` |
 | **Modelled** | VLANs 1–4094; 1002–1005 are rejected as reserved. | `engine/vlan.js:24-25`, `engine/vlan.js:28-33` (`RESERVED_VLANS`) |
 | **Approximate** | Router-on-a-stick via subinterfaces works (`Gi0/0.10` creates a tagged logical interface), and `portPvid()` gives an untagged frame the VLAN its port carries untagged - the trunk's `nativeVlan`, or the access VLAN. | `engine/simulator.js:167-173` (`portPvid()`), `engine/device.js:338-373` (`addSubinterface()`), `engine/cli.js:2075-2089` (the `interface <parent>.<n>` door) |
@@ -202,7 +211,7 @@ where `internalConfig` calls `addSubinterface()` - `1754` is a device-name assig
 | **Modelled** | A LAG is one logical port: frames are hashed onto exactly one member, the event log records which. | `engine/simulator.js:4063-4077` (`selectMember()` and the `lag` event), `engine/lag.ts:407` (`selectMember()`) |
 | **Modelled** | Hash policies `l2`, `l3`, `l3l4`, deterministic FNV-1a — the same frame always lands on the same member. | `engine/lag.ts:235` (`HASH_POLICIES`), `engine/lag.ts:337` (`fnv1a()`), `engine/lag.ts:372` (`hashFrame()`) |
 | **Modelled** | Spanning tree sees one edge per bundle, so it does not block members against each other. | `engine/simulator.js:922-925` (`computeStp()` groups members under `_logicalPortName()`) |
-| **Modelled** | A frame that arrived on a member never leaves by the same group (no hairpin). | `engine/simulator.js:4119` (`_egressRefusal()` answers `bundle`) |
+| **Modelled** | A frame that arrived on a member never leaves by the same group (no hairpin). | `engine/simulator.js:4134` (`_egressRefusal()` answers `bundle`) |
 | **Approximate** | `mode` (`lacp-active`, `lacp-passive`, `static`) is validated and stored and now decides two things — whether the two ends would negotiate at all, and how wide the group may be (16 members for LACP, 8 for `on`) — but no LACPDU crosses the wire: a passive/passive pair and a one-ended group are answered by rule, not by a protocol. | `engine/lag.ts:488` (`negotiationVerdict()`), `engine/lag.ts:521` (`memberSuspension()`), `engine/lag.ts:260` (`maxMembers()`) |
 | **Approximate** | `minLinks` is normalised and validated but never read at runtime: a bundle keeps forwarding at one member, it never shuts down. | `engine/lag.ts:299-301` (`minLinks` normalisation) |
 | **Modelled** | A bundle carries **eight active links**; the rest of a LACP group (up to 16 members) are **hot-standby** — chosen in port order, shown `(H)` in `show etherchannel summary`, never hashed onto, and promoted when an active link goes away. A non-negotiating (`mode on`) group holds eight members and refuses a ninth. | `engine/lag.ts:254` (`MAX_ACTIVE_LINKS`), `engine/lag.ts:427` (`carryingMembers()`), `:443` (`activeMembers()`), `:448` (`standbyMembers()`) |
