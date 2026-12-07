@@ -34,7 +34,24 @@ const catalog = loadCatalog(path.join(__dirname, '..', 'devices')).filter(functi
 function spec(model) { return catalog.filter(function (s) { return s.model === model; })[0]; }
 
 const NSW = spec('N-SW');
-const R2AC = spec('R2AC');   // a 24 V passive PoE draw, 24 W
+// A 24 W passive PD, declared here rather than borrowed from a vendor sheet.
+//
+// This suite used to cable an R2AC in as its "24 W radio", and the sheet said 24 W - which is the
+// adapter's voltage (24V 0.5A), not the radio's draw: Ubiquiti's page prints max power consumption
+// 9.5 W, and the sheet now says 9.5. The NanoSwitch's own arithmetic is what these assertions test
+// (a 30 W aggregate, a 24 W port ceiling), so the load is spelled inline and the vendor sheet is
+// left to say what the vendor prints.
+const RADIO24 = {
+  vendor: 'test',
+  model: 'radio-24w',
+  label: 'test radio, 24 W passive PD',
+  category: 'ptp',
+  capabilities: ['wireless', 'l2-forward', 'poe-pd', 'passive-poe'],
+  interfaces: [
+    { name: 'eth0', type: 'ethernet', connector: 'rj45', speed: '1G', poeIn: 24 },
+    { name: 'radio0', type: 'wireless', speed: '300M' }
+  ]
+}
 
 console.log('NanoSwitch: one PoE-in socket and three 24 W passthrough sockets');
 {
@@ -75,10 +92,10 @@ console.log('\nOne 24 W radio is charged at 24 W, not at one watt');
   ok(dev.poeBudget === 30 && dev.poeBudgetSource === 'research',
     'the allocator sees 30 W from the spec (' + dev.poeBudget + ', ' + dev.poeBudgetSource + ')');
 
-  const pd = t.addDevice(R2AC, 'radio');
+  const pd = t.addDevice(RADIO24, 'radio');
   let err = null;
   try { t.connect(pd.id, 'eth0', sw.id, 'eth0'); } catch (e) { err = e; }
-  ok(!err, 'a 24 V passive radio cables to eth0: ' + (err ? err.message : 'no refusal'));
+  ok(!err, 'the 24 W radio cables to eth0: ' + (err ? err.message : 'no refusal'));
   ok(dev.poeDraw() === 24, 'poeDraw() charges the port\'s 24 W ceiling (' + dev.poeDraw() + ')');
 
   const sim = new Simulator(t);
@@ -93,8 +110,8 @@ console.log('\nThe 30 W aggregate binds on the second socket');
   const t = new Topology();
   const sw = t.addDevice(NSW, 'sw');
   const dev = t.devices.get(sw.id);
-  const a = t.addDevice(R2AC, 'radio-a');
-  const b = t.addDevice(R2AC, 'radio-b');
+  const a = t.addDevice(RADIO24, 'radio-a');
+  const b = t.addDevice(RADIO24, 'radio-b');
   t.connect(a.id, 'eth0', sw.id, 'eth0');
   let err = null;
   try { t.connect(b.id, 'eth0', sw.id, 'eth1'); } catch (e) { err = e; }
