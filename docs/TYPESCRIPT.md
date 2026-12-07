@@ -159,7 +159,7 @@ npm run check:no-any     # just the scan for `any`
 
 | Option | Why |
 |---|---|
-| `strict`, `noImplicitAny`, `strictNullChecks` | The point. `strictNullChecks` is where most of the real bugs are: a `Buffer | undefined` from an index is a crash the type system was told to ignore |
+| `strict`, `noImplicitAny`, `strictNullChecks` | The point. `strictNullChecks` is where most of the real bugs are: a `Buffer \| undefined` from an index is a crash the type system was told to ignore |
 | `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns` | A dead binding in a converted file is usually a line the conversion did not update |
 | `noEmit: true` | There is no output. `node` is the build |
 | `allowJs: false` | 500-odd `.js` files predate the rule. A checker that went red on all of them would be switched off within a week. A file enters the typecheck when it is converted |

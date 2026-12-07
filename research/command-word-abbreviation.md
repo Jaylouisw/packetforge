@@ -91,13 +91,12 @@ later refusal names: `sh port-c 1` answers `% show port-c does not take "1"`, no
   `snmp`, `ssh` and `spanning-tree`. Nothing in the console can know the rest of the vendor's grammar, so the
   honest position is that the rule is applied to the table that exists, and the short-prefix difference is stated
   rather than hidden. A capture of `sh s` and `sh p` on a 2960 would show exactly how far the two tables differ.
-* **Where there is no complete table, nothing is resolved.** The words after `show ip` (`int`, `br`), a keyword
-  such as `brief`, and a value such as a port name all have neighbours this console cannot enumerate, so a short
-  word there cannot be told from an ambiguous one. `show ip int br` is still refused, and the test asserts it -
-  that is a decision, not an omission. Guessing in those positions would accept lines a box refuses for reasons
-  this console does not model (see research/parse-error-caret.md for the same reasoning about the caret).
-  `research/show-tail-abbreviation.md` (later) keeps that decision for the `show ip` position and applies the rule
-  at four slots where the vendor's syntax leaves no rival - `show vlan br`, `sh lldp nei`, `show ether summ`, and
+* **Where there is no complete table, nothing is resolved.** A keyword such as `brief` and a value such as a port
+  name have neighbours this console cannot enumerate, so a short word there cannot be told from an ambiguous one:
+  `sh int Fa` names no port. Guessing in those positions would accept lines a box refuses for reasons this console
+  does not model (see research/parse-error-caret.md for the same reasoning about the caret).
+  `research/show-tail-abbreviation.md` (later) applied the rule at four slots where the vendor's syntax leaves no
+  rival - `show vlan br`, `sh lldp nei`, `show ether summ`, and
   `show ip interface br`.
 * **The refusal is the console's sentence, not IOS's.** A real box prints `% Ambiguous command:  "show con"`;
   this console has printed `% Ambiguous command "c": configure | converge (type more characters)` since #1661, and
@@ -171,7 +170,8 @@ stays a decision.
   would call `en` ambiguous. This console has neither command, so `enable` cannot be a rival without inventing a
   door - the word set is this console's, as the first pass already stated for short prefixes.
 * **Words after `show ip`.** `show ip int br` needs a table for `interface` and for `brief`, and each further
-  `show ip <x> <y>` form needs its own. Not attempted.
+  `show ip <x> <y>` form needs its own. Not attempted here; the view word was settled later, from a pasted
+  `show ip ?` (research/show-ip-view-word-abbreviation.md), and the `ipv6` position still is not.
 * **Whether IOS's uniqueness is per mode or across the whole image.** `co` is ambiguous at EXEC on a box
   (`configure`, `connect`, `copy`); whether a word that exists only in config mode can make an EXEC prefix
   ambiguous was not settled by any source read here.
