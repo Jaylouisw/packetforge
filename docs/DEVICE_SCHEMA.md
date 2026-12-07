@@ -347,12 +347,22 @@ describes. The Groove-series manual prints a wider "8-30 V Passive PoE" in its q
 records the product table's own voltage row and says so.
 `test/mikrotik-groove-poe-in.test.js` pins all four, socket by socket and at the PSE.
 
-Thirty-three sockets still spell `poeIn: true` - 32 MikroTik (Metal, QRT, DynaDish, BaseBox and mANTBox
-sheets, plus the RB4xx/RB7xx/RB9xx and L11UG/L23UGSR boards, the mAP pair and the two ATLGM LTE models)
-and `devices/ubiquiti/pbe-5ac-gen2.json` - and five tests ratchet that census at 33, so it may only
-shrink: `test/mikrotik-groove-poe-in.test.js`, `test/mikrotik-lhg-poe-in.test.js`,
-`test/mikrotik-wap-poe-in.test.js`, `test/mikrotik-sxt-poe-in.test.js` and
-`test/mikrotik-rb911-poe-in.test.js`.
+Four Metal sheets came after them, and every one's single inlet spelled the boolean too: 4 W of demand
+across the family where its own pages print 45.4 W. Metal 2 now states 13.8 W, Metal 5 10.6 W, Metal 9
+10 W (passive 8-32 V, the 900 MHz board's own row) and Metal 52 ac 11 W, the other three at 10-30 V -
+each carrying the `poe-pd` its "PoE in Passive PoE" row describes. Metal 52 ac's product table does not
+reach the page's text layer, so its brochure PDF
+(https://cdn.mikrotik.com/web-assets/product_files/metal_52_ac_190120.pdf) and the RouterOS
+`metal-52-ac` manual were read instead, and the sheet's note says which page printed which row.
+`test/mikrotik-metal-poe-in.test.js` pins all four, socket by socket and at the PSE.
+
+Twenty-nine sockets still spell `poeIn: true` - 28 MikroTik (the QRT, DynaDish, LDF, Disc, Sextant and
+SXTsq sheets, plus the RB4xx/RB7xx/RB9xx boards, the mAP pair, the Wire Cube Pro, the L11UG/L23UGSR
+pair and the two ATLGM LTE models) and `devices/ubiquiti/pbe-5ac-gen2.json` - and six tests ratchet that
+census at 29, so it may only shrink: `test/mikrotik-groove-poe-in.test.js`,
+`test/mikrotik-lhg-poe-in.test.js`, `test/mikrotik-wap-poe-in.test.js`,
+`test/mikrotik-sxt-poe-in.test.js`, `test/mikrotik-rb911-poe-in.test.js` and
+`test/mikrotik-metal-poe-in.test.js`.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
