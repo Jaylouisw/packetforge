@@ -40,8 +40,16 @@ pull request body, so a sentence disclaiming the close and a heading naming what
 issue were both executed as instructions to close it. The audit reads the closed list
 most-recently-updated first for the same reason: the tracker's default order is by issue number, and
 a close on an old request sits a thousand rows below any practical window. It never reopens, closes
-or fails a build: it is a report, and the workflow that runs it on every push to `main` is
-`.forgejo/workflows/closed-audit.yml`.
+or fails a build: it is a report. Nothing runs it on its own any more. The workflow that fired on
+every push to `main` - `.forgejo/workflows/closed-audit.yml` - went into the archive with the move
+back to GitHub and has not been ported, so until it is the audit is a line somebody runs by hand:
+`FORGEJO_TOKEN=... node scripts/check-closed-issues.js`. Its API base is the archive's by
+default, which is right: the pre-move closed history exists only there (`docs/MIRRORING.md`).
+`docs/CI.md` files that workflow beside `auto-rebase`, `pr-rebase`, `close-merged-issues`,
+`main-health` and `wiki-sync` under *Known gaps*: "The Forgejo-only workflows do not run at
+all." `CONTRIBUTING.md` says the same thing from the other side - the script "reports a close
+that contradicts `research/open-device-requests.json`, but only after it has happened; nothing
+prevents it".
 
 A close whose comment names no file is not automatically wrong. It is *uncheckable*, which for the
 next person is the same thing.
