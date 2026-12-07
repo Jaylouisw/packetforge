@@ -946,9 +946,9 @@ drawing can be read without clicking anything, and a screenshot means something.
 | `dac` | amber, 3.5 px | direct-attach twinax: copper, but a stiff assembly, not a run |
 | `aoc` | teal, 3 px | active optical cable: fibre with transceivers moulded on |
 | `pon` | mauve, dashed 10 3 | a shared optical drop from a splitter |
-| `coax` | F-connector | coax | `coax` only | `moca-11`, `moca-25`, `docsis-30`, `docsis-30-us`, `docsis-31`, `docsis-31-us` | 175, 200, 1000, and 2500 / 5000 / 10000 gated by rating |
+| `coax` | slate grey, 3 px | coaxial copper: MoCA between adaptors, DOCSIS to a cable modem |
 | `dsl` | green, dashed 6 4 | one twisted pair carrying VDSL2/ADSL2+ |
-| `powerline` | Mains | powerline | `powerline` only | `homeplug-av`, `homeplug-av2`, `ghn`, `ghn-25` | 200, 1000, 1700, 2500 (filtered by rating) |
+| `powerline` | warm yellow, 2.5 px, dashed 2 4 | the mains wiring: HomePlug/G.hn adaptors, not a data cable |
 | `wireless` | blue, dashed 5 5 | an association, not a cable |
 
 Cables are drawn above the chassis: a run that passes behind a device stays continuous from
