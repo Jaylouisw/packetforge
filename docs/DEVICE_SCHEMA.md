@@ -665,6 +665,18 @@ Input Voltage row already described. `test/hanwha-wisenet-dome-draws.test.js` pi
 and bills four QNV-8080R 35.6 W on a 42 W USW-16-POE - where the old ceiling refuses the fourth - and eight
 XNV-6081Z 88 W on a 95 W USW-24-POE, where it fitted only seven.
 
+The Dahua Lite eyeball came next, and it was the allotment with no vendor row behind it at all.
+`devices/dahua/ipc-hdw2431t-as-s2.json` (IPC-HDW2431T-AS-S2) prints one power block on its datasheet
+(Rev 001.001, <https://www.dahuasecurity.com/asset/upload/uploads/soft/20220329/DH-IPC-HDW2431T-AS-S2_Datasheet_20220329.pdf>,
+read 2026-12-07, HTTP 200): "Basic power consumption: 2.1W (12V DC), 2.5W (POE)" and "Max power
+consumption (H.265, Max resolution, Max stream, WDR, IR full intensity, IVS): 5.7W (12V DC), 6.6W (POE)",
+beside "Network: RJ-45 (10/100 Base-T)"; the product page rounds the ceiling to "< 6.6W". Its inlet drew
+`poeIn: 12.95` - the 802.3af Class 3 PD allotment - so every port it took held back 6.35 W the camera
+never draws: six of them fill a 42 W USW-16-POE on the printed figure where the ceiling refuses the
+fourth. `test/dahua-lite-eyeball-draws.test.js` pins the rows, the derived port and both budgets. No
+`802.3af` token was added: the current revision drops the standard's name from the power row (the 2019
+revision printed "12V DC/PoE (802.3af)"), and the wattage is the printed one either way.
+
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
 boolean, so the connection validator sees a socket that draws nothing but no longer sees that the
