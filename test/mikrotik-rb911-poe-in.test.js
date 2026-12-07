@@ -157,12 +157,12 @@ catalog.forEach(function (s) {
 });
 const familyLeft = booleanInlets.filter(function (n) { return /RB911|mANTBox/.test(n); });
 ok(familyLeft.length === 0, 'not one 911-family sheet spells poeIn: true', familyLeft.join(','));
-// A ratchet, not a rule: the census below is the tail this run did not reach (wAP, Metal, Groove, LHG,
+// A ratchet, not a rule: the census below is the tail this run did not reach (Metal, Groove, LHG,
 // BaseBox, the Ubiquiti PowerBeam). It may only ever shrink - a run that fixes more is welcome, a run
 // that adds one is not.
-ok(booleanInlets.length <= 54,
-  'at most 54 sockets still spell poeIn: true, down from 80 (' + booleanInlets.length + ')',
-  booleanInlets.length > 54 ? booleanInlets.slice(0, 5).join(', ') : '');
+ok(booleanInlets.length <= 45,
+  'at most 45 sockets still spell poeIn: true, down from 80 (' + booleanInlets.length + ')',
+  booleanInlets.length > 45 ? booleanInlets.slice(0, 5).join(', ') : '');
 
 console.log('');
 console.log(passed + ' passed, ' + failed + ' failed');

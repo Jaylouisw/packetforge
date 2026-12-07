@@ -3,7 +3,7 @@
   "model": "RBwAPR-2nD&R11e-LR2",
   "label": "wAP LR2 kit",
   "category": "iot",
-  "description": "MikroTik wAP LR2 kit (RBwAPR-2nD&R11e-LR2) \u2014 1x 100M RJ45, Wi-Fi 2.4 GHz. MIPSBE 1-core QCA9531.",
+  "description": "MikroTik wAP LR2 kit (RBwAPR-2nD&R11e-LR2) — 1x 100M RJ45, Wi-Fi 2.4 GHz. MIPSBE 1-core QCA9531.",
   "capabilities": [
     "l3-forward",
     "nat",
@@ -13,13 +13,15 @@
     "cli",
     "http-server",
     "wireless",
+    "poe-pd",
     "passive-poe"
   ],
   "interfaces": [
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 8
     },
     {
       "name": "radio0",
@@ -29,5 +31,6 @@
   ],
   "icon": "iot",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/wap_lr2"
+  "sourceUrl": "https://mikrotik.com/product/wap_lr2",
+  "notes": "Product table: \"Max power consumption 8 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 9-30 V\"; manual.mikrotik.com/hardware/wap-lr2-kit/ prints \"Ethernet port accepts passive PoE 9-30 V DC\" and \"The power consumption under maximum load can reach 8 W\". The board has one 10/100 socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling."
 }

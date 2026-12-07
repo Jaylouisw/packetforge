@@ -13,6 +13,7 @@
     "cli",
     "http-server",
     "wireless",
+    "poe-pd",
     "passive-poe"
   ],
   "interfaces": [
@@ -20,7 +21,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 8
     },
     {
       "name": "radio0",
@@ -36,5 +37,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/wap_4g_kit",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (9-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 6 W."
+  "notes": "Product table: \"Max power consumption 8 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 9-30 V\"; the kit manual (manual.mikrotik.com/hardware/wap-kit-series/, covering the wAP 4G kit) prints \"Maximum power consumption at 24 V is 6 W without miniPCIe, and 8 W with a full load on the miniPCIe card\" - the card ships installed in this SKU and this sheet models it as `lte1`, so the inlet states 8 W. The board has one 10/100 socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling."
 }

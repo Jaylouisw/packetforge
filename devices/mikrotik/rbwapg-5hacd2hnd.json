@@ -22,12 +22,13 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 10
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -43,5 +44,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/wap_ac",
-  "notes": "Power method from the mikrotik.com spec table for this chassis (`wap_ac`): **PoE in: 802.3af/at** (18-57 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port."
+  "notes": "Product table: \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"Max power consumption 10 W\", \"Max power consumption without attachments 10 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\"; manual.mikrotik.com/hardware/wap-ac/ prints \"The power consumption under maximum load can reach 10 W\" and sends management to \"any of the ports, excluding Ethernet1\" - the powered one. `eth2` is the second Gigabit LAN socket and the table names no PoE-out port, so a cable there neither feeds the box nor takes power from it: `poeIn: false`."
 }

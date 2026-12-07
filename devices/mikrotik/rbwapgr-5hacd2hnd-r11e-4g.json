@@ -3,7 +3,7 @@
   "model": "RBwAPGR-5HacD2HnD&R11e-4G",
   "label": "wAP ac 4G kit",
   "category": "wireless",
-  "description": "MikroTik wAP ac 4G kit (RBwAPGR-5HacD2HnD&R11e-4G) \u2014 2x 1G RJ45, Wi-Fi 2.4 GHz + 5 GHz, LTE radio. ARM 32bit 4-core IPQ-4018.",
+  "description": "MikroTik wAP ac 4G kit (RBwAPGR-5HacD2HnD&R11e-4G) — 2x 1G RJ45, Wi-Fi 2.4 GHz + 5 GHz, LTE radio. ARM 32bit 4-core IPQ-4018.",
   "capabilities": [
     "l3-forward",
     "nat",
@@ -21,12 +21,14 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 14
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -46,5 +48,6 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/wap_ac_4g_kit"
+  "sourceUrl": "https://mikrotik.com/product/wap_ac_4g_kit",
+  "notes": "Product table: \"Max power consumption 14 W\", \"Max power consumption without attachments 10 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\". The 10 W row is the bare board; the extra 4 W is the factory-installed R11e-4G card this sheet already models as `lte1`, so the inlet carries the SKU's own ceiling. manual.mikrotik.com/hardware/wap-ac-kit-series/ covers the kit series (\"The power consumption under maximum load can reach 16 W\"). `eth2` is data-only."
 }

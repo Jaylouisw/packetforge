@@ -22,7 +22,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 12
     },
     {
       "name": "radio0",
@@ -38,5 +38,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBwAPG-5HacT2HnD-BE",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: 802.3af/at** (11-57 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 12 W."
+  "notes": "Black enclosure of the single-port wAP ac; its own page prints \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 12 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 11-57 V\", and the brochure RBwAPG-5HacT2HnDqg_190801.pdf states 12 W at maximum load on the same 802.3af/at inlet. The board has one Gigabit socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling."
 }

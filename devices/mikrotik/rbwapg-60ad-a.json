@@ -21,7 +21,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 5
     },
     {
       "name": "radio60",
@@ -31,5 +32,6 @@
   ],
   "icon": "ptp",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/wap_60g_ap"
+  "sourceUrl": "https://mikrotik.com/product/wap_60g_ap",
+  "notes": "Product table: \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"Max power consumption 5 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 11-57 V\" (the 60 GHz series manual at manual.mikrotik.com/hardware/wap-60g-series/ prints the Ethernet input as 12-57 V - the table row is the wider one). The board has one Gigabit socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling."
 }

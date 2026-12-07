@@ -317,10 +317,23 @@ same guessed 12.95 W on the port the vendor's table calls the passive PoE-out si
 board plus a PD on `eth2`, and that PD is billed to the box's own budget, so recording it on the
 inlet would charge the upstream PSE twice for one passthrough.
 
-Fifty-four sockets still spell `poeIn: true` - 53 MikroTik (wAP, LHG, Groove, Metal, QRT, DynaDish,
-BaseBox and mANTBox sheets, plus the RB4xx/RB7xx/RB9xx boards) and
-`devices/ubiquiti/pbe-5ac-gen2.json` - and `test/mikrotik-sxt-poe-in.test.js` ratchets that census
-at 54, so it may only shrink; `test/mikrotik-rb911-poe-in.test.js` allows the same 54.
+Twenty-one wAP sheets were the next layer of the same fault, and the first family whose repair *raised*
+the demand: nine spelled `poeIn: true` (wAP, wAP BE, both wAP ac, wAP ac BE, wAP R, wAP 4G kit, wAP LTE
+kit, wAP LTE kit US) and twelve spelled nothing, so every copper socket of the family carried either one
+watt of boolean or the 12.95 W 802.3af guess - 164.4 W of demand across 27 sockets, 18 of them a figure
+no vendor printed. Each inlet now states the board ceiling from its own page (4, 4, 10, 10, 12, 12, 5, 11,
+5, 10, 14, 14, 16, 6, 8, 8, 7, 7, 7, 8 and 8 W, 186 W between them), and the six two-port boards say
+`poeIn: false` on `eth2`, the LAN socket whose table row names no PoE-out. The rise is the point: the
+four 4G/LTE kits and the two older wAP ac boards really draw 12-16 W where the guess had understated
+them, while the 60G AP falls from 12.95 to its printed 5 W. Where two vendor rows disagree - the LR8G
+table prints 5 W and 9-30 V, its manual 7 W and 9-28 V - the inlet records the higher draw and the note
+says which row came from where. `test/mikrotik-wap-poe-in.test.js` pins all 21 sheets socket by socket.
+
+Forty-five sockets still spell `poeIn: true` - 44 MikroTik (LHG, Groove, Metal, QRT, DynaDish, BaseBox
+and mANTBox sheets, plus the RB4xx/RB7xx/RB9xx boards) and
+`devices/ubiquiti/pbe-5ac-gen2.json` - and three tests ratchet that census
+at 45, so it may only shrink: `test/mikrotik-wap-poe-in.test.js`, `test/mikrotik-sxt-poe-in.test.js`
+and `test/mikrotik-rb911-poe-in.test.js`.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
