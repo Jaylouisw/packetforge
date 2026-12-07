@@ -48,12 +48,18 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "574M"
+      "speed": "574M",
+      "bands": [
+        "2.4"
+      ]
     },
     {
       "name": "radio1",
       "type": "wireless",
-      "speed": "1.2G"
+      "speed": "1.2G",
+      "bands": [
+        "5"
+      ]
     },
     {
       "name": "lte1",
@@ -64,5 +70,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/chateau_lte6_ax",
-  "notes": "PoE in: none. The product page's Powering section lists 'Number of DC inputs: 1 (DC jack)' and no PoE-in row, so all five RJ45 ports are mains-powered; the Wi-Fi category is why the engine used to infer 12.95 W on each."
+  "notes": "PoE in: none. The product page's Powering section lists 'Number of DC inputs: 1 (DC jack)' and no PoE-in row, so all five RJ45 ports are mains-powered; the Wi-Fi category is why the engine used to infer 12.95 W on each.\n\nRadio bands read 2026-12-07 from https://mikrotik.com/product/chateau_lte6_ax: the specification prints \"Wireless 2.4 GHz Max data rate 574 Mbit/s\" and \"Wireless 5 GHz Max data rate 1200 Mbit/s\", each with its own chains, standards and chip row (2.4 GHz 802.11b/g/n/ax, 5 GHz 802.11a/n/ac/ax), and prints no 6 GHz row at all. Wi-Fi 6 is a 2.4/5 GHz generation - 6 GHz arrived with Wi-Fi 6E and different chips - so each radio states the one band it has: `radio0` -> 2.4 GHz, `radio1` -> 5 GHz. Without `bands` the engine (engine/media.js `generationBands()`) gives every 802.11ax radio the whole 2.4 + 5 + 6 GHz set from its rate: two bands too many, and a 6 GHz-only client associated to it at 2.4 Gbps. Same rule as devices/ubiquiti/udr.json."
 }

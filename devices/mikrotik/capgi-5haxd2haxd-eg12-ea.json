@@ -35,12 +35,18 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "574M"
+      "speed": "574M",
+      "bands": [
+        "2.4"
+      ]
     },
     {
       "name": "radio1",
       "type": "wireless",
-      "speed": "1.2G"
+      "speed": "1.2G",
+      "bands": [
+        "5"
+      ]
     },
     {
       "name": "lte1",
@@ -51,5 +57,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/cap_lte12_ax",
-  "notes": "Vendor rows read 2026-12-06 from this kit's own page https://mikrotik.com/product/cap_lte12_ax: \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"Max power consumption 34 W\", \"Max power consumption without attachments 13 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\", \"PoE-out ports Ether2\", \"PoE out Passive PoE up to 57V\", \"Total output current 0.6\", \"Total output power 22.8\". This SKU is a kit, and its own table is the one recorded: the board draws 13 W without attachments and reaches 34 W with a PD on `eth2`, where the bare cAP ax chassis prints 11 W and 36 W with a 19.2 W out budget - the earlier note took the base chassis figures because it assumed the kit shared them. `eth1` is the inlet and states 13 W, the board ceiling without attachments. `eth2` now says `poeIn: false`: it is the passive PoE-out port, not a PD, and a silent socket inherits the 12.95 W 802.3af guess (it was drawing 12.95 W while `eth1` was billed one watt for its `poeIn: true` boolean - 13.95 W between them, measured 2026-12-06)."
+  "notes": "Vendor rows read 2026-12-06 from this kit's own page https://mikrotik.com/product/cap_lte12_ax: \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"Max power consumption 34 W\", \"Max power consumption without attachments 13 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\", \"PoE-out ports Ether2\", \"PoE out Passive PoE up to 57V\", \"Total output current 0.6\", \"Total output power 22.8\". This SKU is a kit, and its own table is the one recorded: the board draws 13 W without attachments and reaches 34 W with a PD on `eth2`, where the bare cAP ax chassis prints 11 W and 36 W with a 19.2 W out budget - the earlier note took the base chassis figures because it assumed the kit shared them. `eth1` is the inlet and states 13 W, the board ceiling without attachments. `eth2` now says `poeIn: false`: it is the passive PoE-out port, not a PD, and a silent socket inherits the 12.95 W 802.3af guess (it was drawing 12.95 W while `eth1` was billed one watt for its `poeIn: true` boolean - 13.95 W between them, measured 2026-12-06).\n\nRadio bands read 2026-12-07 from https://mikrotik.com/product/cap_lte12_ax: the specification prints \"Wireless 2.4 GHz Max data rate 574 Mbit/s\" and \"Wireless 5 GHz Max data rate 1200 Mbit/s\", each with its own chains, standards and chip row (2.4 GHz 802.11b/g/n/ax, 5 GHz 802.11a/n/ac/ax), and prints no 6 GHz row at all. Wi-Fi 6 is a 2.4/5 GHz generation - 6 GHz arrived with Wi-Fi 6E and different chips - so each radio states the one band it has: `radio0` -> 2.4 GHz, `radio1` -> 5 GHz. Without `bands` the engine (engine/media.js `generationBands()`) gives every 802.11ax radio the whole 2.4 + 5 + 6 GHz set from its rate: two bands too many, and a 6 GHz-only client associated to it at 2.4 Gbps. Same rule as devices/ubiquiti/udr.json."
 }
