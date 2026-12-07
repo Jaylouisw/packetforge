@@ -38,7 +38,10 @@ const catalog = loadCatalog(path.join(__dirname, '..', 'devices')).filter(functi
 const SWITCH = catalog.find(function (s) { return s.vendor === 'tp-link' && s.model === 'SG2008P'; });
 const EOL = catalog.find(function (s) { return s.vendor === 'tp-link' && s.model === 'TL-SG2008P'; });
 // 25.5 W is the Class-4 draw the budget arithmetic below uses; the AP is only a load.
-const AP = catalog.find(function (s) { return s.vendor === 'aruba' && s.model === 'AP-515'; });
+// A Class-4 802.3at PD at 25.5 W: the Catalyst 9162I prints "Max PoE Power Consumption
+// 25.5W" on 802.3at (9162 Series datasheet, Power Source matrix). The AP-515 stood in
+// here until Aruba's own 510 Series datasheet showed it draws 20.8 W, not 25.5.
+const AP = catalog.find(function (s) { return s.vendor === 'cisco' && s.model === 'Catalyst 9162I'; });
 
 console.log('The vendor table states the budget, the class and which ports are PoE+');
 ok(!!SWITCH, 'SG2008P is in the catalogue');

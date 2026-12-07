@@ -51,7 +51,10 @@ function spec(m, vendor) {
 const LITE8 = spec('CSS610-8P-2S+OUT');
 const NET16 = spec('CRS318-16P-2S+OUT');
 const CRS112 = spec('CRS112-8P-4S');
-const AT_PD = spec('AP-515', 'aruba');    // 25.5 W, an 802.3at draw
+// A Class-4 802.3at PD at 25.5 W: the Catalyst 9162I prints "Max PoE Power Consumption
+// 25.5W" on 802.3at (9162 Series datasheet, Power Source matrix). The AP-515 used to
+// stand in here, but Aruba prints 20.8 W for it, so it is no longer a class-4 load.
+const AT_PD = spec('Catalyst 9162I', 'cisco');  // 25.5 W, an 802.3at draw
 
 function show(t, id, sim, cmd) {
   return (new CliSession(t.devices.get(id), t, sim).run(cmd).output || []).map(String);

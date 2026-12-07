@@ -108,7 +108,7 @@ section('The budget, not the port class, is what refuses the next device');
 // The cable is reserved at the port's own ceiling (30 W), not at the PD's nameplate draw, so the count that
 // fits is budget / 30: two on the 60 W automotive box, ten on either 300 W chassis, and every port on the three
 // models whose total is exactly ports x 30.
-const PD = 'AP-515';
+const PD = 'Catalyst 9162I';   // 25.5 W on 802.3at (9162 Series datasheet)
 function pseNames(model) {
   const t = new Topology();
   const dev = t.addDevice(find(model), 'sw');

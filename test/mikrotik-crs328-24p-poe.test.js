@@ -34,7 +34,8 @@ function spec(m) {
 }
 
 const SW = spec("CRS328-24P-4S+RM");
-const AP = catalog.filter(function (s) { return s.vendor === "aruba" && s.model === "AP-515"; })[0];
+// 25.5 W class-4 load: the 9162I prints 25.5 W max on 802.3at
+const AP = catalog.filter(function (s) { return s.vendor === "cisco" && s.model === "Catalyst 9162I"; })[0];
 
 console.log("\nThe printed PoE allocation is the budget:");
 ok(SW.poe && SW.poe.budgetW === 450, "budgetW is the 450 W MikroTik guarantees for PDs (" + (SW.poe && SW.poe.budgetW) + ")");
