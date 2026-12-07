@@ -237,25 +237,25 @@ at the moment of the merge. #1719 armed at 19:59:43, merged at 19:59:54, and its
 first test leg did not finish until 20:00:46 — 52 s after the commit it was testing was
 on `main`. That is why an arm is never the thing that decides.
 
-`Arm auto-merge` takes `needs: [test, docker, typecheck]` for ordering but reads
-`gh pr checks` for the verdict: at least one check has reported, nothing in the set is
-anything but `pass`, and both `Test (Node …)` legs are among them — a set that has not
-grown them is a run that has not started, not a run that passed. The job's own check is
-excluded, because it is `pending` while it runs. It re-reads `head.sha` before arming
-and stands down if the head moved, so a run against a commit that has since been
-rebased away cannot merge a tree this run never tested. A head that is green and
-*behind* `main` is not left for a person either: `mergeable_state` is `behind`, a state
-no number of green checks clears, so the job calls
+`Arm auto-merge` takes `needs: [test22-gate, test24-gate, docker, typecheck]` for
+ordering but reads `gh pr checks` for the verdict: at least one check has reported,
+nothing in the set is anything but `pass`, and both `Test (Node …)` legs are among
+them — a set that has not grown them is a run that has not started, not a run that
+passed. The job's own check is excluded, because it is `pending` while it runs. It
+re-reads `head.sha` before arming and stands down if the head moved, so a run
+against a commit that has since been rebased away cannot merge a tree this run never
+tested. A head that is green and *behind* `main` is not left for a person either:
+`mergeable_state` is `behind`, a state no number of green checks clears, so the job calls
 `PUT .../update-branch` — with `expected_head_sha`, so a head that moved is a 422
 rather than an update of a tree nobody judged. The run that push starts is held for
 an approval nobody gives (#1612), so the step waits for it — up to 90 s, polled every
-6 s — and approves it (`approve_held_run`, `ci.yml:916`): that run's checks are the pull
+6 s — and approves it (`approve_held_run`, `ci.yml:1188`): that run's checks are the pull
 request's, which is the set branch protection reads, and no dispatch is spent. A
 dispatch of `ci.yml` on the head ref is the fallback for a run that never appears or
 cannot be approved; the dispatched run carries no pull request, resolves one from the
 branch, and merges. Since #1650 it may update the branch a second time, because the
 base can move during the ~100 s it takes to verify the new head: the count travels with
-the dispatch as `-f updates=<n>` and the cap is `MAX_UPDATES: "2"` (`ci.yml:668`). A
+the dispatch as `-f updates=<n>` and the cap is `MAX_UPDATES: "2"` (`ci.yml:940`). A
 dispatch that arrives without a count keeps the old one-update refusal (a manual
 dispatch gains nothing), and a branch still behind at the cap goes red with the reason
 on the pull request.
