@@ -18,6 +18,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+### Changed
+
+- **The stored `pvid` copy is gone.** A port config carried `pvid` beside `accessVlan` and `nativeVlan`, and
+  `normalizePortConfig` filled it only when it was missing — so `switchport access vlan 20` on a port whose PVID was
+  1 left the stored copy saying 1. Nothing read the field (`portPvid()` and `classifyEgress()` derive the untagged
+  VLAN from the two fields that *are* configured), which is why the drift was silent: the next reader would have
+  found two answers and no way to tell which was current. The field is removed rather than kept in step, and
+  `test/vlan.test.js` now pins that the normaliser drops a caller-supplied value instead of storing it, with
+  `test/switchport-mode.test.js` moving a port twice and `test/encapsulation-dot1q-native.test.js` asking the data
+  plane, not a cache.
+
 - **`no switchport trunk native vlan ?` was answered as the whole-port reset.** The help-key refusal on a `no`
   line is written in the words of the branch the line would have run, and the table behind it knew only
   `no switchport`: every leaf under it came back as `` `no switchport` resets this port's switching - nothing was

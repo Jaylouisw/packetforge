@@ -9,8 +9,12 @@
 //     accessVlan: <int>,           // access-mode VLAN
 //     nativeVlan: <int>,           // untagged VLAN on a trunk (the PVID)
 //     allowedVlans: [int] | 'all', // VLANs permitted on a trunk
-//     pvid: <int>,                 // untagged / default VLAN actually in use
 //     voiceVlan: <int> | null }    // auxiliary (voice) VLAN
+//
+// There is deliberately no `pvid` field. The untagged VLAN is `nativeVlan` on a trunk and `accessVlan` on an
+// access port, and `portPvid()` (engine/simulator.js) is the one place that reads it. A stored copy was filled
+// only when absent, so `switchport access vlan 20` left it saying 1 - a second, wrong answer that nothing
+// checked until something would inevitably read it.
 //
 // Egress classification decides tag / untag / drop for a frame leaving the
 // port; ingress classification decides accept / drop for a frame arriving on
@@ -426,9 +430,6 @@ function normalizePortConfig(cfg) {
     allowedVlans = [];
   }
 
-  let pvid = asInt(raw.pvid);
-  if (pvid === null) pvid = (mode === 'trunk') ? nativeVlan : accessVlan;
-
   let voiceVlan = asInt(raw.voiceVlan);
   if (voiceVlan === null || voiceVlan === 0) voiceVlan = null;
 
@@ -437,7 +438,6 @@ function normalizePortConfig(cfg) {
     accessVlan: accessVlan,
     nativeVlan: nativeVlan,
     allowedVlans: allowedVlans,
-    pvid: pvid,
     voiceVlan: voiceVlan
   };
 }
@@ -653,7 +653,6 @@ function validatePortConfig(cfg, ctx) {
 
   checkField(valueOf('accessVlan'), 'accessVlan');
   checkField(valueOf('nativeVlan'), 'nativeVlan');
-  checkField(valueOf('pvid'), 'pvid');
   checkField(valueOf('voiceVlan'), 'voiceVlan');
 
   // ---- trunk membership ----
