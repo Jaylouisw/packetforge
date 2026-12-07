@@ -220,10 +220,10 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 129 specs spell
-947 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows, the six airMAX ac inlets
-below and the five TP-Link wall plates. 55 Ubiquiti
-sheets hold 671, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 130 specs spell
+948 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows, the six airMAX ac inlets
+below, the U6 Mesh Pro's second socket and the five TP-Link wall plates. 56 Ubiquiti
+sheets hold 672, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
 that number: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
@@ -462,6 +462,25 @@ no output wattage and the watts are the 24 V adapter's. Five LiteBeams now fit a
 `test/uisp-r-poe.test.js`, `test/edgepoint-poe.test.js` and `test/ep-s16-poe.test.js` re-pin the
 12.95 W they had counted for the NanoBeam.
 
+The UniFi Wi-Fi sheets carried the same ceiling, and there it was wrong in two different ways: as a
+stand-in for a smaller printed draw, and as a stand-in for a socket that is not an inlet at all. `devices/ubiquiti/u6-pro.json` prints 13 W, `u6-mesh.json` 13 W (its datasheet
+11.4 W, the page 13 W - the sheet carries the larger), `u6-mesh-pro.json` 9 W, `uap-flexhd.json` 10.5 W,
+`uap-nanohd.json` 10.5 W and `uap-ac-mesh.json` 8.5 W, on the tech-spec pages and datasheets recorded in
+each file (read 2026-12-07, all HTTP 200). Two findings sit behind that list. First, the U6 trio's
+documents never name 802.3 at all - a grep for "802.3" over `dl.ui.com/ds/u6-pro_ds.pdf` and
+`dl.ui.com/ds/u6-mesh_ds.pdf` returns nothing, and 13 W is above the 12.95 W an 802.3af PD may draw
+anyway - so those three claim no class, no `poe-pd` and no `passive-poe`; the AC-era pair keeps the
+`802.3af` their datasheets print. Second, `u6-mesh-pro.json` had a **silent** second socket: the page
+prints "(2) GbE RJ45 ports" with one power row, so `eth1` is now `poeIn: false` where the device-wide
+guess had put a second 12.95 W inlet on a 9 W box - the sheet declared 25.9 W of demand, and any later
+cable into `eth1` would have been billed as a second inlet. `uap-ac-mesh.json` is the one inlet here that
+takes two feeds: its datasheet's Power Method row reads "24V Passive PoE (Pairs 4, 5+; 7, 8 Return);
+802.3af Alternative A (Pairs 1, 2+; 3, 6 Return)", so it now declares `passive-poe` beside `802.3af`
+rather than telling an installer that the 24 V adapter in the box is not an option.
+`test/ubiquiti-unifi-wifi-ap-draws.test.js` pins all six, and bills three U6 Mesh Pro at 27 W on a 32 W
+OfficeConnect 1420 (at 12.95 W apiece only two fit) and four AC Mesh at 34 W on a US-8-60W (three at the
+ceiling).
+
 The outdoor CPE trio came next - the QRT 2, the SEXTANT G and the SXTsq Lite5 - three
 integrated-antenna devices whose sheets each print one copper socket and a passive PoE inlet, no
 802.3af/at claim anywhere, and each of which still spelled `poeIn: true`, so a PSE was billed one watt
@@ -628,6 +647,24 @@ six EAP230-Wall at 7 W fill exactly 42 W, and a mixed rack of two EAP615-Wall pl
 from a guess: 7 W is exactly the 802.3af Class 2 PD allotment, so the sheet's printed maximum and a class-2 ask
 are the same number - the note is what says which it is.
 
+The three Hanwha Vision Wisenet domes came next, and two of them were the same allotment again - while the
+third was that number with a vendor row behind it. `devices/hanwha/qnv-8080r.json` (QNV-8080R) prints a single
+power row, "Power Consumption -> PoE: Max. 8.90W, typical 6.60W", beside "Input Voltage: PoE(IEEE802.3af,
+Class3)" and "Ethernet: RJ-45(10/100BASE-T)", so its inlet now draws 8.9 W instead of holding back 12.95 W on
+every port it takes. `devices/hanwha/xnv-6081z.json` (XNV-6081Z) prints "PoE: Max 11W, typical 4.80W", 12VDC
+"Max 8.5W, typical 3.71W" and 24VAC "Max 11W, typical 5.00W" under "PoE(IEEE802.3af, Class3), 12VDC, 24VAC",
+and its `description` had said 11 W while its inlet still said 12.95 - the sheet contradicted itself, which is
+what a class-allotment guess looks like once someone writes the real figure down in prose. Its `sourceUrl` was
+also dead: the `/vn/products/camera/network/dome/xnv-6081z/` path answers HTTP 404 now, and the sheet cites the
+US product page that serves the same table (all read 2026-12-07, HTTP 200). `devices/hanwha/xnv-8080r.json`
+(XNV-8080R) is the one that keeps 12.95 W, because Hanwha prints it as the PoE maximum - "PoE: Max 12.95W" -
+and its 24VAC row reaches "Max 14W", above any PoE figure, so a smaller inlet number would be this catalogue's
+guess rather than the vendor's row. What was wrong there was the port: "Ethernet: RJ-45(10/100BASE-T)" beside a
+sheet that modelled 1G, so three cameras now state `100M`. All three gained the `poe-pd` and `802.3af` their
+Input Voltage row already described. `test/hanwha-wisenet-dome-draws.test.js` pins all three socket by socket
+and bills four QNV-8080R 35.6 W on a 42 W USW-16-POE - where the old ceiling refuses the fourth - and eight
+XNV-6081Z 88 W on a 95 W USW-24-POE, where it fitted only seven.
+
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
 boolean, so the connection validator sees a socket that draws nothing but no longer sees that the
@@ -638,7 +675,7 @@ The class is a record, not a rule. `derivePortHardware()` (`engine/media.js`) bu
 from `poeOut`, `poeIn`, the cage and the speed caps and **drops** `poeOutClass`, so the string never
 reaches a view: it is what the datasheet said about this port, and its vocabulary is the catalogue's
 rather than a validator's. It is wider than the four standards today - 269 ports declare `PoE+++`
-(`devices/ubiquiti/ecs-24-poe.json`), 121 across 46 specs declare `passive`
+(`devices/ubiquiti/ecs-24-poe.json`), 125 across 50 specs declare `passive`
 (`devices/ubiquiti/uisp-r.json` spells 8, `devices/ubiquiti/es-16xp.json` 16, and the eight MikroTik
 SXT-R rows one pass-through each, `devices/mikrotik/rbsxtr.json` among them), and 34 write the
 parenthesised `PoE+ (802.3at)`. Spelling a passive port `PoE` is not a cosmetic slip: 802.3af is a

@@ -3,7 +3,7 @@
   "model": "U6 Mesh",
   "label": "UniFi U6 Mesh",
   "category": "wireless",
-  "description": "Wi-Fi 6 mesh access point: 4x4 5 GHz plus 2x2 2.4 GHz, meshing on the 5 GHz client radio because there is no dedicated backhaul radio. Single GbE RJ45 uplink fed by 802.3af PoE (12.95 W), IPX5 housing for indoor/outdoor mounting.",
+  "description": "Wi-Fi 6 mesh access point: 4x4 5 GHz plus 2x2 2.4 GHz, meshing on the 5 GHz client radio because there is no dedicated backhaul radio. Single GbE RJ45 uplink drawing 13 W max on PoE, IPX5 housing for indoor/outdoor mounting.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -14,7 +14,7 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 13
     },
     {
       "name": "radio0",
@@ -27,5 +27,6 @@
       "speed": "5G"
     }
   ],
-  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/u6-mesh"
+  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/u6-mesh",
+  "notes": "Ubiquiti rows read 2026-12-07: tech specs page https://techspecs.ui.com/unifi/wifi/u6-mesh (HTTP 200) - \"Networking Interface: (1) GbE RJ45 port\", \"Power Method: PoE\", \"Max. Power Consumption: 13W\", \"Supported Voltage Range: 44-57V DC\"; datasheet https://dl.ui.com/ds/u6-mesh_ds.pdf (HTTP 200, 657,405 B) - \"Networking interface (1) GbE RJ45 port\", \"Power method PoE\", \"Power supply UniFi PoE switch / 48V, 0.32A PoE adapter (included)\", \"Supported voltage range 44--57V DC\", \"Max. power consumption 11.4W\".\n\nThe two documents disagree: the current tech specs page prints 13 W, the datasheet prints 11.4 W. The sheet carries the larger figure, because poeIn is spent as demand by computePoe() and under-billing a switch budget is the failure that browns a port out; the 11.4 W row is recorded here so the discrepancy is visible rather than averaged away.\n\nThe inlet no longer carries the 12.95 W 802.3af Class 3 allotment - that is what a PSE reserves for a Class 3 negotiator, not what this AP prints, and it is 1.1 W below the vendor's own current ceiling. Neither document mentions 802.3 at all (grep for \"802.3\" over the PDF: zero hits), so the sheet claims no PoE class and no poe-pd capability."
 }

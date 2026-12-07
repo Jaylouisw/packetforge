@@ -15,12 +15,13 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 9
     },
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "wlan0",
@@ -28,5 +29,6 @@
       "speed": "2.5G"
     }
   ],
-  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/u6-mesh-pro"
+  "sourceUrl": "https://techspecs.ui.com/unifi/wifi/u6-mesh-pro",
+  "notes": "Ubiquiti rows read 2026-12-07: tech specs page https://techspecs.ui.com/unifi/wifi/u6-mesh-pro (HTTP 200, 650,423 B) - \"Networking Interface: (2) GbE RJ45 ports\", \"Power Method: PoE\", \"Max. Power Consumption: 9W\", \"Supported Voltage Range: 42.5-57V DC\", \"Includes PoE Adapter: yes\". Ubiquiti publishes no datasheet PDF for this model - the page's only document link is the install guide https://ui.com/qig/u6-mesh-pro - so the tech specs table is the whole printed record.\n\neth0 is the inlet and states the printed 9 W in place of the 12.95 W 802.3af Class 3 allotment the sheet carried; eth1 states poeIn: false. Leaving eth1 silent was the worse half of that bug: derivePortHardware() fills a silent socket from isPoePd(), this sheet's category is wireless, and the model matches /u6/, so the second port carried a second 12.95 W inlet the AP does not have: the sheet declared 25.9 W of demand on a 9 W box. computePoe() only bills cabled ports, so no lab refused on this number - it was wrong in the sheet rather than in a budget, and the next installer who tried to daisy-chain a second AP through eth1 would have been billed for it. The page prints no PoE-out row and no passthrough, so eth1 sources nothing either.\n\nThe page nowhere names 802.3af, 802.3at or 802.3bt, and 42.5-57 V is not the 802.3af 44-57 V band either, so the sheet claims no PoE class, no poe-pd and no poe-pse."
 }

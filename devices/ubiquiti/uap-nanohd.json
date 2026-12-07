@@ -3,7 +3,7 @@
   "model": "UAP-nanoHD",
   "label": "UniFi nanoHD",
   "category": "wireless",
-  "description": "A small AC Wave 2 access point: one GbE port, 4x4 on 5 GHz and 2x2 on 2.4 GHz, designed to be unobtrusive on a ceiling.",
+  "description": "A small AC Wave 2 access point: one GbE port, 4x4 on 5 GHz and 2x2 on 2.4 GHz, designed to be unobtrusive on a ceiling. 802.3af PD drawing 10.5 W max.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -20,7 +20,7 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "poeIn": 10.5
     },
     {
       "name": "radio0",
@@ -34,5 +34,5 @@
     }
   ],
   "sourceUrl": "https://techspecs.ui.com/unifi/wifi/uap-nanohd",
-  "notes": "Vendor figures: (1) GbE RJ45 port; max data rate 1.7 Gbps on 5 GHz (4x4 MU-MIMO) and 300 Mbps on 2.4 GHz (2x2); power method PoE."
+  "notes": "Ubiquiti rows read 2026-12-07: tech specs page https://techspecs.ui.com/unifi/wifi/uap-nanohd (HTTP 200) - \"Networking Interface: (1) GbE RJ45 port\", \"Power Method: PoE\", \"Max. Power Consumption: 10.5W\", \"Supported Voltage Range: 44-57V DC\"; datasheet https://dl.ui.com/datasheets/unifi/UniFi_nanoHD_AP_DS.pdf (HTTP 200, 6,654,747 B) - \"Networking Interface (1) 10/100/1000 Ethernet Port\", \"Power Method 802.3af PoE\", \"Power Supply UniFi Switch (PoE)\", \"Power Save Supported\", \"Maximum Power Consumption 10.5W\", \"Supported Voltage Range 44 to 57VDC\"; the cover page prints \"802.3af PoE Compatibility\".\n\nThe inlet states the printed 10.5 W in place of the 12.95 W 802.3af Class 3 allotment the sheet carried as a stand-in: 12.95 W is what a PSE reserves for a Class 3 negotiator, and computePoe() bills poeIn as demand, so each nanoHD reservation asked 2.45 W more than the AP prints. The 802.3af capability stays: the datasheet names it as the power method."
 }
