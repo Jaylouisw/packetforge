@@ -1657,6 +1657,13 @@ addresses as far as every caller was concerned, while `ip address`, `vrrp 1 ip` 
 went through `ipToInt()` instead. One predicate now, and it asks the parser: an address that cannot exist is refused
 by every door, with the value quoted back.
 
+The parser's own read was lenient for the same reason, one level down: `ipToInt()` split the address into
+octets and handed each to `parseInt`, which stops at the first non-digit. So `10.0.0.1x` was 10.0.0.1, `10.0.0.+1`
+was 10.0.0.1 and `0x10.0.0.1` was 0.0.0.1, and the doors that ask the parser accepted a word: `ip address
+10.0.0.1x 255.255.255.0` printed `IP address set on Gi0: 10.0.0.1x/24`, and `ip address 10.0.0.1 255.255.255.0x`
+stored /24. An octet is one to three digits and nothing else now; leading zeros and surrounding spaces still read as
+before.
+
 `router bgp <as>` is a statement in config mode, not a mode of its own: the prompt stays `r1(config)#` and the
 `neighbor` and `bgp` lines are typed there. This page used to print `r1(config-router)#` over the neighbour
 refusal, a prompt `prompt()` never returns - the console has no router sub-mode, and
@@ -3155,7 +3162,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5132`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5370`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4078`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
