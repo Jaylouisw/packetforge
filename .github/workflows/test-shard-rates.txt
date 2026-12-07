@@ -18,11 +18,14 @@
 # bucket's wall time from a recent run's shard log and divide it by its suite count.
 # Refresh all of them together from one run, or the split compares boxes from two.
 #
-# A bucket the split cannot place - one whose own cost is more than an even share -
-# is cut into two-character units (`s` into `sh`, `st`, ...) by ci.yml, and each of
-# those is worth this rate times its own suite count. So a letter below only has to be
-# right to the nearest few ms/suite for the packing to come out flat; the cut, not the
-# rate, is what decides the pole when a bucket is that heavy.
+# A bucket the split cannot place - one whose own cost is more than an even share - is
+# cut into two-character units (`s` into `sh`, `st`, ...) by ci.yml. A two-character key
+# is read like any other rate; a prefix this file does not name is worth its parent
+# bucket's rate, so the table only needs the pieces that are not average. The `s` pieces
+# below come from run 47736265602, the first run of the cut, as their wall over their
+# count: `st`'s 28 suites cost 10.1 s and `se`'s 12 cost 5.9 s while `sh`'s 49 cost
+# 4.3 s, so a count-weighted cut of `s` puts five times the work on the shard that took
+# `se`. That is why these are measured rather than assumed.
 #
 # A letter this file does not name is worth 134 ms a suite, the median of the rates
 # below, which is the count-weighted split this job used to run.
@@ -49,3 +52,12 @@ t 182
 u 97
 v 80
 w 900
+sf 300
+se 492
+sh 88
+sk 100
+so 300
+sp 120
+st 361
+su 200
+sw 100
