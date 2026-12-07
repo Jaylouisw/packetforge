@@ -52,8 +52,13 @@ cell in `show power inline` no af PSE could print.
 Changed:
 
 * `engine/simulator.js`: `poePortCeiling(iface)` returns the socket's declared wattage, and the allocation is
-  `min(poeIn, poeOut)`. The port entry keeps the device's ask as `requested` when the two differ, so the
-  state payload can say "asked 21 W, given 15.4 W" without recomputing the ceiling.
+  `min(poeIn, poeOut)`. **The budget test still runs against the device's ask, not the capped booking**, which
+  is what keeps every existing refusal: a 32 W device on a 26 W jack (Planet POE-E201) and a 25.5 W AP on a
+  15 W jack (Teltonika OTD140) are still denied, with the ask in the sentence - "32 W requested, 26 W left" -
+  instead of silently becoming a 26 W fit. A box denies a port when the power it must reserve exceeds what is
+  left; the ask is the honest upper bound on that reserve, and the booking that follows is the capped figure.
+  The port entry keeps the device's ask as `requested` when the two differ, so the state payload can say
+  "asked 21 W, given 15.4 W" without recomputing the ceiling.
 * `web/app.js`: the panel's `poeSummary()` is a display mirror of the same walk and carries the same ceiling;
   `test/ui-render.test.js` already asserts the two agree.
 * `test/poe-port-class-ceiling.test.js` (22 assertions): UDM-SE Port 3 (15.4 W af) + U7 Pro (21 W) books

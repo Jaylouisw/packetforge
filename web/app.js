@@ -2121,9 +2121,10 @@
       const ceiling = (typeof w === 'number' && isFinite(w) && w > 0 && w < 60) ? w : null;
       const requested = peerIface.poeIn;
       const draw = (ceiling !== null && requested > ceiling) ? ceiling : requested;
-      const need = Math.round(draw * 1000);
+      // Budget test against the ask, booking against the ceiling - the engine's rule, mirrored.
+      const need = Math.round(requested * 1000);
       if (remaining >= need) {
-        remaining -= need;
+        remaining -= Math.round(draw * 1000);
         ports.push({ name: name, pd: peer.name, draw: draw, powered: true });
       } else {
         ports.push({ name: name, pd: peer.name, draw: draw, powered: false });

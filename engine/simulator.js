@@ -3073,9 +3073,12 @@ class Simulator {
         const ceiling = poePortCeiling(dev.interfaces.get(name));
         const capped = ceiling !== null && requested > ceiling;
         const draw = capped ? ceiling : requested;
-        const need = Math.round(draw * 1000);
+        // The budget test is made against what the device ASKED for, not against the capped allocation: a box
+        // denies a port when the power it must reserve exceeds what is left, and the ask is the honest upper
+        // bound on that reserve. The booking that follows is the smaller, capped figure.
+        const need = Math.round(requested * 1000);
         if (remaining >= need) {
-          remaining -= need;
+          remaining -= Math.round(draw * 1000);
           // `requested` is kept beside the allocation so the state payload can say "asked 21 W, given 15.4 W"
           // without recomputing the ceiling. It is absent when nothing was capped.
           const powered = { iface: name, pd: other.id, draw: draw, powered: true };
@@ -3086,13 +3089,17 @@ class Simulator {
           // both report why a powered device got nothing, and two renderings of one reason drift (the panel
           // already had its own count of denials with no reason at all).
           const left = remaining / 1000;
-          const reason = 'PSE budget exhausted: ' + draw + ' W requested, ' + left + ' W left';
-          ports.push({ iface: name, pd: other.id, draw: draw, powered: false,
+          // The figure the device asked for, not the capped booking: the sentence is the arithmetic that refused
+          // the port, and 32 W is what did not fit a 26 W jack.
+          const reason = 'PSE budget exhausted: ' + requested + ' W requested, ' + left + ' W left';
+          // A refused port allocates nothing, so the entry keeps the figure that did not fit rather than a
+          // ceiling it never booked.
+          ports.push({ iface: name, pd: other.id, draw: requested, powered: false,
             remaining: left, reason: reason });
           peer.poeUnpowered = true;
           this._emit({
             type: 'poe-deny', dev: dev.id, iface: name, pd: other.id,
-            draw: draw, remaining: left, reason: reason
+            draw: requested, remaining: left, reason: reason
           });
         }
       }
