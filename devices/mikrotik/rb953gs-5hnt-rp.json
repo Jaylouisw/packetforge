@@ -20,17 +20,19 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": true
+      "poeIn": 25
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "eth3",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": false
     },
     {
       "name": "SFP1",
@@ -59,5 +61,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RB953GS-5HnT-RP",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (11-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 25 W."
+  "notes": "Power rows read 2026-12-07 from https://mikrotik.com/product/RB953GS-5HnT-RP: \"Number of DC inputs 2 (DC jack, PoE-IN)\"; \"DC jack input Voltage 11-30 V\"; \"Max power consumption 25 W\"; \"PoE in Passive PoE\"; \"PoE in input Voltage 11-30 V\"; \"10/100/1000 Ethernet ports 3\"; \"SFP ports 2\". Three copper sockets and the table names no port for the inlet, so `eth1` records it by the same convention every other MikroTik sheet follows. The same table prints no PoE-out row - `eth2`, `eth3` and the two cages are not sources - so this sheet states an inlet and nothing else. It now states the vendor's 25 W ceiling: at 24 V that is a 1 A load, where one watt made a three-port board look like a telephone. It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE. `eth2` and `eth3` state `poeIn: false`, not silence: the board has one inlet, and a category-wide guess had been filling every other copper socket with 12.95 W of 802.3af demand - measured 2026-12-07, the engine derived 25, 12.95, 12.95 on a three-socket board. `false` is the documented spelling for \"explicitly not a powered device\" and the only one that stops the guess."
 }

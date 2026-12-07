@@ -20,7 +20,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 6
     },
     {
       "name": "radio0",
@@ -31,5 +31,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBSXTsq5nD",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (10-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 6 W."
+  "notes": "Power rows read 2026-12-07 from https://mikrotik.com/product/RBSXTsq5nD: \"PoE in Passive PoE\"; \"PoE in input Voltage 10-30 V\"; \"Number of DC inputs 1\"; \"Max power consumption 6 W\"; \"10/100 Ethernet ports 1\". The one DC input is the PoE inlet and there is one copper socket, so `eth1` is the inlet, and it states the 6 W the table prints. It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE."
 }

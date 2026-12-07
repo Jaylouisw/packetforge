@@ -426,13 +426,18 @@ capability set and the 8.5 W the PSE is billed. It also pins one **known gap**: 
 passive-versus-802.3af rule, so an 802.3af-only PSE is still shown powering this passive-only inlet -
 a property of the engine, not a claim of the sheet.
 
-Ten sockets still spell `poeIn: true`, all MikroTik (the QRT, Sextant and SXTsq sheets, plus the
-RB411/RB711 boards, the RB953, the Wire Cube Pro and the L11UG/L23UGSR pair), and thirteen tests ratchet
-that census at 10 (the nine `test/mikrotik-*-poe-in` suites that predate the dish family, plus
-`test/mikrotik-dish-poe-in.test.js`, `test/mikrotik-atl-poe-in.test.js`, `test/mikrotik-map-poe-in.test.js`
-and `test/ubiquiti-powerbeam-poe-in.test.js`), so it may only shrink. The eleven MikroTik ratchets were
-still asserting `<= 13` under a comment and message that already said 11; they now assert 10, so the
-ceiling and the sentence agree.
+No socket in the catalogue spells `poeIn: true` any more. The last ten were the QRT 2, Sextant and
+SXTsq, the RB411/RB711 boards, the RB953GS-5HnT-RP, the Wire Cube Pro and the L11UG/L23UGSR pair, and
+each now states the figure its own page prints: 11 W, 13.8 W, 6 W, 14 W / 5 W / 4.5 W, 25 W, 10 W, 6 W and
+12 W - 107.3 W across the ten where the boolean asked ten PSEs for 1 W apiece. Two of them print a split,
+"Max power consumption 15 W" beside "without attachments 6 W" (25 W / 12 W on the L23UGSR), and the inlet
+records the second: a miniPCIe or USB accessory the sheet does not model is not a draw the upstream PSE
+should pay for, the rule the cAP ax sheet already follows. The RB953GS-5HnT-RP also spells `poeIn: false`
+on `eth2`/`eth3`: with one inlet and three copper sockets, the category-wide PD guess had been filling the
+other two with 12.95 W of 802.3af demand (measured 2026-12-07: 25, 12.95, 12.95). The Cube Pro is the one
+standards inlet: its "PoE in 802.3af/at" row is now carried in full. `test/mikrotik-routerboard-poe-in.test.js`
+pins all ten socket by socket and at the PSE, and the thirteen ratchets that guarded the census now assert
+zero instead of ten - the floor, not a ceiling.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any

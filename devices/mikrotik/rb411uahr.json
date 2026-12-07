@@ -20,7 +20,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 5
     },
     {
       "name": "radio0",
@@ -31,5 +31,5 @@
   "icon": "ap",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RB411UAHR",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (voltage not stated) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption not stated."
+  "notes": "The product page (https://mikrotik.com/product/RB411UAHR) prints \"PoE in Passive PoE\" and no consumption figure, so the figure comes from the brochure it links, https://cdn.mikrotik.com/web-assets/product_files/rb411uahr_130539.pdf, read 2026-12-07: \"Power over Ethernet: 10..28V DC (except power over datalines)\"; \"Power jack: 10..28V DC\"; \"Power consumption Up to 5W with wireless at full activity\"; \"One 10/100 Mbit/s Fast Ethernet port with Auto-MDI/X\". \"Except power over datalines\" is the brochure's own way of saying passive: power arrives on the spare pairs, so the socket is not an 802.3af PD. One copper socket, so `eth1` is the inlet, and it states 5 W, the brochure's full-activity ceiling. It had spelled `poeIn: true`, and a boolean is not watts: `numOrNull()` answers 0 for it, while the allocator charges the PSE a literal `true` - one watt, measured 2026-12-07 against the Aruba 370 W PSE."
 }
