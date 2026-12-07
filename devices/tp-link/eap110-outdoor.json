@@ -7,6 +7,7 @@
   "capabilities": [
     "wireless",
     "poe-pd",
+    "passive-poe",
     "http-server",
     "cli"
   ],
@@ -16,7 +17,7 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 3.1
     },
     {
       "name": "wlan0",
@@ -24,6 +25,6 @@
       "speed": "300M"
     }
   ],
-  "sourceUrl": "https://www.tp-link.com/us/business-networking/outdoor-access-point/eap110-outdoor/",
-  "notes": "Vendor figures from the TP-Link datasheet: one 10/100 Mbps Ethernet port with 24 V passive PoE in; single-band 2.4 GHz 802.11n at up to 300 Mbps, which is the request's stated 300 Mbps class. There is no 5 GHz radio, so the spec carries one wlan interface - a lab cannot put this AP on a 5 GHz channel."
+  "sourceUrl": "https://www.omadanetworks.com/us/business-networking/omada-wifi-outdoor/eap110-outdoor/",
+  "notes": "Max. Power Consumption 3.1 W, quoted from the US product page, https://www.omadanetworks.com/us/business-networking/omada-wifi-outdoor/eap110-outdoor/ (HTTP 200, 192,168 B, text/html, read 2026-12-07; the tp-link.com/us/business-networking/outdoor-access-point/eap110-outdoor/ URL that used to be sourceUrl now answers HTTP 404, 1,890 B, which is why the source moved). Interface - \"1 x Fast Ethernet (RJ-45) Port (Support Passive PoE)\"; Power Supply - \"24V Passive PoE (+4,5pins; -7,8pins. PoE Adapter Included - For Dry Indoor Use Only)\"; Max. Power Consumption - \"3.1 W\"; Weatherproof Enclosure IP65; 46 x 26.7 x 214.9 mm. The spec carried 12.95 W, the 802.3af class-3 PD allotment, for a port that is not an 802.3af PD at all: this AP takes 24 V passive PoE on pairs 4,5(+) and 7,8(-) and the vendor lists no 802.3af/at support, so 3.1 W is both the printed maximum and the honest answer to a lab that feeds it from a PSE. A switch port that offers only 802.3af detection will not power this box, and the spec now says so with the passive-poe token rather than implying 802.3af by carrying its wattage. The 10/100 uplink and the single 2.4 GHz 300 Mbps radio are unchanged; there is no 5 GHz radio, so the spec carries one wlan interface."
 }
