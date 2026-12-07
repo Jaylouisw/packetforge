@@ -3,20 +3,23 @@
   "model": "IPC-HDW5442TM-AS",
   "label": "4MP WizMind eyeball IP camera",
   "category": "camera",
-  "description": "4 MP starlight eyeball camera with WDR and AI perimeter protection, RJ45 10/100Base-T. PoE 802.3af, roughly 7 W maximum; 12 VDC also supported.",
+  "description": "4 MP starlight eyeball camera with WDR and AI perimeter protection, RJ45 10/100Base-T. PoE 802.3af Class 0 at 7.2 W max with IR on; 12 VDC also supported.",
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "802.3af"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
+      "connector": "rj45",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 7.2
     }
   ],
   "sourceUrl": "https://www.dahuasecurity.com/asset/upload/uploads/soft/20190506/DH-IPC-HDW5442TM-AS.pdf",
-  "notes": "PoE class 802.3af, 12.95 W. Wired only. 10/100 port - no gigabit even on the 4 MP stream, so bitrate planning matters more than cabling category."
+  "notes": "Dahua datasheet read 2026-12-07 (Rev 001.001 © 2019, HTTP 200, 474,885 B, application/pdf, https://www.dahuasecurity.com/asset/upload/uploads/soft/20190506/DH-IPC-HDW5442TM-AS.pdf): Power Supply 'DC12V(±30%), PoE(802.3af)(Class 0)'; Power Consumption 'DC12V:2.1W 6.2W(IR on)' / 'PoE:2.6W 7.2W(IR on)'; Ethernet 'RJ-45 (10/100Base-T)'.\n\npoeIn is the printed 7.2 W PoE maximum with IR on, not the 12.95 W 802.3af Type 1 allotment this sheet used to carry. Class 0 is what a PSE must hold back for a PD (0.44-12.95 W); computePoe() spends poeIn as demand, so the ceiling asked 5.75 W per camera that the hardware never draws. On a 42 W USW-16-POE five cameras now total 36 W and all five are powered, where the old figure put the fourth camera at 38.85 W and refused it.\n\nThe 2.6 W PoE row is the basic draw - idle with IR off - and is not a budget figure; the 7.2 W row already includes IR at full intensity. Wired only: no Wi-Fi radio, and the RS-485, alarm and audio terminals are not network ports. 10/100 only even on the 4 MP stream, so bitrate planning matters more than cabling category."
 }
