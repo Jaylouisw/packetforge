@@ -369,11 +369,20 @@ also spelled no connector on its `SFP1`, so a copper census counted the cage as 
 it says `sfp` now, which is what the page's own "SFP ports 1" row describes.
 `test/mikrotik-rb921-922-poe-in.test.js` pins all seven, socket by socket and at the PSE.
 
-Twenty-two sockets still spell `poeIn: true` - 21 MikroTik (the QRT, DynaDish, LDF, Disc, Sextant and
-SXTsq sheets, plus the RB411/RB711/RB912 boards, the RB953, the mAP pair, the Wire Cube Pro, the
-L11UG/L23UGSR pair and the two ATLGM LTE models) and `devices/ubiquiti/pbe-5ac-gen2.json` - and seven
-tests ratchet that census at 22, so it may only shrink: the six above and
-`test/mikrotik-rb921-922-poe-in.test.js`.
+Four RouterBOARD 912 sheets came next - the bare RB912UAG boards and the two BaseBox enclosures - and
+every one's single inlet spelled the boolean too: 4 W of demand across the family where its own product
+tables print 47.5 W. RB912UAG-2HPnD now states 13.5 W and RB912UAG-5HPnD 12 W, both at 8-30 V, and the
+enclosures say 10 W (BaseBox 2) and 12 W (BaseBox 5) at the same 8-30 V - each carrying the `poe-pd` its
+"PoE in Passive PoE" row describes. The two bare boards print two DC inputs, "DC jack, PoE-IN", which is
+a second way in rather than a second socket, so `eth1` is still the only drawing copper port; the
+enclosures print one, "1 (PoE-IN)". BaseBox 2's page carries the "Discontinued" badge and its
+description now says so. `test/mikrotik-rb912-poe-in.test.js` pins all four, socket by socket and at the PSE.
+
+Eighteen sockets still spell `poeIn: true` - 17 MikroTik (the QRT, DynaDish, LDF, Disc, Sextant and
+SXTsq sheets, plus the RB411/RB711 boards, the RB953, the mAP pair, the Wire Cube Pro, the
+L11UG/L23UGSR pair and the two ATLGM LTE models) and `devices/ubiquiti/pbe-5ac-gen2.json` - and eight
+tests ratchet that census at 18, so it may only shrink: the seven above and
+`test/mikrotik-rb912-poe-in.test.js`.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
