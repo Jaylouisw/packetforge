@@ -140,15 +140,18 @@ both halves, because both produce a cable that looks connected and carries nothi
 
 The link's rate is the clock, not the fastest rate the port could reach: clock one end at
 64 kbps and the link is 64 kbps. `clock rate <bps>` is accepted only on a serial port, and
-the numbers it takes are the vendor's, not the engine's: the standard rates a serial port's
-`clock rate ?` prints (1200, 2400, 4800, 9600, 19200, 38400, 56000, 64000, 72000, 125000,
+the numbers it takes are the vendor's, not the engine's: the standard rates Cisco's parser
+offers under `clock rate ?` (1200, 2400, 4800, 9600, 19200, 38400, 56000, 64000, 72000, 125000,
 128000, 148000, 250000, 500000, 800000, 1000000, 1300000, 2000000, 4000000), plus the rates
-this port declares, and — as the parser's own `<300-4000000> Choose clockrate from list
+this port declares, and — as that parser's own `<300-4000000> Choose clockrate from list
 above` line says — any whole number of bits per second between 300 and the port's top rate,
 which is rounded to the nearest rate the port lists and reported in the box's words:
 `%Clockrate rounded to nearest value that your hardware can support.` A rate below 300 or
-above the port is refused with the range quoted. The vendor's evidence, and the one boundary
-still open (the WIC-2T's 2.048 Mbps against the model's declared 1.544 Mbps), are in
+above the port is refused with the range quoted. This console prints no such menu: `?` in a
+numeric slot is answered as a value, so `clock rate ?` is the refusal
+`% Invalid clock rate: ? (give bits per second, e.g. 64000)`, and `help` carries the row
+`clock rate <bps>`. The vendor's evidence, and the one boundary still open (the WIC-2T's
+2.048 Mbps against the model's declared 1.544 Mbps), are in
 [research/serial-clock-menu.md](../research/serial-clock-menu.md).
 
 `cisco/2811` is the reference device: two onboard 10/100 FastEthernet ports and a WIC-2T in
