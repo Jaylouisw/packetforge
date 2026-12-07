@@ -3,7 +3,7 @@
   "model": "a5x",
   "label": "Mimosa A5x Connectorised 4.9-6.4 GHz Access Point",
   "category": "ptp",
-  "description": "Mimosa A5x connectorised PTMP access point, 4.9-6.4 GHz with external antennas. 1x 1G RJ45 with passive PoE-in (24-56 V).",
+  "description": "Mimosa A5x connectorised 2x2 PTMP access point, 4.9-6.4 GHz with external antennas. 1x 1G RJ45 with passive PoE-in (24-56 V), 9-12.9 W.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -21,7 +21,7 @@
         100,
         10
       ],
-      "poeIn": 51
+      "poeIn": 12.9
     },
     {
       "name": "radio0",
@@ -29,5 +29,6 @@
       "speed": "1.7G"
     }
   ],
-  "notes": "Vendor figures from the A5x datasheet: **Gigabit Ethernet 10/100/1000-BASE-T**, **passive PoE 24-56 VDC** (injector not included), **4.9-6.4 GHz** coverage - the extended band is the reason to pick the x over the integrated A5-360, and it needs **external antennas**, so the radio link in a diagram depends on an antenna that is not in the box."
+  "notes": "Vendor figures from the A5x datasheet, https://mimosa.co/sites/default/files/2024-07/Mimosa-Radisys-A5x-Datasheet_DS-2023-12.pdf (DS-2023-12, text layer read 2026-12-07, HTTP 200, 771,061 B): **Gigabit Ethernet: 10/100/1000-BASE-T**, **Max Power Consumption: 9-12.9 W**, **System Power Method: Passive PoE (24-56 VDC)**, **PoE Power Supply: Passive POE compliant, 24-56 VDC (PoE injector not included)**, **Max Throughput: Up to 700 Mbps (IP)**, **64 clients (WiFi Interop); 44 clients (SRS/GPS sync)**. The sheet titles it **A5x Connectorized 2x2 Access Point** - two chains, which is why the connectorized box is the cheap sector and the 4x4 A5c is the expensive one.\n\npoeIn is the top of the printed range, 12.9 W max. The 51 W it used to carry is the 802.3bt Type 4 allotment: 38.1 W of phantom load per A5x, on a 2x2 access point whose entire power row is 9-12.9 W. On a 150 W switch the old figure funded two radios where eight fit.",
+  "sourceUrl": "https://mimosa.co/sites/default/files/2024-07/Mimosa-Radisys-A5x-Datasheet_DS-2023-12.pdf"
 }

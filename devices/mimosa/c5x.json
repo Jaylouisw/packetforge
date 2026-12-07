@@ -3,7 +3,7 @@
   "model": "c5x",
   "label": "Mimosa C5x Modular Radio (N5-X antennas)",
   "category": "ptp",
-  "description": "Mimosa C5x modular PtP/PtMP radio, 700 Mbps IP (866 PHY), takes N5-X series antennas. 1x 1G RJ45 with passive PoE-in (24-56 V).",
+  "description": "Mimosa C5x modular PtP/PtMP radio, 700 Mbps IP (866 PHY), takes N5-X series antennas. 1x 1G RJ45 with passive PoE-in (24-56 V), 9.2 W average and 12.9 W max.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -21,7 +21,7 @@
         100,
         10
       ],
-      "poeIn": 25.5
+      "poeIn": 12.9
     },
     {
       "name": "radio0",
@@ -29,5 +29,6 @@
       "speed": "866M"
     }
   ],
-  "notes": "Vendor figures from the C5x datasheet: **1 gigabit Ethernet port 10/100/1000**, **passive PoE 24-56 VDC**, **max throughput 700 Mbps IP (866 PHY)**. The radio is **modular**: the antenna is a separate N5-X part (8/12/16/20/25/30 dBi), so the same spec covers a 700 Mbps backhaul and a subscriber link - the antenna is what changes."
+  "notes": "Vendor figures from the C5x datasheet, https://mimosa.co/sites/default/files/2025-02/Mimosa-Radisys-C5x-DS-2024-01-IP67.pdf (DS-2024-01, text layer read 2026-12-07, HTTP 200, 952,381 B): **Gigabit Ethernet: 10/100/1000-Base-T**, **Max Power Consumption: 9.2 W average; 12.9 W max**, **System Power Method: Passive POE (24-56 VDC)**, **PoE Power Supply: Passive POE compliant, 24-56 V Power over Ethernet supply (not included)**, **Max Throughput: PTP/PTMP 700 Mbps IP (866 PHY)**, **Outdoor Ingress Protection Rating: IP67**. The radio is **modular**: the antenna is a separate N5-X part (8/12/16/20/25 dBi), so the same spec covers a 700 Mbps backhaul and a subscriber link - the antenna is what changes.\n\npoeIn is the printed 12.9 W max. The 25.5 W it used to carry is the 802.3at Type 2 PD allotment - the power a PSE must hold back, not the power the radio asks for - so computePoe() reserved 12.6 W of phantom load on every port a C5x occupied. The 9.2 W average is the other bad choice: the sheet prints its own ceiling, and a link at full modulation is the moment the switch is loaded. The C5x is a passive 24-56 V PD - it negotiates no 802.3 class, so the printed wattage is the only figure a switch budget can honestly use.",
+  "sourceUrl": "https://mimosa.co/sites/default/files/2025-02/Mimosa-Radisys-C5x-DS-2024-01-IP67.pdf"
 }
