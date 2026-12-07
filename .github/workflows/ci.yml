@@ -1237,7 +1237,24 @@ jobs:
                 echo "the head of ${head_ref} could not be read after the update, so a held run from the head it replaced could be approved in its place - approving nothing"
                 return 1 ;;
             esac
-            filter='[.workflow_runs[] | select(.conclusion == "action_required" and .head_sha == "'"$want"'")] | (.[0].id // "none") | tostring'
+            # The run the update's push starts is a *pull request* run on the new head,
+            # and GitHub does not always label it `action_required`. Measured on #1867:
+            # the update's push made run 47807751958 (head f014efda, 11:12:27), the list
+            # answered it with a null conclusion while it waited and `failure` with zero
+            # jobs once that window closed - never `action_required`. The filter below
+            # used to ask for that one label, so it read "none" sixteen times in 90 s,
+            # nothing was approved, the fallback dispatch spent a run that can never
+            # satisfy branch protection (12 of 12 refusals) and went red on a green
+            # head, and the pull request merged 3 min 15 s later only because a person
+            # approved the run by hand (run 47808616556 at 11:17:32, merged 11:18:19).
+            #
+            # So the candidate is the newest pull request run on the head the update
+            # just produced, whatever it is labelled. The label is not what decides
+            # whether the run is held: a run that has produced no jobs has not started,
+            # and that is the only shape the approval applies to. A run that has jobs is
+            # doing the work itself and is left alone - the dispatch fallback for it is
+            # unchanged.
+            filter='[.workflow_runs[] | select(.event == "pull_request" and .head_sha == "'"$want"'")] | (.[0].id // "none") | tostring'
             while : ; do
               attempt=$((attempt + 1))
               if ! id=$(gh api "repos/${repo}/actions/runs?branch=${head_ref}&event=pull_request&per_page=20" --jq "$filter" 2>/dev/null); then
@@ -1255,6 +1272,16 @@ jobs:
               sleep "$HOLD_POLL_SECONDS"
               waited=$((waited + HOLD_POLL_SECONDS))
             done
+            jobs=$(gh api "repos/${repo}/actions/runs/${id}/jobs?per_page=1" --jq .total_count 2>/dev/null || true)
+            case "${jobs:-}" in
+              0) ;;
+              ''|*[!0-9]*)
+                echo "the run ${id} of ${head_ref} was found on ${want} but its job count could not be read, so whether it is held is unknown - approving nothing"
+                return 1 ;;
+              *)
+                echo "the run ${id} of ${head_ref} on ${want} already has ${jobs} job(s): it is the run doing this work itself, not one held for approval, so nothing is approved"
+                return 1 ;;
+            esac
             if gh api -X POST "repos/${repo}/actions/runs/${id}/approve" >/dev/null 2>&1; then
               echo "approved the held run ${id} of ${head_ref} after ${waited} s: its own pull request checks report there, which is the set branch protection reads"
               return 0

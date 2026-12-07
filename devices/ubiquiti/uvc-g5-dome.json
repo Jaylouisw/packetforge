@@ -7,16 +7,17 @@
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 5
     }
   ],
   "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-g5-dome",
-  "notes": "PoE class 802.3af, 12.95 W. Wired only. IPX4 only while covered, so it is an indoor/soffit device in practice. Requires a UniFi Protect controller."
+  "notes": "Port and power census from Ubiquiti G5 Dome tech specs (https://techspecs.ui.com/unifi/physical-security/uvc-g5-dome, read 2026-12-07). Hardware block reads Max. Power Consumption 5W; Supported Voltage Range 37-57V DC; Power Method PoE. Overview block reads Weatherproofing IPX4 (While Covered); Tamper Resistance IK08; two-way audio; IR Night Vision 9 m (30 ft). Performance block reads Networking Interface 10/100 MbE RJ45 port. The inlet used to spell 12.95 W, the 802.3af Class 3 PD limit rather than a figure this sheet prints; eth0 now asks the printed 5 W. Wired only. IPX4 only while covered, so it is an indoor/soffit device in practice. Requires a UniFi Protect controller."
 }

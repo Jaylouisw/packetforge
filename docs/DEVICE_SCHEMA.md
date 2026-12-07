@@ -65,7 +65,7 @@ where that complement lives:
 
 `tap` covers passive and active network taps, including packet brokers. `splitter` is for passive
 optical splits — a different device with a different failure mode. `ap` is in use once, by
-`devices/huawei/wifi-extender-ax3000.json`; the catalogue's other 215 wireless devices — access points and
+`devices/huawei/wifi-extender-ax3000.json`; the catalogue's other 216 wireless devices — access points and
 wireless routers from MikroTik, Ubiquiti, Aruba and others — are `wireless`, so the two are not spellings of
 one category: `web/canvas.js` draws them with the same icon, and `devices/registry.js` sorts `ap` after
 every category named in its `CATEGORY_ORDER`, because `ap` is not in that array.
@@ -93,23 +93,25 @@ test names them as pending decisions (#1526) rather than letting them pass for b
 | `poe-pd` | is powered by PoE |
 
 A token that is not in that list is **kept**, exactly as the source declared it, and named in
-the run:
+the run. The Aruba 2540 from the top of this page, fed back through `scripts/import-devices.js`
+as a one-spec batch against an empty catalogue, prints:
 
 ```
 1 spec(s) had warnings (still imported):
-  - aruba/2540-48g-poe
-      capability "802.3at" is not one of the 12 capabilities engine/device.js implements;
-      kept as declared, so the simulator ignores it
+  - aruba/2540-48g-poe-4sfp-plus-jl357a
+      capability "802.3af" is not one of the 12 capabilities engine/device.js implements; kept as declared, so the simulator ignores it
+      capability "802.3at" is not one of the 12 capabilities engine/device.js implements; kept as declared, so the simulator ignores it
 ```
 
 Kept, because the spec is a record of the hardware and a token the datasheet declares is a fact
 — dropping it is data loss, and it used to happen without a word (#1522). Named, because the
 engine will not honour it and the run must not call that clean. `802.3af`, `802.3at`, `802.3bt`,
-`poe-injector`, `passive-poe` and `midspan` are in this class today: real power facts with no
-behaviour behind them. `vlan`, `lacp` and `stp` joined them (#1526): 213 specs state 802.1Q,
-LACP or STP today because their datasheets do, but the engine runs VLANs, LAGs and spanning tree on
-any `l2-forward` box, so the token is a hardware fact rather than behaviour — gating the
-features on it would have switched VLANs off for almost the whole catalogue. If one of these
+`poe-injector` and `passive-poe` are in this class today: real power facts with no behaviour
+behind them. `midspan` is not one of them: the boxes that call themselves one carry the word in
+a `role` array, which this check never reads. `vlan`, `lacp` and `stp` joined them (#1526): 213
+specs state 802.1Q, LACP or STP today because their datasheets do, but the engine runs VLANs,
+LAGs and spanning tree on any `l2-forward` box, so the token is a hardware fact rather than
+behaviour — gating the features on it would have switched VLANs off for almost the whole catalogue. If one of these
 should grant behaviour, it belongs in `CAPABILITIES` and in the code that branches on it, not
 in a second list here.
 

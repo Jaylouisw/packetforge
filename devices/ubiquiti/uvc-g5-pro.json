@@ -7,15 +7,17 @@
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": 12.95
+      "poeIn": 10
     }
   ],
-  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-g5-pro"
+  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-g5-pro",
+  "notes": "Port and power census from Ubiquiti G5 Pro tech specs (https://techspecs.ui.com/unifi/physical-security/uvc-g5-pro, read 2026-12-07). Hardware block reads Max. Power Consumption Device: 10W, Device with Enhancer: 12.95W; Supported Voltage Range 37-57V DC; Power Method PoE. Performance block reads Networking Interface 10/100 MbE RJ45 port. Overview block reads Weatherproofing IP65; Tamper Resistance IK04; IR Night Vision 25 m (82 ft), up to 40 m (131 ft) With Vision Enhancer. The inlet now states the camera's own printed 10 W - the attachments-free row - not the 12.95 W of the separate Vision Enhancer accessory, the same rule the cAP ax and wAP sheets follow. Fitting the enhancer raises the draw to 12.95 W, still inside the 15.4 W an 802.3af PSE offers."
 }
