@@ -17,7 +17,7 @@ what the console printed before it.
 
 **Store - one statement, one row (landed).** `ip route` keys a line on its prefix, mask, next hop or
 interface and *normalised* distance, and refuses a repeat (`engine/cli.js:2539-2561`); `ipv6 route` does the
-same on prefix and next hop (`:3851-3858`):
+same on prefix and next hop (`:3924-3932`):
 
 ```
 r1(config)#ip route 10.9.0.0 255.255.0.0 10.0.0.254
@@ -27,7 +27,7 @@ Route 10.9.0.0/16 via 10.0.0.254 is already configured: nothing was added
 ```
 
 **Store - two next hops are two rows (correct).** Both lines are legitimate configuration, because the model
-has no ECMP (`docs/SIMULATION.md:350`). One box, measured today:
+has no ECMP (`docs/SIMULATION.md:372`). One box, measured today:
 
 ```
 r1(config)#ip route 10.9.0.0 255.255.0.0 10.0.0.254
@@ -41,13 +41,13 @@ Both rows pay distance 1. The second row lost on the tie-break - the table keeps
 the order `routeTo()` tries them in - and the sentence named a price neither row pays. That was #1793; since
 #1798 the loser reads `(not installed: no ECMP - the S route for this prefix is the one the table keeps)`.
 
-**Print.** Both families print one line per stored entry (`engine/cli.js:8823` IPv4, `:8535` IPv6), which is
+**Print.** Both families print one line per stored entry (`engine/cli.js:9419` IPv4, `:9124` IPv6), which is
 the property `test/config-roundtrip.test.js:1-9` exists to hold; after the shipped refusal the store holds one
 row per statement, so the paste-reproduces-itself property now depends only on the load path below.
 
-**Mark.** `routesTable()` groups rows by `dest/mask` (`engine/device.js:1535-1542`) and keeps the first
-strictly-lowest row (`:1543-1552`); every other row gets `shadowedBy` (`:1550`). The sentence is built at
-`:1571-1584` and now branches on the comparison: a strictly lower distance keeps
+**Mark.** `routesTable()` groups rows by `dest/mask` (`engine/device.js:1535-1540`) and keeps the first
+strictly-lowest row (`:1541-1555`); every other row gets `shadowedBy` (`:1550`). The sentence is built at
+`:1570-1584` and now branches on the comparison: a strictly lower distance keeps
 `... has distance <n>`, an equal distance says `no ECMP - the <code> route for this prefix is the one the table
 keeps`, and a 255 group keeps `(not installed: a route with administrative distance 255 is never installed)` on
 every row - that branch is checked before the tie, so the box is never told it keeps a row it has refused to
@@ -55,7 +55,7 @@ install. Before #1798 every loss was priced from `shadowedBy.distance` unconditi
 loser was priced at the distance it already carried.
 
 **Remove.** `no ip route` filters every row matching the words that made the route
-(`engine/cli.js:2593-2605`) - correct for a stack, and now the safe side for a lab loaded from an old file.
+(`engine/cli.js:2600-2608`) - correct for a stack, and now the safe side for a lab loaded from an old file.
 `no ipv6 route <prefix>/<len> [<next-hop>]` is a branch of its own since #1785, and the bare family clear is
 reached only by the bare form.
 
@@ -66,11 +66,11 @@ Nothing normalises on load, and the next save rewrites the duplicate.
 ## What is missing, ranked
 
 1. ~~**The tie sentence prices a loss that price did not decide** (#1793)~~ - landed in #1798
-   (`engine/device.js:1571-1584`), with `test/route-selection.test.js` holding the tie, the 255 pair and the
+   (`engine/device.js:1570-1584`), with `test/route-selection.test.js` holding the tie, the 255 pair and the
    floating static that must not move.
 2. **A route's identity has no single home.** The predicate is inline twice in the command layer
-   (`engine/cli.js:2539`, `:3851`) and the load path would need a third reading. Hoist before collapsing.
-3. **Old labs keep their duplicates** (`engine/device.js:1809`, `:1819`). The store cannot create one now; a
+   (`engine/cli.js:2539`, `:3924`) and the load path would need a third reading. Hoist before collapsing.
+3. **Old labs keep their duplicates** (`engine/device.js:1825`, `:1835`). The store cannot create one now; a
    file from an earlier engine still brings one back, and a paste of that file doubles it.
 4. **No test holds a tie.** `test/route-selection.test.js:118` pins the losing row's shape with a strict
    regex that admits only the price sentence; nothing types two equal-distance next hops, and nothing covers
@@ -85,18 +85,18 @@ guard, then the property.
 
 1. **The identity** (2026-11-28, #1657). Shipped as an inline predicate at both doors, not as the proposed
    `Device.sameStaticRoute`: `engine/cli.js:2539` compares prefix, mask, next hop or interface and normalised
-   distance; `:3851` compares prefix and next hop. Step 4 has to reconcile that.
+   distance; `:3924` compares prefix and next hop. Step 4 has to reconcile that.
 2. **The IPv4 door** (#1657). A repeat answers `... is already configured: nothing was added`
    (`engine/cli.js:2551-2560`) and pushes nothing.
-3. **The IPv6 door and its undo** (2026-12-06, #1785). The same refusal (`:3851-3857`), plus
+3. **The IPv6 door and its undo** (2026-12-06, #1785). The same refusal (`:3924-3932`), plus
    `no ipv6 route <prefix>/<len> [<nh>]` and `no ipv6 gateway` as branches of their own.
 
-**5. S - the sentence. Landed in #1798 (closes #1793).** In `routesTable()` (`engine/device.js:1571-1584`) it added the shape
+**5. S - the sentence. Landed in #1798 (closes #1793).** In `routesTable()` (`engine/device.js:1570-1584`) it added the shape
 `(not installed: no ECMP - the <code> route for this prefix is the one the table keeps)` when
 `row.shadowedBy.distance === row.distance`. `<code>` comes from `row.shadowedBy.code`, not a hard-coded `S` - the row
 that beat it is not always a static. Order the branches: a group whose best is 255 keeps the
 "never installed" sentence on every row; the tie branch applies only below 255. The lower-distance sentence
-and its pins (`test/static-route-distance.test.js:103`, `test/route-selection.test.js:138-144`) do not move.
+and its pins (`test/static-route-distance.test.js:103`, `test/route-selection.test.js:179`) do not move.
 The suite went into `test/route-selection.test.js` rather than a new `route-shadow-tie.test.js`: that file
 already owns every sentence the mark prints, including the strict regex over them, so a second file would
 split one property across two homes. It types two statics to one prefix at the same distance - both rows listed,
@@ -109,27 +109,27 @@ test should move.
 **4. S/M - old labs.** Hoist the two inline predicates into `Device.sameStaticRoute(a,b)` /
 `sameStaticRoute6(a,b)` beside `routeDistance()` (`engine/device.js:1304`) and call them from both doors, so
 the restore path cannot read "same route" differently from a typing. Then collapse first-typed-wins where
-`config.routes` / `routes6` are restored (`engine/device.js:1809`, `:1819`). No file rewrite: the lab on disk
+`config.routes` / `routes6` are restored (`engine/device.js:1825`, `:1835`). No file rewrite: the lab on disk
 is left alone and the next save writes one line.
 
 **6. S - the property.** Extend `test/static-route-duplicate.test.js` (or `test/config-roundtrip.test.js`)
 with "a running-config pasted twice reproduces it once", and a loaded old lab carrying two identical rows
 coming up with one. `test/config-completeness.test.js:209-211` already types the IPv6 no-form; leave it.
-Docs: `docs/CLI.md:1641` and `:1645` already carry the refusal examples, so the remaining doc work is the
+Docs: `docs/CLI.md:1677` and `:1681` already carry the refusal examples, so the remaining doc work is the
 tie sentence wherever the table's annotations are described.
 
 ## Risks and tests
 
 - **255 outranks the tie.** Two statics at 255 are a measured counter-example to the naive branch; a test in
   step 5 must hold it so a later reordering cannot turn "never installed" into "the table keeps it".
-- **`no ip route` deletes by filter, not by find-one** (`engine/cli.js:2593`). A stack can no longer be
+- **`no ip route` deletes by filter, not by find-one** (`engine/cli.js:2600`). A stack can no longer be
   created, but a lab loaded before step 4 can still hold one; keeping the filter is the safe side and costs
   nothing once duplicates are impossible.
 - **Learned routes are not configuration.** `bgpRoutes` and `ospfRoutes` are recomputed per pass and never
   enter `config.routes`, so any identity helper goes only at the two door sites and the two restore sites -
   never into `routesTable()`'s grouping, or the display layer stops printing what the protocol handed it.
 - **The normalised distance is a judgement call.** Folding unset into 1 keeps the printed config's original
-  shape (no `1` appears - `engine/cli.js:8823` prints a distance only when one was typed); the refusal
+  shape (no `1` appears - `engine/cli.js:9419` prints a distance only when one was typed); the refusal
   therefore leaves the file byte-identical.
 - **Phrase-pinned tests.** `test/static-route-own-next-hop.test.js:117` requires `Route removed`;
   `test/ip-route-fully-specified.test.js:132-158` pins three `no` forms; `test/static-route-distance.test.js`
@@ -139,7 +139,7 @@ tie sentence wherever the table's annotations are described.
 
 ## Intentionally out of scope
 
-ECMP itself (one best route is a modelled limitation, `docs/SIMULATION.md:350`); `tag`, `name`, `track`,
+ECMP itself (one best route is a modelled limitation, `docs/SIMULATION.md:372`); `tag`, `name`, `track`,
 `permanent`, `dhcp` and VRF on `ip route` (each a syntax decision with no transcript in hand, see
 `research/static-route-distance.md`); the three-implementations problem in
 `docs/plans/default-route-selection.md`, which this plan deliberately does not re-open; and any dedupe of
@@ -213,3 +213,27 @@ edits are the status line, the line numbers my own change moved (`:1571-1584`, t
   `scripts/check-doc-citations.js` only judges citations that name a function.
 - **What is left of the plan:** step 4 (hoist the two inline predicates, then collapse first-typed-wins on load)
   and step 6 (the paste-once property). Nothing in step 5 changed either one's size.
+
+## Change note, 2026-12-07: the citations land on today's lines, and #1793 is closed
+
+Re-anchored on `252c3027`. Several pointers in the body above had drifted off their statements - `engine/cli.js:8823`
+now sits in `show spanning-tree`'s internal table, `:8535` in a spanning-tree comment, and
+`engine/device.js:1809` / `:1819` in the mesh parser, so a reader following them landed on code that has nothing to
+do with a static route. Each anchor in the body was followed by hand; the ones that moved:
+
+- `engine/cli.js` - the printers are `:9419` (`ip route`) and `:9124` (`ipv6 route`); `no ip route`'s filter is
+  `:2600-2608`; #1807's slot parser moved the IPv6 identity check to `:3924-3932`. The IPv4 identity check and
+  its refusal are still `:2539-2561`.
+- `engine/device.js` - grouping `:1535-1540`, selection and marks `:1541-1555`, the sentence `:1570-1584`; the
+  save and restore slices `:1651` / `:1661` and `:1825` / `:1835`; `routeDistance()` `:1304`.
+- `docs/SIMULATION.md` - "No ECMP. One best route, one egress port." is line 372 (350 in the note above, which
+  measured it before the file grew).
+- `docs/CLI.md` - the refusal examples are `:1677` (IPv4) and `:1681` (IPv6).
+- `test/route-selection.test.js:179` is the floating static's `has distance 1` pin (the tie block runs `:134-190`).
+
+The numbers inside the earlier change notes are left as they were measured.
+
+#1793 is **closed** as fixed by #1798, re-measured here: two statics to one prefix at distance 1 print `[1/0]` on
+both rows and the loser says `no ECMP - the S route for this prefix is the one the table keeps`; three statics
+leave both losers with that sentence; a 255 pair keeps `never installed` on both rows; a 1/5 pair still says
+`has distance 1`.
