@@ -13,6 +13,7 @@
     "cli",
     "http-server",
     "wireless",
+    "poe-pd",
     "passive-poe"
   ],
   "interfaces": [
@@ -20,7 +21,7 @@
       "name": "eth1",
       "type": "ethernet",
       "speed": "100M",
-      "poeIn": true
+      "poeIn": 6
     },
     {
       "name": "radio0",
@@ -31,5 +32,5 @@
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/RBLHG-5nD",
-  "notes": "Power method from the mikrotik.com spec table: **PoE in: Passive PoE** (11-30 V) on `eth1`. Input is recorded on the first Ethernet port because the table states the method and voltage but does not name the port, and every MikroTik with a PoE-IN DC input takes it there. Max power consumption 6 W."
+  "notes": "Product table on this sheet's `sourceUrl`: \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 6 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 11-30 V\"; the series manual (manual.mikrotik.com/hardware/lhg-series/) prints \"LHG 5 ... Maximum power consumption 6 W\". The board has one 10/100 socket, so `eth1` is the only place a cable can feed it, and it states the printed ceiling."
 }
