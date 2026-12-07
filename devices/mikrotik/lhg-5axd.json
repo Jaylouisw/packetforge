@@ -26,11 +26,14 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "1.2G"
+      "speed": "1.2G",
+      "bands": [
+        "5"
+      ]
     }
   ],
   "icon": "ptp",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/lhg_5_ax",
-  "notes": "Product table on this sheet's `sourceUrl` (read 2026-12-07): \"Product code LHG-5axD\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 5 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 12-28 V\", \"10/100/1000 Ethernet ports 1\", \"Wireless 5 GHz Max data rate 1200 Mbit/s\". No PoE-out row. The sheet used to state no draw at all, and category `ptp` is enough for `isPoePd()`, so the engine billed the class-0 guess of 12.95 W for a 5 W board."
+  "notes": "Product table on this sheet's `sourceUrl` (read 2026-12-07): \"Product code LHG-5axD\", \"Number of DC inputs 1 (PoE-IN)\", \"Max power consumption 5 W\", \"PoE in Passive PoE\", \"PoE in input Voltage 12-28 V\", \"10/100/1000 Ethernet ports 1\", \"Wireless 5 GHz Max data rate 1200 Mbit/s\". No PoE-out row. The sheet used to state no draw at all, and category `ptp` is enough for `isPoePd()`, so the engine billed the class-0 guess of 12.95 W for a 5 W board. Wireless row: \"Wireless 5 GHz Max data rate 1200 Mbit/s\", \"802.11a/n/ac/ax\", \"QCN-6102\", \"Wi-Fi 6\" - one 5 GHz row and no 2.4 or 6 GHz row, so `radio0` declares `bands: [\"5\"]` rather than the 2.4 + 5 + 6 GHz set an 802.11ax rate implied."
 }

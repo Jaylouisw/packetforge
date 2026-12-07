@@ -24,10 +24,14 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "300M"
+      "speed": "300M",
+      "bands": [
+        "2.4"
+      ]
     }
   ],
   "icon": "ptp",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/lhg_2"
+  "sourceUrl": "https://mikrotik.com/product/lhg_2",
+  "notes": "Vendor page (read 2026-12-07): \"The Light Head Grid (LHG) is a compact and light 2.4 GHz 802.11b/g/n wireless device\"; table \"Wireless 2.4 GHz Max data rate 300 Mbit/s\", \"802.11b/g/n\", \"QCA9533\", \"Wi-Fi 4\". One 2.4 GHz radio and no 5 GHz row, so `radio0` declares `bands: [\"2.4\"]` rather than leaving the band to the rate alone."
 }
