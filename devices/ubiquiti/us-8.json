@@ -3,11 +3,16 @@
   "model": "US-8",
   "label": "UniFi 8 (Gen1)",
   "category": "switch",
-  "description": "UniFi 8 (Gen1) (US-8) - 8x 1G RJ45.",
+  "description": "UniFi 8 (Gen1) (US-8) - 8x 1G RJ45. One PoE inlet (port 1, 802.3af/at or 48 V passive) and one 12 W passive 48 V passthrough outlet (port 8, off by default); ports 2-7 are data only.",
   "capabilities": [
     "l2-forward",
     "cli",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "passive-poe"
   ],
   "interfaces": [
     {
@@ -18,7 +23,8 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": 12
     },
     {
       "name": "eth1",
@@ -28,7 +34,8 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": false
     },
     {
       "name": "eth2",
@@ -38,7 +45,8 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": false
     },
     {
       "name": "eth3",
@@ -48,7 +56,8 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": false
     },
     {
       "name": "eth4",
@@ -58,7 +67,8 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": false
     },
     {
       "name": "eth5",
@@ -68,7 +78,8 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": false
     },
     {
       "name": "eth6",
@@ -78,7 +89,8 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": false
     },
     {
       "name": "eth7",
@@ -88,10 +100,19 @@
       "speedCaps": [
         "1G",
         "100M"
-      ]
+      ],
+      "poeIn": false,
+      "poeOut": 12,
+      "poeOutClass": "passive"
     }
   ],
   "icon": "switch",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/switching/us-8"
+  "sourceUrl": "https://techspecs.ui.com/unifi/switching/us-8",
+  "poe": {
+    "passthrough": true,
+    "sourceUrl": "https://dl.ui.com/datasheets/unifi/UniFi_Switch_8_DS.pdf",
+    "note": "The outlet is the box's input, not a supply of its own. Datasheet: \"The US-8 can be powered by 802.3af/at PoE, 48V passive PoE, or the included power adapter*. 48V passive PoE passthrough is supported on port 8.\" and \"Port 8 can deliver up to 12W of power when powered by 802.3at PoE+, 48V passive PoE, or the included power adapter*. (If the power source is 802.3af PoE, then the PoE output budget will be less than 12W.)\" The Quick Start Guide adds the default and the gate: \"48V (2-pair) PoE output is Off by default. Enabling PoE output (via the UniFi Network Application) requires 24W input power via PoE In or DC input.\" So 12 W is a passthrough ceiling, not a budget: no budgetW, or the upstream PSE that already feeds the inlet would be charged twice for one passthrough."
+  },
+  "notes": "Port and power census from Ubiquiti's datasheet (https://dl.ui.com/datasheets/unifi/UniFi_Switch_8_DS.pdf, read 2026-12-07) and Quick Start Guide (https://dl.ui.com/qsg/US-8/US-8_EN.html, read 2026-12-07). Datasheet specifications: \"Networking Interfaces (8) 10/100/1000 Mbps RJ45 Ports\"; \"PoE In Interface (Port 1) PoE Mode 1: 802.3af/at (Pins +1, 2; -3, 6) PoE Mode 2: 48V (Pins +4, 5; -7, 8)\"; \"PoE Out Interface (Port 8) PoE Mode 1: 48V (Pins +1, 2; -3, 6) PoE Mode 2: Passive 48V (Pins +4, 5; -7, 8) DC Input Mode: DC Passthrough (Pins +1, 2; -3, 6)\"; \"Power Method (1) DC 48V, Max. 1.25A (1) PoE Input, 802.3 af/at (Pins +1, 2; -3, 6)\"; \"Max. Power Consumption 12W (Excluding PoE Output)\"; \"Max. Passive PoE Wattage per Port PoE Mode 1: 12W @ 802.3at, PoE Mode 2: 12W @ 48V, DC Input Mode: 12W @ 48V\"; \"Passive PoE Voltage Range Depends on Power Source\". The Quick Start Guide's port table names the one inlet and the one outlet the same way: \"PoE In (Port 1) - Supports 802.3af/at or 48V Passive PoE to power the switch and can provide 48V (2-pair) PoE passthrough to port 8\", \"PoE Out (Port 8) - 48V (2-pair) PoE output is Off by default\", and \"WARNING: When both PoE In and DC Input are connected, the highest voltage power of the two will immediately pass through to PoE Out (if enabled)\". The techspecs page (https://techspecs.ui.com/unifi/switching/us-8, read 2026-12-07) agrees from the other side: \"Power Method (1) AC/DC adapter (Included)\", \"Power Input Method DC input PoE\", \"Supported Voltage Range 44-57V DC/PoE\". So of the eight copper sockets, exactly one is a powered device: eth0 is Port 1 and draws the printed 12 W (its own consumption, excluding the outlet's output), eth1-eth6 are Ports 2-7 and say poeIn: false, and eth7 is Port 8 - not a PD, and the one 12 W passive 48 V passthrough socket. Before this pass all eight were silent and engine/media.js filled each from the /unifi/ label at 12.95 W apiece - 103.6 W of PD demand on a 12 W switch, and port 8 was a cold socket a camera could find no PSE on."
 }

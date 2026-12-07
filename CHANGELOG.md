@@ -18,6 +18,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`no ip access-group in` refused with a list called NaN and left the ACL applied.** Both slots of the vendor's
+  block are optional - `no ip access-group [{access-list-number | access-list-name}] [{in | out}]` (Cisco IOS IP
+  Addressing Services Command Reference, `ip access-group`) - and the `no` form exists to make an applied list
+  removable (#1501); but the branch read `rest[0]` as the list with a lenient `parseInt` and only `rest[1]` as the
+  direction. A direction in the number slot became `parseInt('in')` = NaN, `NaN != null` is true and
+  `Number(binds[d]) !== NaN` is true for every list, so with 101 applied in the line answered
+  `% Access list 101 is applied in on Gi0/1, not NaN` and unbound nothing: the one spelling the config printer
+  invites (`ip access-group 101 in`) had to be retyped with its number. `no ip access-group foo` read the same
+  way, and a third word was dropped without a mention. The line is read by meaning now - at most one list, at
+  most one direction, a direction on its own is a direction, and any other word is quoted back with `nothing was
+  unapplied`. The positive form reads its number whole too (`ip access-group 101abc in` applied list 101, now
+  `% Invalid access list number: 101abc`, and a third word is named). The mismatch check also runs before the
+  first `delete`: with 101 in and 102 out, `no ip access-group 101` used to clear the `in` binding and then
+  refuse about `out`, so the refusal changed the config it said it had not touched.
+  `test/access-group-direction-slot.test.js` (42 checks), `docs/CLI.md`.
 - **`ip ospf cost` read a lenient `parseInt` of its first word and dropped everything after it.** The vendor's
   block has one slot and the slot is an unsigned integer - `ip ospf cost interface-cost` / `no ip ospf cost
   interface-cost`, "Unsigned integer value expressed as the link-state metric. It can be a value in the range

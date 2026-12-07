@@ -218,9 +218,10 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 115 specs spell
-903 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows below. 50 Ubiquiti
-sheets hold 651: seventeen switches that switch but do not accept power
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 122 specs spell
+931 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows below. 53 Ubiquiti
+sheets hold 666, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
+that number: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
 EdgeSwitch 18X 15, the industrial DIN 8 its 8 — 521 in all) and 107 on the UDM/UCG/UDR/UX/UXG
@@ -238,7 +239,7 @@ draw on the one socket a cable can feed. The two older ones also name their pass
 Ubiquiti's Quick Start Guides print "PoE Out + LAN 1 ... The maximum PoE passthrough output is
 12W" (and on the AC In-Wall the same sentence over "PoE Out + Data"), so `eth1` is a 12 W PSE port
 in both files, `poeOutClass` `PoE`, with `poe.passthrough: true` and no `budgetW` - the watts are
-the upstream switch's, and the guides require 802.3at input to pass them on. Five more are the
+the upstream switch's, and the guides require 802.3at input to pass them on. `devices/ubiquiti/us-8.json` is the third passthrough: the datasheet names port 1 the inlet and port 8 the outlet - "PoE In Interface (Port 1) PoE Mode 1: 802.3af/at", "PoE Out Interface (Port 8) ... PoE Mode 2: Passive 48V", "48V passive PoE passthrough is supported on port 8" - and caps it with "Port 8 can deliver up to 12W ... (If the power source is 802.3af PoE, then the PoE output budget will be less than 12W)", while the Quick Start Guide adds that the output is off by default and needs 24 W of input. So `eth0` draws the printed 12 W, `eth1`-`eth6` are `false`, and `eth7` is the one PSE port - `poeOut` 12, `poeOutClass` `passive`, `poe.passthrough: true` and no `budgetW` - where the `/unifi/` label had asked a PSE for 103.6 W and left the outlet a socket nothing could negotiate with. Five more are the
 WiFi 5 AC access points whose second GbE socket only bridges: `devices/ubiquiti/uap-ac-pro.json`,
 `uap-ac-m-pro.json`, `uap-ac-mesh-pro.json`, `uap-ac-hd.json` and `uap-ac-shd.json`, one cold
 socket each - Ubiquiti labels the powered socket `Main` and the other `Secondary`, "used for
