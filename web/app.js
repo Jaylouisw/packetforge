@@ -2110,10 +2110,21 @@
       const peer = deviceById(other.id);
       const peerIface = peer && peer.interfaces.find(function (i) { return i.name === other.iface; });
       if (!peerIface || !peerIface.poeIn) continue;      // not a powered device
-      const draw = peerIface.poeIn;
-      const need = Math.round(draw * 1000);
+      // The socket's own ceiling, as `Simulator.computePoe()` enforces it: a 15.4 W 802.3af port cannot book
+      // 21 W for the 802.3at device plugged into it. Only a *declared* wattage is a ceiling - `poeOut: true`
+      // states none, and the engine's own inferred 15.4 W is a default, not a hardware limit. See the helper's
+      // comment in engine/simulator.js and research/poe-port-class-ceiling.md.
+      const self = d.interfaces.find(function (i) { return i.name === name; });
+      const w = (self && self.poeOutDeclared === true) ? self.poeOut : null;
+      // Below 60 W only: Type 1/2 and the vendor figures between them. 802.3bt's class/type compatibility is
+      // not modelled, so a 60 or 90 W outlet keeps the plain bill (see engine/simulator.js `poePortCeiling`).
+      const ceiling = (typeof w === 'number' && isFinite(w) && w > 0 && w < 60) ? w : null;
+      const requested = peerIface.poeIn;
+      const draw = (ceiling !== null && requested > ceiling) ? ceiling : requested;
+      // Budget test against the ask, booking against the ceiling - the engine's rule, mirrored.
+      const need = Math.round(requested * 1000);
       if (remaining >= need) {
-        remaining -= need;
+        remaining -= Math.round(draw * 1000);
         ports.push({ name: name, pd: peer.name, draw: draw, powered: true });
       } else {
         ports.push({ name: name, pd: peer.name, draw: draw, powered: false });
