@@ -3,7 +3,7 @@
   "model": "VVX 450",
   "label": "VVX 450 IP phone",
   "category": "phone",
-  "description": "Polycom VVX 450 12-line business media desk phone with a 4.3-inch colour display and a two-port 10/100/1000 switch wired as LAN plus PC passthrough. PoE 802.3af class 0 at up to 13 W, or the optional 5 V DC adapter.",
+  "description": "Polycom VVX 450 12-line business media desk phone with a 4.3-inch colour display and a two-port 10/100/1000 switch wired as LAN plus PC passthrough. PoE 802.3af class 0 drawing 4.8 W at maximum, or the optional 5 V DC adapter.",
   "capabilities": [
     "host",
     "http-server",
@@ -14,7 +14,7 @@
       "name": "wan",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 13
+      "poeIn": 4.8
     },
     {
       "name": "pc",
@@ -23,5 +23,5 @@
     }
   ],
   "sourceUrl": "https://www.poly.com/content/dam/www/products/phones/vvx/vvx-450/datasheet-vvx-450.pdf",
-  "notes": "Datasheet: 'Two-port Gigabit Ethernet switch 10/100/1000Base-TX across LAN and PC ports', 'built-in auto sensing IEEE 802.3af Power over Ethernet (Class 0) 13 W (maximum)'. Class 0 is the full 13.0 W PD budget - a fat load for an access port and a good test case for a switch that only does 802.3af class 2/3. Up to 34 SIP registrations, LDAP, SRTP/TLS. Wi-Fi only via an optional USB adapter, so no wireless interface is modelled; the two USB 2.0 Type-A ports are not modelled."
+  "notes": "Datasheet: 'Two-port Gigabit Ethernet switch 10/100/1000Base-TX across LAN and PC ports', 'built-in auto sensing IEEE 802.3af Power over Ethernet (Class 0) 13 W (maximum)'. The 13 W is the adapter sizing, not the draw: Poly Engineering Advisory 184953 (April 2021, 3725-47162-001), Table 5 'Power Dissipation and Advertisement for Poly Phones', prints the VVX x50 block 'VVX 150 1.8W 2.3W 3.6W 2 3.5W', 'VVX 250 2.2W 3.2W 4.2W 2 5.0W', 'VVX 350 2.5W 3.6W 4.4W 0 5.0W', 'VVX 450 2.6W 3.7W 4.8W 0 5.0W' - idle, call, maximum, 802.3af class, CDP advertisement - measured 'using PoE IEEE802.3af standard powering ... average from six IEEE802.3af compliant PoE switches' (https://products.b-cdn.net/Brochures/1081031866.pdf). So the inlet is 4.8 W maximum, not the 13 W datasheet ceiling the entry used to carry, and not the 12.95 W class-0 allotment its VVX 350 sibling carried for the same kind of row. A VVX EM50 expansion module adds 'VVX EM50 2.7W N/A 3.0W' if one is attached; it is not modelled. Up to 34 SIP registrations, LDAP, SRTP/TLS. Wi-Fi only via an optional USB adapter, so no wireless interface is modelled; the two USB 2.0 Type-A ports are not modelled."
 }
