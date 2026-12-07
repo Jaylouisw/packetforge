@@ -339,11 +339,20 @@ this catalogue models as `lte1` draws inside that figure - which is why the LTE6
 card's watts on top the way the wAP ac LTE6 kit's 16 W does. `test/mikrotik-lhg-poe-in.test.js` pins
 all eight, socket by socket and at the PSE.
 
-Thirty-seven sockets still spell `poeIn: true` - 36 MikroTik (Groove, Metal, QRT, DynaDish, BaseBox
-and mANTBox sheets, plus the RB4xx/RB7xx/RB9xx and L11UG/L23UGSR boards, the mAP pair and the two
-ATLGM LTE models) and `devices/ubiquiti/pbe-5ac-gen2.json` - and four tests ratchet that census
-at 37, so it may only shrink: `test/mikrotik-lhg-poe-in.test.js`, `test/mikrotik-wap-poe-in.test.js`,
-`test/mikrotik-sxt-poe-in.test.js` and `test/mikrotik-rb911-poe-in.test.js`.
+Four Groove sheets came next - the smallest outdoor RouterBOARD - and each one's single inlet spelled
+the boolean too: 4 W of demand across the family where its own pages print 22 W. The two 802.11n boards
+(Groove 52, GrooveA 52) now state 6 W at 9-30 V passive PoE and the two 802.11ac boards (Groove 52 ac,
+GrooveA 52 ac) state 5 W at 10-30 V, all four carrying the `poe-pd` their "PoE in Passive PoE" row
+describes. The Groove-series manual prints a wider "8-30 V Passive PoE" in its quickstart; each sheet
+records the product table's own voltage row and says so.
+`test/mikrotik-groove-poe-in.test.js` pins all four, socket by socket and at the PSE.
+
+Thirty-three sockets still spell `poeIn: true` - 32 MikroTik (Metal, QRT, DynaDish, BaseBox and mANTBox
+sheets, plus the RB4xx/RB7xx/RB9xx and L11UG/L23UGSR boards, the mAP pair and the two ATLGM LTE models)
+and `devices/ubiquiti/pbe-5ac-gen2.json` - and five tests ratchet that census at 33, so it may only
+shrink: `test/mikrotik-groove-poe-in.test.js`, `test/mikrotik-lhg-poe-in.test.js`,
+`test/mikrotik-wap-poe-in.test.js`, `test/mikrotik-sxt-poe-in.test.js` and
+`test/mikrotik-rb911-poe-in.test.js`.
 
 What `false` does not survive is normalisation: `completeHardware()` passes it through `numOrNull()` (`engine/validation.js:363`,
 `:213`), which answers `0` for any
