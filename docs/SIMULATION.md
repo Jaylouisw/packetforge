@@ -903,14 +903,18 @@ it, so a stale promise and a stale apology cannot both be true again: a row that
 
 Places where the code does not answer the question, stated rather than guessed:
 
-- Whether `Link.state` was meant to gate forwarding. Nothing reads it, and no
-  comment says what `'down'` should do.
 - Whether a LAG below `minLinks` was meant to shut the bundle or merely stop
   forwarding.
 - Whether RA valid/preferred lifetimes were meant to age during a run (they are
   stored and displayed; nothing decrements them).
 - Whether the `firewall` capability was meant to imply default-deny. Today a
   device with `firewall` and no bound ACL permits everything.
+
+`Link.state` sat at the head of this list until the engine started reading it: the entry said nothing consulted
+the field and no comment said what `'down'` should do. `_deliver()` now stops a frame at a cable whose state is
+not up, with `reason: 'link down'` and the link id, and `engine/segment.ts` refuses to carry one across it - so
+the question is answered by the code rather than left open (see the five-field table in §9 and
+[LINK-STATE.md](LINK-STATE.md)).
 
 If you are relying on one of these, the honest move is to check the code at the
 commit you are running, not this page and not the README.
