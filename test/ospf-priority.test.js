@@ -173,10 +173,21 @@ console.log('The range is 0-255 and nothing else, and `no` restores the default:
   ['enable', 'configure terminal', 'interface Gi0/0/0'].forEach(function (c) { s.run(c); });
   const say = function (c) { return ((s.run(c) || {}).output || []).join(' '); };
   ok(/% Priority must be 0\.\.255/.test(say('ip ospf priority 256')), '256 is refused');
-  ok(/% Priority must be 0\.\.255/.test(say('ip ospf priority -1')), '-1 is refused');
-  ok(/% Priority must be 0\.\.255/.test(say('ip ospf priority abc')), 'a word is refused');
-  ok(/% Priority must be 0\.\.255/.test(say('ip ospf priority')), 'the bare command is refused');
-  ok(/% Priority must be 0\.\.255/.test(say('ip ospf priority 5 6')), 'a trailing word is refused, not ignored');
+  ok(/% Invalid priority "-1"/.test(say('ip ospf priority -1')), '-1 is refused as a word, and quoted');
+  ok(/% Invalid priority "abc"/.test(say('ip ospf priority abc')), 'a word is refused, and quoted');
+  ok(/% Incomplete command: ip ospf priority/.test(say('ip ospf priority')),
+    'the bare command is an incomplete command, not a range error');
+  ok(/takes one priority and nothing after it/.test(say('ip ospf priority 5 6')),
+    'a trailing word is refused, not ignored');
+  {
+    // The refusal has to leave the priority where it was, whichever door the word came through.
+    const before = t.getDevice('r1').config.ospf.interfaces[0].priority;
+    const typo = say('no ip ospf priority frobnicate');
+    ok(/% Invalid priority "frobnicate"/.test(typo), '`no ip ospf priority <word>` is refused, not applied', typo);
+    ok(!/reset to 1/.test(typo), 'and it does not announce a reset');
+    ok(t.getDevice('r1').config.ospf.interfaces[0].priority === before,
+      'the configured priority survived the typo', String(before));
+  }
   ok(t.getDevice('r1').config.ospf.interfaces[0].priority !== 5,
     'and a refused line leaves the setting alone',
     JSON.stringify(t.getDevice('r1').config.ospf.interfaces));

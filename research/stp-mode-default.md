@@ -35,7 +35,7 @@ a convergence figure that only counts forward delays.
 | Rapid PVST+ (802.1w) | `Spanning tree enabled protocol rstp` | Cisco Press, *Spanning Tree Configuration*: "The statement 'Spanning tree enabled protocol rstp' indicates that S1 is running Rapid PVST+." ([ciscopress.com](https://www.ciscopress.com/articles/article.asp?p=2832407&seqNum=6)) |
 | Rapid PVST+ on the 9000 series | the same | Cisco's own loop-troubleshooting note for the Catalyst 9200/9300 family: four captures, `ACCESS-SWITCH1`, `ACCESS-A`, `DISTRO-A` and `CORE`, every one of them opening `VLAN0001` / `Spanning tree enabled protocol rstp` ([doc 221191](https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9200-series-switches/221191-troubleshoot-layer-2-loops.html)) |
 | Rapid PVST+ on the 2960-X | the same | *Configuring Optional Spanning-Tree Features*, 15.2(6)E: `Switch#show spanning-tree vlan 200` gives `VLAN0200` / `Spanning tree enabled protocol rstp` ([PDF](http://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960x/software/15_2_6_e/configuration_guide/b_1526e_consolidated_2960x_cg/m_lay2_stpopt_cg_old.pdf)) |
-| PVST+ (802.1D) - the mode this console prints | `Spanning tree enabled protocol ieee` | this console, `engine/cli.js:5843` |
+| PVST+ (802.1D) - the mode this console prints | `Spanning tree enabled protocol ieee` | this console, `engine/cli.js:5879` |
 
 One further detail in those captures is a question of its own and is **not** part of this one: the 9000
 series prints a `VLAN0001` heading and a per-VLAN block, while this console prints one tree for the device
@@ -56,7 +56,7 @@ Census of the catalogue: **17** models matching `C9[23]00*` and **2** `C2960X*`,
 and 30 s. The two halves come from different files and agree with each other, which is why neither looks
 wrong on its own:
 
-* the word is a literal - `engine/cli.js:5843`;
+* the word is a literal - `engine/cli.js:5879`;
 * the duration is `2 x forward delay` - `engine/convergence.js:18` ("one forward-delay each (802.1D
   defaults: 15 s + 15 s)") and `:29` ("802.1D defaults (§17.14)"), surfaced as the `basis` string
   `listening + learning (15 s forward-delay each)`.

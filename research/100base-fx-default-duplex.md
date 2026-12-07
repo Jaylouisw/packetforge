@@ -53,13 +53,13 @@ per-medium default, is enough to state the rule.
 
 * `Interface.duplex` is `'full'` for every port of every device (`engine/device.js:114`) — no medium is
   consulted, so a 100BASE-FX port and a 10GBASE-R port start the same way.
-* `show interfaces <port>` prints `, duplex: full` from that field (`engine/cli.js:6061`).
-* `show running-config` prints `duplex <mode>` only when it differs from `'full'` (`engine/cli.js:7979`),
+* `show interfaces <port>` prints `, duplex: full` from that field (`engine/cli.js:6097`).
+* `show running-config` prints `duplex <mode>` only when it differs from `'full'` (`engine/cli.js:8015`),
   which is the rule a fix would have to generalise: the line a box omits is the one that matches *this
   medium's* default, not the string `full`.
 * `duplex half` on a 100BASE-FX port is accepted today: the half-duplex gate refuses only when the port's
   top rate is above 100 Mb/s (`engine/cli.js:3603-3613`), and a 100FX port's top rate is 100.
-* The STP `Type` cell already derives `Shr` from half duplex (`engine/cli.js:7352`,
+* The STP `Type` cell already derives `Shr` from half duplex (`engine/cli.js:7388`,
   `stpLib.stpTypeCell`), so a port that really defaulted to half would print the `Shr` a box prints.
 * The validator already warns when the two ends disagree (`engine/validation.js:889-897`,
   `W_DUPLEX_MISMATCH`), which is the real consequence of a 100FX port at half facing a copper end at

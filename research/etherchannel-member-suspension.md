@@ -94,8 +94,8 @@ an error in the validator and a warning at the door. Neither path produces the s
 `lag.memberSuspension()` already answers "is this port standing outside the bundle?", and six call sites
 consume its answer as **"so it forwards as an ordinary port"**:
 
-* `engine/cli.js:5916` - `_lagMemberStates()`: reason text `(stand-alone: ...)`, letter `(I)`.
-* `engine/cli.js:6973` - `show vlan` Ports cell: the port is dropped from the bundle and listed by its own
+* `engine/cli.js:5952` - `_lagMemberStates()`: reason text `(stand-alone: ...)`, letter `(I)`.
+* `engine/cli.js:7009` - `show vlan` Ports cell: the port is dropped from the bundle and listed by its own
   name (correct for `I`, wrong for `s`, which is in no VLAN's forwarding path at all).
 * `engine/device.js:798` - `macRows()`: the row is named by the physical port instead of `Po1`.
 * `engine/segment.js:69` - the STP/forwarding predicate: a stand-alone port is its own STP port.
