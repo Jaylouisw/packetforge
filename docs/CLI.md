@@ -1774,6 +1774,23 @@ The `no` form still takes the id as a check on the leaf that is really set (`no 
 port in VLAN 30 refuses with both numbers) and bare `no switchport access vlan` still removes it
 (`research/switchport-access-vlan-argument.md`).
 
+The other two per-leaf VLAN positions follow the same rule. Their `no` forms used to ignore the argument
+altogether, so a line naming one VLAN removed whichever VLAN was stored — and a word in that position was not
+mentioned at all:
+
+```
+sw1(config-if)#no switchport trunk native vlan 30
+% Fa0/1 trunk native VLAN is 20, not 30
+sw1(config-if)#no switchport trunk native vlan 20abc
+% Invalid VLAN id "20abc": a trunk native VLAN is a whole number from 1 to 4094 - nothing was removed
+sw1(config-if)#no switchport voice vlan 40 extra
+% no switchport voice vlan takes one VLAN id and nothing after it: the word "extra" was not used, and the voice VLAN is unchanged
+```
+
+Each still removes its leaf when the id is the one that is set, and bare `no switchport trunk native vlan` /
+`no switchport voice vlan` still remove it without naming a number
+(`research/switchport-native-voice-negation-id.md`).
+
 Three of those five doors take a **single** id, and that is the whole grammar: an access, native or voice VLAN
 is one VLAN. The two global commands are the exception, because on a box their argument is a **list** - Cisco's `vlan`
 reference says it in one sentence: *"You can enter a single VLAN ID, a series of VLAN IDs separated by commas, or
