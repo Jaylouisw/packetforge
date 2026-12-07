@@ -222,8 +222,8 @@ a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied bo
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
 allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 129 specs spell
 947 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows, the six airMAX ac inlets
-below and the five TP-Link wall plates. 54 Ubiquiti
-sheets hold 667, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
+below and the five TP-Link wall plates. 55 Ubiquiti
+sheets hold 671, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
 that number: seventeen switches that switch but do not accept power
 (`devices/ubiquiti/ecs-48s.json` alone spells 49, the five 48-port
 sheets 48 apiece, `ecs-24s` 25 and the seven 24-port sheets 168, the Pro Max 16 its 16, the
@@ -234,11 +234,13 @@ whose one inlet is the 14 W PoE+ on its 10G uplink (#1740), and four on
 `devices/ubiquiti/u6-enterprise-iw.json`, an in-wall access point whose datasheet
 names one data-in socket (21 W, excluding PoE output) and four data-out sockets that its own
 built-in switch feeds - the four now say `poeIn: false` where the guess had them drawing 51.8 W
-between them, and six on the other three in-wall APs: `devices/ubiquiti/uap-ac-iw.json`'s one
-`Data` socket, `devices/ubiquiti/uap-iw-hd.json`'s LAN 2-4 and `devices/ubiquiti/u7-iw.json`'s
-`eth1`/`eth2`. The three had been asking for 38.85 W, 64.75 W and 38.9 W of PD load on boxes whose
-own figures are 7, 11 and 13 W - 142.5 W between them, now 31 - and each now carries its published
-draw on the one socket a cable can feed. The two older ones also name their passthrough socket:
+between them, and four on `devices/ubiquiti/u6-iw.json`, the U6 In-Wall whose one inlet `eth0`
+draws the printed 13.5 W beside four cold `eth1`–`eth4` ports (#1866), and six on the other three
+in-wall APs: `devices/ubiquiti/uap-ac-iw.json`'s one `Data` socket, `devices/ubiquiti/uap-iw-hd.json`'s LAN 2-4
+and `devices/ubiquiti/u7-iw.json`'s `eth1`/`eth2`. The three had been asking for 38.85 W, 64.75 W
+and 38.9 W of PD load on boxes whose own figures are 7, 11 and 13 W - 142.5 W between them, now 31 -
+and each now carries its published draw on the one socket a cable can feed.
+The two older ones also name their passthrough socket:
 Ubiquiti's Quick Start Guides print "PoE Out + LAN 1 ... The maximum PoE passthrough output is
 12W" (and on the AC In-Wall the same sentence over "PoE Out + Data"), so `eth1` is a 12 W PSE port
 in both files, `poeOutClass` `PoE`, with `poe.passthrough: true` and no `budgetW` - the watts are
