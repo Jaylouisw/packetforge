@@ -966,7 +966,7 @@ Interface mode:
 
 | Command | Effect |
 |---------|--------|
-| `ipv6 address <addr>/<len>` | assign a static **global** address; a `fe80::/10` address is refused (see below) |
+| `ipv6 address <addr>/<len>` | assign a static **global** address; `<len>` is a whole number 0-128 and nothing else (`/64abc` is refused with the word quoted, and a bare `/` is `% Incomplete command`); with no `/<len>` the prefix is 64; a `fe80::/10` address is refused (see below) |
 | `ipv6 address autoconfig` | take an address from a router advertisement (SLAAC) |
 | `no ipv6 address` | remove the static address |
 | `no ipv6 address autoconfig` | stop autoconfiguring and drop the learned address |

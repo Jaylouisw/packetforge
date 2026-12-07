@@ -1387,6 +1387,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `gi` is what lets the long name reach a Huawei port the catalogue calls `GE0/0/1`. A name the table does
   not know is untouched (`SFP+1` is still not `SFP1`), the fold cannot invent a socket (a UniFi `Port 1`
   is not reachable as `Po1`), and partial spellings (`Gig1/0/1`) stay refused rather than guessed - see
+- **`ipv6 address 2001:db8::1/64abc` stored `/64`, and `/1e2` stored `/1`.** The prefix length was read with
+  `parseInt`, which stops at the first non-digit, so the door accepted a number nobody typed and answered
+  `IPv6 address 2001:db8::1/64 on Gi0/0.10` - a success receipt over a config line the operator had not
+  written. `/64/12` lost its second half the same way, and a bare `2001:db8::1/` was refused with
+  `% Invalid prefix length ""` - a quote of nothing, for a line that is short rather than wrong. The length is
+  read whole now, by the rule every other number slot follows, so `% Invalid prefix length "64abc"` names the
+  word and nothing is written; a bare `/` is `% Incomplete command`, and a line with no slash still defaults to
+  /64 as the vendor's `ipv6 address <address>[/<prefix-length>]` syntax says.
+  `test/ipv6-prefix-length-argument.test.js` (29 assertions; against the old read, 10 failed).
+
   [research/interface-type-spellings.md](research/interface-type-spellings.md).
 
 ### Added
