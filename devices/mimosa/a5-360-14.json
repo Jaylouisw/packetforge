@@ -3,7 +3,7 @@
   "model": "a5-360-14",
   "label": "Mimosa A5-360 14 dBi Access Point (A5-360-14)",
   "category": "ptp",
-  "description": "Mimosa A5 360-degree 5 GHz PTMP access point, 14 dBi omni: 2x2:2 up to 1.0 Gbps IP (1.7 Gbps PHY), 100 clients. 1x 1G RJ45 with 802.3at or passive PoE-in.",
+  "description": "Mimosa A5 360-degree 5 GHz PTMP access point, 14 dBi omni, 4x4:4 MIMO: up to 1.0 Gbps IP (1.7 Gbps PHY), 100 clients in WiFi Interop (44 under SRS). 1x 1G RJ45 with 802.3at or passive PoE-in, 25 W max.",
   "capabilities": [
     "wireless",
     "l2-forward",
@@ -22,7 +22,7 @@
         100,
         10
       ],
-      "poeIn": 25.5
+      "poeIn": 25
     },
     {
       "name": "radio0",
@@ -30,5 +30,6 @@
       "speed": "1G"
     }
   ],
-  "notes": "Vendor figures from the A5 datasheet: **Gigabit Ethernet 10/100/1000-BASE-T**, powered by **802.3at or passive PoE (48-56 V)**, **max throughput 1.0 Gbps IP (1.7 Gbps PHY)**, **100 clients**, 14 dBi 360-degree omni. The A5c in the catalogue is the connectorized sibling - same radio, external antennas."
+  "sourceUrl": "https://mimosa.co/sites/default/files/2024-07/Mimosa-Radisys-A5-Datasheet_DS-2023-12.pdf",
+  "notes": "Mimosa (Radisys) A5 datasheet DS-2023-12, https://mimosa.co/sites/default/files/2024-07/Mimosa-Radisys-A5-Datasheet_DS-2023-12.pdf (read 2026-12-07, text layer), Power: \"Max Power Consumption: 25 W\", \"System Power Method: 802.3 at compliant\", \"PoE Power Supply: 802.3at and Passive POE compliant, 48-56 V Power over Ethernet supply with IEC61000-4-5 surge protection\". The 25.5 W this inlet carried from the day the row was written was the 802.3at Type 2 Class 4 allotment, not a Mimosa figure - the sheet prints 25 W, 0.5 W less. Same sheet: \"Gigabit Ethernet: 10/100/1000-BASE-T\", \"MIMO & Modulation: 4x4:4 MIMO OFDM up to 256-QAM\" (the description said 2x2:2), \"Max Throughput: Up to 1.0 Gbps IP (1.7 Gbps PHY)\", \"Client Capacity: 100 clients (WiFi Interop); 44 clients (SRS)\", gain 14 dBi, 70 degrees azimuth, integral circular-polarised 360-degree antenna. The A5c in the catalogue is the connectorized sibling - same radio, four N female ports instead of the omni."
 }

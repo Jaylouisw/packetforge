@@ -3,19 +3,27 @@
   "model": "A5c",
   "label": "Mimosa A5c",
   "category": "ptp",
-  "description": "5 GHz (4.9-6.4 GHz) 4x4:4 connectorized sector access point with 4x N female ports, 100 clients and up to 1.0 Gbps IP (1.7 Gbps PHY). Single 1G RJ45 fed by 802.3at, 25 W max; no SFP.",
+  "description": "5.15-6.4 GHz 4x4:4 connectorized sector access point with 4x N female ports, 64 clients in WiFi Interop (44 under SRS) and up to 1.0 Gbps IP (1.7 Gbps PHY). Single 1G RJ45 fed by 802.3at, 25 W max; no SFP.",
   "capabilities": [
     "l2-forward",
     "wireless",
     "cli",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "802.3at"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
+      "connector": "rj45",
       "speed": "1G",
-      "poeIn": 25.5
+      "speedCaps": [
+        1000,
+        100,
+        10
+      ],
+      "poeIn": 25
     },
     {
       "name": "radio0",
@@ -23,5 +31,6 @@
       "speed": "1G"
     }
   ],
-  "sourceUrl": "https://www.netmark.com.vn/Upload/files/Mimosa/Mimosa-A5c-Datasheet.pdf"
+  "sourceUrl": "https://mimosa.co/sites/default/files/2024-07/Mimosa-Radisys-A5c-Datasheet_DS-2023-12.pdf",
+  "notes": "Mimosa (Radisys) A5c datasheet DS-2023-12, https://mimosa.co/sites/default/files/2024-07/Mimosa-Radisys-A5c-Datasheet_DS-2023-12.pdf (read 2026-12-07, text layer), Power: \"Max Power Consumption: 25 W\", \"System Power Method: 802.3at compliant\", \"PoE Power Supply: Passive POE compliant, 48-56 V Power over Ethernet supply with IEC61000-4-5 surge protection\". The 25.5 W this inlet used to carry was the 802.3at Type 2 Class 4 allotment, not a Mimosa figure - the sheet prints 25 W, so the port was billed 0.5 W over. Same sheet: \"Gigabit Ethernet: 10/100/1000-BASE-T\", \"MIMO & Modulation: 4x4:4 MIMO OFDM up to 256-QAM\", \"Frequency Range: 5150-6400 MHz\", \"Max Throughput: Up to 1.0 Gbps IP (1.7 Gbps PHY)\", \"Client Capacity: 64 clients (WiFi Interop); 44 clients (SRS)\" - the 100-client and 4.9 GHz figures this description used to carry are the A5's, not the A5c's. The A5c is the connectorized sibling of the A5-360: same radio, four N female ports instead of the integrated omni, so it needs antennas that are not in the box."
 }
