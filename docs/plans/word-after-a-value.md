@@ -1,7 +1,7 @@
 # Plan: six handlers read their value and eat the word after it, and one of them stores it as the value
 
-Status: forward plan; **step 2 has landed** (2026-12-08, the DHCP pool sub-mode - change note at the end of
-this file). Measured on `85d9f623`, 2026-12-08, driven through `CliSession` on a
+Status: forward plan; **steps 2 and 4 have landed** (2026-12-08, the DHCP pool sub-mode and `channel-group` -
+change notes at the end of this file). Measured on `85d9f623`, 2026-12-08, driven through `CliSession` on a
 `Catalyst2960`, an `ISR 4331`, and a `generic-router`/`generic-pc` pair for the DHCP run. Closes **no open
 issue** - the tracker holds one (#1988, `host <ip> <mac>` typed at `(config)#` renaming the box), which is the
 config-mode twin of a command this plan touches but a different fault. Steps 1, 2, 4, 5 and 6 only refuse lines
@@ -105,8 +105,9 @@ Each is one PR by one worker.
    `:1439` reports `no-pool`. Carry the validator's own `E_DHCP_BAD_*` message into the event as a fifth reason
    (`pool-invalid`), so the run and `show ip dhcp pool` tell one story. **needs Jay's approval**: the reason set
    is a published payload (`docs/SIMULATION.md:474`).
-4. **S - `channel-group`.** Any word past the id, or past `mode <mode>`, is refused with the sentence the `no`
-   side already prints (`:5589-5595`). Both spellings, both device kinds.
+4. **S - `channel-group`.** **Landed 2026-12-08** (change note at the end): any word past the id, or past
+   `mode <mode>`, is refused in the same shape as the sentence the `no` side already prints (`:5589-5595`), and
+   a bare `mode` is an incomplete line rather than `mode active`. Both spellings, both device kinds.
 5. **S - `spanning-tree priority <p> <word>`.** One check before `dev.config.stpPriority = p` (`:1960`), so the
    election cannot move on a typo.
 6. **S - the three positional config handlers.** `ip dhcp pool <name>` (`:2383`), `ip nat pool ... netmask <mask>`
@@ -162,4 +163,27 @@ end-to-end run where a host is still ACKed after a refused `dns-server` line - w
 `test/dhcp-pool-keyword-abbreviation.test.js` had one check asserting `lease xyz` reads as
 `% Incomplete command` - this change makes it a wrong value quoted back, and the check moved with it.
 
-Left for later steps: 1 (the sweep table), 3 (the `pool-invalid` reason, needs Jay), 4, 5, 6, 7.
+Left for later steps: 1 (the sweep table), 3 (the `pool-invalid` reason, needs Jay), 5, 6, 7.
+
+## Change note - step 4 landed, 2026-12-08
+
+`engine/cli.js` `_channelGroup()`: the mode is read positionally instead of with `indexOf('mode')`. A word after
+the id that is not (an abbreviation of) `mode` is refused, a `mode` with no word after it answers
+`% Incomplete command: channel-group <id> mode active|passive|on`, and a word after the mode is refused - read
+*after* the mode is validated, so a PAgP mode still gets `% Invalid mode: auto`, the fault that matters on that
+line. Nothing is written in any of the three cases, which is what makes the typo harmless: before this,
+`channel-group 5 flurbish` printed the creation receipt and joined the port.
+
+The vendor's grammar is one closed line - `channel-group channel-group-number mode {active | auto [non-silent] |
+desirable [non-silent] | on | passive}`, Catalyst 9600 17.2.x command reference - and the only word it admits
+after a mode is `non-silent`, bound to the two PAgP modes this console refuses, so no `non-silent` line here is
+one a box would take. `channel-group 5 mo active` is still accepted, because `mode` is the only keyword in that
+position and a box abbreviates it. `research/channel-group-tail-grammar.md` carries the pages, the before/after
+transcripts and the two things still open (the bare form, and `non-silent` on an LACP mode).
+
+`test/channel-group-takes-a-mode-and-nothing-after.test.js` (48 checks): the three refusals and the incomplete
+line on a 2960-X, a 48-port Catalyst and a `generic-switch`; the state left behind after each (no group, no
+receipt, no member, running-config unchanged, an existing group's mode and members intact); the forms that must
+keep working (`channel-group 8`, `mode passive`, `mo active` abbreviation, `mode static`, the top of the range);
+the undo side's own sentence; and the capability sentence on a device that cannot bundle, so the check order
+cannot silently flip.
