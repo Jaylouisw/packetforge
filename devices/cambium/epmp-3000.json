@@ -3,19 +3,21 @@
   "model": "ePMP 3000",
   "label": "Cambium ePMP 3000 Sector AP",
   "category": "ptp",
-  "description": "5 GHz (4910-5970 MHz) 4x4 MU-MIMO sector access point, up to 120 subscribers and roughly 1 Gbps of sector capacity, 4x N female antenna ports. One 1G RJ45 (802.3at, 25 W max) plus an auxiliary SFP cage.",
+  "description": "5 GHz (4910-5970 MHz) 4x4 MU-MIMO sector access point, up to 120 subscribers and roughly 1 Gbps of sector capacity, 4x N female antenna ports. One 1G RJ45 carrying data and 802.3at / 56 V PoE in (25 W printed maximum) plus an auxiliary SFP cage.",
   "capabilities": [
     "l2-forward",
     "wireless",
     "cli",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "802.3at"
   ],
   "interfaces": [
     {
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 25.5
+      "poeIn": 25
     },
     {
       "name": "sfp1",
@@ -25,8 +27,12 @@
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "1G"
+      "speed": "1G",
+      "bands": [
+        "5"
+      ]
     }
   ],
-  "sourceUrl": "https://www.cambiumnetworks.com/wp-content/uploads/Cambium_Networks_data_sheet_ePMP_3000_Series.pdf"
+  "sourceUrl": "https://www.cambiumnetworks.com/wp-content/uploads/Cambium_Networks_data_sheet_ePMP_3000_Series.pdf",
+  "notes": "The flagship's inlet spelled a class, not Cambium's figure. Source: Cambium Networks data sheet \"ePMP 3000 Series\" (PDF text layer, read 2026-12-08, HTTP 200, 614,280 B), https://www.cambiumnetworks.com/wp-content/uploads/Cambium_Networks_data_sheet_ePMP_3000_Series.pdf. The Spectrum and Interface block reads \"Ethernet Interfaced 100/1000 BaseT, rate auto negotiated, 802.3at compliant & Aux SFP port\" and \"Supported Powering Methods 56 V PoE (included), standard 802.3at PoE Supply, or CMM5 with 56 V and 5 pin to 7 pin cross over cable adapter\"; the Physical block reads \"Power Consumption 25W Maximum**\" (the footnote: the maximum is the same whether or not the optional Smart Beamforming Antenna is fitted, because that antenna draws during the uplink cycle when the AP is not at its maximum) and \"Input Voltage 44V to 59V\".\n\neth0 carried 25.5 W, which is 802.3at Type 2's allotment at the powered device (30 W at the PSE less the channel allowance), not a Cambium number - and this sheet's own description already said 25 W max, so the file disagreed with itself. It now draws the printed 25 W. The two figures are 0.5 W apart, so nothing a lab cables changes state: the difference is that 25 is attributed to a sentence Cambium prints, and 25.5 was the ceiling of the class the port happens to be labelled with. Same shape as the Aruba AP-515, the Hikvision DS-2DE4A425IW-DE and the PTP 550 in this catalogue.\n\nThe auxiliary SFP cage keeps no poeIn: Cambium names it beside the powered socket as the second half of one Ethernet row (\"802.3at compliant & Aux SFP port\") and its powering rows name only the RJ45, so there is no second inlet - and being a ptp sheet, every silent copper socket on it would otherwise be guessed at 12.95 W by isPoePd(). Measured through derivePortHardware() 2026-12-08 before the change: eth0 25.5 W, sfp1 null, radio0 null."
 }
