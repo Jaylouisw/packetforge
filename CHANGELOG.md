@@ -33,6 +33,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   same advertisement, and the `ipv6 address autoconfig` line away with it. `no ipv6 address autoconfig` is
   unchanged. `test/no-ipv6-address-named-form.test.js` (35 assertions); `research/no-ipv6-address-named-form.md`
   carries the sources and what is still open.
+- **`ipv6 address <prefix>/64 eui-64` fell through to the plain form and stored the subnet-router anycast
+  address.** The handler read `tokens[1]` only for `link-local`, so the keyword was dropped: `ipv6 address
+  2001:db8:1::/64 eui-64` stored `2001:db8:1::/64` - an all-zero interface ID, the anycast address of RFC
+  4291 - and answered with a receipt for it, while a hardware box forms the identifier from the port MAC
+  ("only the 64-bit network prefix for the address needs to be specified; the last 64 bits are automatically
+  computed from the interface ID", IOS XE 17.15 IP Addressing guide). The form now forms the same address this
+  console already derives for the link-local, prints it in the receipt and in `show interfaces` (marked
+  `EUI-64`), keeps the typed prefix plus the keyword in `show running-config` so a replay reaches the same
+  address, and removes it through `no ipv6 address <prefix>/64 eui-64`. A `no` naming the formed address is
+  refused with the line that removes it printed. Long prefixes, host bits beside the keyword, and a third
+  word are refused by name instead of guessed at (`research/ipv6-address-eui-64.md`), and a second word this
+  console does not model (`anycast`) is now refused rather than silently dropped.
+  `test/ipv6-address-eui-64.test.js` (43 assertions).
 
 - **`no ip ospf priority frobnicate` cleared the priority.** The undo branch never read its argument: any
   word after `no ip ospf priority` deleted the configured Router Priority and answered `OSPF priority reset

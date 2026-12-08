@@ -3798,6 +3798,14 @@ class CliSession {
         '  This console derives the link-local from the port\'s MAC (' + iface.name + ' is ' + derived +
         '); it has no manual form.'];
     }
+    // Any other second word is a form this console does not model, and it used to fall on the floor in
+    // silence: `ipv6 address 2001:db8::1/64 anycast` stored a plain address and answered as though the
+    // keyword had been understood. The `no` handler beside it already refuses a word it does not
+    // implement, so the set form names the word instead of dropping it.
+    if (keyword && keyword !== 'eui-64') {
+      return ['% This console models `ipv6 address <addr>/<len>` and `ipv6 address <prefix>/64 eui-64`: ' +
+        'the word "' + String(tokens[1]) + '" was not used and nothing was configured'];
+    }
     // The prefix length is a number the operator types, and it is read whole: `parseInt` stopped at the
     // first non-digit, so `2001:db8::1/64abc` configured /64 and `1e2` configured /1 - each answered with a
     // receipt printing a prefix nobody typed. A second slash was dropped the same way (`/64/12` stored /64).
@@ -3810,6 +3818,60 @@ class CliSession {
     if (!/^[0-9]+$/.test(lenWord)) return ['% Invalid prefix length "' + lenWord + '"'];
     const len = Number(lenWord);
     if (!(len >= 0 && len <= 128)) return ['% Invalid prefix length "' + lenWord + '"'];
+    // `ipv6 address <prefix>/64 eui-64`: the operator names a *prefix*, and the box builds the low 64 bits
+    // itself - "Only the 64-bit network prefix for the address needs to be specified; the last 64 bits are
+    // automatically computed from the interface ID" (Cisco IOS XE 17.15 IP Addressing guide, "IPv6
+    // Addressing and Basic Connectivity"; IOS 15.0S; Catalyst 2960 12.2(55)SE). This handler read
+    // `tokens[1]` only for `link-local`, so the keyword fell on the floor: `ipv6 address 2001:db8::/64
+    // eui-64` stored `2001:db8::/64` - an all-zero interface ID, which is the subnet-router anycast
+    // address, not a host address - and printed a receipt for an address no box would have formed. The
+    // interface ID a box forms is the one `device.linkLocal6()` already puts in the link-local, so the
+    // address reported now is the address the hardware reports:
+    //   Device(config-if)#ipv6 address 2001:0DB8:c18:1::/64 eui-64
+    //   Device#show ipv6 interface gigabitethernet0/1
+    //   Global unicast address(es):
+    //   2001:0DB8:c18:1:20B:46FF:FE2F:D940, subnet is 2001:0DB8:c18:1::/64 [EUI]
+    //     (Catalyst IE3x00 IP Routing guide, "Configuration examples for IPv6 unicast routing"; the same
+    //      block is printed by the Catalyst 2960 12.2(55)SE guide)
+    // and the running-config keeps the line as typed - `ipv6 address 2001:DB8:0:1::/64 eui-64` (IOS 15.0S,
+    // "Sample Output from the show running-config Command") - so the printer here prints the prefix and not
+    // the formed address (`_ipv6Eui64PrefixText`).
+    //
+    // Two halves of the vendor grammar are *not* modelled and are refused by name rather than guessed at: a
+    // prefix length other than 64 (the command references say a longer prefix "has precedence over the
+    // interface ID", and the Catalyst 1300 guide spells out a bit-splicing rule for <64 and >64 that no
+    // capture here exercises), and host bits set alongside the keyword (the guides say only that the prefix
+    // "needs to be specified" and never say what a box does with the rest).
+    // research/ipv6-address-eui-64.md holds the sources and the halves that are still open.
+    if (keyword === 'eui-64') {
+      if (tokens.length > 2) {
+        return ['% This console models `ipv6 address <prefix>/64 eui-64`: the word "' +
+          tokens.slice(2).join(' ') + '" was not used and nothing was configured'];
+      }
+      if (len !== 64) {
+        return ['% This console models the eui-64 form at /64 only: `ipv6 address <prefix>/64 eui-64`. ' +
+          'A box accepts other lengths and lets the prefix bits win over the interface ID (Cisco IOS IPv6 ' +
+          'Command Reference, `ipv6 address eui-64`); that rule is not modelled here. Nothing was configured.'];
+      }
+      if (parsed.groups.slice(4).some(function (g) { return g !== 0; })) {
+        return ['% This console models the eui-64 form with a bare prefix, as the vendor writes it - "Only ' +
+          'the 64-bit network prefix needs to be specified; the last 64 bits are automatically computed": ' +
+          '`ipv6 address ' + this._ipv6Eui64PrefixText(v6.formatIpv6(parsed.groups)) + '/64 eui-64`. "' +
+          spec + '" has host bits set; type the address you mean without `eui-64` for those. ' +
+          'Nothing was configured.'];
+      }
+      const iid = v6.eui64FromMac(iface.mac);
+      if (!iid) {
+        return ['% ' + iface.name + ' has no usable MAC address (' + net.formatMac(iface.mac) + '), so no ' +
+          'EUI-64 interface ID can be formed. Type the full address instead: `ipv6 address <addr>/<len>`.'];
+      }
+      const iidGroups = iid.split(':').map(function (h) { return parseInt(h, 16); });
+      const formed = v6.formatIpv6(parsed.groups.slice(0, 4).concat(iidGroups));
+      iface.autoconfig = false;
+      this.device.config.ip6[iface.name] = { addr: formed, prefix: 64, eui64: true };
+      return ['IPv6 address ' + formed + '/64 on ' + iface.name +
+        ' (EUI-64: interface ID from the port MAC ' + net.formatMac(iface.mac) + ')'];
+    }
     if (!this.device.config.ip6) this.device.config.ip6 = {};
     const addr = v6.formatIpv6(parsed.groups);
     // A static address cancels autoconfiguration: the operator has just said
@@ -3818,6 +3880,17 @@ class CliSession {
     iface.autoconfig = false;
     this.device.config.ip6[iface.name] = { addr: addr, prefix: len };
     return ['IPv6 address ' + addr + '/' + len + ' on ' + iface.name];
+  }
+
+  // The prefix an `eui-64` config line names: the address the port formed, with the interface ID zeroed
+  // back out. The stored address is the formed one - that is what the port holds and what answers a ping -
+  // so this is the inverse the running-config printer needs. Without it the line would read back as a full
+  // address, and replaying the file would configure a different address than the box held.
+  _ipv6Eui64PrefixText(addrText) {
+    const v6 = require('./ipv6');
+    const p = v6.parseIpv6(String(addrText));
+    if (!p.valid) return String(addrText);
+    return v6.formatIpv6(p.groups.map(function (g, idx) { return idx < 4 ? g : 0; }));
   }
 
   // ---------- `no ipv6 address` ----------
@@ -3867,11 +3940,16 @@ class CliSession {
       return ['IPv6 address ' + heldText + ' removed from ' + iface.name];
     }
 
-    // One word only. A second word is a form this console does not model: `<addr> link-local` is refused
-    // by the set form too, and a `<addr>/<len> eui-64` removal would name an address nobody typed as text.
-    if (words.length > 1) {
-      return ['% no ipv6 address takes an address and a prefix length, or nothing (the word "' +
-        words.slice(1).join(' ') + '" was not used, and nothing was removed)'];
+    // One address (with its prefix length), optionally with the `eui-64` keyword the set form takes: the
+    // vendor grammar for the removal is `no ipv6 address [ipv6-prefix/prefix-length eui-64]` (Cisco IOS IPv6
+    // Command Reference; Catalyst 2960 12.2(55)SE - "To remove an IPv6 address from an interface, use the
+    // no ipv6 address ipv6-prefix/prefix length eui-64 ... command"). `link-local` stays refused: this
+    // console has no manually configured link-local to take away. Anything else is a form this console does
+    // not model, and it is refused by name.
+    const tail = String(words[1] || '').toLowerCase();
+    if (words.length > 1 && !(tail === 'eui-64' && words.length === 2)) {
+      return ['% no ipv6 address takes an address and a prefix length, an address and the word eui-64, ' +
+        'or nothing (the word "' + words.slice(1).join(' ') + '" was not used, and nothing was removed)'];
     }
 
     const parts = spec.split('/');
@@ -3891,16 +3969,43 @@ class CliSession {
     if (!(len >= 0 && len <= 128)) return ['% Invalid prefix length "' + lenWord + '" - nothing was removed'];
 
     const want = v6.formatIpv6(parsed.groups) + '/' + len;
+    const wantText = want + (tail === 'eui-64' ? ' eui-64' : '');
     if (!heldText) {
-      return ['% Invalid address: ' + iface.name + ' holds no address, not ' + want +
+      return ['% Invalid address: ' + iface.name + ' holds no address, not ' + wantText +
         ' - nothing was removed'];
     }
     const heldParsed = v6.parseIpv6(held.addr);
+    if (tail === 'eui-64') {
+      // The line names a prefix plus the keyword, so the port has to hold what that line formed: the same
+      // high bits, /64, and an interface ID this console built. A port holding a typed address is not
+      // holding this one, whatever its prefix says.
+      const samePrefix = heldParsed.valid && len === 64 &&
+        parsed.groups.slice(4).every(function (g) { return g === 0; }) &&
+        heldParsed.groups.slice(0, 4).every(function (g, idx) { return g === parsed.groups[idx]; });
+      if (held.eui64 && samePrefix) {
+        delete dev.config.ip6[iface.name];
+        iface.autoconfig = false;
+        return ['IPv6 address ' + heldText + ' removed from ' + iface.name];
+      }
+      return ['% Invalid address: ' + iface.name + ' holds ' + heldText + ', not ' + wantText +
+        ' - nothing was removed'];
+    }
     const sameAddress = heldParsed.valid &&
       heldParsed.groups.every(function (g, i) { return g === parsed.groups[i]; });
     if (!sameAddress || Number(held.prefix) !== len) {
       return ['% Invalid address: ' + iface.name + ' holds ' + heldText + ', not ' + want +
-        ' - nothing was removed'];
+        ' - nothing was removed'].concat(held.eui64
+        ? ['  The line that holds it is `ipv6 address ' + this._ipv6Eui64PrefixText(held.addr) + '/' +
+          held.prefix + ' eui-64`.'] : []);
+    }
+    // The text matches, but the line that produced it names a prefix plus the keyword - so this address is
+    // not one a named removal can take, and printing 'holds X, not X' would read as a defect rather than as
+    // the rule. Say which line made the address and which line removes it.
+    if (held.eui64) {
+      return ['% Invalid address: ' + iface.name + ' holds ' + heldText + ', which `ipv6 address ' +
+        this._ipv6Eui64PrefixText(held.addr) + '/' + held.prefix + ' eui-64` formed: the removal names ' +
+        'that line, not the address it produced. Nothing was removed. Type `no ipv6 address ' +
+        this._ipv6Eui64PrefixText(held.addr) + '/' + held.prefix + ' eui-64` to remove it.'];
     }
     if (held.autoconfig) return this._noAutoconfig(iface);
     if (dev.config.ip6) delete dev.config.ip6[iface.name];
@@ -6499,7 +6604,8 @@ class CliSession {
       // Marked, because a learned address and a typed one look identical in this block otherwise - and the
       // difference is the difference between "follow the router" and "stay put". Which router said so is
       // `show ipv6 nd`'s answer, not this line's.
-      parts.push(entry.addr + '/' + entry.prefix + (entry.autoconfig ? ' (autoconfig)' : ''));
+      parts.push(entry.addr + '/' + entry.prefix +
+        (entry.autoconfig ? ' (autoconfig)' : (entry.eui64 ? ' (EUI-64)' : '')));
     } else if (i.autoconfig) {
       // The failure mode of SLAAC, said where the address would be rather than left as `unassigned`.
       parts.push('autoconfig, no address yet (waiting for a router advertisement)');
@@ -9922,7 +10028,14 @@ class CliSession {
         // command produced, directly under the `ipv6 address autoconfig` line that did produce it. The config keeps
         // the request; the address is operational state (`show interfaces` reports it).
         const v6a = dev.config.ip6 && dev.config.ip6[i.name];
-        if (v6a && v6a.addr && !v6a.autoconfig) out.push(IN_SUBMODE + 'ipv6 address ' + v6a.addr + '/' + v6a.prefix);
+        // An `eui-64` line is stored as the address it formed, because that is the address the port holds;
+        // the line a box prints back is the prefix that was typed plus the keyword, so a config saved and
+        // replayed comes back holding the same address rather than an all-zero interface ID.
+        if (v6a && v6a.addr && !v6a.autoconfig) {
+          out.push(IN_SUBMODE + 'ipv6 address ' + (v6a.eui64
+            ? this._ipv6Eui64PrefixText(v6a.addr) + '/' + v6a.prefix + ' eui-64'
+            : v6a.addr + '/' + v6a.prefix));
+        }
         if (i.autoconfig) out.push(IN_SUBMODE + 'ipv6 address autoconfig');
         // Per-interface OSPF overrides - the same hole one level down: `ip ospf cost`, `ip ospf area` and
         // `ip ospf passive` were stored on the interface and printed nowhere.
@@ -10193,7 +10306,8 @@ class CliSession {
       '  show lldp neighbors               neighbours learned over the wire',
       '  show power inline [<port>]        PoE supplied, and why a port was denied',
       '  ip default-gateway <gw>  shutdown / no shutdown',
-      '  ipv6 address <addr>/<len> | autoconfig        (interface mode)',
+      '  ipv6 address <addr>/<len> | <prefix>/64 eui-64 | autoconfig',
+      '                                            (interface mode)',
       '  ipv6 nd ra enable|disable|managed|other-config|lifetime <s>',
       '  no ipv6 nd ra lifetime                   back to the default 1800s',
       '  ipv6 nd prefix <prefix>/<len> [valid <s>] [preferred <s>]',
