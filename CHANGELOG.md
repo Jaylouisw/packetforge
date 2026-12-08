@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A `traceroute ... max` line that stops at the value answered `% Invalid hop limit`, and a second, valueless
+  `max` quoted `(none)` - the last value slot #2052's sweep left behind.** `traceroute 10.0.0.1 max` reported a hop
+  limit nobody typed as an invalid one; it is a short line, and now answers `% Incomplete command: traceroute
+  <address|name> [max <1-255>]`, the sentence a bare `traceroute` already uses, with no probe sent. A second `max`
+  with no number printed `% the hop limit was given twice (max 2, then max (none))`, the parser's placeholder and a
+  word no box prints; the sentence now names only the keyword that was typed, `% The hop limit was given twice
+  (max 2, then max)`, capitalised like its `% Count given twice` sibling. A typed wrong value keeps its
+  invalid-value sentence (`max 0`, `max 300`, `max abc`). research/traceroute-hop-cap.md;
+  test/traceroute-max-hops.test.js (45 checks).
+
 - **Six lines that end where a value is due answered `% Invalid ...: (none)` instead of naming the missing
   value.** `clock rate`, `ip access-group`, `vrrp`, `vrrp <vrid> priority`, `ping` and `traceroute` validated the
   empty string as though it were the value, so a line that carried nothing read as a line that carried a bad

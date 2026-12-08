@@ -2367,9 +2367,15 @@ The cap stops the walk at the TTL it names, so no probe is sent beyond it and no
 or above the path length changes nothing: `max 30` and `max 255` print exactly what the bare command prints. The
 range is the vendors' — 1 to 255 — because that is what a `traceroute` hop limit accepts (Cisco 13730's
 `Maximum Time to Live [30]`, the CBS 250/350 reference's `ttl max-ttl ... (Range: 1-255)`, the ASR 5000 reference's
-`maxttl` "an integer from 1 through 255"). A value outside it, a missing value, a second `max`, or any other word
-after the target is refused by name rather than ignored: `traceroute 10.0.0.1 5` used to answer a question about a
-five-hop trace with a thirty-hop one.
+`maxttl` "an integer from 1 through 255"). A value outside it, a second `max`, or any other word after the target
+is refused by name rather than ignored: `traceroute 10.0.0.1 5` used to answer a question about a five-hop trace
+with a thirty-hop one.
+
+A line that stops where the cap goes is a short line, not a bad one: `traceroute 10.0.0.1 max` answers `% Incomplete
+command: traceroute <address|name> [max <1-255>]`, the sentence a bare `traceroute` already uses, and sends no probe.
+A second `max` is refused as a repetition, and when that second one carries no number the sentence names only the
+keyword that was typed — `% The hop limit was given twice (max 2, then max)` — rather than quoting the `(none)` the
+parser used to put in a value's place ("A short line is not a wrong value").
 
 What a box prints after the last hop of a capped trace is nothing — Cisco 13730 says the command "terminates when
 the destination is reached or when this value is reached", and no reference shows a closing line — so the hop rows
