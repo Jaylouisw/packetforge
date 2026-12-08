@@ -143,6 +143,67 @@ console.log('A priority the standard cannot express is refused, not rounded:');
 }
 
 console.log('');
+console.log('A word after the priority is refused, and the election does not move:');
+{
+  // The handler read `tokens[2]` and dropped the rest, so `spanning-tree priority 4096 flurbish` set the priority
+  // and never mentioned the word. Of every command in this console that is the one to be strict about: an operator
+  // sets the root once and then stops looking at it, so a priority that moved on a typo is a wrong election that
+  // nobody re-reads. Both doors are checked here, and the setting form on both device kinds.
+  const WORD = 'flurbish';
+  const env = triangle();
+  const typo = run(env, 's2', ['enable', 'configure terminal', 'spanning-tree priority 4096 ' + WORD]);
+  ok(new RegExp('the word "' + WORD + '" was not used').test(typo), 'the word is quoted back as the problem', typo.slice(0, 120));
+  ok(/spanning-tree priority 4096 takes one priority and nothing after it/.test(typo),
+    'and the refusal names the form that was typed, not a usage line', typo.slice(0, 120));
+  ok(env.t.getDevice('s2').config.stpPriority === null, 'and nothing was stored', String(env.t.getDevice('s2').config.stpPriority));
+  ok(election(env).key === 's3', 'so the root did not move', election(env).key);
+
+  // Two words: the whole remainder is quoted, so a pasted half-line is refused as one thing rather than the first
+  // word being reported and the rest disappearing.
+  const two = run(env, 's2', ['enable', 'configure terminal', 'spanning-tree priority 4096 ' + WORD + ' mode on']);
+  ok(new RegExp('the word "' + WORD + ' mode on" was not used').test(two),
+    'a longer tail is quoted whole', two.slice(0, 140));
+
+  // A device that already holds a priority: the refusal has to say the value did not move, and name it - the reader
+  // cannot tell from "nothing changed" which root is in force.
+  run(env, 's1', ['enable', 'configure terminal', 'spanning-tree priority 4096']);
+  const held = run(env, 's1', ['enable', 'configure terminal', 'spanning-tree priority 8192 ' + WORD]);
+  ok(/the bridge priority is unchanged \(4096\)/.test(held), 'with a priority held, the refusal names the value left in force', held.slice(-90));
+  ok(env.t.getDevice('s1').config.stpPriority === 4096, 'and 8192 was not stored', String(env.t.getDevice('s1').config.stpPriority));
+  ok(election(env).key === 's1', 'so s1 is still the root it was made', election(env).key);
+
+  // The router takes the same sentence; it has no election to move, which is exactly why the old answer was silent
+  // and harmless-looking there while the switch's was not.
+  const routerT = new Topology();
+  const routerEnv = { t: routerT, sim: new Simulator(routerT) };
+  routerT.addDevice(ROUTER, 'r1');
+  const rTypo = run(routerEnv, 'r1', ['enable', 'configure terminal', 'spanning-tree priority 8192 ' + WORD]);
+  ok(new RegExp('the word "' + WORD + '" was not used').test(rTypo), 'the router refuses it in the same words', rTypo.slice(0, 120));
+  ok(routerEnv.t.getDevice('r1').config.stpPriority === null, 'and stores nothing either',
+    String(routerEnv.t.getDevice('r1').config.stpPriority));
+
+  // The undo is the destructive half: it put the bridge back on the default and answered only "cleared".
+  const undo = run(env, 's1', ['enable', 'configure terminal', 'no spanning-tree priority ' + WORD]);
+  ok(new RegExp('the word "' + WORD + '" was not used').test(undo), 'the no form quotes the word too', undo.slice(0, 120));
+  ok(env.t.getDevice('s1').config.stpPriority === 4096, 'and the priority it was about to clear is still there',
+    String(env.t.getDevice('s1').config.stpPriority));
+  ok(election(env).key === 's1', 'so the tree is unchanged', election(env).key);
+
+  // `no spanning-tree priority 4096` is "no" in front of the line `show running-config` prints, which is how an
+  // operator pastes a line back out. It has to keep working, or the strictness above breaks the printed config.
+  const pasted = run(env, 's1', ['enable', 'configure terminal', 'no spanning-tree priority 4096']);
+  ok(/Bridge priority cleared \(was 4096\)/.test(pasted), 'the value the config prints is accepted by the undo', pasted.slice(0, 100));
+  ok(env.t.getDevice('s1').config.stpPriority === null, 'and it clears', String(env.t.getDevice('s1').config.stpPriority));
+
+  // The checks that were already there still answer first when the value itself is wrong: a bad number is the
+  // fault, and the table/range answers are not replaced by a complaint about a word.
+  const offLadder = run(env, 's2', ['enable', 'configure terminal', 'spanning-tree priority 4500 ' + WORD]);
+  ok(/increments of 4096/.test(offLadder), 'an off-ladder value is still answered by the table the box prints', offLadder.slice(0, 90));
+  const high = run(env, 's2', ['enable', 'configure terminal', 'spanning-tree priority 61441 ' + WORD]);
+  ok(/range is 0 to 61440/.test(high), 'and an out-of-range value by the range', high.slice(0, 90));
+}
+
+console.log('');
 console.log('Clearing it puts the election back:');
 {
   const env = triangle();
