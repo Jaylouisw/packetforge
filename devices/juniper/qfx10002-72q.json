@@ -1,0 +1,690 @@
+{
+  "vendor": "juniper",
+  "model": "QFX10002-72Q",
+  "label": "Juniper QFX10002-72Q",
+  "category": "l3-switch",
+  "description": "Juniper QFX10002-72Q - 2U 40GbE spine/core switch: 72 QSFP+ cages in twelve 6-cage blocks, all 72 at 40G by default, of which 24 (the second and sixth cage of each block: 1, 5, 7, 11 ... 71) take QSFP28 and run 100G once enabled per port. 5.76 Tbps; 10G only through DAC breakout.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "interfaces": [
+    {
+      "name": "et-0/0/0",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/1",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/2",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/3",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/4",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/5",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/6",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/7",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/8",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/9",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/10",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/11",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/12",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/13",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/14",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/15",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/16",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/17",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/18",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/19",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/20",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/21",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/22",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/23",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/24",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/25",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/26",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/27",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/28",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/29",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/30",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/31",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/32",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/33",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/34",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/35",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/36",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/37",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/38",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/39",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/40",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/41",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/42",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/43",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/44",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/45",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/46",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/47",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/48",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/49",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/50",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/51",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/52",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/53",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/54",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/55",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/56",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/57",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/58",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/59",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/60",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/61",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/62",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/63",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/64",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/65",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/66",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/67",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/68",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/69",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/70",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/0/71",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "40G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/qfx10002/topics/topic-map/qfx10002-port-panel.html",
+  "notes": "Sources: \"QFX10002 Port Panels\", QFX10002-72Q Port Panel, https://www.juniper.net/documentation/us/en/hardware/qfx10002/topics/topic-map/qfx10002-port-panel.html (read 2026-12-08, HTTP 200; now served from networkingdocs.hpe.com); QFX10002 Fixed Ethernet Switches data sheet https://www.juniper.net/gb/en/products/switches/qfx-series/qfx10002-fixed-ethernet-switches-datasheet.html; QFX10002 Switch Hardware Guide https://www.juniper.net/documentation/us/en/hardware/qfx10002/qfx10002.pdf. Quotes and the density table: research/juniper-qfx10002-cages.md. The page reads \"The port panel of the QFX10002-72Q consists of 72 quad small-form factor pluggable plus (QSFP+) ports ... Of these 72 ports, 24 ports accept QSFP28 transceivers\", \"The default configuration is independent 40-Gigabit Ethernet for all 72 ports\" and \"Any of the 72 ports 0 through 71 can be configured as either uplink or access ports\". Table 6 gives \"1 x100 Gbps | 24 x 100 Gbps\", \"3 x 40 Gbps | 72 x 40 Gbps\", \"12 x 10 Gbps | 288 x 10 Gbps\"; Table 7 repeats the 36Q pattern across twelve six-cage blocks, and the worked example enables port 71 - the sixth cage of the last block - at 100G. The data sheet density row reads \"Maximum 40GbE port density 72\", \"Maximum 100GbE port density 24\", \"Maximum 10GbE port density 288\", \"System throughput Up to 5.76 Tbps\". This model was absent from the catalogue, which held only the 36Q, so a reader holding a 72Q found the smaller box. Modelled as 24 qsfp28 cages at [40000,100000] and 48 qsfp+ at [40000]; speed is 40G on both because that is the shipped default and a QSFP28 is \"recognized as 40-Gigabit Ethernet by default\" until the fpc command enables 100G. 10G is excluded for the same reason as the 36Q: it exists only as a 4x10 breakout of one cage, not as a rate the cage takes as a single interface. One inconsistency in the source, recorded rather than resolved: Table 7 leaves the \"40 Gigabit Ethernet (Default)\" column blank for the third cage of every group (2, 4, 8, 10 ...), while the same page states \"The default configuration is independent 40-Gigabit Ethernet for all 72 ports\" and its capacity table gives 72 x 40G. Those cages are kept at 40G on the strength of the explicit sentence; a dash in one column of a mapping table is not enough to declare a cage that the page says runs 40G incapable of it."
+}
