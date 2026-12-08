@@ -97,13 +97,81 @@ Two things this pair taught the file:
 The indoor manual also lists a passive-PoE input range (18-57 V) beside 802.3af/at. The spec keeps
 `802.3af`/`802.3at` in `capabilities` and does not claim `802.3bt`: the page names af/at only.
 
+## Third pass, 2026-12-08: the LtAP mini family, five specs on one board
+
+Every RB912R-2nD variation is the same 100M RJ45 inlet in the same IP54 case with a different modem
+card, so this is one page read five times rather than five designs. All five were silent and all five
+were filled at 12.95 W.
+
+| spec | printed rows | figure | what it was |
+|---|---|---|---|
+| `rb912r-2nd-ltm.json` (LtAP mini, no modem) | page: "Max power consumption 9 W", "Max power consumption without attachments 4 W", "PoE in 802.3af/at", "PoE in input Voltage 12-57 V"; brochure table: "Max Power consumption 9 W \| 4 W" | **9 W** | 12.95 W |
+| `rb912r-2nd-ltm-r11e-lte.json` | page: "Max power consumption 9 W", "PoE in 802.3af/at", "PoE in input Voltage 12-57 V" | **9 W** | 12.95 W |
+| `rb912r-2nd-ltm-r11e-4g.json` | same three rows | **9 W** | 12.95 W |
+| `rb912r-2nd-ltm-r11e-lte-us.json` | same three rows; page now marked "Discontinued", table still served | **9 W** | 12.95 W |
+| `rb912r-2nd-ltm-ec200a-eu.json` (2024 refresh) | page: "Max power consumption 8 W"; manual: "under maximum load with attachments can reach 9 W" | **9 W** | 12.95 W |
+
+URLs:
+
+- https://mikrotik.com/product/ltap_mini - "Max power consumption 9 W", "Max power consumption without
+  attachments 4 W", "Number of DC inputs 3 (DC jack, PoE-IN, MicroUSB)", "PoE in 802.3af/at", "PoE in
+  input Voltage 12-57 V".
+- https://mikrotik.com/product/ltap_mini_lte_kit - "Max power consumption 9 W"; no without-attachments row.
+- https://mikrotik.com/product/ltap_mini_4g_kit - "Max power consumption 9 W".
+- https://mikrotik.com/product/ltap_mini_lte_kit_us - "Max power consumption 9 W"; page carries the
+  "Discontinued" banner, specification table unchanged.
+- https://mikrotik.com/product/ltap_mini_lte_kit_2024 - the EC200A-EU refresh; "Max power consumption 8 W".
+- https://manual.mikrotik.com/hardware/ltap-mini-kit-series/ - "Ethernet port accepts passive and
+  802.3af/at Power over Ethernet 8-57 V DC ... The power consumption under maximum load with attachments
+  can reach 9 W."
+- https://cdn.mikrotik.com/web-assets/product_files/ltap_mini_lte_220130.pdf - series brochure, one table
+  across the modem-kit and bare columns: "Max Power consumption 9 W | 4 W", "PoE in: 10 V - 57 V (Passive
+  PoE and 802.3af/at with unshielded cable)".
+
+Three things this family taught the file:
+
+1. **A high guess is a bug too.** Every earlier entry in this file is a guess that was too low, so it read
+   as though the 12.95 W fill only ever under-commits the inlet. Here it is 3.95 W **over** the printed
+   ceiling. Four LtAP minis on the Moxa EDS-4012-8P-4GS-LVA-T (240 W) book 36 W in `computePoe()`, where
+   the fill booked 51.8 W - 15.8 W of budget held back from a switch that does not have to hold it.
+
+   One limit on that, measured rather than assumed: the *connect-time* guard `pseDraw()`
+   (engine/validation.js) sums each cabled port's own `poeOut` ceiling, so a budget-starved 802.3af PSE
+   still refuses on the port class and the PD's figure never enters. The inlet figure moves the booking
+   and the `show power inline` summary; it does not rescue a port the class reservation already spent.
+   A silent inlet is still wrong in both directions - only the printed figure is right in either - but
+   the bill it fixes is the reporting one, and no test should claim more.
+2. **The tie-break has a second customer: 8 W on a page, 9 W in a manual.** The 2024 refresh prints 8 W
+   for the EC200A-EU modem, and the kit-series manual - whose title hyperlink points at that same 2024
+   page - prints 9 W. Same rule as the netFiber 9: the higher printed ceiling wins, because booking 8 W
+   on a unit that can reach 9 W under-reserves the inlet irrecoverably, while booking 9 W on an 8 W box
+   costs 1 W of budget and nothing else. The manual's article list still names only the three R11e product
+   codes, so this is a judgement about how MikroTik files the article, not a claim that the EC200A draws
+   9 W; it is recorded as such in the spec's `notes`.
+3. **The bare board's two rows are not interchangeable.** "9 W" and "without attachments 4 W" both appear
+   on the `ltap_mini` page, and 4 W is the slot-empty case. Because the miniPCI-e slot is the whole point
+   of the modem-less SKU, a user-fitted card puts the unit back under the 9 W ceiling, so 4 W is never the
+   inlet figure for a spec that models the socket.
+
+One page defect, recorded only so a later reader does not re-derive a voltage from it: the 4G kit's intro
+paragraph says "9-30 V PoE-in by Ethernet port" while its own specification table says "PoE in input
+Voltage 12-57 V" and the manual says 8-57 V. The slip is MikroTik's and concerns the voltage range, which
+these specs do not model; the wattage is printed at 9 W on page, brochure and manual alike.
+
 ## What is left
 
-Thirty-two MikroTik specs still declare `poe-pd` with no inlet figure. The CRS310 pair is settled above; two shapes recur in the rest:
+Twenty-six MikroTik specs still declare `poe-pd` with no inlet figure. The CRS310 pair and the LtAP mini
+family are settled above; three shapes recur in the rest:
 
-- the reverse-PoE fan-outs (`crs318-1fi-15fr-2s-out`, `css610-1gi-7r-2s-out`, `netpower_*`), where
-  the inlet is *many* sockets and the page prints a per-port current limit rather than watts;
-- the LTE/wireless boards (`rb912r-2nd-ltm*`, `rb924ir-2nd-bt5-*`, `lhggr-*`), where the PoE-in is an
-  accessory port beside a DC jack and the page prints "Max power consumption" only.
+- the reverse-PoE fan-outs (`crs305-1g-4s-out`, `crs504-4xq-out`, `netpower_*`), where the inlet is
+  *many* sockets and the page prints a per-port current limit rather than watts;
+- the LTE/wireless boards (`rb924i*-2nd-bt5-*`, `rblhggr-*`, `rbd22ugs-*`, `rbsxtr`, `wapgr-*`), where
+  the Ethernet inlet sits beside a DC jack and the page prints a whole-box "Max power consumption" rather
+  than a per-inlet row;
+- the modem modules themselves (`ec25-eu-kne`, `eg25-g-kne`, `cme22-2n-bg77`), a different question
+  entirely: a miniPCIe card declaring `poe-pd` needs its draw read off a card datasheet, not a page.
 
-Both need the page read per model; neither is safe to fill by family.
+The LtAP mini family is also the counter-example to this section's old closing line ("neither is safe to
+fill by family"). Five SKUs of one board printed the same row, so a family *is* safe to fill when the
+datasheet is per-SKU on a shared board - the unsafe move is filling across *boards*, as the rb924/wapgr
+cluster would be. Read one model; if the next four print the same figure, the family is settled once.
