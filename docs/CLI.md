@@ -3340,7 +3340,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5688`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5732`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4078`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -3566,6 +3566,31 @@ sw1(config-if)#no channel-group 1 mode on
 The refusal comes before any question about membership, so a port in another group gets the grammar sentence
 rather than "is not in channel group …", and a port in the named group keeps its place in it.
 `research/no-channel-group-undo-grammar.md` carries the syntax lines and the transcript.
+
+### The setting form stops at its last word too
+
+`channel-group` has two shapes and no third: the group number, or the group number and `mode <mode>`. Every word
+past the last of them is refused, in the sentence the undo already prints:
+
+```
+sw1(config-if)#channel-group 5 flurbish
+% channel-group 5 takes `mode active|passive|on` and nothing else: the word "flurbish" was not used, and nothing was changed
+sw1(config-if)#channel-group 5 mode active flurbish
+% channel-group 5 takes `mode active` and nothing after it: the word "flurbish" was not used, and nothing was changed
+sw1(config-if)#channel-group 5 mode
+% Incomplete command: channel-group 5 mode <active|passive|on>
+```
+
+The first two used to **build bundle 5** and print `Interface Fa0/1 added to channel group 5 (mode active)`,
+because the handler read the number, and the mode when it found the keyword anywhere on the line, and dropped
+everything else. The word before the keyword is the expensive one: `channel-group 10 flurbish mode on` ignored the stray word
+and then changed the mode of group 10 for every port already carrying traffic in it, so a line that read as a
+mistake took effect. `mode` with no value after it applied `active` the same silent way (#2026).
+
+The refusal is a parse error, so it answers before any question about membership or capacity: a port in group 1
+is not told it moved, and a group holding eight links is not told about the ninth - remove the word and the same
+line gets the capacity sentence it was always owed. Nothing is written: no bundle is created, no member is moved,
+and no live group's mode is retuned.
 
 A port belongs to **one** bundle. A second `channel-group` **moves** it, and says where from -
 `Interface Fa0/1 moved from channel group 2 to 10 (mode on)`. Before this each line added membership to another

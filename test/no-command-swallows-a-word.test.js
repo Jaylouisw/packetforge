@@ -199,7 +199,11 @@ section('4. A word after a value the command already has');
     // sweep's case was `switchport mode flurbish`, which the first-word check answers. With a *valid* mode in
     // front, `switchport mode trunk flurbish` made the port a trunk and never mentioned the word.
     ['switchport mode (switch)', 's', ['interface {SP1}', 'switchport mode trunk ' + WORD]],
-    ['no switchport mode (switch)', 's', ['interface {SP1}', 'no switchport mode access ' + WORD]]
+    ['no switchport mode (switch)', 's', ['interface {SP1}', 'no switchport mode access ' + WORD]],
+    // `channel-group` reads its number and its mode and drops the rest, which builds a bundle (#2026). Both word
+    // positions are here: the one right after the number, and the one after a complete `mode <mode>`.
+    ['channel-group (switch)', 's', ['interface {SP1}', 'channel-group 5 ' + WORD]],
+    ['channel-group mode (switch)', 's', ['interface {SP1}', 'channel-group 5 mode active ' + WORD]]
   ];
   const silent = [], wrote = [];
   for (const c of TAIL) {
@@ -208,7 +212,7 @@ section('4. A word after a value the command already has');
     if (r.refusals.join(' ').toLowerCase().indexOf(WORD) === -1) silent.push(c[0] + ' -> ' + r.refusals[0]);
     if (r.changed) wrote.push(c[0]);
   }
-  ok(TAIL.length === 8, 'the pair is checked in both directions on both device kinds, plus switchport mode (' + TAIL.length + ' cases)');
+  ok(TAIL.length === 10, 'the pair is checked in both directions on both device kinds, plus switchport mode and both channel-group positions (' + TAIL.length + ' cases)');
   ok(silent.length === 0, 'no trailing word is swallowed and none is refused without being named',
     silent.join('; '));
   ok(wrote.length === 0, 'and no refused line wrote configuration', wrote.join(', '));

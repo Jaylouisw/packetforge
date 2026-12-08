@@ -70,3 +70,30 @@ bare form, the numbered form and `no channel-group 9999` behave exactly as they 
 3. **`no channel-group 1 mode` with the mode word omitted.** Also refused here (it is a word after the id);
    no capture shows whether a box's parser stops at `mode` before noticing the missing value. The behaviour
    is the same either way — nothing is applied.
+
+## Addendum, 2026-12-08 - the setting form had the same hole (#2026)
+
+The undo was the half nobody types twice; the setting form was still reading its number, and its mode when it
+found the keyword anywhere on the line, and dropping every other word. Measured on `ebf12de1`, Catalyst 2960,
+`CliSession`:
+
+```
+sw1(config-if)#channel-group 5 flurbish
+Creating a port-channel interface Port-channel 5
+Interface Fa0/1 added to channel group 5 (mode active)
+sw1(config-if)#channel-group 10 flurbish mode on
+Creating a port-channel interface Port-channel 10
+Interface Fa0/1 added to channel group 10 (mode on)
+```
+
+The second line is the one that matters: the stray word sits *before* the keyword, the handler's `t.indexOf('mode')`
+found the keyword anyway, and the group's mode was rewritten for every member already in it. `channel-group 8 mode`
+— the keyword with no value — applied `active` the same way.
+
+The grammar is the same one line, so the fix is the same shape: `channel-group <id>`, or `channel-group <id> mode
+<active|passive|on>`, and nothing else. The refusal reuses the undo's sentence family - ``% channel-group 5 takes
+`mode active|passive|on` and nothing else: the word "flurbish" was not used, and nothing was changed`` - and the
+missing mode value is `% Incomplete command: channel-group 5 mode <active|passive|on>`. The check sits after the id
+and before every membership and capacity question, the same order the undo side uses, so a full group gets the parse
+answer rather than the eight-link answer, and a port in another group is not told it moved. Note 3 below is the same open question on this side: `channel-group 5 mode` is refused as incomplete here,
+and no capture shows whether a box's parser stops at the keyword first.

@@ -5647,11 +5647,35 @@ class CliSession {
     // numbers are applied in `_channelGroupId`, so the range printed and the range checked cannot drift apart.
     const idChk = this._channelGroupId(tokens[0]);
     if (idChk.error) return [idChk.error];
-    let typed = 'active';
-    const mi = t.indexOf('mode');
-    if (mi !== -1 && t[mi + 1]) typed = t[mi + 1];
+    // The setting form stops at the last word of its own grammar: `channel-group <id>`, or
+    // `channel-group <id> mode <active|passive|on>`. This handler read the id, and the mode when it found the
+    // keyword anywhere on the line, and dropped every other word - so `channel-group 5 flurbish` built bundle 5
+    // and printed a receipt that never mentioned the word, and `channel-group 10 flurbish mode on` ignored the
+    // stray word *before* the keyword and went on to rewrite the mode of a group other ports already carried
+    // (#2026). The `no` form was fixed for the same silence in #2354; this is its setting-form twin and it
+    // prints the same sentence. The check is placed here, after the id, so a refused line never reaches the
+    // membership or capacity questions below - it is a parse error, and it writes nothing.
+    const rest = t.slice(1);
+    if (rest.length && rest[0] !== 'mode') {
+      return ['% channel-group ' + idChk.id + ' takes `mode active|passive|on` and nothing else: the word "' +
+        tokens.slice(1).join(' ') + '" was not used, and nothing was changed'];
+    }
+    if (rest.length === 1) {
+      // `channel-group 8 mode` read the keyword, found no value after it, and applied the default - the port was
+      // bundled `mode active` by a line with a word missing. A box answers its caret here; this console names
+      // the argument.
+      return ['% Incomplete command: channel-group ' + idChk.id + ' mode <active|passive|on>'];
+    }
+    const typed = rest.length ? rest[1] : 'active';
+    // The mode is judged before the tail, so `channel-group 5 mode flurbish extra` is a bad mode rather than a
+    // stray word: the value in the line is the first thing wrong with it, and the correction it needs is the
+    // mode, not the receipt.
     if (['active', 'passive', 'on', 'static'].indexOf(typed) === -1) {
       return ['% Invalid mode: ' + typed + ' (use active|passive|on)'];
+    }
+    if (rest.length > 2) {
+      return ['% channel-group ' + idChk.id + ' takes `mode ' + tokens[2] + '` and nothing after it: the word "' +
+        tokens.slice(3).join(' ') + '" was not used, and nothing was changed'];
     }
     // The console's word is translated to the model's once, here; nothing downstream should ever see "active".
     const mode = lagLib.canonicalMode(typed);

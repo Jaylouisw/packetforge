@@ -1,7 +1,7 @@
 # Plan: six handlers read their value and eat the word after it, and one of them stores it as the value
 
-Status: forward plan; **step 2 has landed** (2026-12-08, the DHCP pool sub-mode - change note at the end of
-this file). Measured on `85d9f623`, 2026-12-08, driven through `CliSession` on a
+Status: forward plan; **steps 2 and 4 have landed** (2026-12-08 - the DHCP pool sub-mode and `channel-group`;
+change notes at the end of this file). Measured on `85d9f623`, 2026-12-08, driven through `CliSession` on a
 `Catalyst2960`, an `ISR 4331`, and a `generic-router`/`generic-pc` pair for the DHCP run. Closes **no open
 issue** - the tracker holds one (#1988, `host <ip> <mac>` typed at `(config)#` renaming the box), which is the
 config-mode twin of a command this plan touches but a different fault. Steps 1, 2, 4, 5 and 6 only refuse lines
@@ -163,3 +163,21 @@ end-to-end run where a host is still ACKed after a refused `dns-server` line - w
 `% Incomplete command` - this change makes it a wrong value quoted back, and the check moved with it.
 
 Left for later steps: 1 (the sweep table), 3 (the `pool-invalid` reason, needs Jay), 4, 5, 6, 7.
+
+## Change note - step 4 landed, 2026-12-08
+
+`engine/cli.js` `_channelGroup()`: one grammar check between the id check and the mode lookup, so the setting form
+accepts `channel-group <id>` or `channel-group <id> mode <mode>` and refuses every other word with the undo side's
+sentence, quoting what it did not use. `channel-group <id> mode` with no value is `% Incomplete command:` rather
+than a silent `mode active` - the handler used to fall back to the default when the keyword had nothing after it.
+
+`test/channel-group-set-grammar.test.js` (68 checks): seven refused spellings, including the word *before* the
+keyword and the whole tail quoted; the `mode`-without-a-value line; the bad mode chosen over a bad tail; parse-before-membership (a port in group 1 is
+not told it moved) and parse-before-capacity (a full group gets the grammar sentence, and the same line without
+the word still gets the eight-link sentence); a live LACP group left at `lacp-active` with both members and no
+`channel-group 1 mode on` in the running-config; the valid forms that must survive (bare number, `mode passive`
+retuning the group, `MODE PASSIVE`, `mode on`, the undo, the bad id, the bad mode, 4097, the bare command); and a
+router still answering with its `l2-forward` capability sentence first. Two rows joined `TAIL` in
+`test/no-command-swallows-a-word.test.js` (8 -> 10), so the sweep now catches both word positions on this command.
+
+Left for later steps: 1 (the sweep table), 3 (the `pool-invalid` reason, needs Jay), 5, 6, 7.
