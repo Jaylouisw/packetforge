@@ -15,6 +15,11 @@ The console printed a sentence of its own - `Spanning tree is not running on thi
 (no L2 forwarding).` That sentence is true and it explains itself, but no device prints it: an operator who
 diffs a lab against a router sees words the router never says. It is now the box's line.
 
+The same sentence has a second cause, and it is the one a switching lab meets first: a **bridge** whose VLAN has
+no port with an operational link has no instance either, and prints the identical line - no header above it. That
+half is recorded below, "The second cause", and is now what this console does; a bridge with at least one live
+port still prints its blocks.
+
 ## Evidence
 
 | Source | Platform | Prints |
@@ -71,16 +76,56 @@ back unchanged. What varies is the noun's number.
 * `test/report-sweep.test.js` - the two assertions that pinned the old sentence now pin the vendor's, and the
   header comment records why.
 * `docs/CLI.md` - the "a box that is not a bridge" bullet quotes the new line and names this note.
+* A later run closed the bridge half of the same question (#1970): the header block is now printed only when the
+  election put at least one port in the tree. A bridge with no operational link answers with the one line, as
+  the captures above do. `test/stp-no-instance-no-links.test.js` (19 checks) pins the whole answer to that one
+  line for an unplugged switch and for a switch whose only cabled port is shut, the old
+  `No ports are bridging` sentence to its absence, and a cabled switch to its header and `Desg FWD` row -
+  including the case where one cable brings the tree back. `test/report-sweep.test.js`'s lone-bridge fixture
+  was cabled, because a bridge with no link no longer has a tree to be the root of.
+
+## The second cause: a bridge whose VLAN has no operational link
+
+A switch is not exempt from the same sentence. A VLAN has a spanning-tree instance only while at least one
+of that VLAN's ports has a link in an operational state; until then the box prints the same line and nothing
+else - no `VLAN0001`, no Root ID, no Bridge ID, no timers:
+
+```
+Switch# show spanning-tree
+No spanning tree instance exists.
+Switch# conf t
+Switch(config)# interface range fastEthernet 0/1-24
+Switch(config-if-range)# no shutdown
+Switch(config-if-range)# end
+Switch# show spanning-tree
+```
+
+That is the CCNP SWITCH 6.0 lab, where every port had been shut and the instruction beside the message is to
+open them
+(https://netacad.fit.vutbr.cz/wp-content/uploads/ccnp/switch/SWITCH_SLM.pdf). A brand-new 2960-X on
+15.2(2)E3 in PVST mode answered the line, and the answer on the thread is the rule: "does the switch have any
+link in operational state? If not, this is normal behavior. For each VLAN, at least one link has to be
+operational to bring the associated STP instance up"
+(https://community.cisco.com/t5/switching/no-spanning-tree-instance-exists-in-2960x-switch/td-p/3045285). An
+operator who had built the VLANs and set priorities but not yet patched the trunks got it too
+(https://www.experts-exchange.com/questions/27408733/). A GNS3 lab that saw `No spanning tree instances
+exist` turned out to be cabled to ports whose link was UP/Down rather than into the switching module
+(https://networkengineering.stackexchange.com/questions/22408/) - the cause is the link state, not the
+configuration.
+
+So the sentence has two causes on one box: a device that may not be a bridge at all, and a bridge whose VLAN
+has no port up. Both answer with the one line, because on the hardware both are "no instance exists".
 
 ## What remains unresolved
 
 * **Which side of the plural split is a release and which is a platform family.** No 12.4/15.x *switch* sample
   prints the plural, and no 15.x *router* sample prints the singular, so "IOS 12.x/15.x routers said
   `instances`" is the pattern rather than a proven rule.
-* **A bridge with no live instance.** A switch with every port shut prints the same one-line answer on the
-  hardware, and this console still prints a header plus `No ports are bridging: this device is not part of an
-  L2 loop.` That is a separate question - "when does a VLAN's instance come up" needs per-VLAN instance state,
-  which this model deliberately does not have - so it was left alone rather than half-answered here.
+* **Which VLAN's block a switch prints when only some VLANs have a link.** The one-tree model has no per-VLAN
+  instance state, so any live port brings up its single `VLAN0001` block. On a box, a switch whose only live
+  port is an access port in VLAN 10 has an instance for VLAN 10 and none for VLAN 1, and `show spanning-tree`
+  prints the VLAN 10 block alone. What would settle it: `show spanning-tree` (the unqualified form) and
+  `show vlan brief` from one 2960-X with a single live access port in a non-default VLAN.
 * **Where the sentence sits relative to a `%` warning** when the box also logs a message at the same moment
   (for example an interface event mid-command). No capture shows an interleaved log line, so nothing was
   modelled for it.
@@ -91,5 +136,5 @@ back unchanged. What varies is the noun's number.
    to date the plural form instead of inferring it from two posts.
 2. The same pair of commands from an IOS XE router with `spanning-tree mode pvst` (the 802.1D spelling a
    router accepts) - if the plural returns, the number follows the mode rather than the release.
-3. A capture of `show spanning-tree` on a 2960-X with no cables at all *and* `show vlan brief` beside it, to
-   confirm the switch prints the identical line for the "no instance up" cause rather than a different one.
+3. `show spanning-tree` and `show vlan brief` from a 2960-X whose only live access port is in a non-default
+   VLAN, to see whether the unqualified form prints that VLAN's block alone or also an empty VLAN 1 header.
