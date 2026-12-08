@@ -126,7 +126,7 @@ console.log('`show interfaces <port>` prints its MAC in the same form');
 }
 
 console.log('');
-console.log('The VRRP table prints the virtual MAC dotted, as `show vrrp detail` does');
+console.log('The VRRP virtual MAC prints dotted, in the row a box puts it in');
 {
   const t = new Topology();
   const r = t.addDevice(ROUTER, 'r1');
@@ -135,10 +135,13 @@ console.log('The VRRP table prints the virtual MAC dotted, as `show vrrp detail`
   runCommands(r, t, sim, ['configure terminal', 'interface ' + port,
     'ip address 10.0.0.1 255.255.255.0', 'vrrp 10 ip 10.0.0.254', 'no shutdown', 'end']);
   sim.computeVrrp();
-  const rows = ((new CliSession(r, t, sim).run('show vrrp').output) || []).map(String);
-  const f = fields(rows.filter(function (l) { return fields(l)[1] === '10'; })[0] || '');
-  eq(f[6], '0000.5e00.010a', 'VRID 10 prints 0000.5e00.010a, the vendor sample rendering');
-  eq(f[6], net.formatMac(vrrp.virtualMac(10)), 'and it is the MAC the election decided, printed');
+  // `show vrrp` itself has no MAC column - a box prints the virtual MAC in its detail block, and the brief
+  // table this console prints has no such field - so the rendering is read off `show arp`, where the group
+  // address's row carries it (research/show-vrrp-brief-columns.md).
+  const rows = ((new CliSession(r, t, sim).run('show arp').output) || []).map(String);
+  const f = fields(rows.filter(function (l) { return fields(l)[1] === '10.0.0.254'; })[0] || '');
+  eq(f[3], '0000.5e00.010a', 'VRID 10 prints 0000.5e00.010a, the vendor sample rendering');
+  eq(f[3], net.formatMac(vrrp.virtualMac(10)), 'and it is the MAC the election decided, printed');
 }
 
 console.log('');

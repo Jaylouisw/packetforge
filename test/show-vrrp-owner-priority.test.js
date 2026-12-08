@@ -57,13 +57,18 @@ function show(env, dev, withSim) {
   return ((new CliSession(dev, env.t, withSim === false ? null : env.sim).run('show vrrp').output) || []).map(String);
 }
 
-// One group's row as fields: iface, group, pri, state, master, virtual IPs, MAC.
-function fieldsFor(lines, vrid) {
-  const row = lines.filter(function (l) {
-    const f = l.trim().split(/\s+/);
-    return f[1] === String(vrid) && /^\d+$/.test(f[2] || '');
-  })[0] || '';
-  return row.trim().split(/\s+/);
+// One group's row, read by column. `show vrrp` puts its nine fields at fixed offsets - 0, 19, 23, 27, 33,
+// 37, 41, 49 and 65, the widths a Catalyst's own table uses (research/show-vrrp-brief-columns.md) - so a
+// cell is read from its column and not from a whitespace split: the two one-character marks (`Own`, `Pre`)
+// are empty on most rows, and a split would slide every field after them one place left.
+const VRRP_FIELD = { iface: [0, 19], grp: [19, 23], pri: [23, 27], time: [27, 33], own: [33, 37],
+  pre: [37, 41], state: [41, 49], master: [49, 65], group: [65, 999] };
+function fld(line, name) {
+  const at = VRRP_FIELD[name];
+  return String(line).slice(at[0], at[1]).trim();
+}
+function rowFor(lines, vrid) {
+  return lines.filter(function (l) { return fld(l, 'grp') === String(vrid); })[0] || '';
 }
 
 const noteFor = function (lines) {
@@ -74,12 +79,12 @@ console.log('');
 console.log('The owner runs at 255, and the column says so:');
 {
   const env = lab();
-  const f1 = fieldsFor(show(env, env.r1), 7);
-  ok(f1[2] === '255', 'the owner Pri is 255, not the configured 100', f1.join(' '));
-  ok(f1[3] === 'Master', 'and it is the master', f1.join(' '));
-  const f2 = fieldsFor(show(env, env.r2), 7);
-  ok(f2[2] === '254', 'a backup still prints the priority it was configured with', f2.join(' '));
-  ok(f2[3] === 'Backup', 'and is a backup', f2.join(' '));
+  const f1 = rowFor(show(env, env.r1), 7);
+  ok(fld(f1, 'pri') === '255', 'the owner Pri is 255, not the configured 100', f1);
+  ok(fld(f1, 'state') === 'Master', 'and it is the master', f1);
+  const f2 = rowFor(show(env, env.r2), 7);
+  ok(fld(f2, 'pri') === '254', 'a backup still prints the priority it was configured with', f2);
+  ok(fld(f2, 'state') === 'Backup', 'and is a backup', f2);
   // 254 is the highest value `vrrp 7 priority` accepts, and it still loses: the 255 in R1's row is the
   // reason, so the column explains the result instead of contradicting it.
   ok(env.sim.vrrpFor('r2')[0].masterPriority === 255,
@@ -112,8 +117,8 @@ console.log('');
 console.log('The configured value is not lost, only outranked:');
 {
   const env = lab({ priority: 150 });
-  const f1 = fieldsFor(show(env, env.r1), 7);
-  ok(f1[2] === '255', 'an owner that was configured 150 still runs at 255', f1.join(' '));
+  const f1 = rowFor(show(env, env.r1), 7);
+  ok(fld(f1, 'pri') === '255', 'an owner that was configured 150 still runs at 255', f1);
   ok(env.r1.config.vrrp[0].priority === 150, 'and the configured 150 is what the config holds',
     String(env.r1.config.vrrp[0].priority));
   const cfg = (new CliSession(env.r1, env.t, env.sim).run('show running-config').output || []).join('\n');
@@ -135,9 +140,9 @@ console.log('Ownership is a configuration fact, so it does not need an election 
   runCommands(r1, t, null, ['configure terminal', 'interface ' + eth(r1)[0].name,
     'ip address 10.0.0.1 255.255.255.0', 'vrrp 7 ip 10.0.0.1', 'end']);
   const lines = ((new CliSession(r1, t, null).run('show vrrp').output) || []).map(String);
-  const f = fieldsFor(lines, 7);
-  ok(f[2] === '255', 'with no simulation at all the Pri column still says 255', f.join(' '));
-  ok(f[3] === 'Backup', 'while the state is the only claim it can make without a vote', f.join(' '));
+  const f = rowFor(lines, 7);
+  ok(fld(f, 'pri') === '255', 'with no simulation at all the Pri column still says 255', f);
+  ok(fld(f, 'state') === 'Backup', 'while the state is the only claim it can make without a vote', f);
   ok(/no election has run/.test(lines.join(String.fromCharCode(10))),
     'and the table says why the state is not a verdict');
 }
@@ -148,12 +153,12 @@ console.log('A shut port still owns the address it holds:');
   const env = lab();
   runCommands(env.r1, env.t, env.sim, ['configure terminal', 'interface ' + eth(env.r1)[0].name, 'shutdown', 'end']);
   env.sim.computeVrrp();
-  const f1 = fieldsFor(show(env, env.r1), 7);
-  ok(f1[2] === '255', 'the address is still configured, so the group still runs at 255', f1.join(' '));
-  ok(f1[3] === 'Init', 'and the state says it is not participating', f1.join(' '));
-  const f2 = fieldsFor(show(env, env.r2), 7);
-  ok(f2[3] === 'Master', 'the backup took over', f2.join(' '));
-  ok(f2[2] === '254', 'at its own configured priority', f2.join(' '));
+  const f1 = rowFor(show(env, env.r1), 7);
+  ok(fld(f1, 'pri') === '255', 'the address is still configured, so the group still runs at 255', f1);
+  ok(fld(f1, 'state') === 'Init', 'and the state says it is not participating', f1);
+  const f2 = rowFor(show(env, env.r2), 7);
+  ok(fld(f2, 'state') === 'Master', 'the backup took over', f2);
+  ok(fld(f2, 'pri') === '254', 'at its own configured priority', f2);
 }
 
 console.log('');
@@ -174,8 +179,8 @@ console.log('Nothing else got the owner number:');
     'ip address 10.0.0.2 255.255.255.0', 'vrrp 7 ip 10.0.0.254', 'vrrp 7 priority 254', 'end']);
   sim.computeVrrp();
   const env = { t: t, sim: sim };
-  ok(fieldsFor(show(env, r1), 7)[2] === '100', 'a default group prints 100');
-  ok(fieldsFor(show(env, r2), 7)[2] === '254', 'and the configured 254 prints as 254');
+  ok(fld(rowFor(show(env, r1), 7), 'pri') === '100', 'a default group prints 100');
+  ok(fld(rowFor(show(env, r2), 7), 'pri') === '254', 'and the configured 254 prints as 254');
   ok(noteFor(show(env, r1)) === '' && noteFor(show(env, r2)) === '',
     'with no owner note on either side');
   ok(vrrp.VRRP_OWNER_PRIORITY === 255, 'the reserved value is still the library constant');

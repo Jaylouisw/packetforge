@@ -106,13 +106,16 @@ console.log('The same rule for the other control planes:');
     s.run('enable'); s.run('configure terminal'); s.run('interface Gi0/0/0');
     s.run('vrrp 10 ip 10.0.0.254'); s.run('exit'); s.run('end');
   }
+  // The table's rows, plus the sentence a box-less state prints under it: an elected-but-unconverged group
+  // is a note below the table now, because the box's own table has no cell for one
+  // (research/show-vrrp-brief-columns.md).
   const vrrp = function (atMs) {
     return askedAt(env, sim, env.r1, ['enable', 'show vrrp'], atMs)
-      .filter(function (l) { return /Master|Backup|Init/.test(l); }).join(' | ');
+      .filter(function (l) { return /Master|Backup|Init|has not converged/.test(l); }).join(' | ');
   };
   const early = vrrp(1000), settled = vrrp(20000);
-  ok(/pending/.test(early), 'at 1000 ms the election has not settled, and show vrrp says so', early.slice(0, 120));
-  ok(!/pending/.test(settled), 'at 20000 ms it has', settled.slice(0, 120));
+  ok(/has not converged/.test(early), 'at 1000 ms the election has not settled, and show vrrp says so', early.slice(0, 170));
+  ok(!/has not converged/.test(settled), 'and at 20000 ms it has', settled.slice(0, 170));
   ok(vrrp(1000) === early, 'and asking early again in the same session gives the same answer', vrrp(1000).slice(0, 120));
 
   // Spanning tree is guarded in test/console-over-http.test.js, on a switch (a router runs no STP).
