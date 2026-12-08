@@ -178,12 +178,13 @@ The vendor's grammar is one closed line - `channel-group channel-group-number mo
 desirable [non-silent] | on | passive}`, Catalyst 9600 17.2.x command reference - and the only word it admits
 after a mode is `non-silent`, bound to the two PAgP modes this console refuses, so no `non-silent` line here is
 one a box would take. `channel-group 5 mo active` is still accepted, because `mode` is the only keyword in that
-position and a box abbreviates it. `research/channel-group-tail-grammar.md` carries the pages, the before/after
-transcripts and the two things still open (the bare form, and `non-silent` on an LACP mode).
+position and a box abbreviates it. `research/channel-group-tail-grammar.md` carries the pages and the before/after
+transcripts; of its two open questions, `non-silent` on an LACP mode remains open, and the bare form was
+settled afterwards in `research/channel-group-needs-a-mode.md` (`% Incomplete command.`, not `mode active`).
 
 `test/channel-group-takes-a-mode-and-nothing-after.test.js` (48 checks): the three refusals and the incomplete
 line on a 2960-X, a 48-port Catalyst and a `generic-switch`; the state left behind after each (no group, no
 receipt, no member, running-config unchanged, an existing group's mode and members intact); the forms that must
-keep working (`channel-group 8`, `mode passive`, `mo active` abbreviation, `mode static`, the top of the range);
-the undo side's own sentence; and the capability sentence on a device that cannot bundle, so the check order
-cannot silently flip.
+keep working (`channel-group 8 mode active`, `mode passive`, `mo active` abbreviation, `mode static`, the top of
+the range); the undo side's own sentence; and the capability sentence on a device that cannot bundle, so the
+check order cannot silently flip.

@@ -27,7 +27,9 @@
 //     is one a box would take.
 //
 // A word is accepted where a box accepts one: `mode` abbreviates to any prefix (`channel-group 5 mo active`),
-// because it is the only keyword in that position. The PAgP sentence keeps priority over the tail refusal, so
+// because it is the only keyword in that position. The number *with no mode at all* was still taken here; that
+// line is settled separately - a box answers `% Incomplete command.` - in
+// test/channel-group-needs-a-mode.test.js. The PAgP sentence keeps priority over the tail refusal, so
 // `channel-group 5 mode auto non-silent` still reports the fault that cannot be fixed here.
 const path = require('path');
 const { Topology, Simulator } = require('../engine');
@@ -200,8 +202,8 @@ console.log('\nA refused line changes nothing that already exists:');
 console.log('\nEvery form the vendor line admits still works here:');
 {
   const env = lab(CAT2960);
-  let out = at(env, 'Gi1/0/1', 'channel-group 8');
-  ok(out.some(function (l) { return RECEIPT.test(l); }), 'a bare `channel-group 8` still builds the bundle',
+  let out = at(env, 'Gi1/0/1', 'channel-group 8 mode active');
+  ok(out.some(function (l) { return RECEIPT.test(l); }), '`channel-group 8 mode active` still builds the bundle',
     JSON.stringify(out));
   ok((env.dev.config.lags || {})['8'] && env.dev.config.lags['8'].members.indexOf('Gi1/0/1') !== -1,
     'and joins the port');

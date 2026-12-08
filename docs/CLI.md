@@ -3340,7 +3340,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5688`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5765`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4078`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -3423,6 +3423,38 @@ any prefix (`channel-group 5 mo active`), because it is the only keyword in that
 still refused with the capability sentence it always got - that fault is the one that cannot be fixed here, so
 it keeps priority over the surplus word beside it. The forms the line does admit are unchanged, including the
 `static` spelling this console owns for `mode on` (`research/channel-group-tail-grammar.md`).
+
+#### The number alone is not a command
+
+`mode` is not optional, and the vendor says so twice: the syntax line above puts it outside every bracket, and
+the same page's Defaults row reads "No mode is configured". A switch answers the bare number with its parser's
+sentence - a 3550 (`SW1-3550(config-if)#channel-group 1` -> `% Incomplete command.`, beside
+`channel-group 1 ?` -> `mode  Etherchannel Mode of the interface`,
+<https://community.cisco.com/t5/routing/basic-question-on-etherchannel/td-p/680724>) and a 2960 in a
+NetworkLessons thread that prints the same pair and adds "The keyword `mode` must follow"
+(<https://forum.networklessons.com/t/etherchannel-on-cisco-ios-catalyst-switch/1084?page=9>).
+
+This console defaulted the missing mode to `active`, so the number alone built the bundle and moved the link:
+
+```
+sw1(config-if)#channel-group 5
+Creating a port-channel interface Port-channel 5
+Interface Gi1/0/1 added to channel group 5 (mode active)
+```
+
+It now stops where a box stops, and says which word it is waiting for:
+
+```
+sw1(config-if)#channel-group 5
+% Incomplete command: channel-group 5 has no mode, and a box keeps none by default - type `channel-group 5 mode active|passive|on`; nothing was changed
+```
+
+Nothing is created, joined or re-moded: a group that already exists keeps its mode and its members, a port in
+another group stays there, and `show running-config` does not move. The id is still judged first, so
+`channel-group flurbish` keeps the invalid-id sentence rather than being answered as a missing mode, and a box
+that cannot bundle at all (a router) still gets the capability sentence before its line is parsed. The number
+with a mode is untouched, including `channel-group 5 mo active`; `research/channel-group-needs-a-mode.md` carries
+the pages and the one 2960-X reference that labels the number "(Optional)" in prose.
 
 #### A member that negotiated nothing is not in the bundle
 
