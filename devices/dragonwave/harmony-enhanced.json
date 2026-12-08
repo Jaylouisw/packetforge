@@ -3,7 +3,7 @@
   "model": "Harmony Enhanced",
   "label": "DragonWave Harmony Enhanced",
   "category": "ptp",
-  "description": "DragonWave Harmony Enhanced - zero-footprint all-outdoor packet microwave radio covering 6-42 GHz licensed/unlicensed bands, up to 2 Gbps per radio (4 Gbps with MIMO/XPIC) at 2048QAM; 2x 1G RJ45 (port 1 PoE++) plus 2x 1G SFP.",
+  "description": "DragonWave Harmony Enhanced - zero-footprint all-outdoor packet microwave radio covering 6-42 GHz licensed/unlicensed bands, up to 2 Gbps per radio (4 Gbps with MIMO/XPIC) at 2048QAM; 2x 1G RJ45 (port 1 PoE++, port 4 proprietary P+E or direct DC) plus 2x 1G SFP, 43-60 W per link end depending on RF frequency.",
   "capabilities": [
     "l2-forward",
     "wireless",
@@ -20,7 +20,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 60
     },
     {
       "name": "sfp1",
@@ -48,5 +49,6 @@
   ],
   "icon": "ptp",
   "color": "#f97316",
-  "sourceUrl": "https://dragonwavex.com/system/files/harmony_enhanced_product_sheet_2021.pdf"
+  "sourceUrl": "https://dragonwavex.com/system/files/harmony_enhanced_product_sheet_2021.pdf",
+  "notes": "Power figures come from the Harmony Enhanced Quick Reference Guide, QRG-000005-02-EN, Enhanced R3.0.1 (https://nitrocom.com/wp-content/uploads/Download_Products/Dragonwave/Harmony_Enhanced/Quick_Reference/Harmony%20Enhanced_Quick%20Reference_NITROCOM.COM.pdf, text layer read 2026-12-08): **Consumption (per link end) 43 - 60Watts depending on RF frequency**; **Power Input Options: Port 1 PonE/PoE++, -48 VDC Nominal (-40.5 VDC to -57.5 VDC) isolated; Port 4 P+E, -48 VDC Nominal (-40.5 VDC to -57.5 VDC) isolated; Direct DC Port -48 V Nominal (-30 VDC to -57.5 VDC at radio) isolated**. 60 W is the top of that printed range - the worst case a socket has to budget - and it sits on both copper ports because both are power inlets of the same ODU: **power can only be applied over Ethernet on port 1 (PonE/PoE++) or Port 4 (P+E)**, which also means the two SFP cages (P2/P3) carry no poeIn. eth1 is port 4: P+E is DragonWave's proprietary method (**a DragonWave proprietary PSE** that **does not follow IEEE standards**, per the same page's PonE note), so it states the printed draw rather than false - an inlet the model cannot address is not one the hardware lacks - and the caveat is this sentence. The engine has no method field on an inlet, so a standard PSE cabled to port 4 is billed 60 W and reported powered as if it could drive it; the two inlets are alternatives, never a 120 W load, and nothing in a real install powers both.\n\nWhy eth1 stopped being silent: it carried no poeIn, and because the sheet's category is `ptp`, isPoePd() treats every silent copper socket on it as an 802.3af powered device, so the model drew an invented 12.95 W on port 4 (measured 2026-12-08: 60 W + 12.95 W across the two sockets). A P+E inlet billed 12.95 W is wrong in the socket that matters least and right in none.\n\nUntil this pass the file cited only the product sheet (https://dragonwavex.com/system/files/harmony_enhanced_product_sheet_2021.pdf), and that sheet prints no consumption figure at all - its MECHANICAL block gives **Input 40.5 VDC to -57.5 VDC or +40.5 VDC to +57.5 VDC** and nothing in watts - so the 60 W on eth0 was unattributed. Its **Interface 2 x 10/100/1000bT + 2 x Optical SFP** is what the four ports here follow, and its capacity line is the lower of the two documents printed (**10 Mbps to 1 Gbps full duplex with DPRM on a single antenna**, Bandwidth Accelerator+ **up to 2x**), which the QRG states as **up to 2Gbps in a single radio and 4Gbps in a single channel with MIMO or a single antenna with XPIC** - the description's 2 / 4 Gbps numbers are the QRG's.\n\nThe number a lab should notice: 60 W at the PD does not fit an IEEE 802.3bt Type 3 port. Type 3 delivers 60 W at the PSE, which is 51 W at the powered device after channel loss, so a switch port declaring poeOut 60 cannot carry this radio at the top of its RF range - and the engine bills it the full 60 W and reports the port powered (poePortCeiling() applies no ceiling at 60 W; the 60/90 W class rules are deliberately unmodelled, docs/DEVICE_SCHEMA.md). DragonWave's answer is the PonE injector plus the direct DC terminal: the top of the range needs Type 4 (90 W), P+E, or DC."
 }
