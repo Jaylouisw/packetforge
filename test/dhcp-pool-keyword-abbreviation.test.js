@@ -151,7 +151,10 @@ console.log('`lease` numbers are untouched, and the shortened words leave the mo
   const env = session(['ip dhcp pool lan', 'lease 0']);
   ok(/longer than zero/.test(env.last), '`lease 0` is still refused as a zero-length lease', env.last);
   const env2 = session(['ip dhcp pool lan', 'lease xyz']);
-  ok(/Incomplete command: lease/.test(env2.last), 'and a word that is not a number is still incomplete', env2.last);
+  // A word where a number belongs is a wrong value, not a short line. It used to be filtered out of the
+  // three-number form and the rest of the line stored; it is now quoted back and nothing is written.
+  ok(/lease .*"xyz" is not a number/.test(env2.last), 'and a word that is not a number is quoted back', env2.last);
+  ok(!/Incomplete/.test(env2.last), 'not reported as a missing argument', env2.last);
   const env3 = session(['ip dhcp pool lan', 'exi']);
   ok(env3.s.mode !== 'dhcp-pool', '`exi` leaves the pool, as `exit` does', env3.s.mode);
   const env4 = session(['ip dhcp pool lan', 'en']);
