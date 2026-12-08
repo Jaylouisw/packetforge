@@ -258,18 +258,29 @@ emit is `4078`). The `no spanning-tree` undo row is `engine/cli.js:1219`, not `1
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | A **passive tap** (`category: tap` with no capabilities, or `passive: true`) passes frames between its network ports unchanged and duplicates them to monitor ports - a port counts as a monitor when its name begins `mon`/`monitor`, there is no monitor flag in the spec. A frame arriving on a monitor port is refused (`tap-inject-refused`, `simulator.js:3547`) — a tap is not a hub. | `engine/simulator.js:3536-3561`, `engine/device.js:726-731` |
-| **Modelled** | A **passive splitter** (`category: splitter`) replicates to every other leg, unchanged, in both directions. No learning, no lookup, no VLAN rewrite. | `engine/simulator.js:3563-3573`, `engine/device.js:721` |
-| **Modelled** | Neither can learn: the MAC-learning step explicitly skips them, so a tap cannot be credited with a table it could not hold. | `engine/simulator.js:3442` (`!isSplitter() && !isPassiveTap()`) |
+| **Modelled** | A **passive tap** (`category: tap` with no capabilities, or `passive: true`) passes frames between its network ports unchanged and duplicates them to monitor ports - a port counts as a monitor when its name begins `mon`/`monitor`, there is no monitor flag in the spec. A frame arriving on a monitor port is refused (`tap-inject-refused`, `simulator.js:3936`) — a tap is not a hub. | `engine/simulator.js:3925-3950`, `engine/device.js:745-750` (`isPassiveTap()`; `isTap()` at `745`) |
+| **Modelled** | A **passive splitter** (`category: splitter`) replicates to every other leg, unchanged, in both directions. No learning, no lookup, no VLAN rewrite. | `engine/simulator.js:3952-3962`, `engine/device.js:740` (`isSplitter()`) |
+| **Modelled** | Neither can learn: the MAC-learning step explicitly skips them, so a tap cannot be credited with a table it could not hold. | `engine/simulator.js:3831` (`!isSplitter() && !isPassiveTap()`) |
 | **Approximate** | SFP-based taps (the active/aggregating kind) are treated as passive if the spec says so; there is no aggregation port, no timestamping, no oversubscription. | — |
 
 ### 2.6 Bridge groups
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Ports in the same `bridgeGroup` (e.g. `lan`) are treated as one L3 surface: an address configured on any member answers ARP/ICMP arriving on any other member, and the reply leaves by the port that asked. | `engine/device.js:261-298`, `engine/simulator.js:2036`, `engine/simulator.js:2064` |
-| **Approximate** | A router's LAN sockets also enforce role separation: a LAN address is not reachable from the WAN port. | `engine/device.js:274` |
-| **Absent** | **Bridging between bridge-group members.** A frame not addressed to the device is dropped (`not addressed to this device`) — it is not switched to another port in the group. Two PCs on a router's `lan2` and `lan3` cannot talk to each other unless the router routes between subnets, or the device also has `l2-forward`. This surprises people; it is the single most common misreading of the feature. | `engine/simulator.js:1916-1920` |
+| **Modelled** | Ports in the same `bridgeGroup` (e.g. `lan`) are treated as one L3 surface: an address configured on any member answers ARP/ICMP arriving on any other member, and the reply leaves by the port that asked. | `engine/device.js:594-637` (`ownsIpOn()`, the group rule at `635`), `engine/simulator.js:4362-4363` (the ARP reply leaves by the port that asked), `engine/simulator.js:4407` (the same for an echo) |
+| **Approximate** | A router's LAN sockets also enforce role separation: a LAN address is not reachable from the WAN port. | `engine/device.js:616` |
+| **Absent** | **Bridging between bridge-group members.** A frame not addressed to the device is dropped (`not addressed to this device`) — it is not switched to another port in the group. Two PCs on a router's `lan2` and `lan3` cannot talk to each other unless the router routes between subnets, or the device also has `l2-forward`. This surprises people; it is the single most common misreading of the feature. | `engine/simulator.js:3989` |
+
+Both tables were re-read off the tree at `32112e6d`. All four `engine/simulator.js` cells of §2.5 were stale by the
+same 389 lines, and it took nine commits to get there: they were measured before the OSPF adjacency pair (#1646,
+#1652), and the frame path grew above the tap by 40, then 8, 15, 150, 66, 34, 11, 15 and 50 - so no single delta
+recovers them, and a number certified here has to be read off the symbol. The tap is `3925-3950`, its
+`tap-inject-refused` emit `3936`, the splitter branch `3952-3962` and the learning skip `3831`. The two
+`engine/device.js` cells moved by nineteen (`isSplitter()` `740`, `isTap()` `745`, `isPassiveTap()` `746-750`).
+§2.6's cells had not moved together at all: `2036` and `2064` dated from when the reply picked its port inside
+`_handleArp` alone, which is now `4362-4363`, with the echo half at `4407`; the group rule is the `if` at `635`
+inside `ownsIpOn()`, whose body opens at `594`, not at `261`; role separation is `616`, and the `not addressed to
+this device` drop `3989`. Each row still names the symbol it named before, and no behaviour described above changed.
 
 ---
 
