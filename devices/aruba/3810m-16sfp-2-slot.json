@@ -27,6 +27,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -36,6 +37,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -45,6 +47,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -54,6 +57,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -63,6 +67,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -72,6 +77,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -81,6 +87,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -90,6 +97,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -99,6 +107,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -108,6 +117,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -117,6 +127,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -126,6 +137,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -135,6 +147,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -144,6 +157,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -153,10 +167,13 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     }
   ],
   "icon": "switch",
-  "color": "#f59e0b"
+  "color": "#f59e0b",
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04843019",
+  "notes": "Aruba 3810M Switch Series QuickSpecs (doc id c04843019), Technical Specifications, JL075A: \"I/O ports and slots \u2014 16 SFP+ fixed 1000/10000 SFP+ ports; ... Ports 1 - 16 support MACSec\"; the Configuration Information page repeats \"16 fixed 1000/10000 SFP/SFP+ ports, min=0 / max=16 SFP/SFP+ Transceivers\". All sixteen cages are one 1/10G group, so each carries speedCaps [1000,10000]. Only port 1 carried 1000 before this change, and \"speed 1000\" on ports 2-16 answered \"% <port> does not support 1G - it supports 10G\" - the residue of a partial edit rather than a vendor distinction (same defect class as #1066 on the 2930F and #2033 on the CX 6200F). The two uplink module slots (max 8 SFP+ or 2 40GbE via JL078A/JL079A/JL081A/JL083A) are not modelled as ports, and the switch has no PoE. sources: https://support.hpe.com/hpesc/public/api/document/c04843019 (read 2026-12-08)."
 }
