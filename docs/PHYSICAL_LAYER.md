@@ -113,7 +113,7 @@ the cage-by-cage table. Selected highlights:
 | serial | `serial-v35` | 64 kbps – 8 Mbps, clocked | V.35 | 15 m |
 | console | `console-rs232` | 115.2 kbps | RJ45 | 15 m |
 | console | `usb-console` | 12 Mbps (USB full speed) | USB | 5 m |
-| wireless | `wireless-2.4`, `wireless-5`, `wireless-60` | radio | antenna | — |
+| wireless | `wireless-2.4` / `-5` / `-6` / `-7` / `-60` | 600M / 1G / 2.4G / 5.76G / 5G | antenna | — |
 
 The two console media are **two different leads, not one row**: `console-rs232` is the 115.2 kbps
 RS-232 line a 15 m lead carries, while `usb-console` is USB CDC-ACM at 12 Mbps (`speedMbps: 12`)
@@ -122,6 +122,16 @@ on a 5 m passive lead (`maxRangeM: 5`) - the pair of numbers in `engine/media.js
 USB console socket yet, so the second row is what the `usb` cage offers rather than a cable drawn
 in this tree; the reach is the `maxRangeM` a longer cable is warned against (`W_DISTANCE`,
 `engine/validation.js`).
+
+The wireless row is the `antenna` cage's **five** media, not three: four bands, with 6 GHz held twice.
+`wireless-2.4` is 600 Mbps, `wireless-5` 1000 and `wireless-60` 5000 (802.11ad); the 6 GHz band is two
+entries at different rates - `wireless-6` for Wi-Fi 6E (2400 Mbps) and `wireless-7` for Wi-Fi 7 (5760). A
+radio port's `media[]` is the whole set its generation reaches, not one band, so an 802.11ac port carries
+2.4+5 and an 802.11be port all four sub-60 media, from `generationBands()` (`engine/media.js:938-943`) - the
+one place that ladder lives, and the cage table above asks it. `wireless-60` is never derived from a rate:
+it is read from what the device says it is (`802.11ad`, `WiGig`, `60 GHz`) or from a declared `band`, which
+is why a 5 Gbps Wi-Fi 7 radio and a 5 Gbps WiGig bridge share no medium at all. A `band` of `6` resolves to
+`wireless-6` alone, so `wireless-7` is a generation, not a band.
 
 The full list is served at **`GET /api/media`**.
 
