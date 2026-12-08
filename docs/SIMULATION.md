@@ -97,10 +97,12 @@ fifteen. `_run()`'s drain 3571-3577 -> 3586-3592, the 100 000-iteration guard 35
 and the forwarding gate 3899-3909 -> 3914-3924. The `engine/device.js`, `engine/media.js` and `engine/flow.js`
 cells needed nothing - #1771 did not touch those files, and each number still sits on the line it names.
 
-One number had gone stale on its own: the `dhcp-server` gate the Approximate list names is `engine/cli.js:2368`,
+One number had gone stale on its own: the `dhcp-server` gate the Approximate list names is `engine/cli.js:2417`,
 the line in `ip dhcp pool` that refuses a box without the capability. It read `2186` in the pass that wrote this
-note and `2306` at `ba6c4582`, and #1986 put a further 62 lines above it; the number an even earlier pass
-certified, `2038`, is the access-VLAN carrier push in switchport configuration.
+note, `2306` at `ba6c4582` (#1986 then put a further 62 lines above it) and `2368` when #1989 re-read this page
+off `4d4cf59f`; three inserts above it on 8 December - #1995 (+17), #2019 (+20) and #2039 (+12) - moved it to
+`2417`. The number an even earlier pass certified, `2038`, is the access-VLAN carrier push in switchport
+configuration.
 
 **Approximate**
 
@@ -122,7 +124,7 @@ certified, `2038`, is the access-VLAN carrier push in switchport configuration.
   left it stale. `poe-pse` and `poe-pd` are read by the PoE predicates in
   `engine/media.js:1159` and `engine/media.js:1177`, and `dhcp-server` by the data
   path's listener table (`engine/flow.js:84` - a `dhcp-server` terminates UDP/67)
-  and by the DHCP-server gate in `engine/cli.js:2368`. A token nothing reads is
+  and by the DHCP-server gate in `engine/cli.js:2417`. A token nothing reads is
   still what the guard forbids, so the three are pending decisions rather than
   behaviour. VLANs, LAGs and STP apply to any `l2-forward` device whether or not it
   claims them, which is why `vlan`, `lacp` and `stp` are no longer in the
