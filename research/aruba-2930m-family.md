@@ -79,5 +79,56 @@ the field to change and nothing else in the spec moves.
   empty slot, both Smart Rate ladders, PoE presence and per-port class, and the CLI accepting
   `speed 2500`/`5000` on the right port and refusing them on the wrong one.
 
-Left for a later run: the two 802.3bt Class 6 SKUs, R0M67A (40G 8SR, 60 W per port) and R0M68A
-(24SR, 60 W per port).
+## The two Class 6 SKUs: the same panels, 60 W sockets, still one supply
+
+**Question.** Aruba sells two 2930M models with IEEE 802.3bt Class 6 - R0M67A (40G 8 HPE Smart Rate)
+and R0M68A (24 HPE Smart Rate). They stand next to JL323A and JL324A in every table. Is the panel
+the same panel, and what does 60 W per port do to the PoE budget when both supplies are still sold
+separately?
+
+**Verdict: the same two panels, the same empty slot, every RJ-45 position rated Class 6 at 60 W,
+and 740 W of PoE from the one supply the chassis is documented to spend.** R0M67A is 48 RJ-45
+positions (36 copper + 4 combo + 8 Smart Rate to 10G), R0M68A is 24 Smart Rate positions
+(100M-5G, no 10G), and the two specs plus `test/aruba-2930m-class6.test.js` are in the same change.
+
+## Evidence
+
+| Source | Says |
+| --- | --- |
+| [QuickSpecs a00004551enw](https://support.hpe.com/hpesc/public/api/document/a00004551enw) rev 28, p.23-24 | R0M67A: *"36 Autosensing 10/100/1000 ports (... PoE Class 6) ... 4 Combo 10/100/1000BASE-T PoE Class 6 or 100/1000Mbps SFP Ports ... 8 802.3bz 100M, 1/2.5/5GBASE-T and 10GBASE-T PoE Class 6 ports"*; *"1 Uplink Slot / 1 Stacking Module Slot / 2 Power Supply Slots (power supplies not included)"*; electrical *"PoE Power (Max Possible) 1440W"*, PSU 495 W / 855 W each, Idle 90 W. |
+| Same, p.27-28 | R0M68A: *"24 Autosensing 100M, 1/2.5/5GBASE-T PoE Class 6 ports"*; same slot list; *"PoE Power (Max Possible) 1440W"*, PSU 513 W / 873 W each, Idle 101 W. |
+| Same, p.1-2, 8 | *"new models with industry standard IEEE 802.3bt Class 6 that provide up to 60W of PoE per port"*; *"Models with IEEE 802.3bt Class 6 PoE provides up to 60 W per port"*; PTP is not supported on R0M67A / R0M68A. |
+| [Aruba 2930M Installation and Getting Started Guide](https://arubanetworking.hpe.com/techdocs/hardware/switches/2930/IGSG/igsg_2930M.pdf), Table 3 | R0M67A: 36 PoE RJ-45 + 4 combo + 8 Smart Rate; R0M68A: 24 Smart Rate. Footnotes: *"JL323A and R0M67A Smart Rate ports are 1G/2.5/5G/10G"*, *"JL324A and R0M68A Smart Rate ports are 1G/2.5/5G (no 10G support)"*, *"10/100/1000Base-T PoE ports are able to support up to 60W of PoE"*. |
+| Same, Power Supplies | One JL087A 1050 W PSU *"offers up to 740 watts of PoE power"*; one JL086A 680 W PSU *"offers up to 370 watts of PoE+ power"*. |
+| [ArubaOS-Switch 16.11 Management and Configuration Guide, 802.3bt support](https://arubanetworking.hpe.com/techdocs/AOS-S/16.11/MCG/WC/content/wc/802.htm) | *"The 802.3bt support is available only on two switch models of 2930M, R0M67A and R0M68A"*; *"up to 60W PoE per port (up to 1440W PoE total) ... For 1440W PoE, 2x JL087A ... must be installed"*; dual-signature PD support. |
+
+## The panel is the JL323A / JL324A panel
+
+R0M67A carries the JL323A layout socket for socket: ports 1-36 copper, 37-40 the four combo pairs,
+41-48 the eight Smart Rate RJ-45s. R0M68A carries the JL324A layout: 24 Smart Rate RJ-45s and
+nothing else. What changed is the class behind every socket - the same position that is PoE+ (30 W)
+on JL323A/JL324A is Class 6 (60 W) here - so the counts, the combo pairing and the speed ladders
+reuse the reasoning already recorded above, and the photos in the Installation Guide show the same
+front panels. The QuickSpecs calls the combo RJ-45 half *"PoE Class 6"* explicitly, so all four
+combo sockets source 60 W; the SFP half of each still sources nothing.
+
+## PoE: 1440 W is the two-supply ceiling, 740 W is the box
+
+The arithmetic on these two is the loudest in the family, because 60 W per socket multiplies fast:
+48 x 60 = 2880 W on R0M67A, 24 x 60 = 1440 W on R0M68A. The QuickSpecs *"PoE Power (Max Possible)"*
+column says 1440 W for both, and the configuration guide says exactly what that takes - *"For 1440W
+PoE, 2x JL087A ... must be installed"*. One JL087A is documented at 740 W of PoE. Both specs record
+**740 W**, the single-supply figure, the same rule the six plain SKUs follow.
+
+R0M68A is the near miss worth naming: 1440 W is *both* the two-supply ceiling and the full port
+count at 60 W, so with two supplies the panel and not the PSUs is the limit. It still ships with
+none, so 740 W is what the box in the crate can spend.
+
+## What changed
+
+* `devices/aruba/2930m-40g-8sr-poe-class6-1-slot.json` - new, R0M67A, JL323A panel, Class 6 60 W on
+  all 48 RJ-45 positions, 802.3bt, 740 W.
+* `devices/aruba/2930m-24sr-poe-class6-1-slot.json` - new, R0M68A, JL324A panel, Class 6 60 W on all
+  24 positions, 802.3bt, 740 W.
+* `test/aruba-2930m-class6.test.js` - socket counts, both Smart Rate ladders, 60 W and the PoE++
+  class on every RJ-45, the combo pair, the empty slot, and the CLI speed ladder.
