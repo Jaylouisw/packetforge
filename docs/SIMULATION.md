@@ -394,7 +394,7 @@ All four but `474` were five lower before #1991 (`114cbd2a`) put five lines - th
 flag - above the frame path and nothing above `_roundTripFor()`: `4344-4383`, `4392-4415` and `3415-3452` are
 `a976e298`'s, the tree those cells were first re-read on, and every tree from `2edcaa6e` on carries the numbers
 above. Those five lines sit above every `engine/simulator.js` citation this page makes except that one, so a number
-taken from that file is five short of the tree unless it has been re-read; §2.5, §2.6, §3.2 and §3.3 have been. §3.4
+taken from that file is five short of the tree unless it has been re-read; §2.5, §2.6, §3.2, §3.3 and §4 have been. §3.4
 was low by 71 on `engine/device.js` - `routeTo()` `1033` -> `1104`, `better()` `1036` -> `1107`, the `bgpRoutes` loop
 `1073-1090` -> `1144-1161`, the `ospfRoutes` loop `1092-1107` -> `1163-1178` and `egressFor()` `1207` -> `1278` - a
 shift that is not one commit's: `routeTo()` was already `1097` at `5cfbb406`, where §5.7 was re-measured. Every symbol
@@ -409,51 +409,51 @@ named above is the one the row named before, and no behaviour described in §3.2
 | Verdict | Behaviour | Where |
 |---|---|---|
 | **Modelled** | Every interface has an EUI-64 link-local address derived from its MAC. | `engine/device.js:1222-1224` (`linkLocal6()`), `engine/ipv6.js:384-412` (`eui64FromMac()` 384-401, `linkLocalFromMac()` 403-412) |
-| **Modelled** | NS is sent to the solicited-node multicast MAC (`33:33:ff:xx:xx:xx`), not to broadcast. | `engine/simulator.js:2489-2510` (`_sendL3v6()`; the MAC from `_snmMac()` 2468-2473) |
-| **Modelled** | NA is returned only by the owner of the target address; receiving an NA fills the cache and flushes the pending queue. | `engine/simulator.js:2557-2583` (`_handleNd()`: the owner's NA 2557-2569, the cache fill and pending flush 2571-2582) |
-| **Modelled** | A packet to an unresolved next hop is queued while the NS goes out, exactly like the ARP path. | `engine/simulator.js:2507-2510` (the `pending6` queue) |
+| **Modelled** | NS is sent to the solicited-node multicast MAC (`33:33:ff:xx:xx:xx`), not to broadcast. | `engine/simulator.js:2494-2515` (`_sendL3v6()`; the MAC from `_snmMac()` 2473-2478) |
+| **Modelled** | NA is returned only by the owner of the target address; receiving an NA fills the cache and flushes the pending queue. | `engine/simulator.js:2562-2588` (`_handleNd()`: the owner's NA 2562-2574, the cache fill and pending flush 2576-2587) |
+| **Modelled** | A packet to an unresolved next hop is queued while the NS goes out, exactly like the ARP path. | `engine/simulator.js:2511-2514` (the `pending6` queue) |
 | **Absent** | Duplicate address detection (DAD) — a host will happily take an address that another host already holds. Unsolicited NA, router/neighbour unreachability detection, ND table ageing. | — |
 
 ### 4.2 SLAAC
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Host sends RS to `ff02::2`; router answers with an RA to `ff02::1`; host splices an EUI-64 identifier onto the advertised prefix. | `engine/simulator.js:2629-2646` (`_sendRs()`), `2648-2715` (`_sendRa()`), `2744-2843` (`_handleRa()`), `engine/ra.js:445-464` (`deriveAddress()`) |
+| **Modelled** | Host sends RS to `ff02::2`; router answers with an RA to `ff02::1`; host splices an EUI-64 identifier onto the advertised prefix. | `engine/simulator.js:2634-2650` (`_sendRs()`), `2653-2721` (`_sendRa()`), `2749-2849` (`_handleRa()`), `engine/ra.js:445-464` (`deriveAddress()`) |
 | **Modelled** | The messages are encoded and decoded as real ICMPv6 octets (RFC 4861 §4.2/§4.6), so a layout mistake cannot hide behind a shared object. | `engine/ra.js:312-338` (`encodeRa()`), `354-415` (`parseRa()`) |
-| **Modelled** | The M (managed) flag makes the host **refuse** to autoconfigure and say why (addresses come from DHCPv6). A manually configured address is never overwritten. | `engine/simulator.js:2777-2788` |
-| **Modelled** | A router advertises a prefix only on a link where it holds an address inside that prefix. | `engine/simulator.js:2676` (the filter), `2720-2726` (`_prefixOnIface()`) |
-| **Approximate** | One global address per interface: the first autonomous prefix wins, the rest are ignored. Real hosts keep one per prefix. | `engine/simulator.js:2803-2810` |
-| **Approximate** | Valid/preferred lifetimes are carried and displayed, never aged. An address never becomes deprecated. | `engine/simulator.js:2813-2823` |
+| **Modelled** | The M (managed) flag makes the host **refuse** to autoconfigure and say why (addresses come from DHCPv6). A manually configured address is never overwritten. | `engine/simulator.js:2783-2794` |
+| **Modelled** | A router advertises a prefix only on a link where it holds an address inside that prefix. | `engine/simulator.js:2681` (the filter), `2725-2731` (`_prefixOnIface()`) |
+| **Approximate** | One global address per interface: the first autonomous prefix wins, the rest are ignored. Real hosts keep one per prefix. | `engine/simulator.js:2811-2814` |
+| **Approximate** | Valid/preferred lifetimes are carried and displayed, never aged. An address never becomes deprecated. | `engine/simulator.js:2818-2828` |
 | **Absent** | DHCPv6, DHCPv6-PD, privacy/temporary addresses, stable-privacy IIDs, RDNSS/DNSSL, RA guard. | — |
 
 ### 4.3 Hop limit and forwarding
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Hop limit starts at 64, decrements per router, expiry drops the packet. | `engine/simulator.js:2543` (an echo sources at 64), `engine/simulator.js:2868-2872` (the decrement and the drop) |
-| **Modelled** | Static IPv6 routes and an IPv6 default gateway, longest prefix wins. | `engine/device.js:1238-1263` (`route6To()`), `engine/cli.js:4407-4439` (`_ipv6Route()`) |
+| **Modelled** | Hop limit starts at 64, decrements per router, expiry drops the packet. | `engine/simulator.js:2548` (an echo sources at 64), `engine/simulator.js:2873-2878` (the decrement and the drop) |
+| **Modelled** | Static IPv6 routes and an IPv6 default gateway, longest prefix wins. | `engine/device.js:1238-1263` (`route6To()`), `engine/cli.js:4511-4543` (`_ipv6Route()`) |
 | **Approximate** | IPv6 route selection has **no administrative distance**: connected is installed first and only a strictly longer static prefix displaces it, so there is no OSPFv3/BGP-v6 to rank. | `engine/device.js:1242-1253` |
 | **Absent** | ICMPv6 errors (time exceeded, destination unreachable, packet too big), fragmentation, OSPFv3, MP-BGP for IPv6, IPv6 ACLs (see [§5.3](#53-acls)), IPv6 NAT. | — |
 
-Both IPv6 routing cells once pointed at the IPv4 resolver, and the section went stale behind them. The original
-cells named the tail of `routeTo()` (its DHCP-lease default and its `ip default-gateway` fallback) and the
-`no clock` branch in the interface handler, at `engine/cli.js:3355` - which is `3555` today; the
-administrative-distance cell carried the same 1189-1200 range, so it described `routeTo()`'s gateway rule while
-claiming to explain why an IPv6 static beats a connected route. That decision is the single comparison `r.prefix > best.prefix` at 1249, after the
-connected loop at 1242-1246, and `route6To()` is 1238-1263 - those three hold. What did not: `_ipv6Route()` runs
-`engine/cli.js:4407-4439` (it read `4345-4377` at `ba6c4582`, and #1986 put 62 lines above it), so the row's
-3992-4024 (and the 3980-4012 this note used to certify) sat inside the `no ipv6 address` handler.
+Both IPv6 routing cells once pointed at the IPv4 resolver: the tail of `routeTo()` (its DHCP-lease default and its
+`ip default-gateway` fallback) and the `no clock` branch in the interface handler stood in for the IPv6 route doors.
+The row is about the single comparison `r.prefix > best.prefix` at `engine/device.js:1249`, after the connected loop
+at `1242-1246`, inside `route6To()` `1238-1263`; the console door is `_ipv6Route()` `engine/cli.js:4511-4543`. The
+`4407-4439` this note used to certify was ahead of its own tree: at `2a7ec6b7` the function is `4345-4377`, and
+#1986, an hour later, is what put it at `4407`; the `engine/cli.js` commits since have carried it 104 lines
+further, to `4511`.
 
-The rest of §4 was measured before the IPv6 path moved, and no single commit explains it. The EUI-64 link-local
-is `linkLocal6()` `engine/device.js:1222-1224` feeding `engine/ipv6.js:384-412`; `device.js:468` is a VLAN-database
-comment. Neighbour discovery is `_snmMac()` 2468-2473 and `_sendL3v6()` 2489-2510, which emits the NS to that MAC
-and parks the packet in `pending6` at 2507-2510; the `_handleNd()` answer at 2557-2582 - the owner's NA at
-2557-2569, the cache fill and pending flush at 2571-2582. SLAAC is `_sendRs()` 2629-2646 (to `ff02::2`),
-`_sendRa()` 2648-2715 (to `ff02::1`, prefixes filtered by `_prefixOnIface()` at 2676 and 2720-2726), and
-`_handleRa()` 2744-2843, where the M-flag refusal is 2777-2788, the one-address rule 2803-2810 and the lifetimes
-2813-2823; the splice is `engine/ra.js:445-464`. The octet claim is `encodeRa()` `engine/ra.js:312-338` and
-`parseRa()` 354-415. An echo sources at hop limit 64 at `2543`, and `_forwardL3v6()` decrements and drops at
-2868-2872. Each row still describes the behaviour it described before; only the pointers moved. §9's "IPv6 is
+The rest of §4 was measured at `2a7ec6b7` (#1983) and was right there; #1991 (`114cbd2a`) then put five lines into
+`computeOspf()` at 1972 - above every `engine/simulator.js` pointer in this section - so each of them is five short
+now. The EUI-64 link-local is `linkLocal6()` `engine/device.js:1222-1224` feeding `engine/ipv6.js:384-412`;
+`device.js:468` is a VLAN-database comment. Neighbour discovery is `_snmMac()` 2473-2478 and `_sendL3v6()`
+2494-2515, which emits the NS to that MAC and parks the packet in `pending6` at 2511-2514; the `_handleNd()` answer
+at 2562-2588 - the owner's NA at 2562-2574, the cache fill and pending flush at 2576-2587. SLAAC is `_sendRs()`
+2634-2650 (to `ff02::2`), `_sendRa()` 2653-2721 (to `ff02::1`, prefixes filtered by `_prefixOnIface()` at 2681 and
+2725-2731), and `_handleRa()` 2749-2849, where the M-flag refusal is 2783-2794, the one-address rule 2811-2814 and
+the lifetimes 2818-2828; the splice is `engine/ra.js:445-464`. The octet claim is `encodeRa()` `engine/ra.js:312-338`
+and `parseRa()` 354-415. An echo sources at hop limit 64 at `2548`, and `_forwardL3v6()` decrements and drops at
+2873-2878. Each row still describes the behaviour it described before; only the pointers moved. §9's "IPv6 is
 first-class" row names `engine/device.js:1238-1263`, which is still `route6To()`.
 
 ---
