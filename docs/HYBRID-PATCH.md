@@ -178,12 +178,12 @@ number honest.
 
 | Code | Condition | Should it ever be relaxed? |
 |------|-----------|----------------------------|
-| `E_POLISH_MISMATCH` | Same shape, different polish, **no cord declared** | No. This is the physical failure. The message now names the part that would fix it (`engine/validation.js:574-579`), which is the useful form of the refusal. |
+| `E_POLISH_MISMATCH` | Same shape, different polish, **no cord declared** | No. This is the physical failure. The message names the part that would fix it, with its loss and the field to set (`engine/validation.js:659-663`), or says the catalogue holds no such lead (`:665-669`) - the useful form of the refusal. |
 | `E_POLISH_MISMATCH` | Same shape, different polish, cord declared but `cordFits()` false | No. A wrong part bridges nothing; the code clears `cord` so the pair fails on physics, not on paperwork. |
 | `E_PATCH_CORD_ENDS` | Declared part's ends are not the two cages on the link | No. This is how "one part, two endfaces" stays true. |
 | `E_PATCH_CORD_UNKNOWN` | Part number not in the catalogue | No. Unknown hardware is not hardware. |
-| `E_CONNECTOR_MISMATCH` | Different shapes, **with or without a cord** | No. Only `E_POLISH_MISMATCH` is rescuable (`validation.js:550`); shape is not. |
-| `E_MEDIA_NOT_SUPPORTED` | Cord bridges, but the ports share no bridged medium | No. `commonMediaBridged()` returning empty means the two services were never the same service. |
+| `E_CONNECTOR_MISMATCH` | Different shapes, **with or without a cord** | No. Only `E_POLISH_MISMATCH` is rescuable (`validation.js:623`); shape is not. |
+| `E_POLISH_MISMATCH` | Cord fits, but the ports share no bridged medium | No. The cord branch upgrades the verdict only when `commonMediaBridged()` returns something (`validation.js:623-641`); an empty answer leaves the refusal standing, because the two services were never the same service. It is **not** reported as `E_MEDIA_NOT_SUPPORTED` - that code is the `mediaId` refusal, a caller naming a medium one port lacks (`validation.js:709-715`), and no cord produces it. |
 
 Deliberately **not** refused today, and worth a follow-up decision:
 
