@@ -51,8 +51,9 @@ function show(dev, t, sim) {
   return ((new CliSession(dev, t, sim).run('show vrrp').output) || []).map(String);
 }
 
-// One router on a wire, five groups, so one table holds the four priorities whose master-down intervals the
-// captures print (200, 110, 100, 90) and one group advertising every three seconds.
+// One router on a wire, five groups, so one table holds the priorities whose master-down intervals the
+// captures print (200, 110, 100), the one whose figure only the rule gives (90), and one group advertising
+// every three seconds.
 function lab() {
   const t = new Topology();
   const r = t.addDevice(ROUTER, 'r1');
@@ -92,7 +93,11 @@ console.log('Time is the master-down interval in milliseconds, truncated:');
   eq(fld(rowFor(L.lines, 1), 'time'), '3218', 'priority 200 prints 3218, not 3219 - the figure is truncated');
   eq(fld(rowFor(L.lines, 2), 'time'), '3570', 'priority 110 prints 3570');
   eq(fld(rowFor(L.lines, 3), 'time'), '3609', 'priority 100 prints 3609, the number every capture shows');
-  eq(fld(rowFor(L.lines, 4), 'time'), '3648', 'priority 90 prints 3648');
+  // The ntc-templates fixture's priority-90 row prints 3570, the priority-110 figure. Its own four other rows
+  // and both other captures agree with the arithmetic, so this asserts the rule's figure and says so: no
+  // capture in hand shows this cell (research/show-vrrp-brief-columns.md, unresolved 6).
+  eq(fld(rowFor(L.lines, 4), 'time'), '3648',
+    'priority 90 prints the 3648 the rule gives - and no capture in hand shows this cell');
   eq(fld(rowFor(L.lines, 11), 'time'), '9609', 'a three-second advertisement puts the interval at 9609');
   const vrrpLib = require('../engine/vrrp');
   eq(String(Math.floor(vrrpLib.masterDownInterval({ priority: 200 }) * 1000)), fld(rowFor(L.lines, 1), 'time'),

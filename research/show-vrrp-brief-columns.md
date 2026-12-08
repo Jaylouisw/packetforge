@@ -35,11 +35,19 @@ last running to the end of the row. This console printed seven columns of its ow
 * **`Time`** is the master-down interval - the timer after which a backup declares itself master - printed
   in milliseconds and **truncated**, not rounded. With a one-second advertisement the formula is
   `3000 + (256 - priority)/256 * 1000`, so priority 200 prints `3218` (3218.75), 110 prints `3570`
-  (3570.31), 100 prints `3609` (3609.375) and 90 prints `3648` (3648.4). A three-second advertisement at
-  priority 100 prints `9609`; the IOS XE capture's `90218` is the same arithmetic at a 30-second interval
-  (90000 + 218.75). The engine already computes this number - `masterDownInterval()` in `engine/vrrp.js` is
-  what `Simulator` uses to decide when a backup takes over - so the cell is the election's own timer
-  expressed in the unit the box prints it in, not a second copy of the rule.
+  (3570.31) and 100 prints `3609` (3609.375) - which are the capture's own rows 1-4. A three-second
+  advertisement at priority 100 prints `9609`; the IOS XE capture's `90218` is the same arithmetic at a
+  30-second interval (90000 + 218.75). The engine already computes this number - `masterDownInterval()` in
+  `engine/vrrp.js` is what `Simulator` uses to decide when a backup takes over - so the cell is the
+  election's own timer expressed in the unit the box prints it in, not a second copy of the rule.
+
+  **The capture's fifth row disagrees, and that row is the one that is wrong.** `Fa0/1.5` is priority 90 and
+  its `Time` reads `3570` - the priority-110 figure, 78 ms from the `3648` (3648.4) the rule gives, and
+  unreachable by any monotonic rule when the row above it is priority 100 at `3609`. Three independent
+  measurements side with the rule and none with the cell: this capture's own four other rows, weberblog's
+  `Master Down interval is 3.609 sec` for priority 100, and the XE guide's `9609`/`90218`. So the console
+  prints the truncated RFC figure, and the priority-90 assertion says in so many words that no capture has
+  yet been seen to print it.
 * **`Own`** is a `Y` for the router whose own interface address *is* one of the group's virtual addresses,
   and blank for everyone else. The capture's four non-owners all print an empty field, and its `.yml`
   records that as `own: ""`; the later VRRPv3 capture fills the same field with `N`.
@@ -90,3 +98,9 @@ table in it trims trailing blanks - a terminal never shows them.
    `Track object` ...) is separate work, and it is where a box prints the virtual MAC.
 5. **The VRRPv3 `A-F` column** and its `N` in `Own` are a later image's shape; this console speaks one
    IOS-shaped dialect for the whole catalogue, so it prints the nine-column form.
+6. **A priority-90 `Time` from a real box.** The only row in hand is the ntc-templates fixture's, and it
+   prints the priority-110 figure (`3570`) where the rule gives `3648`; its own four other rows and both
+   other captures agree with the rule, so the cell is treated as a transcription slip in the fixture. A
+   `show vrrp brief` from a box carrying a priority-90 group would say whether that is all it is, or whether
+   IOS puts something in the skew term the RFC does not.
+
