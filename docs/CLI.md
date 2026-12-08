@@ -5357,6 +5357,36 @@ Same shape as `ip route flurbish` in #1495 — the *empty string* was validated 
 
 A genuinely bad value is still quoted back (`Invalid name server "flurbish"`), so the two problems now read differently.
 
+### The other half: commands with no default behind the value
+
+Six more slots answered a missing value as a wrong one, and they are the ones a box cannot rescue by falling into a
+default - `clock rate`, `ip access-group`, `vrrp`, `vrrp <vrid> priority`, `ping`, `traceroute`. Each printed
+`(none)` where the operator would have typed the value:
+
+| typed | used to answer | now |
+|---|---|---|
+| `clock rate` (serial) | `% Invalid clock rate: (none) (give bits per second, e.g. 64000)` | `% Incomplete command: clock rate <bps> (give bits per second, e.g. 64000)` |
+| `ip access-group` | `% Invalid access list number: (none)` | `% Incomplete command: ip access-group <acl> in\|out` |
+| `vrrp` | `% Invalid virtual router id "(none)": expected a whole number 1-255; the line was not applied` | `% Incomplete command: vrrp <vrid> ip <address>` |
+| `vrrp 1 priority` | `% Invalid priority "(none)": expected a whole number 1-254; the priority was not changed` | `% Incomplete command: vrrp <vrid> priority <1-254>` |
+| `ping` | `% Invalid ping target: (none)` | `% Incomplete command: ping needs an address or a name (ping <address\|name> ...)` |
+| `traceroute` | `% Invalid traceroute target: (none)` | `% Incomplete command: traceroute <address\|name> [max <1-255>]` |
+
+`ping` and `traceroute` are the two where a real box answers nothing at all: with no keywords or values it opens the
+extended dialog (`Protocol [ip]:`, then `Target IP address:` - Cisco, "Understand the Extended Ping and Extended
+Traceroute Commands"; the IOS Configuration Fundamentals command reference states the rule). This console has no
+prompt loop, so the honest answer names the half that is missing, in the words `ping ip` already used, rather than
+imitating a dialog or calling an absent target an invalid one. `link state` and `link <up|down> ... at` are this
+console's own words and had the same defect (`% No such link: (none)`, `% Invalid time: (none)`); they now answer
+`% Incomplete command: link state <linkId>` and `% Incomplete command: link down <linkId> at <ms>`.
+
+A typed wrong value keeps its invalid-value sentence (`clock rate banana`, `ip access-group 101abc`, `vrrp
+flurbish`, `vrrp 1 priority 300`, `traceroute 10.0.9.999`, `link down l1 at -5`), and so does a typed id that is
+not there (`% No such link: l9`). `test/empty-value-slot-is-incomplete.test.js`: 38 checks;
+[`research/empty-value-slot-is-incomplete.md`](../research/empty-value-slot-is-incomplete.md) carries the two
+transcripts of a bare `clock rate` and the three questions left open (a bare `vrrp` nobody has captured, an image
+with no extended dialog, and the full stop this console has never printed).
+
 ### `show` on its own called the command invalid
 
 The same shape one level up, where the missing part is a *word* rather than a value. A bare `show`, and the two

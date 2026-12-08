@@ -3783,6 +3783,14 @@ class CliSession {
       return ['% clock rate is only configurable on a serial interface (' + iface.name + ' is ' + (iface.cage || 'unknown') + ')'];
     }
     const raw = String(t[1] === undefined ? '' : t[1]);
+    // A line that stops where the rate is due is a short line, not a bad one: the CLI's own error table gives it
+    // a row of its own - `% Incomplete command.`, "You did not enter all of the keywords or values required by
+    // this command" (Catalyst 2960-X 15.2(6)E, 9300 17.15.x, 9200 17.12.x, "Common CLI Error Messages") - and two
+    // transcripts of a serial port show it firing for exactly this line (research/empty-value-slot-is-incomplete.md).
+    // It printed `% Invalid clock rate: (none)`, which reports a rate the operator never typed as a wrong one.
+    if (!raw) {
+      return ['% Incomplete command: clock rate <bps> (give bits per second, e.g. 64000)'];
+    }
     let bps = null;
     const m = /^(\d+(?:\.\d+)?)([km]?)$/.exec(raw);
     if (m) {
@@ -3790,7 +3798,7 @@ class CliSession {
       bps = m[2] === 'k' ? n * 1e3 : m[2] === 'm' ? n * 1e6 : n;
     }
     if (bps === null || !isFinite(bps) || bps <= 0) {
-      return ['% Invalid clock rate: ' + (raw || '(none)') + ' (give bits per second, e.g. 64000)'];
+      return ['% Invalid clock rate: ' + raw + ' (give bits per second, e.g. 64000)'];
     }
     const declared = (iface.speedCaps || []).filter(function (s) {
       return s <= (typeof iface.maxSpeedMbps === 'number' ? iface.maxSpeedMbps : Infinity) + 1e-9;
@@ -6101,7 +6109,9 @@ class CliSession {
     const numTok = tokens[0] == null ? '' : String(tokens[0]);
     const num = aclNumber(numTok);
     const dir = String(tokens[1] || '').toLowerCase();
-    if (num === null) return ['% Invalid access list number: ' + (numTok || '(none)')];
+    // No list named at all is a short line, not a bad number: same error-table row as above.
+    if (!numTok) return ['% Incomplete command: ip access-group <acl> in|out'];
+    if (num === null) return ['% Invalid access list number: ' + numTok];
     if (dir !== 'in' && dir !== 'out') return ['% Usage: ip access-group <acl> in|out'];
     if (tokens.length > 2) {
       return ['% Unexpected word "' + String(tokens[2]) + '": ip access-group <acl> in|out takes an access list ' +
@@ -6126,9 +6136,15 @@ class CliSession {
     const out = [];
     const dev = this.device;
     if (!this.iface) return ['% vrrp must be configured inside an interface'];
+    // `vrrp` with no group named is a short line, not a bad id: the same error-table row the rest of this console
+    // answers with `% Incomplete command` (research/empty-value-slot-is-incomplete.md). It printed
+    // `% Invalid virtual router id "(none)"`, a group "(none)" that nobody typed.
+    if (tokens[1] === undefined) {
+      return ['% Incomplete command: vrrp <vrid> ip <address>'];
+    }
     const vrid = wholeNumberIn(tokens[1], 1, 255);
     if (vrid === null) {
-      return ['% Invalid virtual router id "' + (tokens[1] === undefined ? '(none)' : String(tokens[1])) +
+      return ['% Invalid virtual router id "' + String(tokens[1]) +
         '": expected a whole number 1-255; the line was not applied'];
     }
     if (!Array.isArray(dev.config.vrrp)) dev.config.vrrp = [];
@@ -6178,13 +6194,15 @@ class CliSession {
       out.push('VRRP group ' + vrid + ' on ' + this.iface + ' owns ' + ip);
     } else if (what === 'priority') {
       if (!group) return ['% No VRRP group ' + vrid + ' on ' + this.iface + ': give it an address first'];
+      // A short `priority` line is the same short line, not a priority of `(none)`.
+      if (tokens[3] === undefined) return ['% Incomplete command: vrrp <vrid> priority <1-254>'];
       const p = wholeNumberIn(tokens[3], 1, 254);
       // 255 is not a configurable priority: on IOS the parser's own range for this keyword is 1-254
       // (`vrrp 1 priority ?` answers `<1-254>  Priority level(default 100)`), and 255 is the value the
       // group takes when this router owns the virtual address. Accepting it here let an operator type a
       // priority that means "I am the address owner" on a box that is not one.
       if (p === null) {
-        return ['% Invalid priority "' + (tokens[3] === undefined ? '(none)' : String(tokens[3])) +
+        return ['% Invalid priority "' + String(tokens[3]) +
           '": expected a whole number 1-254; the priority was not changed'];
       }
       if (tokens[4] !== undefined) {
@@ -6784,9 +6802,14 @@ class CliSession {
     // `ping ip` on its own is a keyword with nothing to send to, not a ping to a host called `ip`: name the half
     // that is missing, the way every other handler here does.
     if (!target) {
-      return [family
-        ? '% Incomplete command: ping ' + family + ' needs an address or a name (' + USAGE + ')'
-        : '% Invalid ping target: (none)'];
+      // A bare `ping` is a short line - and on a real box it is not even that: with no keywords or values the
+      // box opens the extended dialog (`Protocol [ip]:`, then `Target IP address:`), which this console has no
+      // prompt loop to run (Cisco, "Understand the Extended Ping and Extended Traceroute Commands",
+      // https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13730-ext-ping-trace.html).
+      // So the honest answer names the missing half, in the words `ping ip` already used - `% Invalid ping target:
+      // (none)` reported a target nobody typed as an invalid one (research/empty-value-slot-is-incomplete.md).
+      return ['% Incomplete command: ping ' + (family ? family + ' ' : '') +
+        'needs an address or a name (' + USAGE + ')'];
     }
     // The count was whatever the number after the address happened to be, so `ping 10.0.0.1 5000` sent 5000
     // echoes, `ping 10.0.0.1 0` silently sent four, and a stray word was ignored. Name the rule instead (#1379):
@@ -7106,8 +7129,10 @@ class CliSession {
               '  links                            - list every cable and its state'];
     }
     if (what === 'state' || what === 'show') {
+      // `link state` with no id names nothing, so there is nothing to call "no such link".
+      if (!id) return ['% Incomplete command: link ' + what + ' <linkId>'];
       const l = this.topo.links.get(id);
-      if (!l) return ['% No such link: ' + (id || '(none)')];
+      if (!l) return ['% No such link: ' + id];
       out.push('Link ' + l.id + '  ' + this._endpointName(l.a) + ' <-> ' + this._endpointName(l.b));
       // "since 1200 ms" is an instant wearing a duration's clothes: it reads as "1200 ms ago", and at run time 5000
       // it is 3800 ms ago. Say both, and say plainly when the instant belongs to a run that is not this one.
@@ -7133,7 +7158,8 @@ class CliSession {
     const at = args.indexOf('at');
     if (at !== -1) {
       atMs = Number(args[at + 1]);
-      if (!Number.isFinite(atMs) || atMs < 0) return ['% Invalid time: ' + (args[at + 1] || '(none)')];
+      if (args[at + 1] === undefined) return ['% Incomplete command: link ' + what + ' <linkId> at <ms>'];
+      if (!Number.isFinite(atMs) || atMs < 0) return ['% Invalid time: ' + args[at + 1]];
     }
 
     const res = this.sim.setLinkState(id, what, atMs === null ? {} : { atMs: atMs });
@@ -7187,7 +7213,9 @@ class CliSession {
   _traceroute(tokens) {
     const out = [];
     const typed = String(tokens[0] === undefined || tokens[0] === null ? '' : tokens[0]);
-    if (!typed) return ['% Invalid traceroute target: (none)'];
+    // A bare `traceroute` is the same short line - and, like `ping`, a dialog on a real box (`Protocol [ip]:`,
+    // same Cisco note). It printed `% Invalid traceroute target: (none)` (research/empty-value-slot-is-incomplete.md).
+    if (!typed) return ['% Incomplete command: traceroute <address|name> [max <1-255>]'];
     const literal = isIpv4Literal(typed);
     // Digits and dots that are not an address are a typo, not a hostname - the rule `ping` already applies.
     if (!literal && /^[0-9.]+$/.test(typed)) {

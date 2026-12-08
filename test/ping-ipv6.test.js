@@ -152,7 +152,10 @@ console.log('IPv4 and names behave exactly as before:');
   const name = L.joined('ping nosuchname.lab');
   ok(/% Could not resolve "nosuchname\.lab"/.test(name), 'a name is still resolved', name.split('\n')[0]);
   ok(/% Nothing was sent\./.test(name), 'and nothing is sent when it does not resolve', name);
-  ok(/% Invalid ping target: \(none\)/.test(L.joined('ping')), 'no target is still refused', L.joined('ping'));
+  // A bare `ping` is a short line, not a target of `(none)`: a box opens the extended dialog here and this
+  // console names the half that is missing (research/empty-value-slot-is-incomplete.md).
+  ok(/^% Incomplete command: ping needs an address or a name \(/.test(L.joined('ping')),
+    'no target is still refused, as a short line', L.joined('ping'));
   ok(/% Unrecognized/.test(L.joined('ping ' + V6_ROUTER + ' now')),
     'a stray word is still refused', L.joined('ping ' + V6_ROUTER + ' now'));
 }
