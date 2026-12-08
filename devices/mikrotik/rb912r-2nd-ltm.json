@@ -21,7 +21,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 9
     },
     {
       "name": "radio0",
@@ -31,5 +32,11 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/ltap_mini"
+  "sourceUrl": "https://mikrotik.com/product/ltap_mini",
+  "sources": [
+    "https://mikrotik.com/product/ltap_mini",
+    "https://manual.mikrotik.com/hardware/ltap-mini-kit-series/",
+    "https://cdn.mikrotik.com/web-assets/product_files/ltap_mini_lte_220130.pdf"
+  ],
+  "notes": "The bare board, sold without a modem but with the miniPCI-e slot open, so the printed ceiling has to cover a user-fitted LTE card: this page prints \"Max power consumption 9 W\" AND \"Max power consumption without attachments 4 W\". The 9 W row is the one taken - 4 W is the box with the slot empty and no USB device, and a reservation that books 4 W hands a PSE a socket a card-equipped unit overruns. The series brochure prints the same split in one table, \"Max Power consumption 9 W | 4 W\" across the modem-kit and bare columns. PoE rows: \"PoE in 802.3af/at\", \"PoE in input Voltage 12-57 V\", \"Number of DC inputs 3 (DC jack, PoE-IN, MicroUSB)\".\n\neth1 was silent, so derivePortHardware() filled it from the poe-pd capability at 12.95 W. Here the guess is 3.95 W HIGH rather than low, so it errs the other way: four of these on a 240 W PSE book 36 W in computePoe(), where the 12.95 W fill booked 51.8 W. That is the booking and the `show power inline` summary, not the connect-time reservation - pseDraw() bills each cabled port's own class ceiling and never sees the PD's claim, so a budget-starved af PSE still refuses on the port, not on this figure.\n\nFamily figure, read 2026-12-08. The inlet's own manual sentence: \"Ethernet port accepts passive and 802.3af/at Power over Ethernet 8-57 V DC (compensate for the loss on cable, so more than 12 V recommended). The power consumption under maximum load with attachments can reach 9 W.\" (https://manual.mikrotik.com/hardware/ltap-mini-kit-series/)"
 }

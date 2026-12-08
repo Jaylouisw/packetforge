@@ -21,7 +21,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 9
     },
     {
       "name": "radio0",
@@ -36,5 +37,10 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/ltap_mini_4g_kit"
+  "sourceUrl": "https://mikrotik.com/product/ltap_mini_4g_kit",
+  "sources": [
+    "https://mikrotik.com/product/ltap_mini_4g_kit",
+    "https://manual.mikrotik.com/hardware/ltap-mini-kit-series/"
+  ],
+  "notes": "\"Max power consumption 9 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 12-57 V\", \"Number of DC inputs 3 (DC jack, PoE-IN, MicroUSB)\". eth1 was silent and derivePortHardware() filled it at 12.95 W; the printed ceiling is 9 W.\n\nOne page defect recorded so a later reader does not re-derive a voltage from it: the 4G kit's intro paragraph says \"9-30 V PoE-in by Ethernet port\", while its own specification table says \"PoE in input Voltage 12-57 V\" and the manual says 8-57 V. The inconsistency is MikroTik's and concerns the voltage range only, which this spec does not model; the wattage is printed at 9 W on page, brochure and manual alike.\n\nFamily figure, read 2026-12-08. The inlet's own manual sentence: \"Ethernet port accepts passive and 802.3af/at Power over Ethernet 8-57 V DC (compensate for the loss on cable, so more than 12 V recommended). The power consumption under maximum load with attachments can reach 9 W.\" (https://manual.mikrotik.com/hardware/ltap-mini-kit-series/)"
 }
