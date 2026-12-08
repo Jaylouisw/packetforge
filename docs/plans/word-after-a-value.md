@@ -1,0 +1,145 @@
+# Plan: six handlers read their value and eat the word after it, and one of them stores it as the value
+
+Status: forward plan, no code. Measured on `85d9f623`, 2026-12-08, driven through `CliSession` on a
+`Catalyst2960`, an `ISR 4331`, and a `generic-router`/`generic-pc` pair for the DHCP run. Closes **no open
+issue** - the tracker holds one (#1988, `host <ip> <mac>` typed at `(config)#` renaming the box), which is the
+config-mode twin of a command this plan touches but a different fault. Steps 1, 2, 4, 5 and 6 only refuse lines
+a box already refuses, so they invent no surface; step 3 adds a failure reason to a published payload and
+step 7 changes an accepted spelling, so both are **needs Jay's approval**.
+
+`docs/CLI.md:5054` states the rule ("A word the console does not know is never swallowed") and `:5095` makes a
+promise about it: the sweep behind that section "runs the whole sweep as a guard ... so the next command that
+accepts a word it does not know is caught by measurement rather than by someone noticing". The promise holds for
+the *first* word of a line. It does not hold for the word after a value, and the failure is not cosmetic: one
+pool line with a stray word stops the pool serving, and the operator is told about a DNS server they never typed.
+
+## What exists today
+
+| fact | evidence |
+|---|---|
+| the sweep's first-word table, 34 rows | `test/no-command-swallows-a-word.test.js` `CASES` `:79-116` |
+| the word-after-a-value table: **eight** rows, covering only `speed`, `duplex`, `switchport mode` | `TAIL` `:191-203`, asserted `:211` |
+| the rule for an acceptable refusal is already coded | `NAMES_CAPABILITY` / `LISTS_ALTERNATIVES` `:85-86` |
+| the sentence this plan copies already exists, on the `no` side of one of the same handlers | `% no channel-group takes the group number and nothing after it: the word "..." was not used, and nothing was changed` `engine/cli.js:5589-5595` |
+| DHCP pool sub-mode's seven value lines | `network` `:6253`, `default-router` `:6276`, `dns-server` `:6279`, `range` `:6282`, `excluded-address` `:6286`, `lease` `:6292`, `host` `:6321` |
+| `dns-server` joins every token; `excluded-address` concatenates every token | `:6281` `pool.dns = tokens.slice(1).join(' ')`; `:6290` `const addrs = tokens.slice(from).filter(Boolean)` |
+| `lease` keeps only the tokens that are numbers | `:6315` - so `lease 1 2 3 4` drops the fourth number too |
+| an invalid pool is skipped in silence by the data path | `engine/simulator.js:1423` `if (!check.ok) continue;` |
+| and the client is told the *other* fault | `:1439` `reason: 'no-pool'`, detail "the address of 10.0.0.1 is in none of the server pools" - which `docs/SIMULATION.md:474` defines as "a server is present, but its own address is in none of its pools" |
+| the console already has the honest sentence for the same pool | `engine/cli.js:7314` `% this pool is not serving yet: <why>` |
+| the validator already names the fault | `engine/dhcp.js:512` `E_DHCP_BAD_DNS` |
+
+## Measured
+
+A pool whose `dns-server` line carries one stray word. The control rows - the same lab without the word - ACK
+and address the host, so the word is the whole difference:
+
+```
+R1(config)#ip dhcp pool lan
+R1(dhcp-config)#network 10.0.0.0 255.255.255.0
+R1(dhcp-config)#range 10.0.0.100 10.0.0.110
+R1(dhcp-config)#dns-server 8.8.8.8 flurbish
+R1(dhcp-config)#exit
+R1(config)#end
+R1#show ip dhcp pool lan
+% this pool is not serving yet: DHCP pool lan: DNS server "flurbish" is not a valid IPv4 address.
+```
+
+`PC1` then stays unaddressed and the exchange is `failed:no-pool`, whose detail blames the server's address.
+`excluded-address 10.0.0.105 flurbish` does the same (`excluded: ["10.0.0.105","flurbish"]`); `lease 1 flurbish`,
+`host 10.0.0.5 00:11:22:33:44:55 flurbish`, `default-router 10.0.0.1 flurbish`, `range ... flurbish` and
+`network 10.0.0.0 255.255.0.0 flurbish` drop the word and configure what was asked - no witness, but no damage.
+
+The rest of the measurement, each line run on the device kind that owns it, with the state read afterwards:
+
+| typed | handler | what happened |
+|---|---|---|
+| `dns-server 8.8.8.8 flurbish` | `:6281` | `dns: "8.8.8.8 flurbish"` - **pool invalid, host unaddressed** |
+| `excluded-address 10.0.0.105 flurbish` | `:6290` | `excluded: ["10.0.0.105","flurbish"]` - **pool invalid** |
+| `default-router 10.0.0.1 flurbish` | `:6278` | `gateway: "10.0.0.1"` |
+| `range 10.0.0.10 10.0.0.20 flurbish` | `:6284` | range stored |
+| `lease 1 flurbish` | `:6292` | `leaseSec: "86400"` |
+| `host 10.0.0.5 00:11:22:33:44:55 flurbish` | `:6345` | reservation stored |
+| `ip dhcp pool P1 flurbish` | `engine/cli.js:2383` | pool created |
+| `ip nat pool P1 10.0.0.1 10.0.0.9 netmask 255.255.255.0 flurbish` | `:8032`, `:8050` | pool created |
+| `spanning-tree priority 4096 flurbish` | `:1936`, `:1960` | `Bridge priority set to 4096` - the root election moved |
+| `channel-group 5 flurbish`, `channel-group 5 mode active flurbish` | `:5623-5633`, receipt `:5729` | `Interface Fa0/2 added to channel group 5 (mode active)` |
+| `ip nat inside flurbish` | `:3334` | `natRole: "inside"` |
+
+Twelve lines, six handlers. Three value positions are deliberately free text and are **not** on this list:
+`description` (spaces are the point), `hostname` (`engine/cli.js:1968-1971` joined the remainder on purpose, #19),
+and `vlan <id> [name] [<text>]` (`docs/CLI.md:1652` documents the optional keyword).
+
+## What is missing, ranked
+
+1. **Two lines corrupt the value, and the pool stops serving.** `dns-server` and `excluded-address` take lists,
+   so a second token is legitimate - which is why neither validates it, and why a typo becomes a server or an
+   excluded address. The consequence is not local: every host on that subnet stays unaddressed, and the reason
+   they are given (`no-pool`) names a fault the lab does not have.
+2. **The console and the data path disagree about the same pool.** `show ip dhcp pool` says "not serving yet:
+   DNS server "flurbish" is not a valid IPv4 address" (`:7314`); the run says `no-pool`
+   (`engine/simulator.js:1439`). The first sentence is actionable; the second sends the operator to look at the
+   server's address.
+3. **Four other handlers change forwarding or membership on a typo**: the root priority, a bundle, a NAT role,
+   and a pool that then serves. None of them prints anything about the word.
+4. **The sweep would not catch the seventh.** It proves eight tail positions out of the roughly forty the
+   console has, and `test/no-command-swallows-a-word.test.js:211` pins that number at eight - so a fix that
+   loses a row is caught while a position nobody added is not.
+
+## Ordered steps
+
+Each is one PR by one worker.
+
+1. **S - the table.** Replace `TAIL` (`test/no-command-swallows-a-word.test.js:191`) with rows of
+   `{label, device, setup, line, class}`, `class` being `refuse`, `capability` or `free-text`, and assert a
+   refusal quotes the word *as a whole token*. The setup column is not decoration: measured, `ip ospf cost 10
+   flurbish` refuses correctly only after `ip ospf 1 area 0`, and before it the answer is `% OSPF is not
+   enabled` - a row without its precondition passes for the wrong reason. The free-text rows carry their reason
+   in the same table, so the exception list cannot silently grow. Red today on eleven rows.
+2. **S - DHCP pool sub-mode, all seven lines.** `dns-server` and `excluded-address` validate *each* token rather
+   than dropping the tail (`dns-server 1.1.1.1 8.8.8.8` is a two-server pool - `test/dhcp-in-path.test.js:74`);
+   the other five refuse a token past their last value. Highest value here: this is the pair that takes a pool
+   out of service.
+3. **S - say which fault it is.** `engine/simulator.js:1423` skips an invalid pool without recording why, so
+   `:1439` reports `no-pool`. Carry the validator's own `E_DHCP_BAD_*` message into the event as a fifth reason
+   (`pool-invalid`), so the run and `show ip dhcp pool` tell one story. **needs Jay's approval**: the reason set
+   is a published payload (`docs/SIMULATION.md:474`).
+4. **S - `channel-group`.** Any word past the id, or past `mode <mode>`, is refused with the sentence the `no`
+   side already prints (`:5589-5595`). Both spellings, both device kinds.
+5. **S - `spanning-tree priority <p> <word>`.** One check before `dev.config.stpPriority = p` (`:1960`), so the
+   election cannot move on a typo.
+6. **S - the three positional config handlers.** `ip dhcp pool <name>` (`:2383`), `ip nat pool ... netmask <mask>`
+   (`:8032`/`:8050`) and `ip nat inside|outside` (`:3334`). One PR: same shape, same sentence, no state written.
+7. **M - `vlan <id> <word>`.** Today any word that is not `name` becomes the VLAN's name
+   (`VLAN 20 created (name: flurbish)`), because the keyword is optional (`:2024-2025`). Making `name` mandatory
+   contradicts `docs/CLI.md:1652` and `test/command-answers-the-question.test.js:132-133` ("`vlan 20 lab` still
+   stores "lab" (the documented form)"), so the docs move first. **needs Jay's approval**.
+
+## Risks and test strategy
+
+- **A row can pass for the wrong reason.** Two classes are already accepted (capability; list of alternatives,
+  `:85-86`) and one of them hides the word: `spanning-tree portfast flurbish` refuses because the tunable is not
+  modelled, not because of the word. New rows assert the word is quoted; a row whose refusal is a capability
+  sentence is marked `capability` and cannot be counted as a quote.
+- **A refusal that quotes the wrong token passes.** `switchport trunk allowed vlan 10 flurbish` answers
+  `% cannot parse VLAN token "10flurbish"` - the word is in the sentence and the token was never typed. Matching
+  the word as a whole token is what catches this one; where the gluing belongs is `research/vlan-list-argument.md`,
+  and it is not a step here.
+- **Refusing a legitimate list.** Check every list-taking command before tightening it: `dns-server` (many),
+  `excluded-address` (many), `range` (exactly two), `host` (exactly two, either order).
+- **Guards that must stay green**: `test/dhcp-in-path.test.js` (the control rows still ACK),
+  `test/no-command-swallows-a-word.test.js`, `test/no-form-help-key.test.js`, `test/dhcp-leases-survive-save.test.js`,
+  and `test/docs-cli-transcript.test.js` if the new refusals are quoted in `docs/CLI.md`.
+- **Docs**: one subsection under `docs/CLI.md:5054` naming the free-text positions (`description`, `hostname`,
+  `banner`, `vlan <id> <text>`) and the sentence every other value position prints.
+
+## Left out deliberately
+
+`vlan <id> <word>` (step 7, needs Jay's decision); `description`, `hostname` and `banner` free text (by design,
+with the tests that pin them cited above); `ip helper-address`, `ip tcp adjust-mss`, `storm-control`,
+`load-interval` and `power inline`, which answer `% Unrecognized interface command: <the whole line>` - refused,
+but without naming the word, which is the dispatcher's line-level answer and a separate question from this one;
+`switchport trunk allowed vlan`'s glued token (a defect of the list parser, not of a tail); and `lease 1 2 3 4`,
+whose dropped fourth number belongs inside step 2 only if step 2's table row is written for it.
+
+**Closes:** no open issue.
