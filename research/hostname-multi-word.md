@@ -87,7 +87,7 @@ replays all of them and asserts no complaint. That is not an argument for silenc
 One class of multi-word name stopped being taken, and it does not answer the question above: a pair with an
 IPv4 address in one of the two positions the DHCP pool's `host` line accepts one in. `host 192.168.1.5
 aa:bb:cc:dd:ee` (a hex pair short), `host aa:bb:cc:dd:ee 192.168.1.5`, `host 192.168.1.5 192.168.1.6` and
-`host 192.168.1.5 LAN` are all refused at `(config)#` since #2015, where before each one renamed the box to a
+`host 192.168.1.5 LAN` are all refused at `(config)#` since #2019, where before each one renamed the box to a
 prompt nobody can type back.
 
 The reason this is not an invented outcome: a real box refuses *any* second word here (the caret error, item 1
