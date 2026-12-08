@@ -124,10 +124,10 @@ Each of these is a tracked issue rather than a surprise.
 
 ```
 packetforge/
-├── engine/          # pure-JS simulation engine (zero deps)
+├── engine/          # simulation engine (zero runtime deps; a converted module is .ts, run unbuilt)
 │   ├── net.js       #   IPv4 / MAC / subnet helpers
 │   ├── device.js    #   Device + Interface model
-│   ├── link.js      #   Link model
+│   ├── link.ts      #   Link model
 │   ├── topology.js  #   Topology container + (de)serialization
 │   ├── simulator.js #   event-driven L2/L3/ARP/ICMP engine
 │   ├── cli.js       #   vendor-agnostic management console
