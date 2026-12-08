@@ -433,18 +433,33 @@ exactly one side is `antenna`, the answer is `E_WIRELESS_TO_WIRED`. An AP's
 `radio0` cannot be cabled to a switch port, a router port or a PON port.
 
 Antenna-to-antenna is legal — that is how a point-to-point radio link is drawn —
-but the two radios must also agree on a band, because `derivePortHardware`
-narrows an antenna port to a single medium:
+but the two radios must also agree on a band, because `derivePortHardware` gives
+an antenna port the *set* of bands its generation reaches: `CAGE_MEDIA.antenna`
+(`engine/media.js:709`) asks `generationBands()` (`:938-943`), and the generations
+are the four rows at `:921-926`:
 
-```
-rated >= 5000 Mbps -> wireless-60
-rated >= 1000 Mbps -> wireless-5
-otherwise          -> wireless-2.4
-```
+| the port's rate | the bands it carries |
+|---|---|
+| up to 600 Mbps (802.11n) | `wireless-2.4` |
+| up to 1000 Mbps (802.11ac) | `wireless-2.4`, `wireless-5` |
+| up to 2500 Mbps (802.11ax) | `wireless-2.4`, `wireless-5`, `wireless-6` |
+| faster than that (802.11be) | `wireless-2.4`, `wireless-5`, `wireless-6`, `wireless-7` |
 
-and `speedCaps` for a radio is `[maxMbps]`, i.e. exactly the declared rate. So a
-5 GHz radio against a 2.4 GHz radio mates and then fails with
-`E_NO_COMMON_MEDIA: No shared medium between Antenna and Antenna.` — which sounds
+A port that states `band` or `bands` carries exactly the band it names, and that
+wins over the rate (`wirelessBands()`, `engine/media.js:945-956`). 60 GHz is never
+a rate: `wireless-60` comes from the device's own text (`60 GHz`, `802.11ad`,
+`WiGig`, `:953`) or from a declared band, because a radio fast enough to be
+mistaken for one is a 6 GHz Wi-Fi 7 part. This section used to print a three-line
+ladder that picked exactly one band from the rate and sent everything at 5 Gbps or
+more to `wireless-60`; both halves of that were wrong once a radio carried its
+generation's whole band set.
+
+`speedCaps` for a radio is `[maxMbps]`, the one rate it declares. Because a rate
+gives a set rather than one band, two radios of different generations usually still
+meet: an 802.11n client on `wireless-2.4` associates with an 802.11ac AP on 2.4.
+The refusal needs band sets that do not intersect — `bands: ["5"]` against
+`bands: ["2.4"]`, or a 60 GHz WiGig bridge against a 2.4/5 GHz AP — and then it is
+`E_NO_COMMON_MEDIA: No shared medium between Antenna and Antenna.`, which sounds
 odd until you remember both ends are simply "Antenna".
 
 ### 4.7 Console and USB
