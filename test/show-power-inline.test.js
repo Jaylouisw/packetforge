@@ -355,15 +355,22 @@ console.log('A port name longer than the box\'s 10-character field pushes the ro
 console.log('');
 console.log('A far end whose sheet declares PoE input but states no draw is not called "not a powered device":');
 {
-  // MikroTik GPERx6 (CSS606). Its sheet says, in its own notes, that Ether1 is the powered input - "3x
-  // 10/100/1000 Ethernet ports, 1 with Reverse PoE (PoE-in) and 2 with PoE-out", capabilities poe-pd and
-  // 802.3bt - and no interface of it carries a `poeIn` figure: eth1 says `poeOut: false`, and nothing says
-  // how much the box asks for. The engine therefore has no draw to bill, and this view answered "the far end
-  // is not a powered device" about a box the sheet calls a powered device - a claim about the hardware that
-  // the hardware does not support, and one that sends the operator to the cable instead of the sheet.
+  // MikroTik GPERx6 (CSS606). Its sheet says Ether1 is the powered input - "3x 10/100/1000 Ethernet ports,
+  // 1 with Reverse PoE (PoE-in) and 2 with PoE-out", capabilities poe-pd and 802.3bt. A sheet can state the
+  // inlet and still print no wattage for it, and this view used to answer "the far end is not a powered
+  // device" about a box the sheet calls a powered device - a claim about the hardware that the hardware does
+  // not support, and one that sends the operator to the cable instead of the sheet.
+  //
+  // The catalogue entry now declares a draw (eth1 = 51 W, the 802.3bt Class 6 inlet ceiling), so the fixture
+  // is that entry with the figure taken back out: a lab file, or the next vendor sheet, arrives silent the
+  // same way, and the branch has to keep answering it. It is also the only way to reach the branch at all -
+  // a port with no `poeOut` at all lets isPoePd() fill 12.95 W, so the silence has to sit on a port that
+  // declares `poeOut: false` to survive derivation.
+  const silent = JSON.parse(JSON.stringify(spec('mikrotik', 'GPERx6')));
+  silent.interfaces.forEach(function (i) { delete i.poeIn; });
   const t = new Topology();
   const sw = t.addDevice(spec('netgear', 'GS110TP'), 'SW1');
-  const far = t.addDevice(spec('mikrotik', 'GPERx6'), 'FAR');
+  const far = t.addDevice(silent, 'FAR');
   t.connect(far.id, 'eth1', sw.id, 'port1');
   const sim = new Simulator(t);
   sim.computePoe();
