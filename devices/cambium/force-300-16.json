@@ -1,0 +1,41 @@
+{
+  "vendor": "cambium",
+  "model": "Force 300-16",
+  "label": "Cambium ePMP Force 300-16",
+  "category": "ptp",
+  "description": "5 GHz (4910-6080 MHz) 802.11ac Wave 2 subscriber module with a 16 dBi integrated panel, 0 to +29 dBm, up to 600 Mbps and 20/40/80 MHz channels, IP55. One 10/100/1000BASE-T RJ45 carrying data and 30 V passive PoE (14-30 V input) drawing 12 W, up to 15 W with the cold-weather heater; no SFP.",
+  "capabilities": [
+    "l2-forward",
+    "wireless",
+    "cli",
+    "http-server",
+    "poe-pd",
+    "passive-poe"
+  ],
+  "interfaces": [
+    {
+      "name": "eth0",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeIn": 15
+    },
+    {
+      "name": "radio0",
+      "type": "wireless",
+      "speed": "866M",
+      "bands": [
+        "5"
+      ]
+    }
+  ],
+  "icon": "ptp",
+  "color": "#f97316",
+  "sourceUrl": "https://www.cambiumnetworks.com/wp-content/uploads/Cambium_Networks_data_sheet_ePMP_Force_300_Series.pdf",
+  "notes": "Source: Cambium Networks data sheet \"ePMP Force 300 Series\" (PDF text layer read 2026-12-08, HTTP 200, 1,956,082 B), https://www.cambiumnetworks.com/wp-content/uploads/Cambium_Networks_data_sheet_ePMP_Force_300_Series.pdf. The Spectrum block reads \"Available Models Force 300-16, Force 300-19R, Force 300-25, Force 300 CSM\", \"Ethernet Interfaced 10/100/1000 BaseT, compatible with Cambium PoE & standard PoE pinouts\", \"Frequency Range Wide band operation 4910-6080 MHz\", \"Channel Width MHz 20 | 40 | 80\", and \"Proprietary Physical Layer Air Interface on top of 802.11ac Wave 2 technology (2x2 MIMO/OFDM)\". The Physical block reads, in the same four columns, \"Power Consumption 12W (Up to 15W in extreme cold temperatures when heater is activated)\" and \"Input Voltage 30V passive PoE (14-30V DC input)\". Antenna row for this column: \"Force 300-16 Panel 16 dBi\", \"Peak Gain 16 dBi\", \"3 dB Beamwidth 15 deg azimuth / 30 deg elevation\"; transmit power range \"0 to +29 dBm (combined, to regional EIRP limit) (1 dB interval)\"; environmental \"IP55\"; weight \"0.50 kg (1.1 lb) Includes mounting bracket\"; dimensions \"12.4 x 25.1 x 11.9 cm (4.9 x 9.9 x 4.7 in) with mounting bracket attached\". eth0 reserves 15 W - the top of the sheet's \"12W (Up to 15W in extreme cold temperatures when heater is activated)\" - not the 12.95 W an 802.3af Type 1 powered device is allotted and not the 12 W steady figure either: the heater is a draw the box can reach, so a PSE that books 12 W leaves the link short on a cold morning. That is the same call this catalogue already makes on the ePMP 3000L and the MP 3000 MicroPOP, which share this exact consumption row. The supply row is \"30V passive PoE (14-30V DC input)\" - no 802.3 voltage range and no 802.3 class anywhere on the sheet - so the port is a passive-PoE inlet and the capabilities say poe-pd + passive-poe with no 802.3af/at token; \"compatible with Cambium PoE & standard PoE pinouts\" is a pinout statement, not a standard, because a 48-57 V af/at PSE sits outside the printed 14-30 V input window. radio0 states bands: [\"5\"] because the sheet's only frequency row is 4910-6080 MHz; left to the 866 Mbps rate alone the engine infers a generation and hands the radio the whole band set. No poeOut anywhere: every model in the series takes its power from a single cable and ships with the injector (\"Power over Ethernet (PoE) injector and pole mount hardware included with each SM\"). The 2023 revision of this same sheet also listed a Force 300-19; the current revision does not, so it is not modelled here."
+}
