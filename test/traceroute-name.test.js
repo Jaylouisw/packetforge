@@ -120,8 +120,10 @@ eq(typo.join('\n'),
   '% Invalid traceroute target: 10.0.9.999 (not an IPv4 address, and not a name that could resolve)',
   'digits and dots that are not an address are refused as a typo, exactly as `ping` refuses them');
 const none = trace(b, 'traceroute');
-eq(none.join('\n'), '% Invalid traceroute target: (none)', 'no target is still refused');
-
+// A bare `traceroute` is a short line, not a bad target: a box opens the extended dialog here, and this
+// console names the half that is missing (research/empty-value-slot-is-incomplete.md).
+eq(none.join('\n'), '% Incomplete command: traceroute <address|name> [max <1-255>]',
+  'no target is still refused, as a short line rather than a target of "(none)"');
 section('A name that does not resolve sends nothing, and says which failure it was');
 const nx = trace(b, 'traceroute nope.lab');
 eq(nx[0], 'Translating "nope.lab"...domain server (10.0.2.2)',
