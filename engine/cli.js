@@ -643,6 +643,68 @@ const ETHERCHANNEL_VIEW_KEYWORDS = {
 };
 const ETHERCHANNEL_COLUMNS = { group: 7, 'port-channel': 16, protocol: 10 };
 
+// The `show vrrp` table, transcribed from a machine-recorded IOS session with the runs of spaces intact
+// (ntc-templates `tests/cisco_ios/show_vrrp_brief/cisco_ios_show_vrrp_brief.raw`, whose companion `.yml`
+// settles which cell each mark belongs to):
+//
+//   Interface          Grp Pri Time  Own Pre State   Master addr     Group addr
+//   Fa0/1              1   110 3570       Y  Master  192.168.88.2    192.168.88.1
+//   Fa0/1.4            4   100 3609       Y  Init    10.0.4.3        10.0.4.1
+//
+// Nine fields at columns 0, 19, 23, 27, 33, 37, 41, 49 and 65, so each one is 19, 4, 4, 6, 4, 4, 8 and 16
+// wide and the last runs to the end of the row (`Group addr` in a 15-column window, which the capture pads
+// to 80 with trailing spaces a terminal does not show; the padding is trimmed here, as every other table in
+// this file trims it). The two one-character marks are not left-aligned in their field: the `Y` of `Pre`
+// sits at column 38, one in from the heading at 37, and the capture's blank `Own` cells are four spaces.
+//
+// This view printed a 7-column table of its own - `Interface Group Pri State Master Virtual IP Virtual MAC`
+// - which is nobody's: the box has no `Virtual MAC` column here (it prints one in the detail block,
+// `Virtual MAC address is 0000.5e00.0101`, which this console has no form of) and it has three columns this
+// table lacked (`Time`, `Own`, `Pre`). It also put a device *name* under a plain `Master` heading for the
+// group this box masters. research/show-vrrp-brief-columns.md carries the captures, what each column means,
+// and the one cell still open (the `Pre` mark on a release that prints `P` where this capture prints `Y`).
+const VRRP_COLUMNS = [
+  { head: 'Interface', width: 19 },
+  { head: 'Grp', width: 4 },
+  { head: 'Pri', width: 4 },
+  { head: 'Time', width: 6 },
+  { head: 'Own', width: 4, mark: true },
+  { head: 'Pre', width: 4, mark: true },
+  { head: 'State', width: 8 },
+  { head: 'Master addr', width: 16 },
+  { head: 'Group addr', width: 0 }
+];
+
+// One row of that table. In a `mark` cell - `Own` and `Pre` - a one-character value sits one column in from
+// the heading, which is the offset the capture shows, and an empty one is the field's width in spaces; every
+// other cell, headings included, is left-aligned.
+function vrrpLine(cells, heading) {
+  return cells.map(function (c, i) {
+    const col = VRRP_COLUMNS[i];
+    const text = String(c === null || c === undefined ? '' : c);
+    if (!col || !col.width) return text;
+    if (col.mark && !heading) {
+      return text ? ' ' + text + ' '.repeat(Math.max(0, col.width - 1 - text.length))
+        : ' '.repeat(col.width);
+    }
+    return pad(text, col.width);
+  }).join('').replace(/\s+$/, '');
+}
+
+// The `Time` cell: the master-down interval, in milliseconds, which is the unit the box prints it in - one
+// capture of a single box shows `Master Down interval is 3.609 sec` in `show vrrp` and `3609` in
+// `show vrrp brief` for the same group (weberblog.net, IS-IS/GLBP/VRRP captures), so the two views are one
+// measurement in two units and this cell is the millisecond one.
+//
+// It is truncated, not rounded: a group at priority 200 with a one-second advertisement prints 3218,
+// because 3 s + (256-200)/256 s is 3218.75 ms; priorities 110, 100 and 90 print 3570, 3609 and 3648 the same
+// way. `masterDownInterval()` is the election's own timer - the one that decides when a backup takes over -
+// so the cell cannot disagree with the box's behaviour about how long it waits.
+function vrrpTimeMs(group) {
+  const vrrpLib = require('./vrrp');
+  return String(Math.floor(vrrpLib.masterDownInterval(group) * 1000));
+}
+
 // The `show spanning-tree` port table's furniture, transcribed from a machine-recorded Catalyst session
 // (ntc-templates `cisco_ios_show_spanning_tree.raw`): `Interface` padded to 20, then `Role` 5, `Sts` 4,
 // `Cost` 10, `Prio.Nbr` 9, `Type` at column 48. Each rule run is one dash shorter than the field above it,
@@ -6022,9 +6084,10 @@ class CliSession {
     // configured 100 next to a router that just outranked a 254 is a table arguing with its own
     // election.
     const vrrpLib = require('./vrrp');
-    const ownerNotes = [];
-    out.push(pad('Interface', 14) + pad('Group', 7) + pad('Pri', 5) + pad('State', 11) +
-      pad('Master', 18) + pad('Virtual IP', 16) + 'Virtual MAC');
+    // This console's own sentences, printed under the table: the owner-mode note and the
+    // elected-but-not-converged note. A box prints neither, and neither is a cell of its table.
+    const notes = [];
+    out.push(vrrpLine(VRRP_COLUMNS.map(function (c) { return c.head; }), true));
     for (const g of groups) {
       const verdict = verdicts.filter(function (v) {
         return v.vrid === g.vrid && v.iface === (g.interface || v.iface);
@@ -6041,18 +6104,28 @@ class CliSession {
         !ips.some(function (ip) { return net.sameSubnet(ip, port.ip, port.mask); });
       const outOfIt = !port || port.enabled === false || !port.ip || offSubnet;
       let state;
-      let master;
+      let masterAddr;
       if (verdict) {
         state = verdict.masterId === dev.id ? 'Master' : 'Backup';
+        // An address, because that is what the cell is called and what a box puts in it: every `Master addr`
+        // in the capture is a dotted quad, and this column printed `dev.name` (`Catalyst 2960-sw1`) for the
+        // group this box masters, a string no VRRP report quotes and no column holds.
+        masterAddr = verdict.masterIp || '-';
         // "elected but not yet answering" is a real, temporary state and worth showing: the winner is
-        // decided, the virtual MAC is not answering ARP for it until the group converges.
-        master = (verdict.masterIp || verdict.masterName) + (verdict.owning ? '' : ' (pending)');
+        // decided, the virtual MAC is not answering ARP for it yet. The box's table has no cell for it -
+        // every row of the capture is a settled group - so the fact moves under the table, where this
+        // console's own annotations already live, rather than being appended to an address in a 16-column
+        // field the box keeps for a quad.
+        if (!verdict.owning) {
+          notes.push('  ' + g.interface + ' group ' + g.vrid + ': ' + (verdict.masterIp || 'the master') +
+            ' is elected but has not converged - the group address is not answered yet');
+        }
       } else if (outOfIt) {
         // VRRP calls a router that is not participating Init. "Backup" would claim it is standing by for
         // a group its own interface cannot reach - whether it is down, unaddressed, or the address is not
         // on this wire at all.
         state = 'Init';
-        master = '-';
+        masterAddr = '-';
         if (offSubnet) {
           out.push('% VRRP group ' + g.vrid + ' on ' + g.interface + ': ' + ips.join(',') +
             ' is not in the subnet of ' + port.name + ' (' + port.ip + '/' + net.prefixOf(port.mask) +
@@ -6060,29 +6133,32 @@ class CliSession {
         }
       } else {
         state = claim ? 'Master' : 'Backup';
-        master = claim ? (dev.name || dev.id) : '-';
+        masterAddr = (claim && port && port.ip) ? port.ip : '-';
       }
-      // The virtual MAC is a hardware address, so it prints in the same dotted form as every other one this
-      // console shows, and in the form the device's own `show vrrp detail` uses: 0000.5e00.010a.
-      const virtualMac = (verdict && verdict.mac) || (claim && claim.mac) || null;
+      // The virtual MAC is not a column of this table. A box prints it in the detail view
+      // (`Virtual MAC address is 0000.5e00.0101`, weberblog.net's VRRP capture), and this console has no
+      // detail view - the address a master really answers with stays visible in `show arp`, where the group
+      // address's row carries `0000.5e00.01xx` (research/show-arp-vrrp-virtual-address.md), which is the
+      // view an operator checks a first-hop group with anyway.
       // The owner check is the election's own predicate, asked of this router's interface address, so
       // the column and the vote cannot disagree about which value is in force.
       const isOwner = vrrpLib.isOwner({ ip: port ? port.ip : null }, ips);
       const configured = (g.priority === undefined || g.priority === null) ? vrrpLib.VRRP_DEFAULT_PRIORITY : g.priority;
       const inForce = vrrpLib.effectivePriority({ owner: isOwner, priority: configured });
       if (isOwner) {
-        ownerNotes.push('% VRRP group ' + g.vrid + ' on ' + g.interface + ': this device holds ' +
+        notes.push('% VRRP group ' + g.vrid + ' on ' + g.interface + ': this device holds ' +
           (port && port.ip ? port.ip : ips.join(',')) + ', so it is the address owner and its priority is ' +
           inForce + ' (owner mode) - `vrrp ' + g.vrid + ' priority` cannot set that value');
       }
-      out.push(pad(String(g.interface), 14) + pad(String(g.vrid), 7) +
-        pad(String(inForce), 5) +
-        pad(state, 11) +
-        pad(master, 18) +
-        pad((g.ips || []).join(','), 16) +
-        (virtualMac ? net.formatMac(virtualMac) : '-'));
+      // `Own` is a `Y` for the router whose own interface address *is* one of the group's virtual addresses
+      // and blank for everyone else - the capture's four non-owners all print an empty field there, which
+      // its `.yml` records as `own: ""` beside `preempt: "Y"`. `Pre` is the group's configured preemption,
+      // which RFC 5798 defaults to on and this model stores as `preempt`.
+      const preempt = vrrpLib.normalizeGroup(g).preempt !== false;
+      out.push(vrrpLine([String(g.interface), String(g.vrid), String(inForce), vrrpTimeMs(g),
+        isOwner ? 'Y' : '', preempt ? 'Y' : '', state, masterAddr, ips.join(',')]));
     }
-    out.push.apply(out, ownerNotes);
+    out.push.apply(out, notes);
     // The old note fired whenever this device held no claim, and told you to run a simulation even when
     // one had just run. Two different situations, two different sentences.
     if (!verdicts.length && !claims.length) {

@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`show vrrp` printed seven columns of its own making, one of them a device name and one a cell no box has.**
+  A Catalyst's table is nine fields at columns 0/19/23/27/33/37/41/49/65 —
+  `Interface Grp Pri Time Own Pre State Master addr Group addr` — recorded with its runs of spaces intact in
+  ntc-templates' `cisco_ios_show_vrrp_brief.raw`, whose companion `.yml` settles that the lone mark in each row
+  is `preempt` and that the blank beside it is `own`. This console lacked `Time`, `Own` and `Pre`, invented
+  `Virtual MAC` (a box prints that in the detail block, `Virtual MAC address is 0000.5e00.0101`), and put a
+  *device name* under `Master` where every capture has a quad. `Time` is the master-down interval in
+  milliseconds, truncated rather than rounded — 3218/3570/3609/3648 for priorities 200/110/100/90 — and it is
+  `masterDownInterval()`, the election's own timer, so the cell cannot disagree with how long a backup really
+  waits. The virtual MAC stays readable in `show arp`, on the group address's row.
+  `research/show-vrrp-brief-columns.md`; `test/show-vrrp-brief-columns.test.js`.
+
 - **`show mac address-table` printed the `Mac Address` field two columns too wide.** The vendor table's three
   fields before the port are 8 / 18 / 12 (`Vlan`, `Mac Address`, `Type`), and the heading's own underline states
   them arithmetically - `----    -----------       --------    -----`, i.e. 4+4, 11+7, 8+4. This console used 20
