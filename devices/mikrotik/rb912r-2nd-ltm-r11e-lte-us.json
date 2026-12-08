@@ -21,7 +21,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 9
     },
     {
       "name": "radio0",
@@ -36,5 +37,10 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/ltap_mini_lte_kit_us"
+  "sourceUrl": "https://mikrotik.com/product/ltap_mini_lte_kit_us",
+  "sources": [
+    "https://mikrotik.com/product/ltap_mini_lte_kit_us",
+    "https://manual.mikrotik.com/hardware/ltap-mini-kit-series/"
+  ],
+  "notes": "Now marked Discontinued on mikrotik.com, but the specification table is still served and still prints \"Max power consumption 9 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 12-57 V\". Same board as the international kit with a different modem, so the same ceiling.\n\neth1 was silent and derivePortHardware() filled it at 12.95 W; the printed ceiling is 9 W.\n\nFamily figure, read 2026-12-08. The inlet's own manual sentence: \"Ethernet port accepts passive and 802.3af/at Power over Ethernet 8-57 V DC (compensate for the loss on cable, so more than 12 V recommended). The power consumption under maximum load with attachments can reach 9 W.\" (https://manual.mikrotik.com/hardware/ltap-mini-kit-series/)"
 }

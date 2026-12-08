@@ -21,7 +21,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 9
     },
     {
       "name": "radio0",
@@ -36,5 +37,10 @@
   ],
   "icon": "ap",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/ltap_mini_lte_kit_2024"
+  "sourceUrl": "https://mikrotik.com/product/ltap_mini_lte_kit_2024",
+  "sources": [
+    "https://mikrotik.com/product/ltap_mini_lte_kit_2024",
+    "https://manual.mikrotik.com/hardware/ltap-mini-kit-series/"
+  ],
+  "notes": "The 2024 refresh (EC200A-EU modem, B28). Its own page prints the lower number, \"Max power consumption 8 W\", beside \"PoE in 802.3af/at\" and \"PoE in input Voltage 12-57 V\", but the kit-series manual still prints 9 W for this family and that manual's title hyperlink points at this 2024 page, so MikroTik serves the two as one article. Under this file's existing tie-break the higher printed ceiling wins: booking 8 W on a unit that can reach 9 W under-reserves the inlet, the one failure a PSE cannot recover from, while booking 9 W on an 8 W box costs 1 W of budget and nothing else. 9 W it is, for every member of the family.\n\neth1 was silent and derivePortHardware() filled it at 12.95 W.\n\nFamily figure, read 2026-12-08. The inlet's own manual sentence: \"Ethernet port accepts passive and 802.3af/at Power over Ethernet 8-57 V DC (compensate for the loss on cable, so more than 12 V recommended). The power consumption under maximum load with attachments can reach 9 W.\" (https://manual.mikrotik.com/hardware/ltap-mini-kit-series/)"
 }
