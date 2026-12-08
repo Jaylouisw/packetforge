@@ -576,17 +576,17 @@ the per-interface cost override at 1586 and the fixed `cost: 10` the simulator h
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | A session forms only when **both** sides list the other as a neighbour with a matching remote-as. Half a peering is not a peering. | `engine/simulator.js:2149-2270` |
-| **Modelled** | Advertisement runs to convergence in rounds (max 12) before the first packet, originating every connected prefix. | `engine/simulator.js:2328-2381` |
-| **Modelled** | Split horizon: a route is never advertised back to the peer it was learned from. | `engine/simulator.js:2337-2342` |
+| **Modelled** | A session forms only when **both** sides list the other as a neighbour with a matching remote-as **and** the walk the state machine describes can be made: a route out and a route back, a port that is up at each end, and no `E_POE` on the box that would open it. Half a peering is not a peering, and a peering over a down link is not one either; each refusal is named in `show ip bgp summary`. | `engine/simulator.js:2188-2309` |
+| **Modelled** | Advertisement runs to convergence in rounds (max 12) before the first packet, originating every connected prefix. | `engine/simulator.js:2367-2420` |
+| **Modelled** | Split horizon: a route is never advertised back to the peer it was learned from (the `e.from` check, and the iBGP-to-iBGP suppression beside it). | `engine/simulator.js:2376-2382` |
 | **Modelled** | Best path: weight, local-preference, locally originated, shortest AS path, lowest origin, lowest MED, eBGP over iBGP, lowest router ID — in that order. | `engine/bgp.js:526-559` |
-| **Modelled** | AS-path loop prevention including AS_SET members; 4-byte ASNs; eBGP prepend, iBGP no-prepend. | `engine/bgp.js:310-319` (`pathIsLoopFree()`, AS_SET members flattened by `asSegments()` at `engine/bgp.js:290-304`), called at `engine/simulator.js:2344`; `engine/bgp.js:53-54` (`AS_MAX` 4294967295) read by `parseAs()` at `engine/bgp.js:84-96`; `engine/bgp.js:646` (`advertise()` prepends `localAs` only on an eBGP session) |
-| **Modelled** | Administrative distance 20 for eBGP, 200 for iBGP, installed into the routing table. | `engine/simulator.js:2355` |
+| **Modelled** | AS-path loop prevention including AS_SET members; 4-byte ASNs; eBGP prepend, iBGP no-prepend. | `engine/bgp.js:310-319` (`pathIsLoopFree()`, AS_SET members flattened by `asSegments()` at `engine/bgp.js:290-304`), called at `engine/simulator.js:2383`; `engine/bgp.js:53-54` (`AS_MAX` 4294967295) read by `parseAs()` at `engine/bgp.js:84-96`; `engine/bgp.js:646` (`advertise()` prepends `localAs` only on an eBGP session) |
+| **Modelled** | Administrative distance 20 for eBGP, 200 for iBGP, installed into the routing table. | `engine/simulator.js:2394` |
 | **Approximate** | MED is compared only between paths learned from the same neighbouring AS - `neighbourAs()` reads the leftmost AS of the AS_PATH, and `medComparable()` skips the comparison only when both paths name one and the two differ, as RFC 4271 9.1.2.2(c) requires. `bgp always-compare-med` and `bgp deterministic-med` are not modelled, and `bestPath()` sorts rather than eliminating, which only matters with three or more candidates. | `engine/bgp.js:18-20`, `engine/bgp.js:488-509` |
-| **Approximate** | The FSM exists (`idle→connect→active→opensent→openconfirm→established`) but is never fed: hold/keepalive timers are validated and carried, never expire, and no session ever drops. | `engine/bgp.js:14-21`, `engine/bgp.js:220-266` |
-| **Approximate** | Next hop is rewritten to the advertising router's address on every advertisement, which is right for eBGP and wrong for an iBGP relay — see defect #41. | `engine/simulator.js:2345-2348` |
+| **Approximate** | The FSM is walked once, at establishment, and never after it: `establishSession()` feeds `idle→connect→opensent→openconfirm→established` one step at a time, calling the caller's probe before each, so a session that cannot open stops in the state it died in (a `connect` means TCP never opened, which is a different fault from an OPEN that was refused) and reports that state in `show ip bgp summary`. The `active` state sits in the table and nothing enters it. What is not modelled is time: hold and keepalive timers are validated and carried, never expire, and an established session never drops. | `engine/bgp.js:14-21`, `engine/bgp.js:222-266`, `engine/bgp.js:683-722` |
+| **Approximate** | Next hop is rewritten to the advertising router's address on every advertisement, which is right for eBGP and wrong for an iBGP relay — see defect #41. | `engine/simulator.js:2384-2387` |
 | **Absent** | Route reflectors, confederations, peer groups/templates, AFI/SAFI negotiation, IPv6 unicast, communities, route-maps, prefix-lists, `next-hop-self`, dampening, graceful restart. | — |
-| **Absent in the CLI** | `router bgp`, `neighbor … remote-as`, `router-id` only. | `engine/cli.js:2455-2499` (`router bgp`), `engine/cli.js:4442-4535` (`_bgp()`), `engine/cli.js:4479-4499` (`as`) and `engine/cli.js:4515-4532` (`neighbor ... remote-as`) |
+| **Absent in the CLI** | `router bgp`, `neighbor … remote-as`, `router-id` only. | `engine/cli.js:2472-2475` (`router bgp`), `engine/cli.js:4459-4552` (`_bgp()`), `engine/cli.js:4496-4516` (`as`) and `engine/cli.js:4526-4548` (`neighbor ... remote-as`) |
 
 Every pointer in the three rows above was re-read off this tree, and all nine had rotted. The five
 `engine/simulator.js` numbers were right at `29713ba8`, where `computeBgp()` began at 1765: the ~340 lines that
@@ -598,16 +598,27 @@ reader following any of them learned how OSPF builds a route, not how BGP advert
 The four `engine/cli.js` cells rotted the same way. An earlier pass replaced `2212`/`3830`/`3867`/`3893-3903` with
 2273, 4015, 4052 and 4077 - and the row was left carrying a third set, `2292-2336`/`4066-4159`/`4103-4123`/
 `4139-4156`, which agreed with neither. At `4d4cf59f` the `router bgp` door is `2455`, `_bgp()` opens at `4442`,
-its `as` branch at `4479` and its `neighbor ... remote-as` branch at `4515`; the row and this note now say the
-same four numbers. The numbers rot because both files grow above them: a pointer that has slipped fifty lines
+its `as` branch at `4479` and its `neighbor ... remote-as` branch at `4515`, and the row said those four for a
+while. Read again at `f7ff775e` they are `2472`/`4459`/`4496`/`4526` - seventeen lines further down, because
+the `ipv6` default-gateway clear and the `no ipv6` branches sit ahead of the door now - and the row carries
+that set. The numbers rot because both files grow above them: a pointer that has slipped fifty lines
 lands in the next handler and reads as confidently as a right one, so grep the branch name before trusting the
 number.
 
 The AS-path row above carried a tenth stale cell, and it failed differently: `engine/bgp.js:503` is
 `medComparable()`, the MED tie-break the row above it already cites at 488-509, so a reader following it
 learned how MED comparability is decided, not how a loop is rejected. Its three facts sit in
-`pathIsLoopFree()` (310-319, reached from `engine/simulator.js:2344`), in `AS_MAX` (53-54, which is why
+`pathIsLoopFree()` (310-319, reached from `engine/simulator.js:2383`), in `AS_MAX` (53-54, which is why
 `parseAs()` at 84-96 takes a 4-byte AS) and in `advertise()` (646, the eBGP-only prepend).
+
+The six `engine/simulator.js` cells had slipped the other way, and by a wider margin: 39 lines, from the session
+walk that landed inside `computeBgp()` - the named refusals, the two-way reachability probe and the
+`establishSession()` call, none of which the old `2149-2270` included. Read off `f7ff775e`, the sessions block
+opens at 2188 and its loop at 2214; the advertisement rounds are 2367-2420; the split-horizon check is 2376, the
+loop-free call 2383, the next hop 2384-2387 and the distance 2394. The FSM row was wrong in the other
+direction, and not about a number: it said the machine is never fed, and `computeBgp()` has fed it since #41 -
+a peering over a down link, or with a route in one direction only, now dies in `connect` and says so. What the
+row should have called approximate is the clock, not the machine.
 
 `docs/BGP-POLICY.md` is a **design document**, not a description of the code:
 its tables read "Today … This design changes it to" (`docs/BGP-POLICY.md:39-50`)
