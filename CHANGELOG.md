@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Six lines that end where a value is due answered `% Invalid ...: (none)` instead of naming the missing
+  value.** `clock rate`, `ip access-group`, `vrrp`, `vrrp <vrid> priority`, `ping` and `traceroute` validated the
+  empty string as though it were the value, so a line that carried nothing read as a line that carried a bad
+  number, a target of `(none)` or a priority of `(none)` - a placeholder the code printed, not a word any box
+  prints. The vendor error table has its own row for a short line, `% Incomplete command.` ("You did not enter
+  all of the keywords or values required by this command"), and two serial-port transcripts show it firing for
+  `clock rate` alone. Each now answers in this console's established shape, `% Incomplete command: <syntax>`;
+  `ping` and `traceroute` are the two where a real box opens the extended dialog instead of answering, so the
+  sentence names the half that is missing in the words `ping ip` already used. A typed wrong value keeps its
+  invalid-value sentence (`clock rate banana`, `ip access-group 101abc`, `vrrp flurbish`, `vrrp 1 priority 300`).
+  The console's own `link state` and `link <up|down> ... at` had the same defect and are fixed with them.
+  research/empty-value-slot-is-incomplete.md; test/empty-value-slot-is-incomplete.test.js (38 checks).
+
 - **`show ip route` padded the code to four characters, so every row started its destination one or two
   columns left of the box's.** The run after a code is a fixed-width field, not a separator: in the Genie
   parser's thirteen live IOS-XE goldens an ungrouped destination starts in column 6 (`S*    0.0.0.0/0 [1/0]
