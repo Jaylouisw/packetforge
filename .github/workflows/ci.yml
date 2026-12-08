@@ -928,7 +928,17 @@ jobs:
     name: Arm auto-merge
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [test22-gate, test24-gate, docker, typecheck]
+    # Waits on the two matrices themselves, not on the two gate jobs that report them.
+    # Those gates are empty jobs: their whole work is to be *named* `Test (Node 22)` and
+    # `Test (Node 24)` where branch protection looks, and putting them between the shards
+    # and this job made the merge wait for a cold start that decided nothing. Measured over
+    # the 18 most recent runs, the gate jobs took 3 s and this job started 2 s after them -
+    # 5 s of reporting on the tail of a ~53 s run, in front of 9.5 s of merging. Nothing
+    # this job *decides* on changes: the gate jobs are still in the rollup read below, and
+    # their names are still what branch protection requires. So the two can be in the same
+    # wave, and a rollup that has not grown them yet is waited out (`pending_verdict`)
+    # instead of being stood down on.
+    needs: [test22, test24, docker, typecheck]
     # A dispatch is how a branch updated by this job's own token gets verified: GitHub
     # holds the run that the bot's push starts for an approval nobody is there to give
     # (#1612: run 46044715475, `action_required`, zero jobs), and a dispatch is not held.
@@ -1073,11 +1083,11 @@ jobs:
           # something to decide on. It cannot use `read_retry` above: `gh pr checks` exits
           # non-zero for a rollup that is pending or failing, and that is an answer, while
           # `read_retry` repeats anything non-zero. What it must not do is record silence as
-          # an answer. The two CI legs conclude seconds before this job starts, and a read
-          # that lands between a run concluding and its check runs attaching to the pull
-          # request comes back `[]` - which the reader below reports as "no check has
-          # reported yet" and stands down on, leaving a green pull request unmerged with a
-          # warning and nothing else. That is #1648's failure on the one read that never got
+          # an answer. A read that lands between a run concluding and its check runs
+          # attaching to the pull request comes back `[]` - which the reader below reports as
+          # "no check has reported yet" and stands down on, leaving a green pull request
+          # unmerged with a warning and nothing else. That is #1648's failure on the one read
+          # that never got
           # its retry. An empty array is therefore retried like a failed read, and a rollup
           # that is still empty after READ_ATTEMPTS is named as unread rather than judged.
           checks=""
@@ -1154,6 +1164,48 @@ jobs:
                 fi
                 ;;
             esac
+          fi
+
+          # A check that has not reported yet is not a refusal, and it stopped being one
+          # here because this job no longer waits for the gate jobs to finish before it
+          # reads them. The gates are in the wave with this job now, so a rollup read a
+          # second in carries `Test (Node 22)=pending` - and a stand-down on that is exactly
+          # the failure #1648 recorded: a green pull request left unmerged with a warning
+          # and nothing else, because the one read that could have decided had no retry.
+          #
+          # Bounded, and it cannot turn a red into a green: a `fail` in the rollup is a
+          # verdict on the first read, and a rollup still pending at the end falls through
+          # to the refusal below, with the same note it always wrote.
+          pending_verdict() {
+            case "${1:-}" in
+              *"=pending"*|*"=queued"*) return 0 ;;
+            esac
+            # A pull request run reads its own legs, so a rollup short of both is a wave
+            # that has not started rather than a head that cannot be judged. A dispatched
+            # run is the other case - its legs are read from the commit above - and it has
+            # already had that read, so it is not waited on again here.
+            if [ "${DISPATCHED:-false}" != "true" ]; then
+              case "${1:-}" in
+                "no check has reported yet"|"only 0 of the two CI test legs have reported"|"only 1 of the two CI test legs have reported") return 0 ;;
+              esac
+            fi
+            return 1
+          }
+          CHECK_WAIT_ATTEMPTS="${CHECK_WAIT_ATTEMPTS:-8}"
+          CHECK_POLL_SECONDS="${CHECK_POLL_SECONDS:-1}"
+          waited=0
+          while pending_verdict "$verdict" && [ "$waited" -lt "${CHECK_WAIT_ATTEMPTS}" ]; do
+            waited=$((waited + 1))
+            sleep "${CHECK_POLL_SECONDS}"
+            out=$(gh pr checks "$NUMBER" --repo "$repo" --json name,state,bucket 2>"${RUNNER_TEMP:-/tmp}/read-error.txt" || true)
+            case "${out:-}" in
+              "["*"]")
+                if [ "$out" != "[]" ]; then checks="$out"; fi ;;
+            esac
+            verdict=$(judge "")
+          done
+          if [ "$waited" -gt 0 ]; then
+            echo "#${NUMBER}: ${waited} poll(s) of the rollup before it settled - ${verdict:-every check on ${HEAD_SHA} is green}"
           fi
           if [ -n "$verdict" ]; then
             note "#${NUMBER}: not merging - ${verdict}"
