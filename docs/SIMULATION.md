@@ -539,15 +539,29 @@ HSRP and GLBP do not exist.
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Adjacency graph from live links, Dijkstra SPF, code `O` routes installed at AD 110, next hop resolved to a directly connected neighbour. | `engine/simulator.js:397-493`, `engine/ospf.js:467` |
-| **Modelled** | Areas: one area per link, an interface area overrides the router area (the ABR pattern), and a link is only usable when both ends agree on the area. | `engine/ospf.js:10-21`, `engine/ospf.js:363` |
-| **Modelled** | Per-interface cost overrides, and interface cost otherwise derived from link rate against a 100 Mbps reference. | `engine/simulator.js:352`, `engine/simulator.js:380` |
+| **Modelled** | Adjacency graph from live links, Dijkstra SPF, code `O` routes installed at AD 110, next hop resolved to a directly connected neighbour. | `engine/simulator.js:1947` (`ospfLib.buildGraph()` over the live OSPF edges), `engine/simulator.js:2012` (`ospfLib.spf()`; the next hop is `info.path[1]` at `2027`), `engine/ospf.js:36` (`OSPF_ADMIN_DISTANCE` 110; `routeTo()` applies its own `110` literal at `engine/device.js:1167`) |
+| **Modelled** | Areas: one area per link, an interface area overrides the router area (the ABR pattern), and a link is only usable when both ends agree on the area. | `engine/ospf.js:10-21` (the header's simplification list), `engine/ospf.js:378-379` (`if (ia.area !== ib.area) return null;`), `engine/ospf.js:294` (`normalizeIface()`: an interface area overrides the router's) |
+| **Modelled** | Per-interface cost overrides, and interface cost otherwise derived from link rate against a 100 Mbps reference. | `engine/simulator.js:1512` (`_ospfCost()`), `engine/simulator.js:1586` (the configured override), `engine/ospf.js:129-140` (`costForSpeed()`, 100 Mbps reference) |
 | **Approximate** | No protocol state at all: no hellos, no dead timer, no LSAs, no adjacency FSM. The role beside a neighbour in `show ip ospf neighbour` is derived rather than elected, but it is derived for the **segment**: every OSPF speaker reachable through the L2 fabric takes part (`segmentOf()`, the walk DHCP uses), so three routers on one access switch elect one DR and one BDR (highest configured priority, then highest router ID, RFC 2328 9.4), the routers that are neither read `FULL/DR` and `FULL/BDR` beside their neighbours and `2WAY/DROTHER` beside each other, and a serial port — point-to-point, where nobody stands — reads `FULL/ -`. `ip ospf priority <0-255>` is modelled and printed in both views; a port at 0 is ineligible and the other end takes the DR alone, and with both ends at 0 there is no DR — a real pair stops at `2WAY/DROTHER`, so the link is refused rather than printed as FULL. The election has no stickiness — a new higher-priority router takes the DR immediately, where a box keeps the incumbent until it goes away — and there is no wait timer. The SPT is recomputed from scratch at the instant the question is asked at, and what it computes is not in the table until the timers have run: hello (10 s) plus the DBD/LSDB exchange plus the SPF hold is 16 s on the defaults, and until then `show ip ospf` reads `routes withheld: still converging` and a ping to a route it would have installed answers `Still converging: ospf on … (ready at 16000 ms)` instead of counting five lost echoes. The countdown beside a neighbour is recomputed from the instant asked about, not run: no hello is ever lost and no dead interval ever expires. | `engine/ospf.js:1-9`, `engine/simulator.js` `computeOspf()` |
-| **Approximate** | Link metric is a fixed 10 in the simulator's link list; per-interface costs enter through the graph builder. | `engine/simulator.js:441` |
+| **Approximate** | Link metric is a fixed 10 in the simulator's link list; per-interface costs enter through the graph builder. | `engine/simulator.js:1941` (`cost: 10` on every edge handed to `buildGraph()`), `engine/ospf.js:387` (a link whose endpoints carry no cost falls back to `DEFAULT_COST`) |
 | **Absent** | Area types (stub/NSSA), virtual links, ABR/ASBR route leaking, authentication, graceful restart, OSPFv3, redistribution. | — |
 
 Three OSPF defects were found here — [#42, #43, #44](#10-fixed-defects-kept-visible) — and all three are
 **fixed**; a lab saved before the fix may still route differently, which is why [§10](#10-fixed-defects-kept-visible) keeps them.
+
+Every number in those four cells but `engine/ospf.js:10-21` pointed at other work, and three of them at
+blank lines. `engine/simulator.js` 397-493 is `resolveName()`'s NODATA search and the comment above
+`_roundTripFor()` - DNS, not OSPF; `352` is the resolver's `candidates.push()`, `380` the blank line after that
+loop, `441` the blank line inside the `_roundTripFor()` comment. `engine/ospf.js:467` is one line of
+`adjacencyIndex()`, `363` the blank line under the `// graph building` banner at 361: following either taught a
+reader how the index sorts its lists, not how an area mismatch refuses a link (`378-379`) or how an interface area
+overrides the router's (`294`). Read as `engine/ospf.js` the first row's range does land on `buildGraph()` at 397,
+which is probably where the filename came from - but its second number points into `adjacencyIndex()`.
+
+None of them was ever right on this file's history: `computeOspf()` begins at 1409 in `a976e298` and at 1134 in
+`a6d2104e`, the commit that added `engine/simulator.js` here, so no tree put it near 400. What the rows claim is
+unchanged and still modelled - `buildGraph()` at 1947, `spf()` at 2012, AD 110 hard-coded in `routeTo()`,
+the per-interface cost override at 1586 and the fixed `cost: 10` the simulator hands every edge at 1941.
 
 ### 5.6 BGP
 
