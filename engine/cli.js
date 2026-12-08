@@ -2109,11 +2109,23 @@ class CliSession {
       this.device.config.vlans[id] = { name: name };
       out.push('VLAN ' + id + ' created (name: ' + name + ')');
     } else if (head === 'no' && tokens[1] === 'ip' && tokens[2] && tokens[2].toLowerCase() === 'nat' &&
-               tokens[3] && /^(inside|outside)$/i.test(String(tokens[3])) && tokens[4] === undefined &&
+               tokens[3] && /^(inside|outside)$/i.test(String(tokens[3])) &&
+               (tokens[4] === undefined || String(tokens[4]).toLowerCase() !== 'source') &&
                this.mode === MODE_IFACE) {
       // `no ip nat inside` typed on a port clears that port's role. It reached the rule handler below, which read
       // "inside" as the start of a rule and answered with the pool/rule usage (#1391).
-      return [this._clearNatRole(this.topo.getDevice(this.device.id).interfaces.get(this.iface), String(tokens[3]).toLowerCase())];
+      //
+      // The sentence it read was also the wrong one for a word after the side: `no ip nat inside flurbish` left
+      // this branch (its guard required nothing after `inside`) and was answered
+      // `% Usage: no ip nat pool <name> | no ip nat inside source` - two forms that are neither what was typed nor
+      // what a port can do, so the reader is sent to the wrong command (#2032). `inside source` still falls
+      // through to the rule handler, which is the only place that line means anything.
+      const side = String(tokens[3]).toLowerCase();
+      if (tokens.length > 4) {
+        return ['% no ip nat ' + side + ' takes nothing after it: the word "' + tokens.slice(4).join(' ') +
+          '" was not used, and nothing was changed'];
+      }
+      return [this._clearNatRole(this.topo.getDevice(this.device.id).interfaces.get(this.iface), side)];
     } else if (head === 'no' && tokens[1] === 'ip' && tokens[2] && tokens[2].toLowerCase() === 'nat') {
       const nat = this.device.config.nat || { rules: [], pools: {} };
       const rest = tokens.slice(3).map(function (t) { return String(t).toLowerCase(); });
@@ -2405,6 +2417,13 @@ class CliSession {
       const cannotServe = this._capabilityRefusal('dhcp-server', 'serve DHCP');
       if (cannotServe) return [cannotServe];
       if (!/^[A-Za-z0-9_.-]{1,32}$/.test(name)) return ['% Invalid pool name: ' + name];
+      // The pool's name is the whole argument, and a box stops there. This door read `tokens[3]` and dropped the
+      // rest, so `ip dhcp pool P1 flurbish` created the pool *and* entered its sub-mode: the operator's next seven
+      // lines went into a pool they had not meant to open, and nothing on screen said why (#2032).
+      if (tokens.length > 4) {
+        return ['% ip dhcp pool takes the pool name and nothing after it: the word "' + tokens.slice(4).join(' ') +
+          '" was not used, and nothing was created'];
+      }
       if (!this.device.config.dhcpPools) this.device.config.dhcpPools = [];
       let pool = this.device.config.dhcpPools.filter(function (p) { return p.name === name; })[0];
       if (!pool) {
@@ -3354,6 +3373,13 @@ class CliSession {
       const role = tokens[2] ? String(tokens[2]).toLowerCase() : '';
       if (role !== 'inside' && role !== 'outside') {
         return ['% Usage: ip nat inside | ip nat outside'];
+      }
+      // One word, one side. The role was taken from `tokens[2]` and the rest of the line dropped, so
+      // `ip nat inside flurbish` put the port on the inside of the translation - every packet it carries is
+      // rewritten - and never mentioned the word (#2032).
+      if (tokens.length > 3) {
+        return ['% ip nat ' + role + ' takes nothing after it: the word "' + tokens.slice(3).join(' ') +
+          '" was not used, and nothing was changed'];
       }
       return [this._setNatRole(iface, role)];
     }
@@ -8197,6 +8223,13 @@ class CliSession {
       // read from it would describe something the pool does not do.
       if (!net.isContiguousMask(mask)) {
         return ['% Invalid netmask: ' + mask + ' - a netmask is a run of ones then zeros (255.255.255.0, or 24)'];
+      }
+      // A pool is five words: the name, the first address, the last, `netmask`, the mask. The handler read those
+      // five and dropped the rest, so `ip nat pool P 10.0.0.1 10.0.0.9 netmask 255.255.255.0 flurbish` created the
+      // pool the next rule would draw addresses from, and said nothing about the word (#2032).
+      if (args.length > 6) {
+        return ['% ip nat pool takes <name> <start> <end> netmask <mask> and nothing after it: the word "' +
+          args.slice(6).join(' ') + '" was not used, and nothing was created'];
       }
       if (nat.pools[name]) {
         return ['% A NAT pool called "' + name + '" already exists (' + nat.pools[name].start + ' - ' +
