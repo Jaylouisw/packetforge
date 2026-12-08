@@ -1053,8 +1053,19 @@ jobs:
             echo "this dispatch is for #${NUMBER} (${head_ref})"
           fi
 
-          read_retry gh api "repos/${repo}/pulls/${NUMBER}" --jq .state || give_up "the pull request"
-          state="$READ"
+          # Four facts about the pull request are needed - state, head, draft, mergeable
+          # state - and they come from one read, not three. `GET /pulls/<n>` was called
+          # three times here, which is three gh spawns and three HTTPS round trips inside a
+          # job that is the tail of every run: measured on run 47970704667 the arm step was
+          # 8.5 s end to end and these reads were ~2.5 s of it, from 02:26:13.6 (first
+          # answer) to 02:26:16.2 (arming). Three snapshots also cannot disagree with
+          # themselves: read separately, `head.sha` at T1 and `mergeable_state` at T3 are
+          # answers about two different moments, and the merge-safety argument below wants
+          # one. A sha is hex, a state is one word, `draft` is true/false and a mergeable
+          # state is one word, so no field can contain the comma `join(",")` joins on.
+          read_retry gh api "repos/${repo}/pulls/${NUMBER}" --jq '[.state, .head.sha, .draft, .mergeable_state] | join(",")' || give_up "the state, head, draft and mergeable state of the pull request"
+          pr="$READ"
+          state=$(printf '%s' "$pr" | cut -d, -f1)
           case "${state:-}" in
             closed) echo "#${NUMBER}: closed or merged - there is nothing left to arm"; exit 0 ;;
             open)   echo "#${NUMBER}: open - reading its checks" ;;
@@ -1063,8 +1074,7 @@ jobs:
 
           # The arm names the commit it verified. A head that moved since this run started
           # is a tree this run never tested, and its own run will arm it.
-          read_retry gh api "repos/${repo}/pulls/${NUMBER}" --jq .head.sha || give_up "the head of the pull request"
-          head_now="$READ"
+          head_now=$(printf '%s' "$pr" | cut -d, -f2)
           if [ "${head_now:-}" != "$HEAD_SHA" ]; then
             note "#${NUMBER}: not merging - the head moved from ${HEAD_SHA} to ${head_now:-<unreadable>} while this run was in flight"
             exit 0
@@ -1072,12 +1082,9 @@ jobs:
 
           # `strict` is on, so a head that is behind `base` is BLOCKED however green it is,
           # and no number of green checks makes it mergeable. Read that with the draft flag
-          # so it is a decision instead of a refusal met after the fact (#1610). Neither
-          # value can contain a comma, so `join(",")` is safe to split.
-          read_retry gh api "repos/${repo}/pulls/${NUMBER}" --jq '[.draft, .mergeable_state] | join(",")' || give_up "the draft and mergeable state of the pull request"
-          pr="$READ"
-          draft=$(printf '%s' "$pr" | cut -d, -f1)
-          merge_state=$(printf '%s' "$pr" | cut -d, -f2)
+          # so it is a decision instead of a refusal met after the fact (#1610).
+          draft=$(printf '%s' "$pr" | cut -d, -f3)
+          merge_state=$(printf '%s' "$pr" | cut -d, -f4)
 
           # The rollup is the read this gate decides on, and it is asked until it answers
           # something to decide on. It cannot use `read_retry` above: `gh pr checks` exits
