@@ -728,8 +728,9 @@ reaches a view: it is what the datasheet said about this port, and its vocabular
 rather than a validator's. It is wider than the four standards today - 269 ports declare `PoE+++`
 (`devices/ubiquiti/ecs-24-poe.json`), 125 across 50 specs declare `passive`
 (`devices/ubiquiti/uisp-r.json` spells 8, `devices/ubiquiti/es-16xp.json` 16, and the eight MikroTik
-SXT-R rows one pass-through each, `devices/mikrotik/rbsxtr.json` among them), and 34 write the
-parenthesised `PoE+ (802.3at)`. Spelling a passive port `PoE` is not a cosmetic slip: 802.3af is a
+SXT-R rows one pass-through each, `devices/mikrotik/rbsxtr.json` among them), and 36 write the
+parenthesised `PoE+ (802.3at)` (`devices/ruckus/icx-7150-48zp.json` spells 32, its 1G PoE+ half).
+Spelling a passive port `PoE` is not a cosmetic slip: 802.3af is a
 negotiated 48 V standard and a 24 V passive port does not speak it, which is the pair of faults
 `test/uisp-r-poe.test.js` and `test/ep-s16-poe.test.js` were written for. Seven of those ports
 arrived with the #1747/#1750/#1754 pass-through fixes on `devices/mikrotik/rb450gx4.json`,
