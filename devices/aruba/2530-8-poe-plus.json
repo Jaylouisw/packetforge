@@ -16,54 +16,108 @@
     {
       "name": "1",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "2",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "3",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "4",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "5",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "6",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "7",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
     },
     {
       "name": "8",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
     },
-    { "name": "9", "type": "ethernet", "speed": "1G", "comboWith": "9-sfp", "comboRole": "rj45" },
-    { "name": "9-sfp", "type": "ethernet", "speed": "1G", "connector": "sfp", "speedCaps": [1000], "comboWith": "9", "comboRole": "sfp" },
-    { "name": "10", "type": "ethernet", "speed": "1G", "comboWith": "10-sfp", "comboRole": "rj45" },
-    { "name": "10-sfp", "type": "ethernet", "speed": "1G", "connector": "sfp", "speedCaps": [1000], "comboWith": "10", "comboRole": "sfp" }
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "9-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "9-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ],
+      "comboWith": "9",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "10-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "10-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ],
+      "comboWith": "10",
+      "comboRole": "sfp"
+    }
   ],
   "icon": "switch",
   "color": "#f59e0b",
   "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
   "poe": {
     "budgetW": 67,
+    "standard": "802.3at",
+    "perPortW": 30,
     "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
-    "note": "J9780A: 67 W PoE budget across the 8 10/100 PoE+ ports."
-  }
+    "note": "J9780A: 67 W PoE+ budget, the \"PoE power 67 W PoE\" row of the QuickSpecs electrical table; the eight 10/100 ports are the PoE+ sockets."
+  },
+  "notes": "QuickSpecs c04111414 (rev 28), Technical Specifications p.19: I/O row \"8 RJ-45 autosensing 10/100 PoE+ ports (IEEE 802.3 Type 10BASE-T, IEEE 802.3u Type 100BASE-TX, IEEE 802.3at PoE+) ... 2 dual-personality ports; each port can be used as either an RJ-45 10/100/1000 port ... or as a SFP slot (for use with SFP transceivers)\"; electrical table \"PoE power 67 W PoE\". Ports 1-8 are the PoE+ sockets; the dual-personality positions are ports 9-10 (RJ-45) and 9-sfp/10-sfp (SFP), one socket of each pair at a time, and neither carries PoE. Every SFP cage is declared speedCaps [1000], because the I/O row calls them \"fixed Gigabit Ethernet SFP ports\".",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/c04111414"
+  ]
 }

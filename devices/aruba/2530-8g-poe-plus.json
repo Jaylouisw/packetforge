@@ -1,0 +1,126 @@
+{
+  "vendor": "aruba",
+  "model": "2530-8G-PoE+ (J9774A)",
+  "label": "Aruba 2530-8G-PoE+ Switch (J9774A)",
+  "category": "switch",
+  "description": "Aruba 2530-8G-PoE+ (J9774A) - 8x 1G PoE+ RJ45 (67 W budget) plus 2 dual-personality positions wired as either 1G RJ45 or a 1G SFP cage. Compact ArubaOS-Switch Layer 2 access switch.",
+  "capabilities": [
+    "l2-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "poe": {
+    "budgetW": 67,
+    "standard": "802.3at",
+    "perPortW": 30,
+    "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
+    "note": "J9774A: 67 W PoE+ budget, the \"PoE power 67 W\" row of the QuickSpecs electrical table."
+  },
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "9-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "9-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ],
+      "comboWith": "9",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "10-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "10-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ],
+      "comboWith": "10",
+      "comboRole": "sfp"
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "J9774A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
+  "notes": "QuickSpecs c04111414 (rev 28), Technical Specifications p.15: I/O row \"8 RJ-45 autosensing 10/100/1000 PoE+ ports (IEEE 802.3 Type 10BASE-T, IEEE 802.3u Type 100BASE-TX, IEEE 802.3ab Type 1000BASE-T, IEEE 802.3at PoE+) ... 2 dual-personality ports; each port can be used as either an RJ-45 10/100/1000 port ... or as a SFP slot (for use with SFP transceivers)\"; electrical table \"PoE power 67 W\". Only the eight 10/100/1000 PoE+ ports source power; the two dual-personality positions are ports 9 and 10 as RJ-45 and 9-sfp/10-sfp as SFP, one socket of each pair at a time, and neither carries PoE. The J9774ACM Twin is the same chassis with an Aruba Central licence. Every SFP cage here is declared speedCaps [1000], because the I/O row calls them \"fixed Gigabit Ethernet SFP ports\".",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/c04111414"
+  ]
+}

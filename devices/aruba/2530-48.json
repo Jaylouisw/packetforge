@@ -281,5 +281,9 @@
   ],
   "icon": "switch",
   "color": "#f59e0b",
-  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414"
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
+  "notes": "QuickSpecs c04111414 (rev 28), Technical Specifications p.25: I/O row \"48 RJ-45 autosensing 10/100 ports (IEEE 802.3 Type 10BASE-T, IEEE 802.3u Type 100BASE-TX) ... 2 autosensing 10/100/1000 ports ... 2 fixed Gigabit Ethernet SFP ports\"; the electrical table prints no PoE power row and the I/O row names no 802.3af/at, so this is a non-PoE chassis and no port declares poeOut. Ports 49-50 are the 10/100/1000 copper pair and 51-52 the SFP cages, following the QuickSpecs order. Every SFP cage is declared speedCaps [1000].",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/c04111414"
+  ]
 }

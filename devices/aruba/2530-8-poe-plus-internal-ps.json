@@ -1,0 +1,126 @@
+{
+  "vendor": "aruba",
+  "model": "2530-8-PoE+ Internal PS (JL070A)",
+  "label": "Aruba 2530 8 PoE+ Internal PS Switch (JL070A)",
+  "category": "switch",
+  "description": "Aruba 2530 8 PoE+ Internal PS (JL070A) - 8x 100M PoE+ RJ45 (67 W budget) plus 2 dual-personality positions wired as either 1G RJ45 or a 1G SFP cage, running from an internal power supply. Fanless ArubaOS-Switch Layer 2 access switch.",
+  "capabilities": [
+    "l2-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "poe": {
+    "budgetW": 67,
+    "standard": "802.3at",
+    "perPortW": 30,
+    "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
+    "note": "JL070A: 67 W PoE+ budget, the \"PoE power 67 W\" row of the QuickSpecs electrical table."
+  },
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "9-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "9-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ],
+      "comboWith": "9",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "10-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "10-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ],
+      "comboWith": "10",
+      "comboRole": "sfp"
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "JL070A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
+  "notes": "QuickSpecs c04111414 (rev 28), Technical Specifications p.29: I/O row \"8 RJ-45 autosensing 10/100 PoE+ ports (IEEE 802.3 Type 10BASE-T, IEEE 802.3u Type 100BASE-TX, IEEE 802.3at PoE+) ... 2 dual-personality ports; each port can be used as either an RJ-45 10/100/1000 port ... or as a SFP slot\"; electrical table \"PoE power 67 W\". Same eight-port PoE+ copper block and 67 W budget as the J9780A, but the QuickSpecs lists it as its own model with an internal supply - 25.4 x 24.59 cm, 2.11 kg, Acoustic \"Power: 0 dB, Pressure: 0 dB\" - which is why it is a separate spec rather than an alias. Only ports 1-8 source power. Every SFP cage here is declared speedCaps [1000], because the I/O row calls them \"fixed Gigabit Ethernet SFP ports\".",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/c04111414"
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "vendor": "aruba",
+  "model": "2530-8 (J9783A)",
+  "label": "Aruba 2530-8 Switch (J9783A)",
+  "category": "switch",
+  "description": "Aruba 2530-8 (J9783A) - 8x 100M RJ45 plus 2 dual-personality positions wired as either 1G RJ45 or a 1G SFP cage, no PoE. Fanless ArubaOS-Switch Layer 2 access switch.",
+  "capabilities": [
+    "l2-forward",
+    "cli",
+    "http-server"
+  ],
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "100M"
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "100M"
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "100M"
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "100M"
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "100M"
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "100M"
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "100M"
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "100M"
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "9-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "9-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ],
+      "comboWith": "9",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "10-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "10-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ],
+      "comboWith": "10",
+      "comboRole": "sfp"
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "J9783A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
+  "notes": "QuickSpecs c04111414 (rev 28), Technical Specifications p.27: I/O row \"8 RJ-45 autosensing 10/100 ports (IEEE 802.3 Type 10BASE-T, IEEE 802.3u Type 100BASE-TX) ... 2 dual-personality ports; each port can be used as either an RJ-45 10/100/1000 port ... or as a SFP slot\". Non-PoE chassis. The two dual-personality positions are ports 9 and 10 as 1G RJ-45 with 9-sfp/10-sfp as their SFP halves - the copper halves are gigabit even though the eight fixed ports are Fast Ethernet. Every SFP cage here is declared speedCaps [1000], because the I/O row calls them \"fixed Gigabit Ethernet SFP ports\".",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/c04111414"
+  ]
+}
