@@ -52,8 +52,11 @@ itself — they agree with the raw captures rather than adding to them:
 
 1. The separator after the prefix is one space, in both row shapes (`is directly connected` and the
    bracket), on every code (`C`, `L`, `S`, `S*`, `O`, `B`, `D`, `i`).
-2. The *code field* to the left of the prefix varies by build — `C ` on one, eight or nine characters of
-   padding on another — and that variance is not a separator question. It was left alone; see below.
+2. The *code field* to the left of the prefix varies by build — four or five characters of padding on an
+   ungrouped row, three more under a classful group header — and that variance is not a separator question.
+   It was left alone here; `research/show-ip-route-code-field-width.md` measured it afterwards (five on 12.4,
+   six on IOS XE) and `engine/cli.js` now pads to six. Nothing on this page changes: the separator is still
+   one space, and the padding is still to the left of the prefix.
 3. The interface after a next hop is introduced by `, ` and belongs to the sentence
    (`research/show-ip-route-interface-spelling.md`).
 4. PacketForge's own trailing annotations are not IOS text. They are set off by two spaces, which now

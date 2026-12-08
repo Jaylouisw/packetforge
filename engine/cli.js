@@ -8808,10 +8808,10 @@ class CliSession {
         //   https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/16448-default.html
         //   https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_pi/command/Cisco_IOS_IP_Routing_Protocol-Independent_Command_Reference/IP_Routing_Protocol-Independent_Commands_S_through_T.html
         const dest = r.dest + '/' + prefix;
-        // The code field is four characters whatever the code is - one letter and three spaces, or `S*` and
-        // two - so the prefix starts in the same column on every row. It is built once because two shapes of
-        // row now share it (a connected row and a static one with no next hop).
-        const codeField = r.displayCode.length === 1 ? r.displayCode + '   ' : r.displayCode + '  ';
+        // The code field is SIX characters whatever the code is - `C` and five spaces, `S*` and four - so
+        // the destination starts in one column on every row, which is the column an IOS-XE box uses and two
+        // further right than this console used to put it (research/show-ip-route-code-field-width.md).
+        const codeField = r.displayCode.length >= 6 ? r.displayCode + ' ' : r.displayCode.padEnd(6);
         // A static route whose next hop is only an interface is printed by IOS as a directly connected
         // network, not with a next hop: `S 192.168.2.0/24 is directly connected, GigabitEthernet0/1`, and
         // `S* 0.0.0.0/0 is directly connected, FastEthernet0` for the default. The vendor explains why in the

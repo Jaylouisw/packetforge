@@ -115,16 +115,17 @@ change would have to decide, with the answers this note supplies:
 | Rows in a single-mask group | address without prefix |
 | Rows in a variable group | `address/len` |
 | Ungrouped rows | mask printed, no header |
-| Header indent / row indent | **not settled** (below) |
+| Header indent / row indent | 5 / 8 on the 12.4 capture, 6 / 9 on the IOS-XE goldens - base is the build's, +3 is the group's ([show-ip-route-code-field-width.md](show-ip-route-code-field-width.md)) |
 
 ## What remains unresolved, and what would settle it
 
-* **Indentation.** In doc 13762's newer capture the header starts in column 7 and a grouped destination in
-  column 10; the older capture on the same page starts them at 6 and 9, and puts an ungrouped destination at
-  6. Doc 221481 agrees with the newer one (7 and 10). Widths drift by train and, within one page, by capture
-  date. One `show ip route` capture per train from a named image, with the spaces intact
-  (a terminal capture, not a reflowed web page) would fix the widths; until then this console should keep its
-  own four-character code field and not pretend to a column it cannot verify.
+* **Indentation - settled since, from byte-preserving captures.** The web pages above are re-flowed, which is
+  why they disagreed: their 6-and-9 and 7-and-10 readings are the same tables padded differently by the page.
+  The raw fixtures agree exactly - the header's network and an ungrouped destination in column 5, a grouped
+  destination in column 8 (ntc-templates' 12.4 capture), and 6 / 9 in the Genie parser's thirteen IOS-XE
+  goldens - so the +3 is the group indent and the base is the build's. `research/show-ip-route-code-field-
+  width.md` has the measurements, and the console's code field is now six columns (the XE base) because no
+  group header is printed here.
 * **`1 masks`.** No capture shows a group with one mask in the `variably` spelling, and none shows the count
   going singular. If IOS never prints `1 masks`, the plural is a fixed word, like `subnets`; if it does, the
   rule is ordinary pluralisation. A capture of a two-mask group in which one mask has a single row would not
