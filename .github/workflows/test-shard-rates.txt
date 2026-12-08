@@ -88,36 +88,57 @@
 # are inside the 24 % fleet swing these runs show and are left alone rather than being
 # fitted to four runs' worth of noise.
 #
-a 172
-b 236
-c 228
-d 120
-e 120
-f 157
-g 106
-h 128
-i 159
-j 250
-l 154
-m 128
-n 122
-o 124
-p 159
-q 333
-r 207
+# The whole table was pooled again on 2026-12-08, after that partial refresh, over the six
+# runs 48010898632, 48015478143, 48017086943, 48018232118, 48018373851 and 48019816172
+# (both legs, 384 `N suite(s) in S s` lines, sum(wall)/sum(count) as above). The partial
+# refresh had gone wrong in one place, and the `a`/`i`/`r` deltas it left alone were real:
+# `p` 159 -> 202 (twelve samples, 148-268), `i` 159 -> 125, `a` 172 -> 125, `r` 207 ->
+# 168, `o` 124 -> 90, `q` 333 -> 258, `so` 283 -> 217, `v` 108 -> 87, `sp` 197 -> 172;
+# upward, only `st` 260 -> 272, `f` 157 -> 173 and `m` 128 -> 136. `p` is the one that was
+# costing the pole: 50 suites read at 159 ms are 8.0 s when the clock says 10.1, and `p`
+# sat on the shard that also held `b`, `l`, `sp`, `su`, `j` and `sf` - seven units,
+# predicted 18.0 s, measured 19.5 s over those runs, while the shard holding the
+# over-rated `sh r a o g sc` measured 15.7 s against the same 17.9 s.
+#
+# Measured out of sample, which is the one test that is not the table marking its own
+# homework: each of those six runs' two legs is scored on its own unit walls by rates
+# fitted on the other five, and the pole a static assignment reaches falls from 20.95 s to
+# 19.57 s - nine legs better, one level, two 0.7 s worse, the worst leg 25.3 -> 23.2. On
+# this tree the split's own weight goes 17.8/18.0/17.9/18.0/17.9/17.9 to a level 17.1-17.3,
+# and shard 2's seven units become six. `s` stays at 211: it is the threshold that keeps
+# the parent cut (111 suites at 211 is 23.4 s against a 17.5 s share) and the fallback for
+# a piece this file does not name, not a weight any shard is given.
+#
+a 125
+b 233
+c 220
+d 111
+e 103
+f 173
+g 89
+h 129
+i 125
+j 225
+l 135
+m 136
+n 113
+o 90
+p 202
+q 258
+r 168
 s 211
-t 136
-u 109
-v 108
-w 858
-y 238
-sc 125
-se 431
-sf 217
-sh 116
+t 125
+u 100
+v 87
+w 838
+y 233
+sc 108
+se 449
+sf 225
+sh 114
 sk 100
-so 283
-sp 197
-st 260
-su 139
-sw 121
+so 217
+sp 172
+st 272
+su 128
+sw 113
