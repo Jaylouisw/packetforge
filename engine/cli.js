@@ -6226,8 +6226,9 @@ class CliSession {
     if (!pool) { this.mode = MODE_CONFIG; return ['% Pool no longer exists']; }
 
     // A pool is legitimately incomplete while it is being typed - 'network' before 'range' is not an
-    // error, it is the second keystroke. Nothing is validated per command; the pool is checked once,
-    // when the operator leaves the sub-mode, and again at run time where it matters.
+    // error, it is the second keystroke. The pool's completeness is judged once, when the operator leaves
+    // the sub-mode, and again at run time where it matters; what each line checks here is the *shape* of
+    // the tokens it was handed, so a stray word or a mistyped server never reaches the stored pool.
     function incomplete(msg) {
       out.push('% ' + msg);
       return out;
@@ -6248,10 +6249,26 @@ class CliSession {
       return out;
     };
 
+    // A value line ends at its own last token, and a token past it is a word this line does not know: all
+    // seven value lines used to drop it without a witness, and `dns-server` / `excluded-address` kept it *as a
+    // value*, which took the whole pool out of service and then blamed the server's address
+    // (docs/plans/word-after-a-value.md). The sentence is the one the interface handlers print, and nothing
+    // is written when it fires - a refusal that half-applied the line would be the defect it refuses.
+    function wordPast(form, what, at) {
+      if (tokens[at] === undefined) return null;
+      return '% ' + form + ' takes ' + what + ' and nothing after it: the word "' + tokens.slice(at).join(' ') +
+        '" was not used, and nothing was changed';
+    }
+
     if (head === 'exit') return finish(MODE_CONFIG);
     if (head === 'end') return finish(MODE_ENABLE);
     if (head === 'network') {
       if (!tokens[1]) return incomplete('Incomplete command: network <network> [mask|/prefix]');
+      // The mask may travel inside the network token (`10.5.0.0/24`), so the last value is the second token in
+      // that form and the third in the two-token form. Either way a word past it is not a mask.
+      const pastNet = wordPast('network', 'a network and an optional mask',
+        String(tokens[1]).indexOf('/') !== -1 ? 2 : 3);
+      if (pastNet) return [pastNet];
       // The usage line has always advertised the `/prefix` spelling, and the parser stored it verbatim: the
       // pool then held network "10.5.0.0/24", which the validator rejects, so a documented form of the
       // command produced a pool that could not serve. Split it here, with the one mask rule, so both
@@ -6275,12 +6292,25 @@ class CliSession {
       }
     } else if (head === 'default-router') {
       if (!tokens[1]) return incomplete('Incomplete command: default-router <address>');
+      const pastGw = wordPast('default-router', 'one address', 2);
+      if (pastGw) return [pastGw];
       pool.gateway = tokens[1];
     } else if (head === 'dns-server') {
       if (!tokens[1]) return incomplete('Incomplete command: dns-server <address...>');
+      // A list is legitimate here, so a second token cannot be called a tail - which is why this line used to
+      // keep a typo *as a server*, leaving a pool that failed validation and hosts that went unaddressed for a
+      // reason naming the server's address. Each token is checked where it is typed; the list is untouched
+      // unless every one of them is an address.
+      const badDns = tokens.slice(1).filter(function (a) { return !net.isIp(a); });
+      if (badDns.length) {
+        return ['% dns-server takes one or more IPv4 addresses: "' + badDns[0] +
+          '" is not one (nothing was changed)'];
+      }
       pool.dns = tokens.slice(1).join(' ');
     } else if (head === 'range') {
       if (!tokens[1] || !tokens[2]) return incomplete('Incomplete command: range <start> <end>');
+      const pastRange = wordPast('range', 'a start and an end', 3);
+      if (pastRange) return [pastRange];
       pool.rangeStart = tokens[1];
       pool.rangeEnd = tokens[2];
     } else if (head === 'excluded-address') {
@@ -6289,6 +6319,17 @@ class CliSession {
       const from = String(tokens[1] || '').toLowerCase() === 'address' ? 2 : 1;
       const addrs = tokens.slice(from).filter(Boolean);
       if (!addrs.length) return incomplete('Incomplete command: excluded-address <address[-address]>');
+      // Same list rule as `dns-server`: each entry is an address or `a-b` and is checked here. The validator at
+      // `exit` used to be the first thing to look, so a typo stayed in the list and stopped the pool serving.
+      const badExcluded = addrs.filter(function (a) {
+        const dash = a.indexOf('-');
+        const ends = dash > 0 ? [a.slice(0, dash), a.slice(dash + 1)] : [a, a];
+        return !ends.every(function (e) { return net.isIp(e); });
+      });
+      if (badExcluded.length) {
+        return ['% excluded-address takes an address or an address range: "' + badExcluded[0] +
+          '" is neither (nothing was changed)'];
+      }
       pool.excluded = (Array.isArray(pool.excluded) ? pool.excluded : []).concat(addrs);
     } else if (head === 'lease') {
       // Days by default, like IOS: `lease 0 12 0` is 12 hours.
@@ -6312,7 +6353,17 @@ class CliSession {
         }
         pool.leaseSec = 'infinite';
       } else {
-        const nums = tokens.slice(1).filter(function (x) { return /^\d+$/.test(x); }).map(Number);
+        // Only numbers are days, hours and minutes. A word here used to be filtered out and the rest of the
+        // line stored, so `lease 1 flurbish` silently became one day; a fourth number is a token past the last
+        // value for the same reason.
+        const typedLease = tokens.slice(1);
+        const notNumber = typedLease.filter(function (x) { return !/^\d+$/.test(x); });
+        if (notNumber.length) {
+          return ['% lease takes days, hours and minutes, or "infinite": "' + notNumber[0] +
+            '" is not a number (nothing was changed)'];
+        }
+        if (typedLease.length > 3) return [wordPast('lease', 'days, hours and minutes', 4)];
+        const nums = typedLease.map(Number);
         if (!nums.length) return incomplete('Incomplete command: lease <days> [hours] [minutes] | infinite');
         const days = nums[0] || 0, hours = nums[1] || 0, mins = nums[2] || 0;
         const sec = days * 86400 + hours * 3600 + mins * 60;
@@ -6328,6 +6379,8 @@ class CliSession {
       // with "reservation key ... is not a valid MAC address" (#1373). A refusal at the point of the typo beats a
       // refusal three commands later that blames the pool.
       if (!tokens[1] || !tokens[2]) return incomplete('Incomplete command: host <address> <mac> | host <mac> <address>');
+      const pastHost = wordPast('host', 'an address and a MAC', 3);
+      if (pastHost) return [pastHost];
       // The two tokens are told apart by the engine's own MAC rule, not a shape of this handler's own: the
       // dotted address `show mac address-table` prints is the same 48 bits as its colon form, and a reservation
       // keyed by a spelling the printer never emits would be a second copy of one address.

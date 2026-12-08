@@ -4653,6 +4653,18 @@ A client is configured with `ip address dhcp` on its interface. The exchange run
 packet of a run, and the failures are the ones a server really produces — `no-server`, `no-pool`,
 `pool-exhausted`, `nak`. See [SIMULATION.md §5.1](SIMULATION.md).
 
+**Every value line ends at its last value.** The sub-mode’s seven value lines used to drop a word past their
+last value without a witness, and two of them — `dns-server` and `excluded-address` — kept it *as a value*:
+`dns-server 8.8.8.8 flurbish` stored `8.8.8.8 flurbish`, the validator then refused the whole pool, and every
+host on that subnet stayed unaddressed while the run reported `no-pool`, a reason that names the server’s
+address rather than the typo. A token past the last value is refused with the sentence the interface handlers
+print — `% range takes a start and an end and nothing after it: the word "flurbish" was not used, and nothing
+was changed` — and the two list lines check each token instead, so `dns-server 1.1.1.1 8.8.8.8` and
+`excluded-address 10.0.0.5 10.0.0.6` still take two while one bad token leaves the list as it was. `lease`
+names the token that is not a number (`lease 1 flurbish`) and refuses a fourth number, instead of filtering
+both out and storing the rest of the line. A pool that has already been given a good value keeps it: a refused
+line writes nothing at all.
+
 ## VRRP (first-hop redundancy)
 
 A group belongs to an interface, so the commands live inside `interface`:
@@ -5096,6 +5108,10 @@ Router(config)#ip route 10.9.0.0
 ```
 
 `test/no-command-swallows-a-word.test.js` runs the whole sweep as a guard — 34 cases, three classes, and a rule for what an unquoted refusal is allowed to be — so the next command that accepts a word it does not know is caught by measurement rather than by someone noticing. 24 checks; it shipped with 21, of which the old handler passed 12 and failed 9.
+The DHCP pool sub-mode sat outside that sweep: its seven value lines took the word after their last
+value, and `dns-server` / `excluded-address` stored it as a value the pool could not serve. They are
+covered now by the paragraph in the DHCP server section and by
+`test/dhcp-pool-line-ends-at-its-value.test.js`.
 
 ## A short line is not a wrong value
 

@@ -1,6 +1,7 @@
 # Plan: six handlers read their value and eat the word after it, and one of them stores it as the value
 
-Status: forward plan, no code. Measured on `85d9f623`, 2026-12-08, driven through `CliSession` on a
+Status: forward plan; **step 2 has landed** (2026-12-08, the DHCP pool sub-mode - change note at the end of
+this file). Measured on `85d9f623`, 2026-12-08, driven through `CliSession` on a
 `Catalyst2960`, an `ISR 4331`, and a `generic-router`/`generic-pc` pair for the DHCP run. Closes **no open
 issue** - the tracker holds one (#1988, `host <ip> <mac>` typed at `(config)#` renaming the box), which is the
 config-mode twin of a command this plan touches but a different fault. Steps 1, 2, 4, 5 and 6 only refuse lines
@@ -96,7 +97,7 @@ Each is one PR by one worker.
    flurbish` refuses correctly only after `ip ospf 1 area 0`, and before it the answer is `% OSPF is not
    enabled` - a row without its precondition passes for the wrong reason. The free-text rows carry their reason
    in the same table, so the exception list cannot silently grow. Red today on eleven rows.
-2. **S - DHCP pool sub-mode, all seven lines.** `dns-server` and `excluded-address` validate *each* token rather
+2. **S - DHCP pool sub-mode, all seven lines.** **Landed 2026-12-08** (see the change note at the end): `dns-server` and `excluded-address` validate *each* token rather
    than dropping the tail (`dns-server 1.1.1.1 8.8.8.8` is a two-server pool - `test/dhcp-in-path.test.js:74`);
    the other five refuse a token past their last value. Highest value here: this is the pair that takes a pool
    out of service.
@@ -143,3 +144,22 @@ but without naming the word, which is the dispatcher's line-level answer and a s
 whose dropped fourth number belongs inside step 2 only if step 2's table row is written for it.
 
 **Closes:** no open issue.
+
+## Change note - step 2 landed, 2026-12-08
+
+`engine/cli.js` `_dhcpPoolMode()`: a `wordPast()` helper next to the mode's other helpers, and one call per
+single-value line (`network` in both spellings, `default-router`, `range`, `host`), the sentence the interface
+handlers already print. `dns-server` and `excluded-address` validate *each* token where it is typed
+(`net.isIp()`, and `a-b` split for an exclusion range) and leave the list untouched when one is bad. `lease`
+refuses a token that is not a number and names a fourth number instead of filtering both out.
+
+`test/dhcp-pool-line-ends-at-its-value.test.js` (63 checks): the seven lines and the two-word `excluded address`
+spelling, the refusal's wording, the untouched pool after each, the valid forms that must survive (two servers,
+two exclusions, the `a-b` range, `lease 0 12 0`, `lease infinite`, `/prefix`, a MAC-first reservation), and one
+end-to-end run where a host is still ACKed after a refused `dns-server` line - with the pool a swallowed word
+*would* have made failing validation `E_DHCP_BAD_DNS`, so the fault this closes is pinned by name.
+
+`test/dhcp-pool-keyword-abbreviation.test.js` had one check asserting `lease xyz` reads as
+`% Incomplete command` - this change makes it a wrong value quoted back, and the check moved with it.
+
+Left for later steps: 1 (the sweep table), 3 (the `pool-invalid` reason, needs Jay), 4, 5, 6, 7.
