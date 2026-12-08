@@ -87,6 +87,63 @@ console.log('\nThe rename door keeps working, one word at a time:');
     String(e.dev.config.hostname));
 })();
 
+console.log('');
+console.log('One keystroke earlier: a pair the pool refuses is not a name either (#1988 follow-up):');
+// The guard above asked whether the line is exactly a reservation. A reservation with one hex pair typed
+// short - `host 192.168.1.5 aa:bb:cc:dd:ee` - is not, so it fell through to the rename and produced the same
+// untypeable prompt the issue was about, one typo away from the case that was fixed. An address in either of
+// the pool's two positions is what tells the readings apart: the ARPANET rule the vendor publishes for a host
+// name allows letters, digits and hyphens only, so no name holds an address as a whole word, and the pool
+// refuses these same pairs in its own sentence.
+[['host 192.168.1.5 aa:bb:cc:dd:ee', 'a MAC one hex pair short'],
+  ['host 192.168.1.5 aa:bb:cc:dd:ee:ff:11', 'a MAC one pair too long'],
+  ['host 192.168.1.5 zz:bb:cc:dd:ee:ff', 'a MAC with a non-hex pair'],
+  ['host 192.168.1.5 aa-bb-cc-dd-ee', 'the hyphen spelling, a pair short'],
+  ['host 192.168.1.5 0200.0000.000', 'the dotted spelling, a digit short'],
+  ['host aa:bb:cc:dd:ee 192.168.1.5', 'a short MAC first, the address second'],
+  ['host 192.168.1.5 192.168.1.6', 'two addresses, no MAC'],
+  ['host 192.168.1.5 LAN', 'an address and a pool name']].forEach(function (pair) {
+  const e = env('ISR 4331', 'r1');
+  const before = { name: e.dev.name, hostname: e.dev.config.hostname, prompt: e.s.prompt() };
+  const out = said(e.s.run(pair[0]));
+  ok(/^% /.test(out), pair[1] + ': the line is a refusal, not silence', out);
+  ok(/neither a hostname nor/i.test(out), pair[1] + ': it says the line is neither reading', out);
+  ok(/six hex pairs/.test(out), pair[1] + ': it prints the MAC rule the pool prints', out);
+  ok(/ip dhcp pool/.test(out), pair[1] + ': and names the door the line belongs behind', out);
+  ok(e.dev.config.hostname === before.hostname && e.dev.name === before.name && e.s.prompt() === before.prompt,
+    pair[1] + ': the name and the prompt are the ones it had', e.s.prompt());
+});
+
+console.log('');
+console.log('The two doors state the MAC rule in the same words, so they cannot drift apart:');
+(function () {
+  const e = env('ISR 4331', 'r1');
+  const atName = said(e.s.run('host 192.168.1.5 aa:bb:cc:dd:ee'));
+  const rule = 'a MAC is six hex pairs, as aa:bb:cc:00:00:99, aa-bb-cc-00-00-99 or aabb.cc00.0099.';
+  ok(atName.indexOf(rule) !== -1, 'the config door states the rule in full', atName);
+  e.s.run('ip dhcp pool LAN');
+  const atPool = said(e.s.run('host 192.168.1.5 aa:bb:cc:dd:ee'));
+  ok(atPool.indexOf('A MAC is six hex pairs, as aa:bb:cc:00:00:99, aa-bb-cc-00-00-99 or aabb.cc00.0099.') !== -1,
+    'the pool states the same sentence, word for word', atPool);
+})();
+
+console.log('');
+console.log('A name with no address in it is still a name:');
+[['host lab uplink', 'lab uplink'],
+  ['host core switch 1', 'core switch 1'],
+  ['host r1', 'r1']].forEach(function (pair) {
+  const e = env('ISR 4331', 'r1');
+  const out = said(e.s.run(pair[0]));
+  ok(e.dev.config.hostname === pair[1], pair[0] + ' still renames the box', String(e.dev.config.hostname));
+  ok(out === '', 'and answers nothing, as before', out);
+});
+(function () {
+  const e = env('ISR 4331', 'r1');
+  const out = said(e.s.run('hostname 192.168.1.5 aa:bb:cc:dd:ee'));
+  ok(e.dev.config.hostname === '192.168.1.5 aa:bb:cc:dd:ee',
+    'the literal hostname word keeps the multi-word leniency, address or not', String(e.dev.config.hostname));
+  ok(out === '', 'silently, as research/hostname-multi-word.md records', out);
+})();
 console.log('\nInside a real pool the same line is the reservation it is:');
 (function () {
   const e = env('ISR 4331', 'r1');

@@ -1872,6 +1872,12 @@ class CliSession {
     return [on ? 'IP routing enabled' : 'IP routing disabled'];
   }
 
+  // What every hostname refusal ends with: the name the box still has, so a reader can see the line changed
+  // nothing. One sentence for every door in the handler, so two refusals cannot word the reassurance differently.
+  _hostnameUnchangedTail() {
+    return ' - the hostname is still "' + (this.device.config.hostname || this.device.name) + '"';
+  }
+
   _configMode(tokens) {
     const out = [];
     // A config command word may be shortened to what is still unique, exactly as an EXEC one may: `host r1` is
@@ -1986,8 +1992,22 @@ class CliSession {
       const reservation = typedWord === 'hostname' ? null : reservationLine(name);
       if (reservation) {
         return ['% ' + reservation + ' is a DHCP pool reservation, not a hostname',
-          '  enter "ip dhcp pool <name>" first - the hostname is still "' +
-            (this.device.config.hostname || this.device.name) + '"'];
+          '  enter "ip dhcp pool <name>" first' + this._hostnameUnchangedTail()];
+      }
+      // One keystroke earlier than the line above, and the same fault: a pair the pool itself refuses.
+      // `host 192.168.1.5 aa:bb:cc:dd:ee` - a MAC with a pair missing - is neither the two tokens of a
+      // reservation nor a name, and nothing above caught it, so it renamed the box to a prompt nobody can
+      // type back: the same symptom as #1988, one typo away from the case that was fixed. An address in
+      // either position is what tells the two readings apart: no host name holds one as a whole word (the
+      // ARPANET rule the vendor publishes allows letters, digits and hyphens, and refuses a space outright),
+      // and the pool refuses the pair in its own sentence. The rule is asked of the abbreviation only - a
+      // literal `hostname` line keeps the multi-word leniency research/hostname-multi-word.md records.
+      const draft = typedWord === 'hostname' ? null : reservationDraft(name);
+      if (draft) {
+        const macRule = RESERVATION_MAC_RULE.charAt(0).toLowerCase() + RESERVATION_MAC_RULE.slice(1);
+        return ['% ' + draft + ' is neither a hostname nor a DHCP pool reservation',
+          '  ' + macRule,
+          '  enter "ip dhcp pool <name>" first' + this._hostnameUnchangedTail()];
       }
       // A name past 63 characters is refused by the box, in the box's own sentence, and the name it keeps is
       // the one it had (research/hostname-length-limit.md). Asked before the numeric warning: a 64-digit name
@@ -6391,8 +6411,7 @@ class CliSession {
       else if (one && addr2) { address = tokens[2]; mac = one; }
       if (address === null || mac === null) {
         return ['% Not a reservation: give an address and a MAC, in either order ' +
-          '(host ' + tokens[1] + ' ' + tokens[2] + ' is neither). A MAC is six hex pairs, as aa:bb:cc:00:00:99, ' +
-          'aa-bb-cc-00-00-99 or aabb.cc00.0099.'];
+          '(host ' + tokens[1] + ' ' + tokens[2] + ' is neither). ' + RESERVATION_MAC_RULE];
       }
       if (!pool.reservations) pool.reservations = {};
       pool.reservations[mac] = address;
@@ -10630,6 +10649,11 @@ function runCommands(device, topology, simulator, commands) {
   return { output: lines.join('\n'), lines: lines, session: session };
 }
 
+// The pool's own words for a MAC, printed by both doors that have to judge one: the pool refuses a mistyped
+// token with it (`% Not a reservation: ...`), and `(config)#` repeats it for a reservation line that lost a
+// pool header and a hex pair (#1988 follow-up).
+const RESERVATION_MAC_RULE = 'A MAC is six hex pairs, as aa:bb:cc:00:00:99, aa-bb-cc-00-00-99 or aabb.cc00.0099.';
+
 // The two tokens of a DHCP pool reservation, in either order the pool accepts (`host <address> <mac>` and
 // `host <mac> <address>`), read with the pool handler's own shape test: `macSpelling()` for the MAC, `net.isIp()`
 // for the address. Returns the typed line when it is one, and null for anything else - a one-word name, a
@@ -10641,6 +10665,19 @@ function reservationLine(name) {
   const one = macSpelling(t[0]), two = macSpelling(t[1]);
   const addr1 = net.isIp(t[0]), addr2 = net.isIp(t[1]);
   if (!((addr1 && two) || (one && addr2))) return null;
+  return t.join(' ');
+}
+
+// The same question asked one keystroke earlier: is this line a reservation whose pair the pool would refuse?
+// Two tokens, and an IPv4 address in one of the two positions the pool accepts one in - so `192.168.1.5
+// aa:bb:cc:dd:ee` (a hex pair short), `aa:bb:cc:dd:ee 192.168.1.5`, `192.168.1.5 192.168.1.6` and
+// `192.168.1.5 lan` are all reservations-as-mistyped, while a name with no address in it (`core switch 1`,
+// `lab uplink`) is left to the multi-word rule. The pool's shape test is the address test here too
+// (net.isIp, which is IPv4 in this engine), so the two doors cannot disagree about what an address is.
+function reservationDraft(name) {
+  const t = String(name).trim().split(/\s+/);
+  if (t.length !== 2 || t[0] === '' || t[1] === '') return null;
+  if (!net.isIp(t[0]) && !net.isIp(t[1])) return null;
   return t.join(' ');
 }
 
