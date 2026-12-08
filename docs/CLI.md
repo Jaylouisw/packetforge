@@ -2367,9 +2367,20 @@ The cap stops the walk at the TTL it names, so no probe is sent beyond it and no
 or above the path length changes nothing: `max 30` and `max 255` print exactly what the bare command prints. The
 range is the vendors' — 1 to 255 — because that is what a `traceroute` hop limit accepts (Cisco 13730's
 `Maximum Time to Live [30]`, the CBS 250/350 reference's `ttl max-ttl ... (Range: 1-255)`, the ASR 5000 reference's
-`maxttl` "an integer from 1 through 255"). A value outside it, a missing value, a second `max`, or any other word
-after the target is refused by name rather than ignored: `traceroute 10.0.0.1 5` used to answer a question about a
-five-hop trace with a thirty-hop one.
+`maxttl` "an integer from 1 through 255"). A value outside it, a second `max`, or any other word after the target is
+refused by name rather than ignored: `traceroute 10.0.0.1 5` used to answer a question about a five-hop trace with a
+thirty-hop one. A missing value is a different fault and gets the different sentence a box has for it:
+
+```
+r1#traceroute 10.0.3.9 max
+% Incomplete command: traceroute <address|name> max <1-255>
+r1#traceroute 10.0.3.9 max 2 max 3
+% Hop limit given twice: "max 2" and "max 3" (traceroute <address|name> [max <1-255>])
+```
+
+`max 2 max` — the second keyword with nothing after it — is the incomplete line too: the parser reads left to right
+and stops at the value it never got, so the double never becomes the question. See "A short line is not a wrong
+value" for the row-by-row account.
 
 What a box prints after the last hop of a capped trace is nothing — Cisco 13730 says the command "terminates when
 the destination is reached or when this value is reached", and no reference shows a closing line — so the hop rows
@@ -5386,6 +5397,33 @@ not there (`% No such link: l9`). `test/empty-value-slot-is-incomplete.test.js`:
 [`research/empty-value-slot-is-incomplete.md`](../research/empty-value-slot-is-incomplete.md) carries the two
 transcripts of a bare `clock rate` and the three questions left open (a bare `vrrp` nobody has captured, an image
 with no extended dialog, and the full stop this console has never printed).
+
+### The last slot: `traceroute ... max`
+
+The sweep above left one slot behind, because the hop cap kept a parser branch of its own (#2052):
+
+| typed | used to answer | now |
+|---|---|---|
+| `traceroute 10.0.3.9 max` | `% Invalid hop limit: "max" needs a number from 1 to 255` | `% Incomplete command: traceroute <address|name> max <1-255>` |
+| `traceroute 10.0.3.9 max 2 max` | `% the hop limit was given twice (max 2, then max (none))` | `% Incomplete command: traceroute <address|name> max <1-255>` |
+| `traceroute 10.0.3.9 max 2 max 3` | `% the hop limit was given twice (max 2, then max 3)` | `% Hop limit given twice: "max 2" and "max 3" (traceroute <address|name> [max <1-255>])` |
+| `traceroute 10.0.3.9 max 2 max abc` | `% the hop limit was given twice (max 2, then max abc)` | `% Hop limit must be a whole number from 1 to 255 (asked for abc)` |
+
+Two faults were in the first row: a hop limit **nobody typed** was reported as an invalid one, and the second row
+printed `(none)` — the placeholder this console used for an absent string, and a word no box has ever printed. The
+third row was also the only `%` line in the console that began in lower case.
+
+The order the rows are answered in is the parser's, not the reporter's. Reading left to right, the second `max` is a
+keyword the console recognises; if the value behind it is missing the line stopped early (`% Incomplete command.` is
+the vendor's row for "You did not enter all the keywords or values required by this command") and nothing further is
+asked; if the value is there but unreadable, that value's own sentence is the one the operator can act on; only when
+both numbers can be read is the line a double, and then it is refused in the shape the neighbouring `ping` already
+uses (`% Count given twice: "3" and "repeat 2"`). Every one of the four is refused before a probe is sent, and a
+genuinely bad single value (`max abc`, `max 0`, `max 256`) keeps the invalid-value sentence it had.
+`test/traceroute-max-incomplete.test.js`: 29 checks; `test/traceroute-max-hops.test.js` (34) carried the two old
+sentences and now pins the new ones. [`research/empty-value-slot-is-incomplete.md`](../research/empty-value-slot-is-incomplete.md)
+carries the evidence and the question this does not settle (whether a box refuses a repeated keyword at all, or lets
+the last one win).
 
 ### `show` on its own called the command invalid
 

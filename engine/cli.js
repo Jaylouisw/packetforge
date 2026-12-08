@@ -7284,22 +7284,38 @@ class CliSession {
         continue;
       }
       const value = tokens[i + 1];
+      const hasValue = value !== undefined && value !== null && String(value) !== '';
+      const text = hasValue ? String(value) : '';
+      const whole = hasValue && /^[0-9]+$/.test(text) && Number(text) >= 1 && Number(text) <= 255;
       if (capAsked !== null) {
         // Two caps are one question too many, and taking either one would answer a line the box would have
-        // refused at the second keyword.
+        // refused at the second keyword. Which sentence that refusal gets depends on what followed the second
+        // `max`, because the parser reads left to right and stops at the first thing it cannot get past: a
+        // number it can read is the double, a number it cannot is that number's own fault, and no number at
+        // all is the short line `% Incomplete command` is the vendor's row for (`max 2 max` used to quote
+        // `(none)`, the placeholder this console printed for a value nobody had typed).
         if (!capProblem) {
-          capProblem = 'the hop limit was given twice (max ' + capAsked + ', then max ' +
-            (value === undefined || value === null ? '(none)' : String(value)) + ')';
+          if (!hasValue) capProblem = 'Incomplete command: traceroute <address|name> max <1-255>';
+          else if (!whole) capProblem = 'Hop limit must be a whole number from 1 to 255 (asked for ' + text + ')';
+          else {
+            capProblem = 'Hop limit given twice: "max ' + capAsked + '" and "max ' + text + '"' +
+              ' (traceroute <address|name> [max <1-255>])';
+          }
         }
         i++;
         continue;
       }
-      if (value === undefined || value === null) {
-        if (!capProblem) capProblem = 'Invalid hop limit: "max" needs a number from 1 to 255';
+      if (!hasValue) {
+        // A line that stops where a value is due is the vendor's `% Incomplete command.` - "You did not enter
+        // all the keywords or values required by this command" - and not `% Invalid hop limit ...`, which
+        // reports a number nobody typed as a wrong one. This was the surviving slot of
+        // research/empty-value-slot-is-incomplete.md after #2053's sweep, because the cap parser kept a branch
+        // of its own. The sentence names the half that is missing, in the shape `clock rate`, `ip
+        // access-group` and `vrrp <vrid> priority` now use.
+        if (!capProblem) capProblem = 'Incomplete command: traceroute <address|name> max <1-255>';
         continue;
       }
-      const text = String(value);
-      if (!/^[0-9]+$/.test(text) || Number(text) < 1 || Number(text) > 255) {
+      if (!whole) {
         if (!capProblem) capProblem = 'Hop limit must be a whole number from 1 to 255 (asked for ' + text + ')';
         i++;
         continue;

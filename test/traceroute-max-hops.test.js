@@ -152,14 +152,15 @@ section('6. Bad arguments are refused, and no probe is sent');
 {
   const b = bench();
   const cases = [
-    ['traceroute 10.0.3.9 max', '% Invalid hop limit: "max" needs a number from 1 to 255'],
+    ['traceroute 10.0.3.9 max', '% Incomplete command: traceroute <address|name> max <1-255>'],
     ['traceroute 10.0.3.9 max 0', '% Hop limit must be a whole number from 1 to 255 (asked for 0)'],
     ['traceroute 10.0.3.9 max 256', '% Hop limit must be a whole number from 1 to 255 (asked for 256)'],
     ['traceroute 10.0.3.9 max abc', '% Hop limit must be a whole number from 1 to 255 (asked for abc)'],
     ['traceroute 10.0.3.9 max 2.5', '% Hop limit must be a whole number from 1 to 255 (asked for 2.5)'],
     ['traceroute 10.0.3.9 max -1', '% Hop limit must be a whole number from 1 to 255 (asked for -1)'],
     ['traceroute 10.0.3.9 5', '% Unrecognized "5" (traceroute <address|name> [max <1-255>])'],
-    ['traceroute 10.0.3.9 max 2 max 3', '% the hop limit was given twice (max 2, then max 3)']
+    ['traceroute 10.0.3.9 max 2 max 3',
+      '% Hop limit given twice: "max 2" and "max 3" (traceroute <address|name> [max <1-255>])']
   ];
   for (const row of cases) {
     const lines = run(b, row[0]);

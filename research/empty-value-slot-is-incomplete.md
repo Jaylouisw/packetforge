@@ -127,3 +127,71 @@ ever printed.
    established house shape (`docs/CLI.md` uses it throughout, e.g. `% Incomplete command: a pipe takes ...`), so
    these six were made to match it rather than to match the box's punctuation - a console-wide question, not this
    run's.
+
+## The slot this sweep missed: `traceroute ... max` (second pass, #2052)
+
+The table above says "no `(none)` remains"; that was true of six value slots and not of the seventh. The hop cap
+kept a parser branch of its own (`_traceroute()`'s `max` scan), so it was never one of the six, and it carried both
+halves of the defect at once:
+
+```
+r1#traceroute 10.0.3.9 max
+% Invalid hop limit: "max" needs a number from 1 to 255
+r1#traceroute 10.0.3.9 max 2 max
+% the hop limit was given twice (max 2, then max (none))
+```
+
+The first calls a hop limit **nobody typed** an invalid one - the same fault, one keyword deeper. The second prints
+`(none)`, the placeholder this console used for an absent string, back at the operator; it was also the only `%`
+line in the console that began in lower case.
+
+**Verdict: the same row, at the second keyword as well as the first, and the order is the parser's.** A parser reads
+left to right. At `... max` it has a keyword it knows and no value: the line stopped early, which is `% Incomplete
+command.` - "You did not enter all the keywords or values required by this command" (Catalyst 9300 17.15.x, "Using
+the Command-Line Interface", Table 3; the same table in 15.2(7)E and 9420/9500 17.11-17.15). At `... max 2 max` it
+has the same short line: the second `max` is recognised and its value is missing, so nothing later on the line is
+reached and the double never becomes the question. At `... max 2 max abc` there *is* a value and it cannot be read,
+so the value's own sentence is the one the operator can act on. Only `... max 2 max 3` - two caps, both readable -
+is the double, and that one is this console's own refusal (a box may well take the second and ignore the first;
+see below), now worded in the shape the neighbouring `ping` already uses for the same shape of mistake
+(`% Count given twice: "3" and "repeat 2"`).
+
+That `traceroute`'s options are parser keywords rather than a free-form argument string is visible in the help key:
+`R1#traceroute 192.168.3.1 ?` prints the keyword list, `numeric / port / probe / source / timeout / ttl / <cr>`
+(https://networklessons.com/system-management/traceroute), which is the same `?` mechanism whose miss is the
+`% Ambiguous command` / `% Incomplete command` pair. The hop cap is spelled `ttl` in IOS and `max-hop` in the 220
+Series small-business grammar (`traceroute {ipv4-address | hostname} [max-hop hop-count]`, "Range: 2 to 255,
+default: 30", https://www.cisco.com/c/en/us/td/docs/switches/csbss/sf220_sg220/command_line_reference/1_1_0_x/220_CLI_Guide.pdf);
+either spelling is a keyword followed by one number, which is the shape this note is about. `max` remains this
+console's spelling (`research/traceroute-hop-cap.md`).
+
+| typed | before | now |
+|---|---|---|
+| `traceroute 10.0.3.9 max` | `% Invalid hop limit: "max" needs a number from 1 to 255` | `% Incomplete command: traceroute <address|name> max <1-255>` |
+| `traceroute 10.0.3.9 max 2 max` | `% the hop limit was given twice (max 2, then max (none))` | `% Incomplete command: traceroute <address|name> max <1-255>` |
+| `traceroute 10.0.3.9 max 2 max 3` | `% the hop limit was given twice (max 2, then max 3)` | `% Hop limit given twice: "max 2" and "max 3" (traceroute <address|name> [max <1-255>])` |
+| `traceroute 10.0.3.9 max 2 max abc` | `% the hop limit was given twice (max 2, then max abc)` | `% Hop limit must be a whole number from 1 to 255 (asked for abc)` |
+
+`test/traceroute-max-incomplete.test.js` (29 checks) pins all four, that no probe leaves the box on any of them, that
+every `%` line is capitalised, that no `(none)` appears, and that a capped walk afterwards still stops where it says.
+`test/traceroute-max-hops.test.js` (34) held the two old sentences and now holds the new ones.
+
+### Unresolved in this slot
+
+1. **Whether a box refuses a repeated keyword at all.** IOS-family parsers generally accept a repeated keyword and
+   let the last value win, which would make `... max 2 max 3` a legal two-cap line answered with the second cap -
+   not the refusal this console prints. No transcript in hand shows either outcome for a repeated `ttl` (or `max`),
+   so the refusal is kept (it is the console's long-standing, tested decision, #1484's branch) and merely re-worded.
+2. **Whether the second `max` would get a caret.** A parser that treats the second `max` as a word out of place,
+   rather than as a keyword waiting for its value, would print `% Invalid input detected at '^' marker.` instead of
+   `% Incomplete command.` Both are one-line refusals and this console prints neither caret nor full stop; the
+   choice here follows the value-missing reading, which is what the first row certainly is.
+3. **The `max` slot on the platform the keyword came from.** NFVIS is the reference that spells the cap `max`
+   (`[max max]`); no NFVIS capture shows `traceroute <ip> max` with the number left off.
+
+### What evidence would settle them
+
+A capture of `traceroute <ip> ttl` (keyword, no value) on IOS or IOS XE - one line, plus whether a caret appears -
+would confirm row 1 above as the box's own words; a capture of `traceroute <ip> ttl 2 ttl 3` would settle whether the
+second cap is accepted (last wins) or refused, and in which words; and an NFVIS run of `traceroute <ip> max` would
+settle the spelling this console actually implemented.
