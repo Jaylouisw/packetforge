@@ -27,13 +27,24 @@ catalog to the API and the UI palette.
 | `vendor` | yes | lowercase manufacturer slug |
 | `model` | yes | unique per vendor |
 | `label` | yes | human-friendly name shown in the palette |
-| `category` | yes | `router`, `switch`, `l3-switch`, `firewall`, `ap`, `tap`, `host`, `server`, `wireless`, `ptp`, `cloud`, `olt`, `ont`, `splitter`, `modem`, `powerline`, `nas`, `desktop`, `laptop`, `phone`, `tablet`, `printer`, `camera`, `nvr`, `iot` |
+| `category` | yes | `router`, `switch`, `l3-switch`, `firewall`, `tap`, `host`, `server`, `wireless`, `ptp`, `cloud`, `olt`, `ont`, `splitter`, `modem`, `powerline`, `nas`, `desktop`, `laptop`, `phone`, `tablet`, `printer`, `camera`, `nvr`, `iot` |
 | `capabilities` | yes | drives the engine — see below |
 | `interfaces` | one of | explicit array of `{name,type,speed}` |
 | `portTemplate` | one of | generates N ports: `{prefix,start,count,type,speed}` |
 | `description` | no | tooltip |
 | `icon` | no | one of the built-in icons (or any emoji) |
 | `color` | no | accent color (hex) |
+
+### The list is the importer's
+
+That row is `CATEGORIES` in `scripts/import-devices.js`, and `validateSpec()` is the gate: a value
+outside it fails with `category "<x>" is not one of …`, so a spec that spells one cannot be added.
+The tree carries one value the list does not - `devices/huawei/wifi-extender-ax3000.json` spells
+`category: "ap"`. It loads anyway, because `loadCatalog()` validates nothing, so it reaches
+`GET /api/catalog`; but it does not re-import, and `web/app.js` has no `ap` in its `CAT_ORDER`, so the
+palette's type filter cannot select it. The repair is one word in that spec - `wireless`, the token the
+request form's *Wireless AP* option means - and it is a data change rather than a documentation one.
+`docs/DEVICE_SCHEMA.md` §Categories records the same standoff.
 
 ### Taps and passive hardware
 
