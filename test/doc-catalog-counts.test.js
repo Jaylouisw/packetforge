@@ -182,6 +182,45 @@ ok(brRow ? Number(brRow[2].replace(/,/g, '')) === real.length : false,
     'without adding or removing a line');
 }
 
+// SIMULATION and CLI state the size in passing, inside sentences about something else: the firewall
+// row gives a population and then the denominator, and the spanning-tree paragraph names the tree it was
+// measured on. Both were outside this test and outside every writer, so five runs in a row repaired the
+// same arithmetic by hand (#2042, #2048, #2060, #2064, #2068) while every guard here was green.
+console.log('\nSIMULATION and CLI state the size of the directory in passing:');
+{
+  const simulation = fs.readFileSync(path.join(ROOT, 'docs', 'SIMULATION.md'), 'utf8');
+  const cliDoc = fs.readFileSync(path.join(ROOT, 'docs', 'CLI.md'), 'utf8');
+  const cap = /([\d,]+) of the ([\d,]+) device specs declare the capability/.exec(simulation);
+  ok(!!cap, 'the firewall row still carries a denominator');
+  ok(cap ? Number(cap[2].replace(/,/g, '')) === real.length : false,
+    'and it is the directory (' + real.length + ')', 'page says ' + (cap ? cap[2] : 'nothing'));
+  const tree = / of the ([\d,]+) at this tree/.exec(cliDoc);
+  ok(!!tree, 'the spanning-tree paragraph still names the tree');
+  ok(tree ? Number(tree[1].replace(/,/g, '')) === real.length : false,
+    'and it is the directory (' + real.length + ')', 'page says ' + (tree ? tree[1] : 'nothing'));
+
+  // The wrong number is derived, not typed: a probe written as a constant stops probing the day the
+  // catalogue reaches it.
+  const wrong = (counts.total - 15).toLocaleString('en-US');
+  const staleSim = simulation.replace(/([\d,]+)( of the )([\d,]+)( device specs declare the capability)/,
+    function (m, pop, mid, total, tail) { return pop + mid + wrong + tail; });
+  const fixedSim = regen.rewriteSimulation(staleSim, counts);
+  ok(fixedSim.changes.length === 1, 'a stale denominator is noticed (' + fixedSim.changes[0] + ')');
+  ok(fixedSim.doc.split('\n').length === staleSim.split('\n').length,
+    'and repaired without adding a line');
+
+  const staleCli = cliDoc.replace(/( of the )([\d,]+)( at this tree)/, function (m, lead, total, tail) {
+    return lead + wrong + tail;
+  });
+  const fixedCli = regen.rewriteCli(staleCli, counts);
+  ok(fixedCli.changes.length === 1, 'a stale "at this tree" is noticed (' + fixedCli.changes[0] + ')');
+  ok(fixedCli.doc.split('\n').length === staleCli.split('\n').length,
+    'and repaired without adding a line');
+  // The historical pair in the same sentence is a fact about #1399 and keeps the number it was measured
+  // on, which is why only the "at this tree" one is written.
+  ok(/1,026 of the 2,038 when #1399 was fixed/.test(fixedCli.doc),
+    'the #1399 measurement is left as it was measured');
+}
   console.log('\n' + passed + ' passed, ' + failed + ' failed');
 if (failed) { console.error('\n' + failed + ' doc-catalog-counts check(s) failed'); process.exit(1); }
 console.log('\n' + passed + ' doc-catalog-counts checks passed.');

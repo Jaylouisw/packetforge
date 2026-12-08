@@ -513,7 +513,7 @@ snooping, lease expiry during a run (leases are computed at run start, not aged)
 | **Approximate** | Extended rules can match protocol and ports, but only the fields the engine carries: src/dst IP, protocol, src/dst port. No flags, no ICMP type/code, no TOS, no fragments. | `engine/simulator.js:3363-3367` |
 | **Approximate** | ACLs are **IPv4-only**: anything that is not `0x0800` with an `ip` header passes untouched, including all ARP and all IPv6. | `engine/simulator.js:3360` |
 | **Absent** | Any state. No `established`, no reflexive ACLs, no CBAC/zone-based policy, no connection table consultation — each packet is judged alone. No logging, no time-ranges, no IPv6 ACLs, no VTY/SNMP ACLs. | — |
-| **Absent** | The `firewall` capability does nothing. 64 firewall models are catalogued, and 753 of the 2,380 device specs declare the capability; the engine never reads it. A firewall is a router with ACLs you configure by hand. | `engine/device.js:158-167` |
+| **Absent** | The `firewall` capability does nothing. 64 firewall models are catalogued, and 753 of the 2,391 device specs declare the capability; the engine never reads it. A firewall is a router with ACLs you configure by hand. | `engine/device.js:158-167` |
 
 ### 5.3b Link state — **in the data path** (since #1057)
 
@@ -915,13 +915,20 @@ so the next reader does not have to rediscover them.
 | `docs/BGP-POLICY.md` | A full policy design — local-pref, MED, communities, route-maps | A design document. Only the decision-order subset in `engine/bgp.js` exists. |
 
 Six rows have left this table since it was written. Two were the README's counts, which now match the
-tree — **90** media types across **ten** families and **28** connector cages, and **2,380 models across
+tree — **90** media types across **ten** families and **28** connector cages, and **2,391 models across
 258 vendors** in 25 categories:
 
 ```bash
 node -e "const m=require('./engine/media');const f=new Set(Object.values(m.MEDIA).map(x=>x.family).filter(Boolean));console.log('media',Object.keys(m.MEDIA).length,'cages',Object.keys(m.CAGES).length,'families',f.size)"
 node -e "const {loadCatalog}=require('./devices/registry');const s=loadCatalog('./devices').filter(x=>!x.error);console.log('models',s.length,'vendors',new Set(s.map(x=>x.vendor)).size,'categories',new Set(s.map(x=>x.category)).size)"
+node -e "const {loadCatalog}=require('./devices/registry');const s=loadCatalog('./devices').filter(x=>!x.error);const has=(x,c)=>(x.capabilities||[]).includes(c);console.log('non-bridges',s.filter(x=>!has(x,'l2-forward')).length,'firewall-capable',s.filter(x=>has(x,'firewall')).length,'firewall-category',s.filter(x=>x.category==='firewall').length)"
 ```
+
+That last line re-derives the three counts the two documents state in prose: the models that are not bridges
+— `1,044`, in the spanning-tree section of `docs/CLI.md` — and the firewall figures in §5.3 above, `64`
+catalogued and `753` declaring the capability. All three held while the catalogue grew from 2,380
+to 2,391: the eleven that landed were Aruba 2530 switches (#2067), every one a bridge and none of them
+declaring `firewall`, so only the denominator moved.
 
 Citing a line number into a README was the wrong shape for that claim as well as the wrong numbers: the
 figures move, the command does not. The third row called `ip address dhcp` "(reserved)" — the port becomes

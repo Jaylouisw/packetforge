@@ -2,8 +2,8 @@
 /**
  * Rewrite the catalogue totals in the pages that state them, from the catalogue.
  *
- * Three pages in this tree claim how big the catalogue is, and until now only one of them was written
- * by this script:
+ * The pages in this tree that claim how big the catalogue is, and the wiki template they are built
+ * from, are all written here:
  *
  *   docs/DEVICE_REGISTRY.md   "**N models across M vendors**" plus the largest-vendor/category table
  *   README.md                 the same sentence, in the vendors row of the feature table
@@ -12,6 +12,8 @@
  *   docs/wiki/Home.md         "**N device models from M vendors**"
  *   scripts/build-wiki.js     the template that page is built from, which carries the same sentence
  *   docs/BUG_REPORTS.md       the catalogue-size row of the table saying what the bug report fills in
+ *   docs/SIMULATION.md        the firewall row's denominator, and the headline pair again in section 11
+ *   docs/CLI.md               "of the N at this tree", in the spanning-tree paragraph
  *
  * The hand-typed copies went stale within hours of each other on 2026-11-16: the registry page was
  * regenerated to 2,214 models while README, CONNECTORS and the wiki still said 2,210 / 25,016 sockets
@@ -49,6 +51,12 @@ const WIKI_BUILDER = path.join(ROOT, 'scripts', 'build-wiki.js');
 // tree is so a reader knows what "no devices in the palette" means at zero. That row was written by hand
 // and drifted on its own: #1681 swept every current count to 2,357 and left this one at 2,358 (#1690).
 const BUG_REPORTS = path.join(ROOT, 'docs', 'BUG_REPORTS.md');
+// SIMULATION.md and CLI.md state the size in passing, inside sentences about something else - the
+// firewall row's "753 of the N device specs", the spanning-tree paragraph's "of the N at this tree".
+// Both were outside this script and outside every test: five consecutive runs repaired the same
+// arithmetic by hand (#2042, #2048, #2060, #2064, #2068) while `--check` said the pages were current.
+const SIMULATION = path.join(ROOT, 'docs', 'SIMULATION.md');
+const CLI_DOC = path.join(ROOT, 'docs', 'CLI.md');
 // The registry page also states which hardware requests cannot be modelled yet and why. The issue
 // threads for those requests cite `docs/DEVICE_REGISTRY.md` section "What is left open, and why" as
 // the record - five separate threads did, and the section did not exist, because this page only ever
@@ -286,13 +294,54 @@ function rewriteBugReports(doc, counts) {
   return { doc: out, changes: changes };
 }
 
+// SIMULATION states it twice, in two different shapes: the firewall row gives a population and then the
+// denominator ("753 of the 2,391 device specs declare the capability"), and section 11 gives the headline
+// pair again ("**2,391 models across 258 vendors**", wrapped between the two on the page).
+// The first number of each is a different
+// population - the models that declare `firewall` - so only the denominator is written; the second pair
+// wraps between "across" and the vendor count on the page, and the gap is matched and put back rather
+// than normalised, or every run would join two lines and reflow the paragraph.
+function rewriteSimulation(doc, counts) {
+  const changes = [];
+  let out = doc.replace(/([\d,]+)( of the )([\d,]+)( device specs declare the capability)/,
+    function (m, pop, mid, total, tail) {
+      const next = pop + mid + fmt(counts.total) + tail;
+      if (m !== next) changes.push('capability denominator: ' + total + ' -> ' + fmt(counts.total));
+      return next;
+    });
+  out = out.replace(/(\*\*[\d,]+ models across)(\s+)([\d,]+)( vendors\*\*)/g,
+    function (m, head, gap, vendors, tail) {
+      const next = '**' + fmt(counts.total) + ' models across' + gap + fmt(counts.vendors) + tail;
+      if (m !== next) changes.push('headline pair: ' + m.replace(/\s+/g, ' ') + ' -> ' + next.replace(/\s+/g, ' '));
+      return next;
+    });
+  return { doc: out, changes: changes };
+}
+
+// CLI.md's spanning-tree section: "1,026 of the 2,038 when #1399 was fixed, and 1,044 of the 2,391 at
+// this tree". `at this tree` is this tree's idiom for the catalogue as it stands - the number before it
+// is the size of the tree, not the size of any population - so it is the only one written. The
+// historical pair keeps the count it was measured on, on purpose: it is a fact about #1399, not a claim
+// about today.
+function rewriteCli(doc, counts) {
+  const changes = [];
+  const out = doc.replace(/( of the )([\d,]+)( at this tree)/g, function (m, lead, total, tail) {
+    const next = lead + fmt(counts.total) + tail;
+    if (m !== next) changes.push('catalogue at this tree: ' + total + ' -> ' + fmt(counts.total));
+    return next;
+  });
+  return { doc: out, changes: changes };
+}
+
 const PAGES = [
   { file: 'docs/DEVICE_REGISTRY.md', path: DOC, rewrite: rewrite },
   { file: 'README.md', path: README, rewrite: rewriteReadme },
   { file: 'docs/CONNECTORS.md', path: CONNECTORS, rewrite: rewriteConnectors },
   { file: 'docs/wiki/Home.md', path: WIKI_HOME, rewrite: rewriteWiki },
   { file: 'scripts/build-wiki.js', path: WIKI_BUILDER, rewrite: rewriteWiki },
-  { file: 'docs/BUG_REPORTS.md', path: BUG_REPORTS, rewrite: rewriteBugReports }
+  { file: 'docs/BUG_REPORTS.md', path: BUG_REPORTS, rewrite: rewriteBugReports },
+  { file: 'docs/SIMULATION.md', path: SIMULATION, rewrite: rewriteSimulation },
+  { file: 'docs/CLI.md', path: CLI_DOC, rewrite: rewriteCli }
 ];
 
 function fmt(n) {
@@ -335,5 +384,5 @@ if (require.main === module) process.exit(main(process.argv.slice(2)));
 
 module.exports = {
   keyForLabel, catalogueCounts, expectedCount, rewrite, rewriteHeadline, rewriteReadme,
-  rewriteConnectors, rewriteWiki, rewriteBugReports, mdCell, renderOpenRequests, rewriteOpenRequests, PAGES, LABEL_ALIASES
+  rewriteConnectors, rewriteWiki, rewriteBugReports, rewriteSimulation, rewriteCli, mdCell, renderOpenRequests, rewriteOpenRequests, PAGES, LABEL_ALIASES
 };
