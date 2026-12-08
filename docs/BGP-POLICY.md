@@ -72,9 +72,9 @@ each is the durable half, because the console grows and they move:
 | `bgp.js:310-319` `pathIsLoopFree` | correct already (AS_SET members included) | keep, no change |
 | `simulator.js:2362-2415` advertisement loop | `if (e.from === adj.peer.dev.id) continue;` (line 2371), prepend at 2377, the next hop at 2382, and the iBGP→iBGP suppression at 2376 (landed with #41, §6.3) | call `advertise()`/`applyRouteMap()` instead of re-deriving AS path and next hop; keep the iBGP→iBGP suppression |
 | `cli.js:2393-2437` config-mode BGP dispatch | `router bgp` / `no router bgp` / `neighbor` / `bgp` | add `route-map`, `match`, `set` branches |
-| `cli.js:4252` `_bgp(tokens)` | `as`, `router-id`, `<ip> remote-as` | add `always-compare-med`, `default local-preference`, `<ip> route-map`, `<ip> next-hop-self` |
-| `cli.js:4367` `this._dnsZone` | sticky "current zone" context, no new prompt mode | same pattern for the current route-map (§9.2) |
-| `cli.js:10174` `_help()` | command list | add the new lines |
+| `cli.js:4263` `_bgp(tokens)` | `as`, `router-id`, `<ip> remote-as` | add `always-compare-med`, `default local-preference`, `<ip> route-map`, `<ip> next-hop-self` |
+| `cli.js:4378` `this._dnsZone` | sticky "current zone" context, no new prompt mode | same pattern for the current route-map (§9.2) |
+| `cli.js:10185` `_help()` | command list | add the new lines |
 
 Design invariants that must survive the change, because every existing test
 relies on them:
@@ -850,7 +850,7 @@ duplicates" behaviour already required of `neighbor ... remote-as`
 
 ### 9.4 `_help()` additions
 
-Append these lines to `_help()` (`cli.js:10174`), keeping the existing column
+Append these lines to `_help()` (`cli.js:10185`), keeping the existing column
 alignment:
 
 ```

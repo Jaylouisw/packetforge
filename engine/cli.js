@@ -3849,10 +3849,21 @@ class CliSession {
     const spec = String(words[0] || '').trim();
 
     if (!spec) {
-      if (!heldText) return ['% No IPv6 address on ' + iface.name];
-      if (held.autoconfig) return this._noAutoconfig(iface);
+      // The bare line removes the manually configured address, and nothing else. The vendor's sentence is
+      // about "all manually configured IPv6 addresses", so a formed (SLAAC) address is not this line's to
+      // take: `no ipv6 address autoconfig` owns it, and this branch used to perform that command without
+      // being asked - taking the learned address, a gateway learned from the same advertisement, and the
+      // `ipv6 address autoconfig` line in the running-config away with it. It also used to answer
+      // "IPv6 address removed" when the port held nothing, a receipt for a change it did not make.
+      if (!heldText) {
+        return ['% No IPv6 address on ' + iface.name +
+          (iface.autoconfig ? ' (autoconfiguration is on, waiting for a router advertisement)' : '')];
+      }
+      if (held.autoconfig) {
+        return ['% No configured IPv6 address on ' + iface.name + ': ' + heldText + ' was formed by ' +
+          'autoconfiguration (`no ipv6 address autoconfig` removes it), and nothing was removed'];
+      }
       if (dev.config.ip6) delete dev.config.ip6[iface.name];
-      iface.autoconfig = false;
       return ['IPv6 address ' + heldText + ' removed from ' + iface.name];
     }
 

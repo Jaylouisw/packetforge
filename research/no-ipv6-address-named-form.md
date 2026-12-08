@@ -52,11 +52,17 @@ configured, changing the state of a command it does not name.
 
 `_noIpv6Address()` in `engine/cli.js` now reads the words:
 
-* **bare** `no ipv6 address` - removes what the port holds and names it in the receipt
+* **bare** `no ipv6 address` - removes the manually configured address and names it in the receipt
   (`IPv6 address 2001:db8::1/64 removed from Gi0/0/0`); on an empty port it answers `% No IPv6 address on
   Gi0/0/0`, where it used to claim a removal. Source 4 makes the bare form the *manually configured* one, so
-  an address a router advertisement put on the port goes through `_noAutoconfig()`, whose receipt already
-  says `SLAAC address ... removed from eth0`.
+  it is not the command for a SLAAC address either: on a port whose address came from a router
+  advertisement it changes nothing and answers ``% No configured IPv6 address on eth0: <addr> was formed by
+  autoconfiguration (`no ipv6 address autoconfig` removes it), and nothing was removed`` - where the first cut
+  of this fix still performed that command unasked, taking the learned address, the default gateway learned
+  from the same advertisement, and the `ipv6 address autoconfig` line out of the running-config with it. On a
+  port that is still waiting for an advertisement the sentence names the wait: `% No IPv6 address on eth0
+  (autoconfiguration is on, waiting for a router advertisement)`. Naming a learned address is the one form
+  that does go through `_noAutoconfig()`, whose receipt already says `SLAAC address ... removed from eth0`.
 * **named** `no ipv6 address <addr>/<len>` - compares address **and** length with what the port holds, by
   value (an uppercase or fully expanded spelling of the same address is the same name, because the config
   printer prints the canonical form and an operator may type either back). A match removes it and names it; a
@@ -66,10 +72,12 @@ configured, changing the state of a command it does not name.
   refused with the word quoted and `nothing was removed` added. The length is read whole, like every other
   number here: `2001:db8::1/6x` is refused, not read as `/6`.
 
-`test/no-ipv6-address-named-form.test.js` holds 25 assertions: the match, the mismatch, the prefix-only
+`test/no-ipv6-address-named-form.test.js` holds 35 assertions: the match, the mismatch, the prefix-only
 mismatch, the empty port in both forms, the four refusals and the "config unchanged" check around them, the
-pending-autoconfiguration case, and a two-device lab where a host names the address a router advertisement
-gave it and gets the SLAAC receipt. `docs/CLI.md` carries the two forms in the interface-mode table and the
+pending-autoconfiguration case, a two-device lab where a host names the address a router advertisement gave
+it and gets the SLAAC receipt, and a second lab where the **bare** form meets that same learned address and is
+refused, leaving the address, the `ipv6 address autoconfig` line and the port's `(autoconfig)` marker in
+place until `no ipv6 address autoconfig` is typed. `docs/CLI.md` carries the two forms in the interface-mode table and the
 three transcripts above.
 
 ## What remains unresolved

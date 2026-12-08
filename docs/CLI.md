@@ -968,7 +968,7 @@ Interface mode:
 |---------|--------|
 | `ipv6 address <addr>/<len>` | assign a static **global** address; `<len>` is a whole number 0-128 and nothing else (`/64abc` is refused with the word quoted, and a bare `/` is `% Incomplete command`); with no `/<len>` the prefix is 64; a `fe80::/10` address is refused (see below) |
 | `ipv6 address autoconfig` | take an address from a router advertisement (SLAAC) |
-| `no ipv6 address` | remove the address the port holds - the vendor's "without arguments" form, which is documented to remove them all |
+| `no ipv6 address` | remove the manually configured address the port holds - the vendor's "without arguments" form, which is documented to remove them all. It does **not** stop autoconfiguration, and a learned (SLAAC) address is refused with the command that owns it (see below) |
 | `no ipv6 address <addr>/<len>` | remove **that** address; an address the port does not hold is refused by name and nothing changes |
 | `no ipv6 address autoconfig` | stop autoconfiguring and drop the learned address |
 
@@ -988,10 +988,23 @@ R1(config-if)#no ipv6 address
 % No IPv6 address on Gi0/0/0
 ```
 
-A named removal that cannot be honoured changes nothing at all - it does not even stop a pending
-autoconfiguration, which only `no ipv6 address autoconfig` owns. Removing an address that a router
-advertisement put on the port goes through that command instead, so the receipt says what it was:
-`SLAAC address ... removed from eth0`.
+A removal that cannot be honoured changes nothing at all - it does not even stop a pending
+autoconfiguration, which only `no ipv6 address autoconfig` owns.
+
+The bare form is the *manually configured* one, and that qualifier is the whole of it: an address a router
+advertisement put on the port was not configured by anybody, so the bare line refuses to touch it and names
+the command that does own it:
+
+```
+PC1(config-if)#no ipv6 address
+% No configured IPv6 address on eth0: 2001:db8:1::ff:fe00:200/64 was formed by autoconfiguration (`no ipv6 address autoconfig` removes it), and nothing was removed
+PC1(config-if)#no ipv6 address autoconfig
+SLAAC address 2001:db8:1::ff:fe00:200/64 removed from eth0
+IPv6 autoconfiguration disabled on eth0
+```
+
+Naming a learned address removes it through that same command, so the receipt says what it was rather than
+presenting a formed address as configuration.
 
 **A link-local is not this command's to take.** `ipv6 address <addr>/<len>` is the
 global form, and `fe80::/10` is not a global prefix (RFC 4291 §2.5.6). IOS keeps a
