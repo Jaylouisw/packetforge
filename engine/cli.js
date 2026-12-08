@@ -5647,7 +5647,25 @@ class CliSession {
     // numbers are applied in `_channelGroupId`, so the range printed and the range checked cannot drift apart.
     const idChk = this._channelGroupId(tokens[0]);
     if (idChk.error) return [idChk.error];
-    let typed = 'active';
+    // The line needs a **mode**, and the number alone is not one.
+    //
+    // The vendor's syntax puts `mode {...}` outside every bracket, and its Defaults table says what a box
+    // holds before the line: "No mode is configured." Two consoles answer the bare number with the parser's
+    // sentence - a 3550 (`SW1-3550(config-if)#channel-group 1` -> `% Incomplete command.`, shown beside
+    // `channel-group 1 ?` -> `mode  Etherchannel Mode of the interface`,
+    // https://community.cisco.com/t5/routing/basic-question-on-etherchannel/td-p/680724) and a 2960 in a
+    // NetworkLessons thread that prints the same two lines and adds "The keyword `mode` must follow"
+    // (https://forum.networklessons.com/t/etherchannel-on-cisco-ios-catalyst-switch/1084?page=9); a third
+    // paste, a 2960 PAgP lab, reaches `channel-group 1` from `channel-protocol pagp` and is answered the same
+    // way (https://www.scribd.com/document/818426741/01112025-Ether-Channel-Link-Aggregation).
+    //
+    // This handler defaulted the mode to `active`, so `channel-group 5` created the bundle, joined the port
+    // and moved the link's forwarding - a line no switch applies, answered with a receipt saying it had.
+    // research/channel-group-needs-a-mode.md carries the pages and the one reference that disagrees.
+    if (t.length < 2) {
+      return ['% Incomplete command: channel-group ' + id + ' has no mode, and a box keeps none by default - ' +
+        'type `channel-group ' + id + ' mode active|passive|on`; nothing was changed'];
+    }
     // What may follow the group number, and what may follow the mode.
     //
     // The vendor's command-mode syntax is one line, and it is closed at both ends:
@@ -5673,17 +5691,15 @@ class CliSession {
     // `channel-group 5 mode` was read as `mode active`, where a box stops at the missing keyword
     // (`% Incomplete command.`). A word is accepted where a box accepts one: `mode` may be abbreviated to any
     // prefix (`channel-group 5 mo active`), because it is the only keyword in that position.
-    if (t.length > 1) {
-      const isMode = t[1] === 'mode' || shortenedKeyword(tokens[1], 'mode') === 'mode';
-      if (!isMode) {
-        return ['% channel-group takes the group number and, after it, only \"mode\": the word \"' +
-          tokens[1] + '\" was not used, and nothing was changed'];
-      }
-      if (t.length < 3 || t[2] === '') {
-        return ['% Incomplete command: channel-group ' + id + ' mode active|passive|on'];
-      }
-      typed = t[2];
+    const isMode = t[1] === 'mode' || shortenedKeyword(tokens[1], 'mode') === 'mode';
+    if (!isMode) {
+      return ['% channel-group takes the group number and, after it, only \"mode\": the word \"' +
+        tokens[1] + '\" was not used, and nothing was changed'];
     }
+    if (t.length < 3 || t[2] === '') {
+      return ['% Incomplete command: channel-group ' + id + ' mode active|passive|on'];
+    }
+    const typed = t[2];
     if (['active', 'passive', 'on', 'static'].indexOf(typed) === -1) {
       return ['% Invalid mode: ' + typed + ' (use active|passive|on)'];
     }
