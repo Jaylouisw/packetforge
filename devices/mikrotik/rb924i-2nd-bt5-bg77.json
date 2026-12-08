@@ -3,7 +3,7 @@
   "model": "RB924i-2nD-BT5&BG77",
   "label": "KNOT",
   "category": "iot",
-  "description": "MikroTik KNOT (RB924i-2nD-BT5&BG77) \u2014 2x 100M RJ45, Wi-Fi 2.4 GHz. MIPSBE 1-core QCA9531.",
+  "description": "MikroTik KNOT (RB924i-2nD-BT5&BG77) — 2x 100M RJ45, Wi-Fi 2.4 GHz. MIPSBE 1-core QCA9531.",
   "capabilities": [
     "l3-forward",
     "nat",
@@ -23,12 +23,14 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 18
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -38,5 +40,11 @@
   ],
   "icon": "iot",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/knot"
+  "sourceUrl": "https://mikrotik.com/product/knot",
+  "sources": [
+    "https://mikrotik.com/product/knot",
+    "https://manual.mikrotik.com/hardware/knot/",
+    "https://cdn.mikrotik.com/web-assets/product_files/KNOT_250310.pdf"
+  ],
+  "notes": "Powering, read 2026-12-08. Page: \"Max power consumption 18 W\", \"Max power consumption without attachments 5 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\", \"Number of DC inputs 3 (DC jack, PoE-IN, MicroUSB)\"; the manual restates the ceiling as \"The power consumption under maximum load with attachments can reach 18 W.\" The 18 W is the inlet figure, and it includes the 12 W the box hands to Ether2 (\"PoE-out ports Ether2\", \"Total output power 12\"): 5 W of own draw plus 12 W of passthrough is the 18 W row. The other reading - 18 W of own draw with up to 12 W on top - would ask 30 W of an inlet the vendor rates 802.3af/at, and Type 2 allots 25.5 W at the PD, so the page cannot mean that. Booking 18 W is the whole draw the feeding PSE has to carry, passthrough included.\n\neth1 was silent, so derivePortHardware() filled it from the poe-pd capability at 12.95 W. eth2 was filled the same way, and that one was wrong in kind rather than in size: eth2 is the PoE-out port and can never accept power, but isPoePse() reads a port name or a switch category and this is an `iot` box, so nothing marked the socket as a source. eth2 now states poeIn: false, which stops the guess. pseDraw() bills each cabled port's own class, so this figure moves the computePoe() booking and the `show power inline` summary, never a connect-time refusal.\n\nVoltage, recorded and not modelled: page \"PoE in input Voltage 18-57 V\", manual 12-57 V for the same inlet. The wattage agrees at 18 W in page, manual and brochure (KNOT_250310.pdf: \"Max power consumption (without attachments) 5 W\" / \"Max power consumption 18 W\")."
 }

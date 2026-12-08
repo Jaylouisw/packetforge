@@ -158,20 +158,90 @@ paragraph says "9-30 V PoE-in by Ethernet port" while its own specification tabl
 Voltage 12-57 V" and the manual says 8-57 V. The slip is MikroTik's and concerns the voltage range, which
 these specs do not model; the wattage is printed at 9 W on page, brochure and manual alike.
 
+## Fourth pass, 2026-12-08: the KNOT family, five specs on two boards
+
+The KNOT is the same 122 x 87 x 26 mm IP20 box in five SKUs: the bare `RB924i-2nD-BT5&BG77` and four
+`RB924iR` kits that add a LoRa card (R11e-LR8/LR9/LR8G/LR9G) in the miniPCI-e slot. All five were silent,
+and every one of them also collected a second, phantom inlet - see the third lesson below.
+
+| spec | printed rows | figure | what it was |
+|---|---|---|---|
+| `rb924i-2nd-bt5-bg77.json` (KNOT) | page: "Max power consumption 18 W", "without attachments 5 W", "PoE in 802.3af/at", "PoE in input Voltage 18-57 V"; PoE-out: "Ether2", "Total output power 12"; manual: "under maximum load with attachments can reach 18 W" | **18 W** | 12.95 W on eth1, 12.95 W on eth2 |
+| `rb924ir-...-r11e-lr8.json` (LR8 kit) | page: "Max power consumption 23 W", "PoE in 802.3af/at", "PoE in input Voltage 18-57 V", "PoE-out ports Ether2"; manual: "can reach 20 W" | **23 W** | 12.95 W on both ports |
+| `rb924ir-...-r11e-lr9.json` (LR9 kit) | same page rows, same "Total output power 12"; manual: "can reach 20 W" | **23 W** | 12.95 W on both ports |
+| `rb924ir-...-bg770a-r11e-lr8g.json` (LR8G kit) | same page rows; manual: "can reach 20 W" | **23 W** | 12.95 W on both ports |
+| `rb924ir-...-bg770a-r11e-lr9g.json` (LR9G kit) | same page rows; manual: "can reach 20 W" | **23 W** | 12.95 W on both ports |
+
+URLs:
+
+- https://mikrotik.com/product/knot - "Max power consumption 18 W", "Max power consumption without
+  attachments 5 W", "PoE in 802.3af/at", "PoE in input Voltage 18-57 V", "Number of DC inputs 3 (DC jack,
+  PoE-IN, MicroUSB)", "PoE-out ports Ether2", "PoE out Passive PoE up to 57V", "Total output power 12".
+- https://mikrotik.com/product/knot_lr8 - "Max power consumption 23 W", "without attachments 5 W", "PoE in
+  802.3af/at", "PoE in input Voltage 18-57 V", "PoE out 802.3af/at", low/high voltage PoE-out current
+  limits 650/450 mA. Page carries the "Discontinued" banner; the table is still served.
+- https://mikrotik.com/product/knot_lr9 - "Max power consumption 23 W", "Total output power 12",
+  "PoE out Passive PoE up to 57V".
+- https://mikrotik.com/product/knot_lr8g_kit - "Max power consumption 23 W", "without attachments 6 W",
+  "Total output power 12".
+- https://mikrotik.com/product/knot_lr9g_kit - "Max power consumption 23 W", "without attachments 6 W",
+  "PoE out 802.3af"; the marketing panel also says "At just 6W consumption".
+- https://manual.mikrotik.com/hardware/knot/ - "PoE-In | 802.3af/at, 12-57 V DC", "Max Power Consumption |
+  18 W", "The power consumption under maximum load with attachments can reach 18 W."
+- https://manual.mikrotik.com/hardware/knot-lr8-kit/ , .../knot-lr9-kit/ , .../knot-lr8g-kit/ ,
+  .../knot-lr9g-kit/ - each: "PoE-In | 802.3af/at, 12-57 V DC", "The power consumption under maximum load
+  with attachments can reach 20 W."
+- https://help.mikrotik.com/docs/spaces/UM/pages/41680915/RB924i-2nD-BT5+BG77 - "The power consumption under
+  maximum load with attachments can reach 18 W (for KNOT LR8/LR8G kit and KNOT LR9/LR9G kit under maximum
+  load with attachments can reach 20 W)."
+- https://cdn.mikrotik.com/web-assets/product_files/KNOT_250310.pdf - brochure: "Max power consumption
+  (without attachments) 5 W", "Max power consumption 18 W", "PoE-out 802.3af/at", "PoE-out ports 1 (Ether2)".
+
+Three things this family taught the file:
+
+1. A printed "max consumption" on a passthrough box is the inlet figure, and the arithmetic is what says
+   so. The KNOT prints 18 W total, 5 W without attachments, and 12 W of PoE-out on Ether2. Read as
+   own-draw-only, 18 W plus up to 12 W of passthrough asks 30 W of an inlet the same page rates
+   802.3af/at - and Type 2 allots 25.5 W at the PD - so that reading contradicts the inlet standard the
+   page itself prints. Read as the inlet figure it is 5 W of box plus the 12 W it hands downstream: 17 W,
+   inside the printed 18 W. The 18 W row is therefore the whole draw a feeding PSE carries, and it is
+   booked whole. This is the case the GPERx6 section flagged and did not find: there the printed 160 W was
+   the DC-terminal row and no inlet could carry it, so the class ceiling had to be used; here the printed
+   row fits the class MikroTik names, so the printed row wins.
+2. The family does not print one figure, unlike the LtAP mini. Bare KNOT 18 W, every R-kit 23 W, on the
+   same case and the same two 100M ports; the R-kits add the LoRa card and the miniPCI-e slot that holds
+   it. Five SKUs of one board shape was reason enough to read all five, and the reading paid: a
+   family-wide 18 W would have under-reserved every LoRa kit by 5 W. The tie-break also fired again -
+   each kit page prints 23 W while its own manual and the shared KNOT manual print 20 W - and the higher
+   printed ceiling wins as on the netFiber 9, with the extra check that 23 W still sits under the 802.3at
+   PD ceiling of 25.5 W, so the winner is a figure the inlet is rated for and not merely the larger one.
+3. The second phantom was an inlet on the PoE-out port. derivePortHardware() fills poeIn when the device
+   is a PD and the port says nothing, and isPoePse() only marks a port a source when the port name says
+   PoE or the device is a switch - this is an `iot` box. So eth2, which the page and the manual both call
+   the PoE-out port ("PoE-out ports Ether2"), was filled at 12.95 W as a load, and the box booked 25.9 W
+   before the inlet figure was even known. Both ports are now stated: eth1 `poeIn: N`, eth2
+   `poeIn: false`. Any `iot`/router spec that declares `poe-pd` beside a PoE-out port has this shape -
+   `wapgr-*`, `rbsxtr-*`, `sxtr-*` and `rbmap2nd` are the same pattern in this vendor, and are the next
+   thing to read.
+
 ## What is left
 
-Twenty-six MikroTik specs still declare `poe-pd` with no inlet figure. The CRS310 pair and the LtAP mini
-family are settled above; three shapes recur in the rest:
+Twenty-one MikroTik specs still declare `poe-pd` with no inlet figure. The CRS310 pair, the LtAP mini
+family and the KNOT family are settled above; three shapes recur in the rest:
 
 - the reverse-PoE fan-outs (`crs305-1g-4s-out`, `crs504-4xq-out`, `netpower_*`), where the inlet is
   *many* sockets and the page prints a per-port current limit rather than watts;
-- the LTE/wireless boards (`rb924i*-2nd-bt5-*`, `rblhggr-*`, `rbd22ugs-*`, `rbsxtr`, `wapgr-*`), where
-  the Ethernet inlet sits beside a DC jack and the page prints a whole-box "Max power consumption" rather
-  than a per-inlet row;
+- the LTE/wireless boards (`rblhggr-*`, `rbd22ugs-*`, `rbsxtr`, `wapgr-*`), where the Ethernet inlet sits
+  beside a DC jack and the page prints a whole-box "Max power consumption" rather than a per-inlet row;
 - the modem modules themselves (`ec25-eu-kne`, `eg25-g-kne`, `cme22-2n-bg77`), a different question
   entirely: a miniPCIe card declaring `poe-pd` needs its draw read off a card datasheet, not a page.
 
 The LtAP mini family is also the counter-example to this section's old closing line ("neither is safe to
 fill by family"). Five SKUs of one board printed the same row, so a family *is* safe to fill when the
-datasheet is per-SKU on a shared board - the unsafe move is filling across *boards*, as the rb924/wapgr
-cluster would be. Read one model; if the next four print the same figure, the family is settled once.
+datasheet is per-SKU on a shared board - the unsafe move is filling across *boards*, as the wapgr
+cluster still is. Read one model; if the next four print the same figure, the family is settled once.
+
+The KNOT pass added a shape of its own to the list above: an inlet guessed onto the PoE-out port of an
+`iot` box, because `isPoePse()` reads port names and switch categories only. Every `poe-pd` spec with a
+declared PoE-out port needs its non-inlet sockets set to `poeIn: false`, or the booking carries a load that
+is really a source. `wapgr-*`, `rbsxtr-*`, `sxtr-*` and `rbmap2nd` all have that shape here.
