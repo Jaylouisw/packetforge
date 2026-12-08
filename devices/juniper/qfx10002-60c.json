@@ -1,0 +1,28 @@
+{
+  "vendor": "juniper",
+  "model": "QFX10002-60C",
+  "label": "Juniper QFX10002-60C",
+  "category": "l3-switch",
+  "description": "Juniper QFX10002-60C - 2U 100GbE spine/core switch: 60 QSFP28 cages, each auto-sensing a 100G QSFP28 or 40G QSFP+ transceiver, 12 Tbps, up to 192x 10G through DAC breakout.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "et-0/0/",
+    "start": 0,
+    "count": 60,
+    "type": "ethernet",
+    "connector": "qsfp28",
+    "speed": "100G",
+    "speedCaps": [
+      40000,
+      100000
+    ]
+  },
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/qfx10002/topics/topic-map/qfx10002-port-panel.html",
+  "notes": "Sources: \"QFX10002 Port Panels\", QFX10002-60C Port Panel, https://www.juniper.net/documentation/us/en/hardware/qfx10002/topics/topic-map/qfx10002-port-panel.html (read 2026-12-08, HTTP 200; now served from networkingdocs.hpe.com); QFX10002 Fixed Ethernet Switches data sheet https://www.juniper.net/gb/en/products/switches/qfx-series/qfx10002-fixed-ethernet-switches-datasheet.html. Quotes: research/juniper-qfx10002-cages.md. The page reads \"The port panel of the QFX10002-60C consists of 60 high-density 100-Gigabit Ethernet quad small form-factor pluggable solution (QSFP28) ports\", \"The highly-flexible ports support 10-Gbps, 40-Gbps and 100-Gbps port speeds\" and \"Each port auto-senses a 100-Gbps QSFP28 or 40-Gbps QSFP transceiver and sets the speed accordingly\". Table 3 gives \"1 x100 Gbps | 60 x 100 Gbps\", \"1 x 40 Gbps | 60 x 40 Gbps\", \"4 x 10 Gbps | 192 x 10 Gbps\"; the data sheet density row reads \"Maximum 40GbE port density 60\", \"Maximum 100GbE port density 60\", \"Maximum 10GbE port density 192\", \"System throughput Up to 12 Tbps\". This model was absent from the catalogue. Unlike the 36Q and 72Q, all 60 cages are QSFP28 and 100G is the sensible stored rate, so one portTemplate covers them: speed 100G, speedCaps [40000,100000]. 10G is left out because the guide offers it only as a 4x10 DAC breakout, not as a rate one cage takes as a single interface."
+}

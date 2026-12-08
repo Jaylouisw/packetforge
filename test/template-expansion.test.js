@@ -269,7 +269,10 @@ console.log('\nA template at 10G or faster must declare its cage (#1069):');
   const declaredCages = [
     ['cisco', 'N9K-C93180YC-FX', 'sfp28'],
     ['juniper', 'MX480', 'sfp+'],
-    ['juniper', 'QFX10002-36Q', 'qsfp+'],
+    // The QFX10002-36Q left this table when it gained its twelve QSFP28 cages: 36 cages in
+    // one template is now 24 qsfp+ beside 12 qsfp28, which no single template can say, so the
+    // 60C carries the Juniper row.
+    ['juniper', 'QFX10002-60C', 'qsfp28'],
     ['cisco', 'C9300-24UX', 'rj45'],
     ['paloalto', 'PA-5220', 'rj45']
   ];
