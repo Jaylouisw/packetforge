@@ -192,10 +192,10 @@ them below `resolveName()` has moved at least the same fifteen lines, on top of 
 | **Modelled** | Per-port config: `mode: access\|trunk`, `accessVlan`, `nativeVlan`, `allowedVlans`. | `engine/vlan.js:8-14` |
 | **Modelled** | **Access**: egress untagged on `accessVlan`; ingress accepts untagged, drops tagged. | `engine/vlan.js:502-533` (`classifyEgress()`), `engine/vlan.js:537-578` (`classifyIngress()`) |
 | **Modelled** | **Trunk**: egress untagged for `nativeVlan`, tagged for every other allowed VLAN; ingress maps untagged → native VLAN, tagged → VID if allowed, else drops. | `engine/vlan.js:502-533` (`classifyEgress()`), `engine/vlan.js:537-578` (`classifyIngress()`) |
-| **Modelled** | Frames are really tagged on the wire: `_emitFrame` sets `wireTagged`/`wireVid` from `classifyEgress`, so the event log distinguishes a tagged trunk frame from an untagged access frame. | `engine/simulator.js:3501-3577` (`_emitFrame()`) |
+| **Modelled** | Frames are really tagged on the wire: `_emitFrame` sets `wireTagged`/`wireVid` from `classifyEgress`, so the event log distinguishes a tagged trunk frame from an untagged access frame. | `engine/simulator.js:3551-3627` (`_emitFrame()`) |
 | **Modelled** | MAC tables are per VLAN; VLAN 1 keeps the flat legacy table. Flooding is scoped to the VLAN. A dynamically learned entry ages out after `MAC_AGE_MS` (300 s) of silence, and the same aged lookup decides forwarding: an entry the table only remembers is not a port a frame may be sent to. | `engine/device.js` `learnMac()`, `macLookup()`, `macRows()`; `engine/simulator.js` |
 | **Modelled** | VLANs 1–4094; 1002–1005 are rejected as reserved. | `engine/vlan.js:24-25`, `engine/vlan.js:28-33` (`RESERVED_VLANS`) |
-| **Approximate** | Router-on-a-stick via subinterfaces works (`Gi0/0.10` creates a tagged logical interface), and `portPvid()` gives an untagged frame the VLAN its port carries untagged - the trunk's `nativeVlan`, or the access VLAN. | `engine/simulator.js:167-173` (`portPvid()`), `engine/device.js:338-373` (`addSubinterface()`), `engine/cli.js:2094-2108` (the `interface <parent>.<n>` door) |
+| **Approximate** | Router-on-a-stick via subinterfaces works (`Gi0/0.10` creates a tagged logical interface), and `portPvid()` gives an untagged frame the VLAN its port carries untagged - the trunk's `nativeVlan`, or the access VLAN. | `engine/simulator.js:201-207` (`portPvid()`), `engine/device.js:345-380` (`addSubinterface()`), `engine/cli.js:2272-2286` (the `interface <parent>.<n>` door) |
 | **Modelled** | The voice VLAN. On an access port `switchport voice vlan <id>` is live: `classifyEgress` sends that VLAN tagged while the access VLAN goes untagged, `classifyIngress` accepts a tagged frame in it and still refuses every other tag, and `show vlan` lists the port under both VLANs. On a trunk the parameter is stored and not consulted - the allowed list is the whole answer - because Cisco's voice VLAN "is only supported on device access ports" ([research/voice-vlan-port-mode.md](../research/voice-vlan-port-mode.md)). `switchportSentence()`, the panel and `show running-config` all agree, and a save restores it. | `engine/vlan.js:classifyEgress`, `classifyIngress` |
 | **Absent** | QinQ / 802.1ad, private VLANs, VTP, VLAN pruning negotiation. | — |
 
@@ -203,14 +203,12 @@ The `Where` cells here are the ones the passes above left alone, and most of the
 the OSPF shift: `classifyEgress()` is defined at `502` and ends at `533`, but the cell cited `483-514` - a range that
 opens inside `switchportSentence()` (from `455`) at its staged-trunk sentence and stops nineteen lines into
 `classifyEgress()`. `classifyIngress()` is `537-578`, not `518-559`, which closes the egress access branch and stops
-nineteen lines into the ingress classifier. `_emitFrame()` is `3210-3286`: `3156` is the ARP-cache branch of
-`_sendL3` and `3216` the PoE refusal string already inside the function, and the range is not a pure shift - the
-function grew, because the inactive-VLAN gate (#1568) and the subinterface outbound ACL (#1517) both sit inside it,
-so its tail moved sixteen lines further down than its head. The router-on-a-stick row was wrong in all three cells:
-`portPvid()` is `167-173` (the old range took the blank line after it), `addSubinterface()` is `338-373` (`330-360`
-is the comment above it and stops inside the body), and the `interface Gi0/0.10` door is `engine/cli.js:2094-2108`,
-where `internalConfig` calls `addSubinterface()` - `1754` is a device-name assignment. Re-read off the tree at
-`afc27808`; the behaviour each row describes is unchanged.
+nineteen lines into the ingress classifier. `_emitFrame()` is `3551-3627`; the table and this sentence had drifted
+apart, one saying `3501-3577` and the other `3210-3286`, and neither named the function. The router-on-a-stick row was wrong in all three cells:
+`portPvid()` is `201-207` (the old range took the blank line after it), `addSubinterface()` is `345-380`, and the
+`interface Gi0/0.10` door is `engine/cli.js:2272-2286`, where `_configMode` calls `addSubinterface()`. #1937 - a PoE
+fix with nothing to do with forwarding - put 50 lines above `_emitFrame()` and 34 above `portPvid()`, so the two do
+not carry one delta; re-read off the tree at `61c24c30`. The behaviour each row describes is unchanged.
 
 ### 2.3 Link aggregation (LAG)
 
