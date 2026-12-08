@@ -220,8 +220,9 @@ the engine learns to read is better kept than lost at import time.
 copies the value through untouched (`engine/media.js:1098`), and the device-wide guess fires only on
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
-allocation loop skips such a socket for the same reason (`engine/simulator.js:3034`). 130 specs spell
-948 sockets this way, counted over `devices/` on 2026-12-07 with the MikroTik inlet rows, the six airMAX ac inlets
+allocation loop skips such a socket for the same reason (`engine/simulator.js:3073`). 138 specs spell
+960 sockets this way, counted over `devices/` on 2026-12-08 with the MikroTik inlet rows — the five RB924
+KNOT sheets and the GPERx6 among them — the two Catalyst 9800 sheets, the six airMAX ac inlets
 below, the U6 Mesh Pro's second socket and the five TP-Link wall plates. 56 Ubiquiti
 sheets hold 672, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
 that number: seventeen switches that switch but do not accept power
