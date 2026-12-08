@@ -352,5 +352,57 @@ console.log('A port name longer than the box\'s 10-character field pushes the ro
     'and the rest of the row still lines up behind it', row);
 }
 
+console.log('');
+console.log('A far end whose sheet declares PoE input but states no draw is not called "not a powered device":');
+{
+  // MikroTik GPERx6 (CSS606). Its sheet says, in its own notes, that Ether1 is the powered input - "3x
+  // 10/100/1000 Ethernet ports, 1 with Reverse PoE (PoE-in) and 2 with PoE-out", capabilities poe-pd and
+  // 802.3bt - and no interface of it carries a `poeIn` figure: eth1 says `poeOut: false`, and nothing says
+  // how much the box asks for. The engine therefore has no draw to bill, and this view answered "the far end
+  // is not a powered device" about a box the sheet calls a powered device - a claim about the hardware that
+  // the hardware does not support, and one that sends the operator to the cable instead of the sheet.
+  const t = new Topology();
+  const sw = t.addDevice(spec('netgear', 'GS110TP'), 'SW1');
+  const far = t.addDevice(spec('mikrotik', 'GPERx6'), 'FAR');
+  t.connect(far.id, 'eth1', sw.id, 'port1');
+  const sim = new Simulator(t);
+  sim.computePoe();
+  const out = cliOf({ t: t, sw: sw }, sim).run('show power inline').output;
+  const row = out.filter(function (l) { return l.indexOf('port1 ') === 0; })[0] || '';
+
+  ok(far.capabilities.indexOf('poe-pd') !== -1,
+    'the model is a powered device by its own capability list', JSON.stringify(far.capabilities));
+  ok(!Array.from(far.interfaces.values()).some(function (i) { return typeof i.hardware.poeIn === 'number' && i.hardware.poeIn > 0; }),
+    'and no port of it states a draw, which is why the engine bills nothing');
+  ok(/^port1\s+auto\s+off\s+-\s+the far end declares PoE input, but no port of it declares a draw\s*$/.test(row),
+    'so the reason names the sheet, not the cable', row);
+  ok(!/not a powered device/.test(out.join('\n')),
+    'and the view does not call a declared powered device a device that is not powered', JSON.stringify(out));
+}
+
+console.log('');
+console.log('The same column still says "not a powered device" where that is what the far end is:');
+{
+  // The other side of the rule. A host with no PoE anywhere in its sheet - here an Asus router - is exactly
+  // what the old sentence describes, and it keeps it: a rule that renamed every unpowered far end would trade
+  // one false statement for another. The declared-draw case rides in the same lab, because a port that does
+  // have a draw must not fall into either branch.
+  const t = new Topology();
+  const sw = t.addDevice(spec('netgear', 'GS110TP'), 'SW1');
+  const host = t.addDevice(spec('asus', 'RT-AX86U Pro'), 'PC1');
+  const ap = t.addDevice(spec('teltonika', 'TAP100'), 'AP1');
+  t.connect(host.id, Array.from(host.interfaces.values())[0].name, sw.id, 'port1');
+  t.connect(ap.id, 'eth0', sw.id, 'port2');
+  const sim = new Simulator(t);
+  sim.computePoe();
+  const out = cliOf({ t: t, sw: sw }, sim).run('show power inline').output;
+  const rowOf = function (name) { return out.filter(function (l) { return l.indexOf(name + ' ') === 0; })[0] || ''; };
+  ok(/^port1\s+auto\s+off\s+-\s+the far end is not a powered device\s*$/.test(rowOf('port1')),
+    'a host whose sheet claims no PoE keeps the plain sentence', rowOf('port1'));
+  ok(/^port2\s+auto\s+on\s+[\d.]+\s+Teltonika TAP100/.test(rowOf('port2')),
+    'and a device that states its 2 W draw is powered, not explained', rowOf('port2'));
+}
+
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
