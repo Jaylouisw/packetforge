@@ -68,12 +68,13 @@ Four scenarios, one change each, same lab (probe `E_failover_matrix`):
 | `iface.enabled = false` on wan1 | *nothing* | `drop: no usable egress interface`, while a valid second default sits in `config.routes` |
 | ISP A unplugged (no IP) | `wan1` | silence: ARP is never answered, no switch to wan2 |
 
-`_deliver()` (`simulator.js:3646`) checks `iface.enabled`, `iface.peer` and whether the
-cable itself is up — `Link.state` was decoration when this section was measured, and it has
-been read since #1058, so the down-link row above is a dead end the lab can see rather than an
-invisible one (`drop: link down`, in a `drop` event; there is no `link-down` event type). The
-web inspector prints the same field, in the cable's `State` row (`web/app.js:2380`), and the
-canvas colours a down cable at `web/canvas.js:257`, so console and screen agree about the cable.
+`_deliver()` (`simulator.js:3711-3743`) checks `iface.enabled`, `iface.peer`, the far port's own
+`enabled` flag (`drop: peer port shut (<device> <port>)`, #1274) and whether the cable itself is
+up — `Link.state` was decoration when this section was measured, and it has been read since #1058,
+so the down-link row above is a dead end the lab can see rather than an invisible one
+(`drop: link down`, in a `drop` event; there is no `link-down` event type). The web inspector
+prints the same field, in the cable's `State` row (`web/app.js:2404`), and the canvas colours a
+down cable at `web/canvas.js:257`, so console and screen agree about the cable.
 
 What has **not** changed is the choice: the frame still dies on the WAN the routing table
 picked. `routeTo()` returns one route and nothing asks for a second, which is the defect this
