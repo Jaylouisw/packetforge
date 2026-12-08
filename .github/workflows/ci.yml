@@ -614,7 +614,7 @@ jobs:
           echo "expected=${expected}" >> "$GITHUB_OUTPUT"
           echo "listed=${listed}" >> "$GITHUB_OUTPUT"
 
-      - name: Full test suite, this sixth of it, and the audits that run beside it
+      - name: Full test suite, this sixth of it
         if: steps.still_open.outputs.closed != 'true'
         env:
           # 4 is the standard GitHub runner's core count. The Forgejo copy ran 12 because
@@ -638,31 +638,14 @@ jobs:
           # `node --check` processes on the four cores the suite is already using. Both
           # moved to `Typecheck` - the same Node 22 runtime, the same tree, and a job that
           # finishes in seconds - so the parse check left the long pole, not the floor
-          # runtime. This leg is the suite and its three cheap audits now.
-          # The four commands this step overlaps, in the order `npm test` runs them. If
-          # package.json drifts from that chain the legs fall back to `npm test`, which is
-          # slower and serial, and say so - the gate is the chain, not this optimisation.
-          want="node scripts/audit-port-types.js && node scripts/audit-devices.js && node scripts/check-control-bytes.ts && node scripts/run-tests.js"
-          have=$(node -e 'process.stdout.write((require("./package.json").scripts || {}).test || "")' 2>/dev/null || echo "")
-          audit_rc=0
-          audit_devices_rc=0
-          control_rc=0
-          if [ "$have" != "$want" ]; then
-            echo "::warning title=CI overlap drift::package.json scripts.test is not the four-command chain this step overlaps (${have:-<missing>}) - every leg is paying the scans in front of the suite again; update the chain in this step"
-            timeout --signal=TERM --kill-after=10 60 node scripts/audit-port-types.js > "$dir/audit-port-types.log" 2>&1
-            audit_rc=$?
-            timeout --signal=TERM --kill-after=10 60 node scripts/audit-devices.js > "$dir/audit-devices.log" 2>&1
-            audit_devices_rc=$?
-            timeout --signal=TERM --kill-after=10 60 node scripts/check-control-bytes.ts > "$dir/check-control-bytes.log" 2>&1
-            control_rc=$?
-          else
-            timeout --signal=TERM --kill-after=10 60 node scripts/audit-port-types.js > "$dir/audit-port-types.log" 2>&1 &
-            audit_pid=$!
-            timeout --signal=TERM --kill-after=10 60 node scripts/audit-devices.js > "$dir/audit-devices.log" 2>&1 &
-            audit_devices_pid=$!
-            timeout --signal=TERM --kill-after=10 60 node scripts/check-control-bytes.ts > "$dir/check-control-bytes.log" 2>&1 &
-            control_pid=$!
-          fi
+          # runtime. This leg is the suite alone now: the audits followed the sweep.
+          # The three tree-wide audits this step used to carry are gone from here: they ran
+          # in all twelve shards of both legs - three single-threaded scans apiece, beside a
+          # suite that already saturates the box's four cores - and they run once, in
+          # `Typecheck`, beside the JavaScript sweep that moved there for the same reason
+          # (#1716). What is left of `npm test` in this step is its last command, run once
+          # per unit; the shard no longer reads package.json at all, so there is no chain to
+          # drift from. Measured on run 48061013916 (before) and 480610XXXXX (after).
           # One invocation per unit: the runner is the thing that counts suites, names a
           # failing one and re-runs it alone, and every unit gets all of that. The units
           # are summed afterwards, and the sum is checked against the count the split said
@@ -684,11 +667,6 @@ jobs:
               test_rc=$rc
             fi
           done < "$mine"
-          if [ "$have" = "$want" ]; then
-            wait "$audit_pid"; audit_rc=$?
-            wait "$audit_devices_pid"; audit_devices_rc=$?
-            wait "$control_pid"; control_rc=$?
-          fi
           # A shard that ran less than its share is the failure this split could invent, so
           # it is the one this step checks: same tree, same discovery, the units
           # re-counted against what the runner actually reported.
@@ -731,28 +709,12 @@ jobs:
               fi
             fi
           fi
-          for log in audit-port-types audit-devices check-control-bytes; do
-            [ -f "$dir/${log}.log" ] || continue
-            echo "--- node scripts/${log}.js ---"
-            cat "$dir/${log}.log"
-          done
           if [ "$test_rc" -eq 124 ] || [ "$test_rc" -eq 137 ]; then
             echo "::error title=Full test suite::a bucket was still running after 300 s and was stopped - a sixth of a leg takes about 10-15 s here, so this is a hung suite, not a slow one; the suites that had already reported are above"
           elif [ "$test_rc" -ne 0 ]; then
             echo "::error title=Full test suite::a bucket exited ${test_rc} - the suites it named are above"
           fi
-          report_static() {   # $1 = script name, $2 = exit status, $3 = check title
-            if [ "$2" -eq 124 ] || [ "$2" -eq 137 ]; then
-              echo "::error title=${3}::node scripts/$1 was still running after 60 s and was stopped - a green run takes about a second"
-            elif [ "$2" -ne 0 ]; then
-              echo "::error title=${3}::node scripts/$1 exited ${2}"
-            fi
-          }
-          report_static audit-port-types.js "$audit_rc" "Port types declared in every device spec"
-          report_static audit-devices.js "$audit_devices_rc" "Device specs are cabled and described plausibly"
-          report_static check-control-bytes.ts "$control_rc" "No control bytes in source"
-          [ "$test_rc" -eq 0 ] && [ "$audit_rc" -eq 0 ] &&
-            [ "$audit_devices_rc" -eq 0 ] && [ "$control_rc" -eq 0 ]
+          [ "$test_rc" -eq 0 ]
 
       - name: Build & verify example labs
         if: steps.still_open.outputs.closed != 'true'
@@ -896,6 +858,41 @@ jobs:
             cat "$log" 2>/dev/null || true
             if [ "$static_rc" -eq 124 ] || [ "$static_rc" -eq 137 ]; then
               echo "::error title=${title}::node scripts/${script} was still running after 60 s and was stopped - a green run takes about a second"
+              rc=1
+            elif [ "$static_rc" -ne 0 ]; then
+              echo "::error title=${title}::node scripts/${script} exited ${static_rc}"
+              rc=1
+            fi
+          done
+          exit "$rc"
+
+      # The three tree-wide audits that used to run inside every shard of both legs: twelve
+      # times a run, three single-threaded scans apiece, started beside a suite that already
+      # saturates the box's four cores (`PF_TEST_CONCURRENCY: 4`). They are pure scans of the
+      # tree - the same answer on Node 22 and Node 24 - so they are asked once, here, beside
+      # the JavaScript sweep that moved for exactly this reason (#1716), and their titles are
+      # unchanged: a failure still names which audit and which check.
+      #
+      # Nothing is skipped by this: the three checks are reported by `Typecheck`, which is a
+      # required check on the same head, and `npm test` still runs them in that order for a
+      # developer. Measured before/after in the step's own log: see the comment above the
+      # suite step in `test22`.
+      - name: The three tree-wide audits, once instead of twelve times a run
+        run: |
+          set +e
+          set -u
+          dir="${RUNNER_TEMP:-/tmp}"
+          rc=0
+          for spec in             "audit-port-types.js|Port types declared in every device spec"             "audit-devices.js|Device specs are cabled and described plausibly"             "check-control-bytes.ts|No control bytes in source"; do
+            script="${spec%%|*}"
+            title="${spec#*|}"
+            log="$dir/${script%.*}.log"
+            timeout --signal=TERM --kill-after=10 60 node "scripts/${script}" > "$log" 2>&1
+            static_rc=$?
+            echo "--- node scripts/${script} ---"
+            cat "$log" 2>/dev/null || true
+            if [ "$static_rc" -eq 124 ] || [ "$static_rc" -eq 137 ]; then
+              echo "::error title=${title}::node scripts/${script} was still running after 60 s and was stopped - a green run takes a few seconds"
               rc=1
             elif [ "$static_rc" -ne 0 ]; then
               echo "::error title=${title}::node scripts/${script} exited ${static_rc}"
