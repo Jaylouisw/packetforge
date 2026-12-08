@@ -386,17 +386,17 @@ redistribute" row cites the banner and now carries `2341`; the bullet above carr
 behaviour is unchanged; only the arithmetic.
 
 The rest of this section's coordinates were older still. §3.2 and §3.3 named `engine/simulator.js:2003-2029` and
-`2031-2090`, which is the OSPF route installation inside `computeOspf()` on this tree: `_handleArp()` is
-`4344-4383`, and the echo half of `_handleLocalIp()` is `4392-4415`, with `_sendIcmp()` at `3415-3452` and
-`_roundTripFor()` at `474`. All four but `474` are five higher again on `2edcaa6e` - `4349-4388`, `4397-4420`,
-`3420-3457` - because #1991 put five lines above the frame path and nothing above `_roundTripFor()`. Those five
-lines sit above every `engine/simulator.js` citation this page makes except that one, so a number taken from that
-file is five short of the tree unless it has been re-read; §2.5, §2.6, §3.2 and §3.3 have been. §3.4 was low by 71
-on `engine/device.js` - `routeTo()` `1033` -> `1104`, `better()`
-`1036` -> `1107`, the `bgpRoutes` loop `1073-1090` -> `1144-1161`, the `ospfRoutes` loop `1092-1107` -> `1163-1178`
-and `egressFor()` `1207` -> `1278` - a shift that is not one commit's: `routeTo()` was already `1097` at
-`5cfbb406`, where §5.7 was re-measured. Every symbol named above is the one the row named before, and no
-behaviour described in §3.2-§3.4 changed; only the arithmetic.
+`2031-2090`, which is the OSPF route installation inside `computeOspf()`: `_handleArp()` is `4349-4388`, and the
+echo half of `_handleLocalIp()` is `4397-4420`, with `_sendIcmp()` at `3420-3457` and `_roundTripFor()` at `474`.
+All four but `474` were five lower before #1991 (`114cbd2a`) put five lines - the point-to-point neighbour's `Pri`
+flag - above the frame path and nothing above `_roundTripFor()`: `4344-4383`, `4392-4415` and `3415-3452` are
+`a976e298`'s, the tree those cells were first re-read on, and every tree from `2edcaa6e` on carries the numbers
+above. Those five lines sit above every `engine/simulator.js` citation this page makes except that one, so a number
+taken from that file is five short of the tree unless it has been re-read; §2.5, §2.6, §3.2 and §3.3 have been. §3.4
+was low by 71 on `engine/device.js` - `routeTo()` `1033` -> `1104`, `better()` `1036` -> `1107`, the `bgpRoutes` loop
+`1073-1090` -> `1144-1161`, the `ospfRoutes` loop `1092-1107` -> `1163-1178` and `egressFor()` `1207` -> `1278` - a
+shift that is not one commit's: `routeTo()` was already `1097` at `5cfbb406`, where §5.7 was re-measured. Every symbol
+named above is the one the row named before, and no behaviour described in §3.2-§3.4 changed; only the arithmetic.
 
 ---
 
@@ -592,11 +592,13 @@ the per-interface cost override at 1586 and the fixed `cost: 10` the simulator h
 | **Absent in the CLI** | `router bgp`, `neighbor … remote-as`, `router-id` only. | `engine/cli.js:2472-2475` (`router bgp`), `engine/cli.js:4459-4552` (`_bgp()`), `engine/cli.js:4496-4516` (`as`) and `engine/cli.js:4526-4548` (`neighbor ... remote-as`) |
 
 Every pointer in the three rows above was re-read off this tree, and all nine had rotted. The five
-`engine/simulator.js` numbers were right at `29713ba8`, where `computeBgp()` began at 1765: the ~340 lines that
-landed above it since (#1771's `resolveName()` preamble among them) pushed `computeBgp()` to 2104 and left every
-one of those numbers inside `computeOspf()`, which runs from 1524 to 2065 - `1810` on its designated-router
-election, `1989-2040` on its SPF route install and `1998`/`2009`/`2016` on the candidates that install reads. A
-reader following any of them learned how OSPF builds a route, not how BGP advertises one.
+`engine/simulator.js` numbers were right at `29713ba8`, where `computeBgp()` began at 1765: the ~380 lines that
+landed above it since (#1771's `resolveName()` preamble among them) pushed `computeBgp()` to 2143 and left every
+one of those numbers inside `computeOspf()`, which this tree runs from 1558 to 2089 - `1810` in the segment
+election's union-find, `1989-2040` across the 2-Way neighbour list and the `spf()` install at 2017, and
+`1998`/`2009`/`2016` on the neighbour dedupe, the `adjacent` flag and `ospfConverged`. A reader following any of
+them learned how OSPF builds a route, not how BGP advertises one. `2104` is now the last comment line above
+`_bgpReachable()` (`engine/simulator.js:2105`), the reachability floor the session walk consults.
 
 The four `engine/cli.js` cells rotted the same way. An earlier pass replaced `2212`/`3830`/`3867`/`3893-3903` with
 2273, 4015, 4052 and 4077 - and the row was left carrying a third set, `2292-2336`/`4066-4159`/`4103-4123`/

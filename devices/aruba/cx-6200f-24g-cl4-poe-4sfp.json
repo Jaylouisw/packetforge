@@ -40,6 +40,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -49,6 +50,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     },
@@ -58,6 +60,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        1000,
         10000
       ]
     }
@@ -68,5 +71,7 @@
     "budgetW": 370,
     "sourceUrl": "https://cdn.blueally.com/securewirelessworks/datasheets/switches/ds_6200series.pdf",
     "note": "JL725A: up to 370 W Class 4 PoE from the fixed 500 W PSU."
-  }
+  },
+  "sourceUrl": "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+  "notes": "HPE Aruba Networking CX 6200 Switch Series QuickSpecs, Technical Specifications, JL725A: \"24x ports 10/100/1000BASE-T Class 4 PoE Ports, supporting up to 30W per port 4x 1/10G SFP ports\". The pair is one uplink group, not two kinds of port: every one of the four cages takes a 1G SFP as well as a 10G SFP+/DAC, so 1/1/25 through 1/1/28 each carry speedCaps [1000,10000]. Only 1/1/25 carried 1000 before this, and \"speed 1000\" on the other three answered \"% \" + s.interfaces[1].name + \" does not support 1G - it supports 10G\" - the residue of a partial edit, not a vendor distinction. The access ports stay 10/100/1000BASE-T ([10,100,1000]). The product page repeats the same uplink group as \"4x 1/10G SFP ports\". sources: https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html ; https://buy.hpe.com/us/en/networking/switches/fixed-port-l3-managed-ethernet-switches/hpe-aruba-networking-cx-6200f-24g-class4-poe-4sfp-370w-switch/p/jl725a (both read 2026-12-08)."
 }
