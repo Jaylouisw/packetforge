@@ -3,7 +3,7 @@
   "model": "C9800-40-K9",
   "label": "Catalyst 9800-40 Controller",
   "category": "wireless",
-  "description": "Cisco Catalyst 9800-40 appliance - 4x 1/10G SFP+ data ports plus 1x 1G RJ45 service port, up to 2000 APs / 32,000 clients.",
+  "description": "Cisco Catalyst 9800-40 appliance - 4x 1/10G SFP+ data ports plus an RJ45 1G service port, up to 2000 APs / 32,000 clients. Mains-fed from one or two 750 W AC PEMs; it has no PoE inlet, so a switch port must not bid it watts.",
   "capabilities": [
     "l2-forward",
     "wireless",
@@ -13,7 +13,12 @@
     {
       "name": "Te1/0/1",
       "type": "ethernet",
-      "speed": "10G"
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
     },
     {
       "name": "Te1/0/2",
@@ -48,14 +53,11 @@
     {
       "name": "Gi0/0",
       "type": "ethernet",
-      "speed": "10G",
-      "connector": "sfp+",
-      "speedCaps": [
-        1000,
-        10000
-      ]
+      "speed": "1G",
+      "connector": "rj45",
+      "poeIn": false
     }
   ],
-  "icon": "ap",
-  "color": "#f59e0b"
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9800-series-wireless-controllers/nb-06-cat9800-wirel-cont-data-sheet-ctp-en.html",
+  "notes": "Cisco datasheet (read 2026-12-08): \"Interfaces 4x 10G/1x 1G SFP+/SFP\", \"Power supply AC power with optional redundant AC power\", \"Maximum power consumption 381W\". Front panel (Table 3): \"TE0: 1 GE SFP/10 GE SFP+ port 0\" through \"TE3\", \"SP: RJ-45 10/100/1000 management Ethernet port\", \"RP: RJ-45 10/100/1000 redundancy Ethernet port\", \"RP: 1 GE SFP port (the only SFPs supported on the RP port are GLC-SX-MMD and GLC-LH-SMD)\". Rear panel takes two PEMs; the spare part is C9800-AC-750W and the AC input range is 90-264 VAC. So every traffic port is a fibre cage and the one copper socket is the out-of-band service port: TE1/0/1 now carries the sfp+ connector its three siblings already had (it was the alias-free one, and the engine read a 10G ethernet port with no connector as copper), and Gi0/0 is the RJ45 service port it is, not a 10G SFP+ (it had been left as one by the row that read \"4x 10G/1x 1G SFP+/SFP\" as five cages). Category \"wireless\" makes engine/media.js isPoePd() true for the whole box, which is how Te1/0/1 - the one socket whose missing connector the cage resolver read as copper - was asking a PSE for 12.95 W to run a 1RU controller that plugs into the wall. The RP sockets (one RJ45, one SFP for GLC-SX-MMD/GLC-LH-SMD only) are SSO links, not traffic ports, so they are not modelled; the sheet would otherwise invent IOS interface names for them."
 }
