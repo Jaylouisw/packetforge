@@ -110,7 +110,7 @@ the cage-by-cage table. Selected highlights:
 | fiber | `100gbase-sr4` / `-lr4` | 100G | MPO / LC | 100 m – 10 km |
 | DAC | `dac-10g`, `dac-10g-active`, `aoc-10g` | 10G | SFP | 7 / 15 / 20 m |
 | DAC | `dac-40g`, `dac-100g` | 40G / 100G | QSFP | 5 / 3 m |
-| serial | `serial-v35` | 64 kbps – 8 Mbps, clocked | V.35 | 15 m |
+| serial | `serial-v35` | 64 kbps – 1.544 Mbps, clocked | V.35 | 15 m |
 | console | `console-rs232` | 115.2 kbps | RJ45 | 15 m |
 | console | `usb-console` | 12 Mbps (USB full speed) | USB | 5 m |
 | wireless | `wireless-2.4` / `-5` / `-6` / `-7` / `-60` | 600M / 1G / 2.4G / 5.76G / 5G | antenna | — |
@@ -122,6 +122,14 @@ on a 5 m passive lead (`maxRangeM: 5`) - the pair of numbers in `engine/media.js
 USB console socket yet, so the second row is what the `usb` cage offers rather than a cable drawn
 in this tree; the reach is the `maxRangeM` a longer cable is warned against (`W_DISTANCE`,
 `engine/validation.js`).
+
+The serial row's top is the **port's**, not the ladder's. `serial-v35` is a T1 - `speedMbps: 1.544`
+(`engine/media.js:259`) - and `clock rate` dials from 64 kbps up to whatever that port declares.
+The only serial ports in the catalogue are the two on the 2811's WIC-2T, both at 1.544 Mbps, so the
+8 Mbps rung is refused there: `% 8000000 bps is outside the range Se0/0/0 can clock (300-1544000 bps)`.
+`CAGE_SPEEDS.serial` (`engine/media.js:716-718`) holds the whole 64k-to-8M ladder, but it filters it
+by the port's own maximum, so a rung above the port's rating is never offered - `derivePortHardware`
+applies the same cap to `speedCaps`. §2.1 has the command side.
 
 The wireless row is the `antenna` cage's **five** media, not three: four bands, with 6 GHz held twice.
 `wireless-2.4` is 600 Mbps, `wireless-5` 1000 and `wireless-60` 5000 (802.11ad); the 6 GHz band is two
