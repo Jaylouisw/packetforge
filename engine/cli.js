@@ -9226,7 +9226,7 @@ class CliSession {
       out.push('');
       if (!names.length) {
         // The only way to reach this block with no rows is a console with no simulator behind it: a bridge with a
-        // run behind it and no live port answered the box's one line and returned above (#1970). Here the command
+        // run behind it and no live port answered the box's one line and returned above (#1971). Here the command
         // can only say what it knows about this session - the distinction `show interfaces` makes for its
         // counters (#1252) - rather than claim anything about the lab, which is how a lab that had never been
         // simulated reported itself as loop-free (#1261).

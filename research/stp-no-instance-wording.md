@@ -76,7 +76,7 @@ back unchanged. What varies is the noun's number.
 * `test/report-sweep.test.js` - the two assertions that pinned the old sentence now pin the vendor's, and the
   header comment records why.
 * `docs/CLI.md` - the "a box that is not a bridge" bullet quotes the new line and names this note.
-* A later run closed the bridge half of the same question (#1970): the header block is now printed only when the
+* A later run closed the bridge half of the same question (#1971): the header block is now printed only when the
   election put at least one port in the tree. A bridge with no operational link answers with the one line, as
   the captures above do. `test/stp-no-instance-no-links.test.js` (19 checks) pins the whole answer to that one
   line for an unplugged switch and for a switch whose only cabled port is shut, the old

@@ -109,7 +109,7 @@ console.log('A lone bridge is the root of its own tree');
 {
   const t = new Topology();
   t.addDevice(pick(/^generic-switch$/), 'sw1');
-  // Cabled, because a bridge with no operational link has no instance to report (#1970): one link to a host is
+  // Cabled, because a bridge with no operational link has no instance to report (#1971): one link to a host is
   // enough for the VLAN's tree to come up, and the box is then the root of its own one-bridge tree.
   t.addDevice(HOST, 'h1');
   t.connect('sw1', 'Fa0/1', 'h1', 'eth0');

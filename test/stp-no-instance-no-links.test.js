@@ -1,6 +1,6 @@
 'use strict';
 // `show spanning-tree` on a switch whose VLAN has no operational link: the box's one line, not a header over a
-// sentence of this console's own (#1970).
+// sentence of this console's own (#1971).
 //
 // A Catalyst brings a VLAN's spanning-tree instance up only when at least one of that VLAN's ports has a link in
 // an operational state. Until then `show spanning-tree` answers exactly `No spanning tree instance exists.` -
