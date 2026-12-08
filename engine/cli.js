@@ -5597,6 +5597,16 @@ class CliSession {
     return { id: s, error: null };
   }
 
+  // `auto` in the group-number position is not a mistyped number: it is auto-LAG's own form of this command,
+  // `[no] channel-group auto`, which takes no number and no `mode`. A box's parser knows the word there, so
+  // answering it with the id's range ("auto is not a number, 1-4096") misreports what the operator typed.
+  // research/channel-group-auto-is-auto-lag.md carries the pages and the half still open (what the box prints).
+  _autoLagWord(raw) {
+    const s = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (!s) return false;
+    return s === 'auto' || shortenedKeyword(s, 'auto') === 'auto';
+  }
+
   _channelGroup(tokens, iface) {
     const lagLib = require('./lag.ts');
     const dev = this.device;
@@ -5630,6 +5640,21 @@ class CliSession {
       // line that changes a link. The id is validated first, so `no channel-group mode on` still gets the
       // sentence about `mode` not being a group number.
       const named = (t[1] == null || t[1] === '') ? null : t[1];
+      // The undo side has the same form: `no channel-group auto` is how a box disables auto-LAG on one port,
+      // and the id check used to answer it with the number range. It is not an undo of a group, so a port
+      // that is in a bundle keeps it - said out loud, because "nothing was changed" under a `no` line that
+      // names a group is exactly the sentence that used to hide a port leaving its bundle (#1510).
+      if (named !== null && this._autoLagWord(named)) {
+        const inGroups = Object.keys(dev.config.lags).filter(function (id) {
+          return (dev.config.lags[id].members || []).indexOf(iface.name) !== -1;
+        }).sort(function (a, b) { return Number(a) - Number(b); });
+        const heard = tokens.length > 2
+          ? ', and the word "' + tokens.slice(2).join(' ') + '" after it was not used' : '';
+        return ['% no channel-group auto is auto-LAG, not a group number: on the box it switches auto-LAG ' +
+          'off for this port. This console models no auto-LAG, so nothing was changed' +
+          (inGroups.length ? ' - ' + iface.name + ' stays in channel group ' + inGroups.join(', ') : '') +
+          heard];
+      }
       if (named !== null) {
         const chk = this._channelGroupId(tokens[1]);
         if (chk.error) return [chk.error];
@@ -5668,6 +5693,23 @@ class CliSession {
     // becoming configuration, with a receipt (#1495). The mode was validated and the id was not.
     const id = t[0];
     if (!id) return ['% Usage: channel-group <id> mode active|passive|on'];
+    // `channel-group auto` is the auto-LAG form of the command, not the numbered form with a word where the
+    // number belongs. The 2960-X configuration guide gives it its own procedure - step 4 of "Configuring
+    // Auto-LAG on a Port Interface" is `[no] channel-group auto`, with the note "By default, the auto-LAG
+    // feature is enabled on the port" - and says of the global half that "auto-LAG is disabled globally and
+    // is enabled on all port interfaces. The auto-LAG applies to a switch only when it is enabled globally"
+    // (https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960x/software/15-2_7_e/configuration_guide/
+    // b_1527e_consolidated_2960x_cg/m_lay2_ethchl_cg_2960.html). The same step appears on the 3850, 3650, 9300,
+    // 9500 and 9600 configuration guides. Auto-LAG forms a bundle by itself - an LACP negotiation with a
+    // partner, no `channel-group <n> mode` line - and this console models none of it, so the line is neither
+    // applied nor answered as a bad number: it says which feature the word names and that nothing moved.
+    if (this._autoLagWord(t[0])) {
+      const heard = tokens.length > 1
+        ? ', and the word "' + tokens.slice(1).join(' ') + '" after it was not used' : '';
+      return ['% channel-group auto is auto-LAG, not a group number: it switches auto-LAG on for this port, ' +
+        'which the box has on already and acts on only after `port-channel auto`. This console models no ' +
+        'auto-LAG, so nothing was changed' + heard];
+    }
     // `channel-group 4097 mode active` used to build a bundle that the refusal's own sentence says cannot
     // exist: the range printed was 1-4096 and the range that was checked was a lower bound only (#1505). Both
     // numbers are applied in `_channelGroupId`, so the range printed and the range checked cannot drift apart.

@@ -3669,6 +3669,35 @@ The refusal comes before any question about membership, so a port in another gro
 rather than "is not in channel group …", and a port in the named group keeps its place in it.
 `research/no-channel-group-undo-grammar.md` carries the syntax lines and the transcript.
 
+### `channel-group auto` is auto-LAG, not a group number
+
+The word `auto` in the number's place is a form of the command in its own right. `[no] channel-group auto`
+switches **auto-LAG** on or off for one port: it takes no number and no `mode`, it is enabled on the port by
+default, and it does nothing until the global half, `port-channel auto`, is configured — "By default, auto-LAG
+is disabled globally and is enabled on all port interfaces. The auto-LAG applies to a switch only when it is
+enabled globally" (Catalyst 2960-X consolidated configuration guide 15.2(7)E, *Configuring EtherChannels*;
+the same two procedures are printed on the 3850, 3650, 9300, 9500 and 9600). The `auto` two positions to the
+right, after `mode`, is the PAgP mode and a different word.
+
+This console models no auto-LAG — an auto EtherChannel is formed by an LACP negotiation with a partner, with no
+`channel-group <n> mode` line on its members, and appears in the summary with the `A` flag — so the line is
+refused by name, on both doors, and nothing is written:
+
+```
+sw1(config-if)#channel-group auto
+% channel-group auto is auto-LAG, not a group number: it switches auto-LAG on for this port, which the box has on already and acts on only after `port-channel auto`. This console models no auto-LAG, so nothing was changed
+sw1(config-if)#channel-group 1 mode active
+sw1(config-if)#no channel-group auto
+% no channel-group auto is auto-LAG, not a group number: on the box it switches auto-LAG off for this port. This console models no auto-LAG, so nothing was changed - Gi1/0/1 stays in channel group 1
+```
+
+The id check used to answer the word with its own range — `% Invalid channel group id "auto": a channel group
+is identified by a number, 1-4096` — which tells an operator who typed a documented keyword that they mistyped a
+number. The undo says which group the port stays in, because "nothing was changed" under a `no` line that names
+a group is the sentence that used to hide a port leaving its bundle. A word after the keyword (`channel-group
+auto non-silent`) is named rather than dropped. `research/channel-group-auto-is-auto-lag.md` carries the pages,
+the defaults and the three things no capture settles.
+
 A port belongs to **one** bundle. A second `channel-group` **moves** it, and says where from -
 `Interface Fa0/1 moved from channel group 2 to 10 (mode on)`. Before this each line added membership to another
 group, so one cable was listed in every bundle it had ever been joined to, which is a state no switch can be in.
