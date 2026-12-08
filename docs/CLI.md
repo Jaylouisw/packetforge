@@ -3197,7 +3197,7 @@ port), are in `research/show-spanning-tree-port-order.md`.
 A topology with **no bridges at all has no root**, and `engine/stp.js` answers `null` for it rather than a root
 object with a default priority and no identity. That object is how `root bridge undefined priority 32768` reached
 the console on the models in the catalogue that are not bridges — 1,026 of the 2,038 when #1399 was fixed, and
-1,044 of the 2,360 at this tree — the report was naming a hole. The count is taken on a console with no simulator
+1,044 of the 2,368 at this tree — the report was naming a hole. The count is taken on a console with no simulator
 behind it, by asking each model for `show spanning-tree` and reading the ones that answer `No spanning tree
 instance exists.`: a bridge that has a simulator and no operational port answers that same sentence since #1971
 (`research/stp-no-instance-wording.md`), so the sentence alone no longer separates a router from an unpatched
@@ -3680,6 +3680,35 @@ sw1(config-if)#no channel-group 1 mode on
 The refusal comes before any question about membership, so a port in another group gets the grammar sentence
 rather than "is not in channel group …", and a port in the named group keeps its place in it.
 `research/no-channel-group-undo-grammar.md` carries the syntax lines and the transcript.
+
+### `channel-group auto` is auto-LAG, not a group number
+
+The word `auto` in the number's place is a form of the command in its own right. `[no] channel-group auto`
+switches **auto-LAG** on or off for one port: it takes no number and no `mode`, it is enabled on the port by
+default, and it does nothing until the global half, `port-channel auto`, is configured — "By default, auto-LAG
+is disabled globally and is enabled on all port interfaces. The auto-LAG applies to a switch only when it is
+enabled globally" (Catalyst 2960-X consolidated configuration guide 15.2(7)E, *Configuring EtherChannels*;
+the same two procedures are printed on the 3850, 3650, 9300, 9500 and 9600). The `auto` two positions to the
+right, after `mode`, is the PAgP mode and a different word.
+
+This console models no auto-LAG — an auto EtherChannel is formed by an LACP negotiation with a partner, with no
+`channel-group <n> mode` line on its members, and appears in the summary with the `A` flag — so the line is
+refused by name, on both doors, and nothing is written:
+
+```
+sw1(config-if)#channel-group auto
+% channel-group auto is auto-LAG, not a group number: it switches auto-LAG on for this port, which the box has on already and acts on only after `port-channel auto`. This console models no auto-LAG, so nothing was changed
+sw1(config-if)#channel-group 1 mode active
+sw1(config-if)#no channel-group auto
+% no channel-group auto is auto-LAG, not a group number: on the box it switches auto-LAG off for this port. This console models no auto-LAG, so nothing was changed - Gi1/0/1 stays in channel group 1
+```
+
+The id check used to answer the word with its own range — `% Invalid channel group id "auto": a channel group
+is identified by a number, 1-4096` — which tells an operator who typed a documented keyword that they mistyped a
+number. The undo says which group the port stays in, because "nothing was changed" under a `no` line that names
+a group is the sentence that used to hide a port leaving its bundle. A word after the keyword (`channel-group
+auto non-silent`) is named rather than dropped. `research/channel-group-auto-is-auto-lag.md` carries the pages,
+the defaults and the three things no capture settles.
 
 A port belongs to **one** bundle. A second `channel-group` **moves** it, and says where from -
 `Interface Fa0/1 moved from channel group 2 to 10 (mode on)`. Before this each line added membership to another
@@ -5680,7 +5709,8 @@ name is refused too, and no capture in hand shows it: the transcript's author te
 name is still taken here. [research/hostname-length-limit.md](../research/hostname-length-limit.md) records
 that gap, the CAT6500 report of a 12-character *prompt* field that is a different fact, and the printer
 question the ceiling exposed (an unrenamed device prints its model-string name as the `hostname` line, which is
-why four catalogue models needed a legal name seeded in `test/config-roundtrip.test.js`).
+why the sweep seeds a legal name wherever a model's own name is longer than a box holds - 53 models at this
+tree - in `test/config-roundtrip.test.js`).
 
 `test/hostname-length-limit.test.js` pins 25 checks: the 63-character name taken whole, 64 refused with both
 lines and every piece of state unchanged, a 200-character name refused with its own count, a 64-digit name
@@ -5691,6 +5721,6 @@ still working after a refusal.
 `123(config)#` prompt, the name reaching `show running-config`, the line printed once and before the
 name is taken, a second identical rename warning again, the four other breach shapes staying silent as
 written down, four catalogue-style names staying silent (the round-trip guard,
-`test/config-roundtrip.test.js`, replays the 2,208 models that have an Ethernet port to seed a config
-on and asserts no complaint), six legal names printing nothing, and `no hostname` restoring the
-default without a warning.
+`test/config-roundtrip.test.js`, replays every catalogue model with an Ethernet port to seed a config on -
+2,216 at this tree, and the guard prints the count it ran - and asserts no complaint), six legal names
+printing nothing, and `no hostname` restoring the default without a warning.

@@ -1,0 +1,311 @@
+{
+  "vendor": "aruba",
+  "model": "3810M 48G PoE+ 4SFP+ 680W",
+  "label": "Aruba 3810M 48G PoE+ 4SFP+ 680W (JL428A)",
+  "description": "Aruba 3810M 48G PoE+ 4SFP+ 680W (JL428A) - 48x 1G PoE+ RJ45 plus a JL083A 4-port 1/10G SFP+ module in the single module slot, one X372 680W supply, 370 W PoE budget. ArubaOS-Switch stackable L3 switch.",
+  "category": "l3-switch",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "JL428A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04843019",
+  "notes": "Aruba 3810M Switch Series QuickSpecs (doc id c04843019), Technical Specifications p.32, \"Aruba 3810M 48G PoE+ 4SFP+ 680W Switch (JL428A)\": \"1 Aruba 3810M 48G PoE+ 1-slot Switch (JL074A); 1 Aruba X372 54VDC 680W Power Supply (JL086A); 1 Aruba 3810M 4SFP+ Module (JL083A); 1 Aruba 3810 Switch Fan Tray (JL088A)\". That accessories list is the census: it is the JL074A chassis with its single module slot already filled by a JL083A, so the 48 G ports are the chassis RJ-45s and A1-A4 are the module. The I/O paragraph in the same block still says \"1 open module slot\", but that is the bare JL074A text carried over verbatim (it also says \"Supports a maximum of 4 SFP+ ports or 2 40GbE ports\", a two-slot sentence); the ordering rule on p.14 settles it - \"JL428A, JL429A Only System (std 1 // max 1) User Selection (min 0 / max 0) per Chassis\", one module standard and zero more may be ordered - so no free slot is modelled. Module cages carry 100 as well as 1000 and 10000 because the included part is the \"3810M/2930M 4-port 100M/1G/10G SFP+ MACsec Module\" (JL083A); the 48 fixed ports are \"RJ-45 autosensing 10/100/1000 PoE+ ports (IEEE 802.3 Type 10BASE-T, IEEE 802.3u Type 100BASE-TX, IEEE 802.3ab Type 1000BASE-T, IEEE 802.3at PoE+)\". Module ports are named the ArubaOS-Switch way (ATMG for AOS-S 16.11, \"Naming FUP in standalone\": \"A1, A2, A3...AN\"), the same A1-A4 naming the JL074A spec uses. PoE: 48 ports at 802.3at, 370 W budget from the one included JL086A 680 W supply. Do NOT read that number off this model's Electrical Characteristics page - the QuickSpecs prints, for both JL428A and JL429A, the JL430A table verbatim (\"JL085A PSU\", \"70W/55W\", \"310.31\" heat, \"PoE Power (Max Possible) N/A\"), which is impossible for a 48-port PoE+ box with a 680 W supply. The budget is taken from the 3810M Installation and Getting Started Guide, \"Power Supplies\": \"This power supply offers up to 370 watts of PoE+ power\". The chassis has two supply slots and the p.14 rule for supplies is \"For JL428A, JL429A, JL430A System (std 1 // max=2) User Selection (min 0 / max=1) per Switch\", so a second supply raises the ceiling; the single-supplied figure is what is recorded, matching the JL074A entry. The stacking module slot (JL084A) and the serial/OOBM ports are not modelled as traffic ports. sources: https://support.hpe.com/hpesc/public/api/document/c04843019 (read 2026-12-08); https://gzhls.at/blob/ldb/7/5/b/d/a34da532b73dac1371b1b20e1b1db4d5ca21.pdf (3810M Installation and Getting Started Guide, pp.20-21 and Table 10, read 2026-12-08).",
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "11",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "12",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "13",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "14",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "15",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "16",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "17",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "18",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "19",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "20",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "21",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "22",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "23",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "24",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "25",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "26",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "27",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "28",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "29",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "30",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "31",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "32",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "33",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "34",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "35",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "36",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "37",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "38",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "39",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "40",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "41",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "42",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "43",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "44",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "45",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "46",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "47",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "48",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "A1",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "A2",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "A3",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "A4",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    }
+  ],
+  "poe": {
+    "budgetW": 370,
+    "sourceUrl": "https://gzhls.at/blob/ldb/7/5/b/d/a34da532b73dac1371b1b20e1b1db4d5ca21.pdf",
+    "note": "JL428A: 370 W PoE+ from the one included JL086A 680 W supply (3810M Installation and Getting Started Guide, Power Supplies: \"this power supply offers up to 370 watts of PoE+ power\"), across the 48 802.3at ports. Second supply slot empty: QuickSpecs p.14 supply rule is std 1 // max=2, so a second JL086A or a JL087A raises the budget. The QuickSpecs electrical page for this SKU is unusable - it reprints the JL430A row (JL085A, 70W/55W, PoE N/A)."
+  }
+}

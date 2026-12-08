@@ -1248,12 +1248,25 @@ jobs:
           # A check that finished and recorded its conclusion, with a `status` GitHub never
           # flipped, is a verdict this gate already has; reading it as work still in progress
           # cost #1963 twelve minutes of a green pull request nobody merged.
+          #
+          # This job's own check has that shape every time it runs - it *is* the check in
+          # progress - and the reader below takes it out of `others` before it judges
+          # anything, so settling its status was a read that could not change the answer:
+          # one `commits/<sha>/check-runs` call and a second judge pass before every merge,
+          # and a log line saying the gate was stuck on itself. Measured over the ten most
+          # recent merges (48064479636, 48069218434, 48074618500, 48082578773, 48086422116,
+          # 48088308791, 48092874089, 48095128841, 48098647967, 48102416908): all ten
+          # carried `Arm auto-merge` in this set, and in six of them it was the only name -
+          # nothing was settled by the read. The other four also named a `Test (Node 22)` or
+          # `Test (Node 24)` gate job, which is exactly the shape this read exists for, and
+          # that is untouched: only this job's own name is filtered out, since only its
+          # verdict is excluded downstream.
           stuck=$(printf '%s' "$checks" | node -e '
             let d = "";
             process.stdin.on("data", (c) => { d += c; });
             process.stdin.on("end", () => {
               let j; try { j = JSON.parse(d); } catch (e) { return; }
-              const names = (j || []).filter((x) => x && x.bucket === "pending" && x.completedAt).map((x) => x.name);
+              const names = (j || []).filter((x) => x && x.bucket === "pending" && x.completedAt && !/^Arm auto-merge$/.test(x.name || "")).map((x) => x.name);
               if (names.length) console.log(names.join(", "));
             });
           ')
