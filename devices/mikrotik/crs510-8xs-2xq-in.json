@@ -18,7 +18,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 45
     },
     {
       "name": "SFP28-1",
@@ -131,5 +132,6 @@
   ],
   "icon": "switch",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/crs510_8xs_2xq_in"
+  "sourceUrl": "https://mikrotik.com/product/crs510_8xs_2xq_in",
+  "notes": "Port and powering census from MikroTik, read 2026-12-08. Product page https://mikrotik.com/product/crs510_8xs_2xq_in, Powering block: **Number of DC inputs 3 (DC jack, PoE-IN, 2-pin terminal)**, **Max power consumption 45 W**, **Max power consumption without attachments 27 W**, **PoE in 802.3 bt**, **PoE in input Voltage 42.5-57 V**; Ethernet block: **10/100 Ethernet ports 1**; Fiber: **Number of 25G SFP28 ports 8**, **Number of 100G QSFP28 ports 2**. The manual https://manual.mikrotik.com/hardware/crs510-8xs-2xq-in/ is the sharper source and names the class outright: \"**PoE-in input Voltage 43-57 V Passive PoE or 802.3bt Class 6**\", \"Max power consumption without attachments 27 W\", \"Max power consumption 45 W\".\n\nThe box has exactly one copper socket (\"10/100 Ethernet ports 1\") and the Powering block lists PoE-IN among its three DC inputs, so that one socket is the inlet.\n\npoeIn is 45 W: the printed maximum consumption, which is inside the Class 6 (Type 3) allotment the vendor names for this inlet - 51 W at the PD. The field was absent, and derivePortHardware() filled the silence from the poe-pd capability at 12.95 W, the 802.3af Class 3 allotment, so the box was booked 32 W light on every upstream PSE and a 15.4 W af port could be cabled to it and report it powered - on a switch whose own manual says Class 6.\n\nThe ten cages (8x SFP28, 2x QSFP28) carry no PoE field. The box sources no power at all, so it has no `poe` budget block."
 }
