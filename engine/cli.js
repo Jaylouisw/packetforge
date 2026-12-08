@@ -9634,9 +9634,17 @@ class CliSession {
       // The underline is the device's, not the heading's: four, eleven, eight and five dashes for Vlan, Mac
       // Address, Type and Ports, on a switch that prints 14-character dotted MACs above that 11-dash rule - the
       // two widths are not the same field on real hardware, so copying the heading lengths would look tidier and
-      // be less true. `Age` has no counterpart in the vendor view (it is this model's column), so it is the one
-      // rule mark here that is the heading's own length.
-      const columns = [['Vlan', 8, 4], ['Mac Address', 20, 11], ['Type', 12, 8], ['Age', 8, 3], ['Ports', 0, 5]];
+      // be less true.
+      //
+      // The three field widths are the device's too, and they are fixed: `Vlan` 8 (a four-character right-aligned
+      // value and four spaces), `Mac Address` 18 (a 14-character dotted MAC and four spaces) and `Type` 12
+      // (`DYNAMIC` and five spaces). They put `STATIC`/`DYNAMIC` in column 27 and the port in column 39, one
+      // space under the heading each belongs to. This console printed the MAC field 20 wide, which sent every
+      // column after it two places right of a pasted box's row; the captures are in
+      // research/mac-table-mac-column-width.md. `Age` has no counterpart in the vendor view (it is this model's
+      // column), so it is appended after `Type` rather than bought by re-spacing the vendor's fields, and it is
+      // the one rule mark here that is the heading's own length.
+      const columns = [['Vlan', 8, 4], ['Mac Address', 18, 11], ['Type', 12, 8], ['Age', 8, 3], ['Ports', 0, 5]];
       out.push('          Mac Address Table');
       out.push('-------------------------------------------');
       out.push('');
@@ -9650,7 +9658,7 @@ class CliSession {
       const reserved = (only || dynamicOnly || !(dev.category === 'switch' || dev.category === 'l3-switch'))
         ? [] : RESERVED_MAC_TABLE_ROWS;
       for (const mac of reserved) {
-        out.push(macVlanCell('All') + pad(mac, 20) + pad('STATIC', 12) + pad('-', 8) + 'CPU');
+        out.push(macVlanCell('All') + pad(mac, 18) + pad('STATIC', 12) + pad('-', 8) + 'CPU');
       }
       let rows = dev.macRows(this.topo, nowMs);
       // The filter matches the port the table names *and* the member a bundled frame arrived on: a real box
@@ -9667,7 +9675,7 @@ class CliSession {
         // Where the entry points, and whether that is still somewhere a frame for this VLAN can go. A MAC learned
         // before its port was shut or moved says why it cannot be the way to that address (#1255).
         const age = (r.age === null || r.age === undefined) ? '-' : (r.age + 's');
-        out.push(macVlanCell(r.vlan) + pad(net.formatMac(r.mac), 20) + pad('DYNAMIC', 12) + pad(age, 8) +
+        out.push(macVlanCell(r.vlan) + pad(net.formatMac(r.mac), 18) + pad('DYNAMIC', 12) + pad(age, 8) +
           r.port + (r.note ? ' ' + r.note : ''));
       }
       // The count is of the rows this view just printed - which is what the device's sentence counts: "for this
