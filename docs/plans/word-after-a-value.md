@@ -1,6 +1,6 @@
 # Plan: six handlers read their value and eat the word after it, and one of them stores it as the value
 
-Status: forward plan; **steps 2, 4 and 6 have landed** (2026-12-08 - the DHCP pool sub-mode, `channel-group`, and
+Status: forward plan; **step 1 (part A), steps 2, 4, 5 and 6 have landed** (2026-12-08 - the DHCP pool sub-mode, `channel-group`, and
 the three positional config doors; change notes at the end of this file). Measured on `85d9f623`, 2026-12-08, driven through `CliSession` on a
 `Catalyst2960`, an `ISR 4331`, and a `generic-router`/`generic-pc` pair for the DHCP run. Closes **no open
 issue** - the tracker holds one (#1988, `host <ip> <mac>` typed at `(config)#` renaming the box), which is the
@@ -19,7 +19,7 @@ pool line with a stray word stops the pool serving, and the operator is told abo
 | fact | evidence |
 |---|---|
 | the sweep's first-word table, 34 rows | `test/no-command-swallows-a-word.test.js` `CASES` `:79-116` |
-| the word-after-a-value table: **eight** rows, covering only `speed`, `duplex`, `switchport mode` | `TAIL` `:191-203`, asserted `:211` |
+| the word-after-a-value table: **eight** rows at plan time, covering only `speed`, `duplex`, `switchport mode` | `TAIL` `:191-203`, asserted `:211` - 26 rows today, see the step 1 change note |
 | the rule for an acceptable refusal is already coded | `NAMES_CAPABILITY` / `LISTS_ALTERNATIVES` `:85-86` |
 | the sentence this plan copies already exists, on the `no` side of one of the same handlers | `% no channel-group takes the group number and nothing after it: the word "..." was not used, and nothing was changed` `engine/cli.js:5589-5595` |
 | DHCP pool sub-mode's seven value lines | `network` `:6253`, `default-router` `:6276`, `dns-server` `:6279`, `range` `:6282`, `excluded-address` `:6286`, `lease` `:6292`, `host` `:6321` |
@@ -91,7 +91,7 @@ and `vlan <id> [name] [<text>]` (`docs/CLI.md:1652` documents the optional keywo
 
 Each is one PR by one worker.
 
-1. **S - the table.** Replace `TAIL` (`test/no-command-swallows-a-word.test.js:191`) with rows of
+1. **S - the table.** **Part A landed 2026-12-08** (change note at the end): replace `TAIL` (`test/no-command-swallows-a-word.test.js:191`) with rows of
    `{label, device, setup, line, class}`, `class` being `refuse`, `capability` or `free-text`, and assert a
    refusal quotes the word *as a whole token*. The setup column is not decoration: measured, `ip ospf cost 10
    flurbish` refuses correctly only after `ip ospf 1 area 0`, and before it the answer is `% OSPF is not
@@ -108,9 +108,8 @@ Each is one PR by one worker.
 4. **S - `channel-group`.** **Landed 2026-12-08** (change note at the end): any word past the id, or past
    `mode <mode>`, is refused in the same shape as the sentence the `no` side already prints (`:5589-5595`), and
    a bare `mode` is an incomplete line rather than `mode active`. Both spellings, both device kinds.
-5. **S - `spanning-tree priority <p> <word>`.** **Landed 2026-12-08** (change note at the end): one check before
-   `dev.config.stpPriority = p`, so the election cannot move on a typo, and the same check on the undo, which was
-   clearing the priority over it.
+5. **S - `spanning-tree priority <p> <word>`.** One check before `dev.config.stpPriority = p` (`:1960`), so the
+   election cannot move on a typo.
 6. **S - the three positional config handlers.** `ip dhcp pool <name>` (`:2383`), `ip nat pool ... netmask <mask>`
    (`:8032`/`:8050`) and `ip nat inside|outside` (`:3334`). One PR: same shape, same sentence, no state written.
 7. **M - `vlan <id> <word>`.** Today any word that is not `name` becomes the VLAN's name
@@ -208,6 +207,34 @@ still told it has no `nat` capability; and the whole `config` object byte-identi
 
 Left for later steps: 1 (the sweep table), 3 (the `pool-invalid` reason, needs Jay), 5, 7.
 
+## Change note - step 1, part A landed, 2026-12-08
+
+`test/no-command-swallows-a-word.test.js` section 4. `TAIL` is now rows of `{label, who, setup, line, class}`
+rather than `[label, who, cmds]`: 23 `refuse` rows and 3 `free-text` rows, asserted as two counts so both halves
+are visible on every run.
+
+Two things the old eight rows could not say. **`setup`** is the mode the line needs, and it runs *on its own*
+first, so the "nothing was changed" check compares the session against the same session without the line under
+test - otherwise every pool row reads as a write, because the pool the setup created did not exist in the
+baseline. **`class`** is `refuse` or `free-text`: a refusal has to quote the word (`lease 1 2 3 4` quotes `4`,
+the fourth number `lease` used to filter away), a free-text row has to be accepted *and* store its text, read
+back out of the device by a per-row function (`description`, `hostname`, `vlan <id> <name>`). The exceptions sit
+in the same table as the refusals, so one cannot be added without the other noticing.
+
+The rows cover every door steps 2, 4 and 6 closed: the six `speed`/`duplex` directions, the two `switchport
+mode` spellings, `channel-group` (the id and the mode), the three positional doors (`ip dhcp pool <name>`,
+`ip nat pool ... netmask <mask>`, `ip nat inside`/`outside`), and the pool sub-mode's seven lines in both the
+mask and `/prefix` spellings. Step 5's two rows are deliberately absent: `spanning-tree priority 4096 flurbish`
+still writes on `main` until #2047 lands, and a row for a door that is still open fails the table for the wrong
+reason. They are a two-line addition to this table, in that PR's wake.
+
+The table is load-bearing, measured rather than assumed: loosening the `ip nat inside|outside` guard in
+`engine/cli.js` from `tokens.length > 3` to `> 99` turns two rows red, quoting
+`Interface Gi0/0/0 is now the inside interface for NAT` - the fault, not a missing row.
+
+Still open on step 1: the plan wanted the roughly forty value positions the console has, and this table proves
+23 of them plus three exceptions. It now grows one door per PR, which is the shape the step asked for.
+
 ## Change note - step 5 landed, 2026-12-08
 
 `engine/cli.js`, the `spanning-tree` branch of `_configMode` and its `no` twin in `_ifaceMode`. The setting form
@@ -221,9 +248,9 @@ when none is set. `no spanning-tree priority <value>` still clears, because that
 typed; nothing stored and the root unmoved; a longer tail quoted whole; a held priority named in the refusal; the
 router answering in the same words (it has no election to lose, which is why the old silence looked harmless there);
 the undo refused with the priority still in place and the tree unchanged; the printed value still accepted by the
-undo; and the off-ladder table and the range still answering ahead of the word. Two rows join the sweep in
-`test/no-command-swallows-a-word.test.js` (10 rows now), whose `attempt()` gained a `pre` argument so a row can
-declare the state its line needs without that setup counting as a write.
+undo; and the off-ladder table and the range still answering ahead of the word. Two rows join the sweep's
+table in `test/no-command-swallows-a-word.test.js`, in the `{label, who, setup, line, class}` shape #2049 landed:
+`spanning-tree priority 4096 flurbish`, and `no spanning-tree priority flurbish` against a baseline that has the
+priority set - which is what makes the old undo's clearing a write the row can see.
 
-Left for later steps: 1 (the sweep table's own rewrite, partly overtaken by these rows), 3 (the `pool-invalid`
-reason, needs Jay), 7 (`vlan <id> <word>`, needs Jay).
+Left for later steps: 3 (the `pool-invalid` reason, needs Jay), 7 (`vlan <id> <word>`, needs Jay).
