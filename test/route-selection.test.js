@@ -153,7 +153,7 @@ console.log('Two routes at one distance: neither of them lost on price');
     'ip route 10.7.0.0 255.255.0.0 10.0.0.248 255']);
 
   const lines = show(t, r1, 'show ip route').split('\n');
-  const rowsFor = function (pfx) { return lines.filter(function (l) { return l.indexOf('S   ' + pfx) === 0; }); };
+  const rowsFor = function (pfx) { return lines.filter(function (l) { return l.indexOf('S     ' + pfx) === 0; }); };
 
   const tied = rowsFor('10.9.0.0/16');
   ok(tied.length === 2, 'both statics for the prefix are listed, so nothing was folded away', tied.join(' | '));
