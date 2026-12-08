@@ -238,39 +238,21 @@ capacity comment. Re-read off the tree at `f7639dca`; the tables below §2.3 wer
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Root election (lowest bridge ID), root path cost, root/designated/alternate roles, forwarding/blocking states, blocked-port list. | `engine/stp.js:191`, `engine/simulator.js:970-1097` (`computeStp()`) |
-| **Modelled** | Blocked ports drop **both** ingress and egress traffic (`stp-block` events). This is what turns a physical loop into a working topology instead of a storm. | `engine/simulator.js:3719-3722` (ingress gate), `engine/simulator.js:4027-4029` (the `stp-block` event) |
-| **Modelled** | Path cost derived from the negotiated link rate by the vendor's **short** path-cost table (10 Mb 100, 100 Mb 19, 1 Gb 4, 10 Gb 2, faster 1), and divided by member count for an aggregate. A rate with no row of its own takes the next slower row's cost, so cost never rises with speed. | `engine/stp.js:47` (`costForSpeedMbps()`), `engine/simulator.js:997-1007` |
-| **Approximate** | The **election** is the converged result and is computed from the graph: no BPDU is put on the wire, and the hello time is printed rather than counted. The walk to Forwarding *is* timed — a port that will forward spends one forward-delay in Listening and the next in Learning (30 s at the 802.1D defaults), and a bridge that kept its own cable but lost its root pays the old root’s Max Age first (50 s); `show spanning-tree` prints the state it is in (`LTN`, `LRN`, `FWD`), so a lab asked at 5 s answers that the cable is up and nothing passes. A topology change flushes every bridge’s MAC table, but no TCN frame is sent. | `engine/stp.js:1-17` (the election only), `engine/convergence.js:54` (`stpTimers()`), `engine/convergence.js:186` (`stpMaxAgeHold()`), `engine/convergence.js:442` (`stpPortStateAt()`), `engine/simulator.js:1064-1095` |
-| **Approximate** | It runs for **every** `l2-forward` device regardless of whether the spec claims `stp`, and there is no way to disable it — `show spanning-tree` reports the tree, and `no spanning-tree` clears the bridge priority back to the default 32768 rather than turning the tree off. | `engine/simulator.js:970` (`computeStp()`), `engine/cli.js:1115` (the `no spanning-tree` undo row) |
+| **Modelled** | Root election (lowest bridge ID), root path cost, root/designated/alternate roles, forwarding/blocking states, blocked-port list. | `engine/stp.js:191`, `engine/simulator.js:1004-1131` (`computeStp()`) |
+| **Modelled** | Blocked ports drop **both** ingress and egress traffic (`stp-block` events). This is what turns a physical loop into a working topology instead of a storm. | `engine/simulator.js:3770-3773` (ingress gate), `engine/simulator.js:4077-4079` (the `stp-block` event) |
+| **Modelled** | Path cost derived from the negotiated link rate by the vendor's **short** path-cost table (10 Mb 100, 100 Mb 19, 1 Gb 4, 10 Gb 2, faster 1), and divided by member count for an aggregate. A rate with no row of its own takes the next slower row's cost, so cost never rises with speed. | `engine/stp.js:47` (`costForSpeedMbps()`), `engine/simulator.js:1031-1041` |
+| **Approximate** | The **election** is the converged result and is computed from the graph: no BPDU is put on the wire, and the hello time is printed rather than counted. The walk to Forwarding *is* timed — a port that will forward spends one forward-delay in Listening and the next in Learning (30 s at the 802.1D defaults), and a bridge that kept its own cable but lost its root pays the old root’s Max Age first (50 s); `show spanning-tree` prints the state it is in (`LTN`, `LRN`, `FWD`), so a lab asked at 5 s answers that the cable is up and nothing passes. A topology change flushes every bridge’s MAC table, but no TCN frame is sent. | `engine/stp.js:1-17` (the election only), `engine/convergence.js:54` (`stpTimers()`), `engine/convergence.js:186` (`stpMaxAgeHold()`), `engine/convergence.js:442` (`stpPortStateAt()`), `engine/simulator.js:1098-1129` |
+| **Approximate** | It runs for **every** `l2-forward` device regardless of whether the spec claims `stp`, and there is no way to disable it — `show spanning-tree` reports the tree, and `no spanning-tree` clears the bridge priority back to the default 32768 rather than turning the tree off. | `engine/simulator.js:1004` (`computeStp()`), `engine/cli.js:1219` (the `no spanning-tree` undo row) |
 | **Absent** | RSTP/MSTP/PVST/PVRST, PortFast, BPDU guard/filter, root guard, loop guard, per-VLAN trees. | — |
 
-Both `stp-block` anchors in this table pointed somewhere else: `3381-3384` is the link-down guard in
-`_deliver()` and `3686-3692` is the flood-candidate loop in `_forwardL2()`, so neither named a blocked port even
-though the claim about blocked ports dropping in both directions is true. The ingress gate is `3429-3432`
-(`_processFrame()` refuses before anything is learned), and the egress event is `3736-3738`, the branch that fires
-when `_egressRefusal()` answers `stp` - and it still answers that first, at `3839`, ahead of `bundle`. Re-read off
-the tree at `afc27808`.
-
-Two more anchors in this table had slid, and so had one claim. Both `computeStp()` pointers read `905`,
-which is the discard ranking inside `_traceProbe()`, and the cost row read `942`, which is
-`_logicalPortName()`: the election is built at `951` and a port’s cost is charged at `979-988`. The row
-that called the convergence "instantaneous and free" was written before `engine/convergence.js` existed
-(#1397): the tree is still a pure graph problem, but the seconds between the cable going green and the first
-frame crossing are modelled, and #1731 put the old root’s Max Age in front of them for an indirect
-failure. Re-read off the tree at `ed4fb5b2`.
-
-The four `engine/simulator.js` anchors in this table were re-measured here and all four were low. Seven commits
-have touched `engine/simulator.js` since `afc27808` - two OSPF changes, four spanning-tree ones and #1771's
-`ping ipv6` - together adding 291 lines to the file, 290 of them above `_processFrame()`: the ingress gate moved
-`3429-3432` -> `3719-3722` and the `stp-block` egress event `3736-3738` -> `4027-4029` (the emit is `4028`).
-#1738's 150 net lines are the bulk of the shift; the rest is #1741 (66), #1746 (34), #1729 (15), #1751 (11) and
-#1771 (15), with #1719 rewriting four lines in place. The two election rows were read later, at `ed4fb5b2`, and
-have slipped 19 lines since (#1751 and #1771): `computeStp()` is `970` (body `970-1097`), not `951`, which is
-`_linkAt()`'s `return l`; and the cost row's `979-988` is now `997-1007` - the link read at `997`,
-`costForSpeedMbps()` at `998`, the division by member count at `1007`. `engine/stp.js:191` (`runStp()`) and
-`engine/cli.js:1115` (the `no spanning-tree` undo row) are unchanged. The paragraphs above keep their own
-reading dates; the tables below §2.4 were not re-measured in this pass either.
+Every `engine/simulator.js` cell in this table was re-read off `a976e298` (#1937), and all six had moved by one of two
+amounts, because that commit put its PoE lines in two places: 34 above `computeStp()` and 50 above the frame path
+(`_emitFrame()`). The election and path-cost rows carry the +34 - `computeStp()` is `1004-1131`, the link read `1031`,
+`costForSpeedMbps()` `1032`, the division by member count `1041`, and the forward-delay walk `1098-1129` - while the
+two data-path rows carry the +50: the ingress gate is `3770-3773` and the `stp-block` egress event `4077-4079` (the
+emit is `4078`). The `no spanning-tree` undo row is `engine/cli.js:1219`, not `1115`, which is a comment inside
+`resolveMacTableWord()`. `engine/stp.js:191` (`runStp()`), `engine/stp.js:47`, `engine/stp.js:1-17` and the three
+`engine/convergence.js` cells (`54`, `186`, `442`) held their lines through both shifts.
 
 ### 2.5 Passive devices: taps and splitters
 
@@ -365,16 +347,14 @@ a `/25` connected route regardless of list order.
 
 - Route redistribution in any direction (connected ↔ OSPF ↔ BGP). Each protocol
   originates only its own source of truth: OSPF from configured OSPF
-  interfaces, BGP from connected prefixes (`computeBgp()`, `engine/simulator.js:2302-2316`).
+  interfaces, BGP from connected prefixes (`computeBgp()`, `engine/simulator.js:2138`, originating at `2336-2350`).
 - Route-maps, distribute-lists, offset-lists, policy routing, VRF, tunnels.
 - Fragmentation and reassembly, PMTUD, IP options, jumbo frames.
 
-Both coordinates that name the BGP origination block point fifteen lines short of it, for the reason the §1 pass
-found: #1771's `resolveName()` comment sits above it, so `// --- originate every connected prefix ---` is at
-`engine/simulator.js:2302` and the block closes at `2316`, not 2287-2301 - and the §9 "Routes redistribute" row
-carried the same 2287, now 2302, and its OSPF cell 1968-1985, now 1983-2000. Against
-`git show 2d4a683b^:engine/simulator.js` the old numbers sit exactly on the code they name, whose `computeBgp()`
-begins at 2089 there and at 2104 at HEAD. What both rows say is unchanged.
+Both coordinates that name the BGP origination block were re-read off `a976e298`: `computeBgp()` begins at
+`engine/simulator.js:2138` and `// --- originate every connected prefix ---` is `2336`, closing at `2350` - the +34 that
+#1937 added above `computeStp()` runs under this function too, which is why the block sits 198 lines into it. The §9
+"Routes redistribute" row carries both numbers; what the bullet and the row say is unchanged, on the tree as it stands.
 
 ---
 
@@ -750,7 +730,7 @@ actually true.
 | "Loss happens." | Nothing is lost except by an explicit rule: VLAN, ACL, STP, PoE, TTL, no route, NAT failure. A cable 10× over its reach still delivers every packet. | — |
 | "There are real timers." | Nothing sleeps, nothing interleaves, no thread runs against another — but simulated time is real to the model. A MAC entry ages out after 300 s and an ARP entry after 4 h, measured against the instant a question asks (`MAC_AGE_MS`, `ARP_AGE_MS`); STP, OSPF, the DHCP exchange and the VRRP election finish on a schedule rather than at t=0. See [§8](#8-time-what-rtt-means-and-what-it-does-not) and the convergence section at the end. | `engine/device.js:6`, `engine/device.js:12`, `engine/convergence.js:318` (`buildSchedule()`) |
 | "It's a stateful firewall." | ACLs are per-packet, stateless, IPv4-only. The `firewall` capability is inert. | `engine/simulator.js:3310-3324` (every frame through `evaluate()`, and an IPv6 frame returns `permit` before a list is read), `engine/acl.js:455` (`evaluate()`), `test/capability-vocabulary.test.js:45` |
-| "Routes redistribute." | They do not. Connected → OSPF and connected → BGP only; no OSPF→BGP, no BGP→OSPF, no static→anything. | `engine/simulator.js:1983-2000` (OSPF installs nothing the connected route already covers), `engine/simulator.js:2302` (BGP originates every connected prefix) |
+| "Routes redistribute." | They do not. Connected → OSPF and connected → BGP only; no OSPF→BGP, no BGP→OSPF, no static→anything. | `engine/simulator.js:2017-2034` (OSPF installs nothing the connected route already covers), `engine/simulator.js:2336` (BGP originates every connected prefix) |
 | "MPLS / VXLAN / GRE / IPsec / LISP / SRv6." | None of them. `grep -rni "mpls\|vxlan" engine/` finds three comment lines in `engine/cli.js:6665-6634` (BGP research notes) and no code. | — |
 | "DAI, DHCP snooping, IP Source Guard, RA guard." | None. ARP and ND are trusted completely. | — |
 | "IPv6 is first-class." | ND and SLAAC are good; ACLs, NAT, routing protocols and first-hop redundancy are IPv4-only or absent. | `engine/device.js:1238-1263` (`route6To()`: on-link, static, default, and no protocol), `engine/simulator.js:3310` (an ACL is not consulted for an IPv6 frame) |
