@@ -3,7 +3,7 @@
   "model": "TAP100",
   "label": "Teltonika TAP100",
   "category": "wireless",
-  "description": "Teltonika's first access point: 2.4 GHz Wi-Fi 4 only, one 10/100 RJ45 with PoE-in, ceiling or wall mount. The cheap coverage-extender AP - one radio, one port, no 5 GHz.",
+  "description": "Teltonika TAP100 - indoor 2.4 GHz Wi-Fi 4 (802.11b/g/n) access point: one 10/100 Mbps RJ45 socket that is the 802.3af PoE Class 1 inlet, drawing under 2 W at maximum, with one 2.4 GHz radio. No 5 GHz radio, no console socket, no second port, no PoE out.",
   "capabilities": [
     "wireless",
     "poe-pd",
@@ -16,14 +16,22 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "100M"
+      "speed": "100M",
+      "speedCaps": [
+        10,
+        100
+      ],
+      "poeIn": 2
     },
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "300M"
+      "speed": "300M",
+      "bands": [
+        "2.4"
+      ]
     }
   ],
-  "sourceUrl": "https://teltonika-networks.com/products/access-points/tap100",
-  "notes": "Vendor figures from the TAP100 datasheet: 1 x RJ45 port 10/100 Mbps Ethernet with PoE-in; 802.11b/g/n (Wi-Fi 4) at 2.4 GHz, modelled at the 300 Mbps 2x2 rate that 802.11n gives. No 5 GHz radio, so only one radio interface is modelled - a lab cannot put this AP on a 5 GHz channel."
+  "sourceUrl": "https://shop.ntsdirect.com/assets/Media/Datasheet_TAP100_1.13.pdf",
+  "notes": "Every row here is Teltonika's, from the TAP100 datasheet. Two revisions agree on all of it - v1.1, 2024 (https://www.mouser.com/datasheet/2/1098/tap100_datasheet_2024_v11-3570353.pdf) and v1.13, 2026-08-28 (https://shop.ntsdirect.com/assets/Media/Datasheet_TAP100_1.13.pdf) - both read 2026-12-08. Both are distributor mirrors of Teltonika's own PDF; the teltonika-networks.com CDN links the search index still lists for the 2023/2024 revisions now answer 404 (checked 2026-12-08), and the product page https://teltonika-networks.com/products/access-points/tap100 renders its spec table client-side.\n\nPORTS. 'Ethernet': **1 x RJ45 port 10/100 Mbps, compliance with IEEE 802.3, IEEE 802.3u, 802.3az standards, supports auto MDI/MDIX crossover**. Nothing else in 'Physical Interfaces' terminates a cable: 'Status LEDs' 1 x Power LED (can be turned off from web-UI), 'Antennas' 2 x Internal for 2.4 GHz Wi-Fi, and a 'Reboot/User default reset/Factory reset' button. One port stands; eth0 gains speedCaps [10, 100] because Teltonika prints both rates on the one socket and the RJ45 LED row names them ('Orange LED on: link established 10/100 Mbps').\n\nPOWER. 'PoE standards' **802.3af PoE Class 1**; 'Power consumption' **< 2 W Max**; 'Connector' **RJ45 Socket**; 'Input voltage range' **44.0 - 57.0 V**. The file carried no inlet figure at all while claiming 802.3af, so the budget audit had nothing to bill on a box that is a real powered device; eth0 now draws the printed 2 W. Class 1 is the smallest af class - a 15.4 W af Type 1 PSE port covers it with 13.4 W spare - so the af token stays and nothing above it is claimed. The 15 W PoE injector in order codes TAP100000000 / TAP100000200 / TAP100000300 is a bundled accessory, not the AP's draw, and is not modelled as a port.\n\nRADIOS. 'Wireless mode' **802.11b/g/n (Wi-Fi 4)**; 'Wi-Fi users' **Up to 100 simultaneous connections**; 'Antennas specifications' **2 x 2400 - 2500 MHz, 50 Ohm, VSWR <2.7, gain < 4.9 dBi, omnidirectional**. Teltonika prints no data rate for this box, so radio0 keeps the 300 Mbps 2x2 802.11n rate that the 802.11b/g/n clause and the two-antenna row imply - the one inferred number in the file, and the reason the earlier note said so. radio0 now declares band 2.4, so an 802.11n rate cannot be read as a 5 GHz capability the box does not have.\n\nNOT MODELLED. The 4.9 dBi antenna gain, IP30, 190 g and the 158 mm x 30 mm casing are physical facts with no port behind them. 'Wireless Connectivity Features' prints 802.11s/802.11r/802.11v/802.11k - mesh and roaming, not interfaces - and 'Network protocols' lists SSH and HTTPS, which the http-server and cli capabilities already cover."
 }
