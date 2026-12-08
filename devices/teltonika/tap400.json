@@ -3,11 +3,11 @@
   "model": "TAP400",
   "label": "Teltonika TAP400",
   "category": "wireless",
-  "description": "Wi-Fi 6 access point with a single 2.5 GbE RJ45 port.",
+  "description": "Teltonika TAP400 - indoor dual-band Wi-Fi 6 (802.11ax) access point: 2.4 GHz at up to 576 Mbps and 5 GHz at up to 2402 Mbps, fed by one 100M/1G/2.5G RJ45 socket that is the 802.3af Class 3 PoE inlet, drawing under 11 W at maximum. No console socket, no second port, no PoE out.",
   "capabilities": [
     "wireless",
     "poe-pd",
-    "802.3at",
+    "802.3af",
     "cli",
     "http-server"
   ],
@@ -17,19 +17,30 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "2.5G",
-      "poeIn": 12.95
+      "speedCaps": [
+        100,
+        1000,
+        2500
+      ],
+      "poeIn": 11
     },
     {
       "name": "wlan0",
       "type": "wireless",
-      "speed": "574M"
+      "speed": "576M",
+      "bands": [
+        "2.4"
+      ]
     },
     {
       "name": "wlan1",
       "type": "wireless",
-      "speed": "1.2G"
+      "speed": "2.4G",
+      "bands": [
+        "5"
+      ]
     }
   ],
-  "sourceUrl": "https://download.axilogi.com/teltonika/datasheet/TAP400.pdf",
-  "notes": "Vendor figures from the TAP400 datasheet: **1x RJ45 100/1000/2500 Mbps** port and 802.11ax. The **2.5 GbE port is the useful part** - an AP with a gigabit port cannot carry a full Wi-Fi 6 radio pair, and this one can. Sourced from a distributor mirror of Teltonika's datasheet (the vendor's own PDF did not extract), so the model name was checked against the document before use."
+  "sourceUrl": "https://cdn.bueromarkt-ag.de/downloads/produktdatenblaetter/tap400000000.pdf",
+  "notes": "Every row here is Teltonika's, from the TAP400 datasheet. Two revisions agree on all of it - v1.00, 2026-01-15 (https://download.axilogi.com/teltonika/datasheet/TAP400.pdf, the mirror this file already cited) and v1.02, 2026-08-28 (https://cdn.bueromarkt-ag.de/downloads/produktdatenblaetter/tap400000000.pdf) - both read 2026-12-08. Both are distributor mirrors of Teltonika's own PDF; the product page https://teltonika-networks.com/products/access-points/tap400 renders its spec table client-side and printed none of these rows, and the wiki index page prints no table either.\n\nPORTS. 'Ethernet': **1 x RJ45 port, 100/1000/2500 Mbps, compliance with IEEE 802.3, IEEE 802.3u, 802.3az standards, supports auto MDI/MDIX crossover**. Nothing else in 'Physical Interfaces' terminates a cable: 'Status LEDs' 1 x Power LED, 'Antennas' 3 x Internal for 2.4 GHz Wi-Fi and 5 GHz Wi-Fi antennas, and a 'Reboot/User default reset/Factory reset' button. The TAP400 Interfaces wiki page agrees - 'Ethernet ports: 1 x RJ45 ethernet ports', and its only UART is 'Located on the device PCB for manufacturing purposes', so there is no console socket to model either. One port stands, as the file had it; eth0 gains speedCaps [100, 1000, 2500] because Teltonika prints all three rates on the one socket rather than the 2.5G ceiling alone.\n\nPOWER. 'PoE standards' **802.3af PoE Class 3**; 'Power consumption' **Idle: < 7 W / Max: < 11 W**; 'Connector' **RJ45 Socket**; 'Input voltage range' **44.0 - 57.0 V, surge protection >64.4 VDC 10us max**. The 12.95 W this file carried was the 802.3af Class 3 allotment at the powered device, not a Teltonika figure, and nothing on the sheet asks for it: the printed maximum is under 11 W, so the sheet over-billed the AP by 1.95 W. eth0 now draws 11. The file also claimed **802.3at**, which Teltonika does not print - the only standard row is af Class 3 - so the token is gone; an at-only PSE was never needed to power this box.\n\nRADIOS. 'Wireless mode' **802.11b/g/n/ac/ax (Wi-Fi 6) with data transmission rates up to 2402 Mbps on 5GHz and 576 Mbps on 2.4GHz (Dual Band, MU-MIMO), 802.11r fast transition, Access Point (AP), Station (STA)**; 'Wi-Fi users' **Up to 512 simultaneous connections**. wlan1's 1.2G was an AX1800 product-class guess of exactly the shape the FS AP-N515 carried; the printed 5 GHz figure is 2402 Mbps, modelled as 2.4G. wlan0 moves 574M -> 576M, which is Teltonika's own rounding of the same 2x2 802.11ax rate. Each radio declares its one band, so the 5 GHz radio cannot pick up 6 GHz off its 802.11ax rate.\n\nVENDOR SELF-CONTRADICTION. Both revisions print a **second** 'Wireless mode' row: **802.11b/g/n/ac Wave 2 (Wi-Fi 5) with data transmission rates up to 867 Mbps (Dual Band, MU-MIMO)**. That row is a Wi-Fi 5 template leftover - the row above it, the product name and the 2402 Mbps figure all say Wi-Fi 6, and 867 Mbps is not a 802.11ax rate - so the 867 Mbps row is not modelled and nothing here is read from it. Noted rather than silently dropped, because the same leftover appears in both revisions.\n\nNOT MODELLED. The 3dBi-gain antenna rows, IP30, 285 g and the 158 x 31.4 mm casing are physical facts with no port behind them. The wiki lists DHCP 67/udp open and a 'LAN - inbound traffic only' logical interface, which is not enough to claim `dhcp-server` on a box whose datasheet prints no DHCP row; left as a lead."
 }
