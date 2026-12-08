@@ -3378,6 +3378,52 @@ One difference is the model's rather than the box's: this console's bundle exist
 emptying a group and refilling it prints the creation line again. A box keeps `interface Port-channel1` until
 `no interface port-channel 1`.
 
+#### The line is closed: `mode`, one mode, and nothing else
+
+The vendor's syntax for this command is one line with both ends sealed - *Command Reference, Cisco IOS XE
+Amsterdam 17.2.x (Catalyst 9600 Switches)*, Layer 2/3 Commands, `channel-group`:
+
+```
+channel-group channel-group-number mode {active | auto [non-silent] | desirable [non-silent] | on | passive}
+```
+
+so `mode` is the only word that may follow the group number, one of those five modes has to follow `mode`, and
+the only word the grammar admits after a mode is `non-silent` - "(Optional) Configures the interface for
+nonsilent operation ... Use in PAgP mode with the auto or desirable keyword"
+(<https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9600/software/release/17-2/command_reference/b_172_9600_cr/layer_2_3_commands.html>).
+*Configuring EtherChannels*, Catalyst 9500 16.6.x, prints the same line as
+`{auto [non-silent] | desirable [non-silent] | on} | {active | passive}`
+(<https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/16-6/configuration_guide/b_166_lyr2_lyr3_9500_cg/b_166_lyr2_lyr3_9500_cg_chapter_011.html>).
+
+This console read the mode with `indexOf('mode')` and dropped every other word, so a typo **built the bundle**:
+
+```
+sw1(config-if)#channel-group 5 flurbish
+Creating a port-channel interface Port-channel 5
+Interface Gi1/0/1 added to channel group 5 (mode active)
+```
+
+That is a line a box refuses, and it moved the link's forwarding - the same silence the undo side closed in
+#1510. The line now answers where the word cannot go, and changes nothing:
+
+```
+sw1(config-if)#channel-group 5 flurbish
+% channel-group takes the group number and, after it, only "mode": the word "flurbish" was not used, and nothing was changed
+sw1(config-if)#channel-group 5 mode active flurbish
+% channel-group takes the group number and one mode, and then nothing: the word "flurbish" was not used, and nothing was changed
+sw1(config-if)#channel-group 5 mode on non-silent
+% channel-group takes the group number and one mode, and then nothing: the word "non-silent" was not used, and nothing was changed
+sw1(config-if)#channel-group 5 mode
+% Incomplete command: channel-group 5 mode active|passive|on
+```
+
+A bare `channel-group 5 mode` used to be applied as `mode active`; a box stops at the missing keyword, and this
+console says which word it is waiting for. A word is still taken where a box takes one: `mode` abbreviates to
+any prefix (`channel-group 5 mo active`), because it is the only keyword in that position, and a PAgP mode is
+still refused with the capability sentence it always got - that fault is the one that cannot be fixed here, so
+it keeps priority over the surplus word beside it. The forms the line does admit are unchanged, including the
+`static` spelling this console owns for `mode on` (`research/channel-group-tail-grammar.md`).
+
 #### A member that negotiated nothing is not in the bundle
 
 A `passive` port answers LACP and never starts it, so two passive ends wait for a partner that neither of them
