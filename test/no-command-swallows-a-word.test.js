@@ -188,30 +188,87 @@ section('4. A word after a value the command already has');
   // value, and then a word. `speed` and `duplex` are the pair this run fixed - their syntax lines carry no
   // second word at all except `speed auto [rates]` - and the same measurement on every other interface
   // command that takes a single value is in research/speed-duplex-grammar.md, "what remains".
+  // Every row is {label, who, setup, line, class}. `setup` is the mode the line needs, and it runs on its own
+  // first, so "nothing was changed" is a statement about the *line* rather than about the pool or the interface
+  // the setup created. `class` is one of:
+  //
+  //   refuse     the line must be refused, and the refusal must quote the word (or `quotes`, for the one row
+  //              whose fourth number is the word that was not used).
+  //   free-text  the word *is* the value: the line must be accepted and the text stored. These three positions
+  //              are the documented exception (`description`, `hostname`, `vlan <id> <name>`). They live in the
+  //              same table as the refusals on purpose: an exception has to be written down next to the row it
+  //              excuses, so the free-text list cannot grow by someone adding a row and not noticing it is exempt.
+  //
+  // The rows past `switchport mode` are the doors opened by steps 2, 4 and 6 of docs/plans/word-after-a-value.md.
+  // Step 5 (`spanning-tree priority <p> <word>`) is #2047 and gets its two rows when that PR lands: a row for a
+  // door that is still open would fail this table on main.
   const TAIL = [
-    ['speed (switch)', 's', ['interface {SP1}', 'speed 100 ' + WORD]],
-    ['duplex (switch)', 's', ['interface {SP1}', 'duplex full ' + WORD]],
-    ['speed (router)', 'r', ['interface {RP1}', 'speed 100 ' + WORD]],
-    ['duplex (router)', 'r', ['interface {RP1}', 'duplex full ' + WORD]],
-    ['no speed (switch)', 's', ['interface {SP1}', 'no speed ' + WORD]],
-    ['no duplex (switch)', 's', ['interface {SP1}', 'no duplex ' + WORD]],
+    { label: 'speed (switch)', who: 's', setup: ['interface {SP1}'], line: 'speed 100 ' + WORD, class: 'refuse' },
+    { label: 'duplex (switch)', who: 's', setup: ['interface {SP1}'], line: 'duplex full ' + WORD, class: 'refuse' },
+    { label: 'speed (router)', who: 'r', setup: ['interface {RP1}'], line: 'speed 100 ' + WORD, class: 'refuse' },
+    { label: 'duplex (router)', who: 'r', setup: ['interface {RP1}'], line: 'duplex full ' + WORD, class: 'refuse' },
+    { label: 'no speed (switch)', who: 's', setup: ['interface {SP1}'], line: 'no speed ' + WORD, class: 'refuse' },
+    { label: 'no duplex (switch)', who: 's', setup: ['interface {SP1}'], line: 'no duplex ' + WORD, class: 'refuse' },
     // `switchport mode` was the one interface command whose value had never been handed a trailing word: the
     // sweep's case was `switchport mode flurbish`, which the first-word check answers. With a *valid* mode in
     // front, `switchport mode trunk flurbish` made the port a trunk and never mentioned the word.
-    ['switchport mode (switch)', 's', ['interface {SP1}', 'switchport mode trunk ' + WORD]],
-    ['no switchport mode (switch)', 's', ['interface {SP1}', 'no switchport mode access ' + WORD]]
+    { label: 'switchport mode (switch)', who: 's', setup: ['interface {SP1}'], line: 'switchport mode trunk ' + WORD, class: 'refuse' },
+    { label: 'no switchport mode (switch)', who: 's', setup: ['interface {SP1}'], line: 'no switchport mode access ' + WORD, class: 'refuse' },
+    // Step 4: the id, and the mode past its own keyword.
+    { label: 'channel-group id (switch)', who: 's', setup: ['interface {SP1}'], line: 'channel-group 5 ' + WORD, class: 'refuse' },
+    { label: 'channel-group mode (switch)', who: 's', setup: ['interface {SP1}'], line: 'channel-group 5 mode active ' + WORD, class: 'refuse' },
+    // Step 6: the three positional config doors. Each used to create the object and ignore the word, so the
+    // baseline here is the empty config and any write at all is the fault.
+    { label: 'ip dhcp pool <name> (router)', who: 'r', setup: [], line: 'ip dhcp pool P1 ' + WORD, class: 'refuse' },
+    { label: 'ip nat pool (router)', who: 'r', setup: [], line: 'ip nat pool P1 10.0.0.1 10.0.0.9 netmask 255.255.255.0 ' + WORD, class: 'refuse' },
+    { label: 'ip nat inside (router)', who: 'r', setup: ['interface {RP1}'], line: 'ip nat inside ' + WORD, class: 'refuse' },
+    { label: 'ip nat outside (router)', who: 'r', setup: ['interface {RP1}'], line: 'ip nat outside ' + WORD, class: 'refuse' },
+    // Step 2: the pool sub-mode's seven value lines. `dns-server` and `excluded-address` take lists, so their
+    // refusal is a token that failed validation rather than a tail that was dropped, and both name the word.
+    { label: 'pool network <mask> (router)', who: 'r', setup: ['ip dhcp pool lan'], line: 'network 10.0.0.0 255.255.255.0 ' + WORD, class: 'refuse' },
+    { label: 'pool network /prefix (router)', who: 'r', setup: ['ip dhcp pool lan'], line: 'network 10.0.0.0 /24 ' + WORD, class: 'refuse' },
+    { label: 'pool default-router (router)', who: 'r', setup: ['ip dhcp pool lan'], line: 'default-router 10.0.0.1 ' + WORD, class: 'refuse' },
+    { label: 'pool dns-server (router)', who: 'r', setup: ['ip dhcp pool lan'], line: 'dns-server 8.8.8.8 ' + WORD, class: 'refuse' },
+    { label: 'pool excluded-address (router)', who: 'r', setup: ['ip dhcp pool lan'], line: 'excluded-address 10.0.0.105 ' + WORD, class: 'refuse' },
+    { label: 'pool range (router)', who: 'r', setup: ['ip dhcp pool lan'], line: 'range 10.0.0.10 10.0.0.20 ' + WORD, class: 'refuse' },
+    { label: 'pool lease <word> (router)', who: 'r', setup: ['ip dhcp pool lan'], line: 'lease 1 ' + WORD, class: 'refuse' },
+    // The fourth number is the one `lease` used to filter away; it is quoted back like any other word.
+    { label: 'pool lease four numbers (router)', who: 'r', setup: ['ip dhcp pool lan'], line: 'lease 1 2 3 4', class: 'refuse', quotes: '4' },
+    { label: 'pool host (router)', who: 'r', setup: ['ip dhcp pool lan'], line: 'host 10.0.0.5 00:11:22:33:44:55 ' + WORD, class: 'refuse' },
+    // The free-text positions, each with where its text lands.
+    { label: 'description (switch)', who: 's', setup: ['interface {SP1}'], line: 'description uplink ' + WORD, class: 'free-text',
+      stored: function (d, e) { return d.interfaces.get(e.sp[1]).description; } },
+    { label: 'hostname (router)', who: 'r', setup: [], line: 'hostname ' + WORD, class: 'free-text',
+      stored: function (d) { return d.config.hostname; } },
+    { label: 'vlan <id> <name> (switch)', who: 's', setup: [], line: 'vlan 20 ' + WORD, class: 'free-text',
+      stored: function (d) { return d.config.vlans && d.config.vlans['20'] && d.config.vlans['20'].name; } }
   ];
-  const silent = [], wrote = [];
+  const silent = [], wrote = [], notStored = [], refusedText = [];
+  const refuseRows = TAIL.filter(function (c) { return c.class === 'refuse'; });
+  const freeTextRows = TAIL.filter(function (c) { return c.class === 'free-text'; });
   for (const c of TAIL) {
-    const r = attempt(c[1], c[2]);
-    if (!r.refusals.length) { silent.push(c[0] + ' -> ' + JSON.stringify(r.said.slice(-1)[0] || '(nothing)')); continue; }
-    if (r.refusals.join(' ').toLowerCase().indexOf(WORD) === -1) silent.push(c[0] + ' -> ' + r.refusals[0]);
-    if (r.changed) wrote.push(c[0]);
+    // The baseline is the same session with the setup and *not* the line: whatever the setup wrote, the line
+    // under test has to add nothing to it.
+    const base = attempt(c.who, c.setup);
+    const r = attempt(c.who, c.setup.concat([c.line]));
+    const text = r.refusals.join(' ');
+    if (c.class === 'free-text') {
+      if (r.refusals.length) { refusedText.push(c.label + ' -> ' + r.refusals[0]); continue; }
+      const got = c.stored(r.dev, r.e);
+      if (got === undefined || got === null || String(got).indexOf(WORD) === -1) notStored.push(c.label + ' -> ' + JSON.stringify(got));
+      continue;
+    }
+    if (!r.refusals.length) { silent.push(c.label + ' -> ' + JSON.stringify(r.said.slice(-1)[0] || '(nothing)')); continue; }
+    const wanted = c.quotes || WORD;
+    if (text.toLowerCase().indexOf(wanted.toLowerCase()) === -1) silent.push(c.label + ' -> ' + r.refusals[0]);
+    if (snapshot(r.dev) !== snapshot(base.dev)) wrote.push(c.label);
   }
-  ok(TAIL.length === 8, 'the pair is checked in both directions on both device kinds, plus switchport mode (' + TAIL.length + ' cases)');
-  ok(silent.length === 0, 'no trailing word is swallowed and none is refused without being named',
-    silent.join('; '));
+  ok(refuseRows.length === 23, 'every door opened by docs/plans/word-after-a-value.md steps 2, 4 and 6 is handed a value and then a word (' + refuseRows.length + ' rows)');
+  ok(freeTextRows.length === 3, 'and the free-text positions are rows of this table, not an omission (' + freeTextRows.map(function (c) { return c.label; }).join(', ') + ')');
+  ok(silent.length === 0, 'no trailing word is swallowed and none is refused without being named', silent.join('; '));
   ok(wrote.length === 0, 'and no refused line wrote configuration', wrote.join(', '));
+  ok(refusedText.length === 0, 'a free-text position still accepts its text', refusedText.join('; '));
+  ok(notStored.length === 0, 'and stores it as typed', notStored.join('; '));
 }
 
 section('');
