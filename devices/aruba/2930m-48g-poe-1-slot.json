@@ -1,0 +1,378 @@
+{
+  "vendor": "aruba",
+  "model": "2930M 48G PoE+ 1-slot",
+  "label": "Aruba 2930M 48G PoE+ 1-slot (JL322A)",
+  "category": "l3-switch",
+  "description": "Aruba 2930M 48G PoE+ 1-slot (JL322A) - 44x 802.3at PoE+ 1G RJ45 ports plus 4 dual-personality PoE+ positions wired as either 1G RJ45 or 100/1000 Mbps SFP, 740 W of PoE+ budget from one 1050 W supply, one empty uplink module slot. ArubaOS-Switch stackable L3 access switch.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "11",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "12",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "13",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "14",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "15",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "16",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "17",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "18",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "19",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "20",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "21",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "22",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "23",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "24",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "25",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "26",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "27",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "28",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "29",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "30",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "31",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "32",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "33",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "34",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "35",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "36",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "37",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "38",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "39",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "40",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "41",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "42",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "43",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "44",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "45",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "45-sfp",
+      "comboRole": "rj45",
+      "poeOut": 30
+    },
+    {
+      "name": "45-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "45",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "46",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "46-sfp",
+      "comboRole": "rj45",
+      "poeOut": 30
+    },
+    {
+      "name": "46-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "46",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "47",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "47-sfp",
+      "comboRole": "rj45",
+      "poeOut": 30
+    },
+    {
+      "name": "47-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "47",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "48",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "48-sfp",
+      "comboRole": "rj45",
+      "poeOut": 30
+    },
+    {
+      "name": "48-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "48",
+      "comboRole": "sfp"
+    }
+  ],
+  "poe": {
+    "budgetW": 740,
+    "sourceUrl": "https://arubanetworking.hpe.com/techdocs/hardware/switches/2930/IGSG/igsg_2930M.pdf",
+    "note": "JL322A: two power supply slots, both empty as shipped, and only the 54 V supplies fit. 740 W is one 1050 W JL087A, the figure the Installation Guide Power Supplies section prints (\"offers up to 740 watts of PoE power\"); one 680 W JL086A gives 370 W. QuickSpecs a00004551enw p.22 prints \"PoE Power (Max Possible) 1440 Watts\" - all 48 PoE+ ports at 30 W, the two-supply ceiling. Conservative single-supply figure recorded."
+  },
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "JL322A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/a00004551enw",
+  "notes": "QuickSpecs a00004551enw (rev 28), Technical Specifications p.21-22: \"44 Autosensing 10/100/1000 ports (... IEEE 802.3at PoE+) ... 4 Combo 10/100/1000BASE-T PoE+ or 100/1000Mbps SFP Ports\"; \"1 Uplink Slot / 1 Stacking Module Slot / 2 Power Supply Slots (power supplies not included)\". Electrical p.22: \"PoE Power (Max Possible) 1440 Watts\", Idle 73 W, PSU \"JL086A PSU (each): 470W / JL087A PSU (each): 860W\". Installation Guide Table 3: 44 PoE RJ-45 + 4 combo PoE+SFP; the HPE community answer for this SKU: the 4 combo ports bring the panel to 48 gigabit ports, \"either 100/1000Mbps UTP or SFP\", not both at once.",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/a00004551enw",
+    "https://arubanetworking.hpe.com/techdocs/hardware/switches/2930/IGSG/igsg_2930M.pdf"
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "vendor": "aruba",
+  "model": "2930M 24G PoE+ 1-slot",
+  "label": "Aruba 2930M 24G PoE+ 1-slot (JL320A)",
+  "category": "l3-switch",
+  "description": "Aruba 2930M 24G PoE+ 1-slot (JL320A) - 20x 802.3at PoE+ 1G RJ45 ports plus 4 dual-personality PoE+ positions wired as either 1G RJ45 or 100/1000 Mbps SFP, 370 W of PoE+ budget from one 680 W supply, one empty uplink module slot. ArubaOS-Switch stackable L3 access switch.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "11",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "12",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "13",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "14",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "15",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "16",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "17",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "18",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "19",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "20",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30
+    },
+    {
+      "name": "21",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "21-sfp",
+      "comboRole": "rj45",
+      "poeOut": 30
+    },
+    {
+      "name": "21-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "21",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "22",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "22-sfp",
+      "comboRole": "rj45",
+      "poeOut": 30
+    },
+    {
+      "name": "22-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "22",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "23",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "23-sfp",
+      "comboRole": "rj45",
+      "poeOut": 30
+    },
+    {
+      "name": "23-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "23",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "24",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "24-sfp",
+      "comboRole": "rj45",
+      "poeOut": 30
+    },
+    {
+      "name": "24-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "24",
+      "comboRole": "sfp"
+    }
+  ],
+  "poe": {
+    "budgetW": 370,
+    "sourceUrl": "https://arubanetworking.hpe.com/techdocs/hardware/switches/2930/IGSG/igsg_2930M.pdf",
+    "note": "JL320A: two power supply slots, both empty as shipped (\"power supplies not included\"), and only the 54 V supplies fit - the 250 W JL085A is keyed to the non-PoE JL319A/JL321A. 370 W is one 680 W JL086A, the figure the Installation Guide Power Supplies section prints (\"offers up to 370 watts of PoE+ power\"); one 1050 W JL087A gives 740 W. QuickSpecs a00004551enw p.19 prints \"PoE Power (Max Possible) 840 Watts\", the two-supply ceiling (PSU rating 450 W each on this model). Conservative single-supply figure recorded, the same rule as the 3810M one-slot chassis."
+  },
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "JL320A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/a00004551enw",
+  "notes": "QuickSpecs a00004551enw (rev 28), Technical Specifications p.18-19: \"20 Autosensing 10/100/1000 ports (... IEEE 802.3at PoE+) ... 4 Combo 10/100/1000BASE-T PoE+ or 100/1000Mbps SFP Ports\"; \"1 Uplink Slot / 1 Stacking Module Slot / 2 Power Supply Slots (power supplies not included)\". Electrical p.19: Idle 63W, \"PoE Power (Max Possible) 840 Watts\", PSU \"JL086A PSU (each): 450W / JL087A PSU (each): 810W\". Installation Guide Table 3 counts 20 PoE RJ-45 + 4 combo PoE+SFP, and its PoE paragraph applies 30 W per port (802.3at) to this chassis. The SFP half of a combo position carries no PoE - PoE is a property of the RJ-45 socket.",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/a00004551enw",
+    "https://arubanetworking.hpe.com/techdocs/hardware/switches/2930/IGSG/igsg_2930M.pdf"
+  ]
+}
