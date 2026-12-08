@@ -78,16 +78,31 @@ MODELS.forEach(function (m) {
 });
 
 console.log('\nNo Ubiquiti PD is billed a passive injector voltage');
+// The list is a heuristic: 24, 27, 48 and 54 are the voltages Ubiquiti's passive injectors feed,
+// and each of the three defects above was one of them typed into the watts slot. It is not a claim
+// that no Ubiquiti radio draws 24 W - the UISP Wave AP, AP Gen2 and AP Micro print "Max. Power
+// Consumption 24W" on their own tech-spec pages (read 2026-12-08), and 24 W is a figure a 48 V
+// passive inlet really does pull. So the value is excused when the same sheet quotes the printed
+// row in watts: a voltage typo does not come with the vendor's wattage sentence beside it, and a
+// sheet that quotes a 24W row for a 24 W inlet is stating the figure, not the supply.
 const VOLTS = [24, 27, 48, 54];
 const offenders = [];
+const excused = [];
 catalog.filter(function (s) { return s.vendor === 'ubiquiti'; }).forEach(function (s) {
   (s.interfaces || []).forEach(function (i) {
-    if (VOLTS.indexOf(i.poeIn) !== -1) offenders.push(s.model + ' ' + i.name + '=' + i.poeIn);
+    if (VOLTS.indexOf(i.poeIn) === -1) return;
+    const row = 'Max. Power Consumption ' + i.poeIn + 'W';
+    const where = s.model + ' ' + i.name + '=' + i.poeIn;
+    if (String(s.notes || '').indexOf(row) !== -1) excused.push(where);
+    else offenders.push(where);
   });
 });
 ok(offenders.length === 0,
   'no socket states 24, 27, 48 or 54 W as a draw (' + offenders.join(',') + ')',
   offenders.join(','));
+ok(excused.length === 3 && excused.every(function (e) { return e.indexOf('Wave-AP') === 0; }),
+  'the exemption is spent only on the three Wave AP sheets printing 24W (' + excused.join(',') + ')',
+  excused.join(','));
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

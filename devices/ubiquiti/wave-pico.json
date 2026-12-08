@@ -17,7 +17,8 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 10
     },
     {
       "name": "radio0",
@@ -32,5 +33,6 @@
   ],
   "icon": "bridge",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/uisp/60ghz-wireless/wave-pico"
+  "sourceUrl": "https://techspecs.ui.com/uisp/60ghz-wireless/wave-pico",
+  "notes": "Ubiquiti tech-spec rows read 2026-12-08 from https://techspecs.ui.com/uisp/60ghz-wireless/wave-pico: \"Networking Interface (1) GbE RJ45 port\", \"Max. Power Consumption 10W\", \"Power Method Passive PoE 4-pairs (1, 2+; 3, 6-) (4, 5+; 7, 8 -) Passive PoE 2-pairs (4, 5+; 7, 8 -), for 44-54V DC only\", \"Supported Voltage Range 44-54V DC 22-27V DC\", \"Power Supply 48V DC, 0.5A gigabit PoE adapter (Included)\".\n\nThe inlet was silent, so derivePortHardware() filled it from the poe-pd capability at 12.95 W - the 802.3af Class 3 allotment. That is a guess borrowed from a standard this box does not speak: the power method is passive PoE on four pairs or on the spare pair at 44-54 V (22-27 V on the low range), there is no negotiation, and the 48 V adapter Ubiquiti ships is the supply. The socket now states the printed 10 W ceiling instead.\n\nAt 10 W this is the smallest of the family, and the only one whose included adapter is 0.5 A rather than 0.65 A. Like the Wave AP Micro its description already quoted \"10 W max\" while the socket said nothing. One GbE socket, so one inlet and no false sockets to declare."
 }

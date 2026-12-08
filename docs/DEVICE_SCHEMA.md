@@ -745,6 +745,29 @@ records. Switches are deliberately outside the gate: a vendor may pair "PoE+" wi
 over-power mode above the standard's ceiling (PLANET's 36 W IGS-5225 ports), and no field in the schema
 records that mode.
 
+The 60 GHz UISP Wave family was the same silence six times over, and two of the six were also
+missing a port. `devices/ubiquiti/wave-ap.json`, `wave-ap-gen2.json`, `wave-ap-micro.json`,
+`wave-lr.json`, `wave-nano.json` and `wave-pico.json` each carried `poe-pd` and `passive-poe` and
+no `poeIn`, so `isPoePd()` - which answers yes for every `category: "ptp"` board - had the
+allocator billing all six at the 12.95 W 802.3af Class 3 allotment. Ubiquiti prints 24 W for the
+three APs, 20 W for the Long-Range and the Nano and 10 W for the Pico (tech-spec pages read
+2026-12-08), and each page says how the watts arrive: "Power Method Passive PoE 4-pairs
+(1, 2+; 3, 6-) (4, 5+; 7, 8-) Passive PoE 2-pairs (4, 5+; 7, 8-), for 44-54V DC only", with a
+"Supported Voltage Range 44-54V DC 22-27V DC" row and a 48 V adapter in the box. None of the six
+names an 802.3 standard, and 24 W is above the 15.4 W an 802.3af PSE reserves, so none gains an
+802.3 token; all six keep `poe-pd` + `passive-poe` and now state their printed ceiling. The family
+prints two different figures, so a family-wide number would have been wrong for one half of it.
+The Wave AP and Wave AP Gen2 rows also print "(1) 10G SFP+ port" beside the 2.5G socket, which
+neither sheet modelled, so both gained an `sfp1` cage at 10G/1G with no PoE field; the Wave AP
+socket additionally regains the `100M` rung its row spells out as "(100/1000/2500)", while the
+Gen2 sheet - whose row prints no rate table - keeps 2.5G/1G rather than inventing one.
+`test/ubiquiti-wave-poe.test.js` pins all six, the cages and the billing on a 90 W PoE++ port,
+and `research/ubiquiti-wave-inlets.md` carries the vendor rows. Narrowing
+`test/ubiquiti-passive-poe-draw.test.js` was part of the change: that suite flags a Ubiquiti
+`poeIn` of 24, 27, 48 or 54 as an adapter voltage typed into the watts slot, so it now excuses a
+value only when the same sheet quotes "Max. Power Consumption <n>W" in its notes - and asserts
+the exemption is spent on exactly the three Wave AP sheets.
+
 ## Serial consoles, USB, FXS
 
 They go in `notes`, not in `interfaces`. The engine forwards frames; a console port is a fact about

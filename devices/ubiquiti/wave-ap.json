@@ -3,7 +3,7 @@
   "model": "Wave-AP",
   "label": "UniFi Wave AP",
   "category": "ptp",
-  "description": "UniFi Wave AP (Wave-AP) - 60 GHz PtMP access point with one 2.5G RJ45 uplink (1G fallback) and passive PoE in.",
+  "description": "UniFi Wave AP (Wave-AP) - 60 GHz PtMP access point with one 2.5G RJ45 uplink (100/1000/2500), one 10G SFP+ cage and passive PoE in.",
   "capabilities": [
     "l2-forward",
     "wireless",
@@ -20,6 +20,18 @@
       "speed": "2.5G",
       "speedCaps": [
         "2.5G",
+        "1G",
+        "100M"
+      ],
+      "poeIn": 24
+    },
+    {
+      "name": "sfp1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        "10G",
         "1G"
       ]
     },
@@ -31,5 +43,6 @@
   ],
   "icon": "bridge",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/uisp/60ghz-wireless/wave-ap"
+  "sourceUrl": "https://techspecs.ui.com/uisp/60ghz-wireless/wave-ap",
+  "notes": "Ubiquiti tech-spec rows read 2026-12-08 from https://techspecs.ui.com/uisp/60ghz-wireless/wave-ap: \"Networking Interface (1) 2.5GbE RJ45 port (100/1000/2500) (1) 10G SFP+ port (1/10)\", \"Max. Power Consumption 24W\", Power Method \"Passive PoE 4-pairs (1, 2+; 3, 6-) (4, 5+; 7, 8-) Passive PoE 2-pairs (4, 5+; 7, 8-), for 44-54V DC only\", \"Supported Voltage Range 44-54V DC 22-27V DC\", \"Power Supply 48V DC, 0.65A 2.5GbE PoE adapter (Included)\".\n\nThe inlet was silent, so derivePortHardware() filled it from the poe-pd capability at 12.95 W - the 802.3af Class 3 allotment. That is a guess borrowed from a standard this box does not speak: the power method is passive PoE on four pairs or on the spare pair at 44-54 V (22-27 V on the low range), there is no negotiation, and the 48 V adapter Ubiquiti ships is the supply. The socket now states the printed 24 W ceiling instead.\n\nTwo census gaps sat beside the silent inlet. The SFP+ port the Networking Interface row prints was not modelled at all - the sheet held only eth0 and the radio - so a 10G fibre uplink this AP really has could not be cabled; sfp1 is now an sfp+ cage at 10G/1G, and it carries no PoE field because no watts travel down a strand of glass. The 2.5G socket had also lost the 100M rung the row spells out in parentheses (\"100/1000/2500\"); it now offers 2.5G/1G/100M, which is what a 100M link to this AP is negotiated against.\n\nPassive PoE is not a compatibility rule the allocator knows - it has no passive-versus-802.3af test - so an 802.3af port is still shown powering this inlet, at its own 15.4 W ceiling. That gap is the engine's (test/ubiquiti-wave-poe.test.js pins it), not a claim of this sheet. The sheet claims poe-pd and passive-poe and no 802.3 class, because Ubiquiti names no 802.3 standard anywhere on the page."
 }
