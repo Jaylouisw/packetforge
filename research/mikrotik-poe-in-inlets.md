@@ -1,6 +1,6 @@
 # MikroTik's PoE-in inlets: what the pages print, and what they do not
 
-Thirty-seven MikroTik specs declare the `poe-pd` capability and no inlet wattage on any port. The
+Thirty-seven MikroTik specs declared the `poe-pd` capability and no inlet wattage on any port. The
 capability is a fact about the box; the figure belongs on the socket. When the socket is silent,
 `engine/media.js` `derivePortHardware()` fills it from `isPoePd()` at **12.95 W**, the 802.3af Class 3
 allotment - a guess that is right for a desk phone and 3x light for a 100-gigabit switch. A port that
@@ -59,9 +59,47 @@ the lower of the two bt ceilings: a reservation that a 60 W Type 3 port can stil
 upper bound on what crosses the inlet, not a measured idle draw (the vendor prints 6 W for the box
 with nothing attached). The 150 W outlet budget stays exactly as MikroTik prints it.
 
+## Second pass, 2026-12-08: the CRS310 pair
+
+The same board in two cases, both silent, both printing a ceiling above the 12.95 W guess - and this pair
+is the first where the guess is the **wrong class** rather than merely low: the vendor says 802.3af/at,
+so 12.95 W let a 15.4 W af port look like a fit for a box that needs Type 2.
+
+| spec | inlet | printed rows | figure | what it was |
+|---|---|---|---|---|
+| `crs310-1g-5s-4s-in.json` | eth1 (the management port) | manual: "The management port accepts 802.3af/at and passive PoE power input (18-57 V DC). The power consumption of this device under maximum load is up to 20 W."; brochure: "Max power consumption 20 W", "without attachments 8 W" | **20 W** | 12.95 W |
+| `crs310-1g-5s-4s-out.json` (netFiber 9) | eth1 | page: "Max power consumption 17 W", "without attachments 10 W", "PoE in 802.3af/at"; manual: "can reach 10 W, with attachments 16.3 W" | **17 W** | 12.95 W |
+
+URLs:
+
+- https://mikrotik.com/product/crs310_1g_5s_4s_in - "Number of 1G Ethernet ports 1"; five 1G SFP;
+  "Number of 10G SFP+ ports 4".
+- https://manual.mikrotik.com/hardware/crs310-1g-5s-4s-plus-in/ - the inlet and the 20 W sentence quoted
+  above. (`.../crs310-1g-5s-4s-in/` is a 404; the manual slug carries the `plus`.)
+- https://cdn.mikrotik.com/web-assets/product_files/CRS310-1G-5S-4SIN_220314.pdf - "Number of DC inputs 2
+  (PoE-in, DC jack)", "PoE-in input Voltage 18-57 V", "Max power consumption without attachments 8 W",
+  "Max power consumption 20 W".
+- https://mikrotik.com/product/netfiber_9 - the CRS310-1G-5S-4S+OUT page, quoted above.
+- https://manual.mikrotik.com/hardware/netfiber-9/ - "PoE in 802.3af/at 18 - 57 V DC. The power
+  consumption under maximum load can reach 10 W, with attachments 16.3 W."
+
+Two things this pair taught the file:
+
+1. **The OUT suffix is the case, not the direction.** CRS310-1G-5S-4S+OUT is the outdoor netFiber 9; the
+   "IN" model is the indoor variation of the same board. Neither sources power - both pages list two DC
+   inputs and no PoE-out ports - so a reader who takes `-OUT` for a PSE would give this file a budget block
+   it must never have. The same suffix on the CRS305 (`crs305-1g-4s-out`, FiberBox Plus) points at a
+   different product again, so the suffix is a case hint, never a wiring claim.
+2. **When the page and the manual disagree, take the higher printed ceiling.** netFiber 9 prints 17 W on
+   the page and 16.3 W with attachments in the manual. A reservation that books the lower figure can hand a
+   PSE a socket it cannot actually carry; the higher one never does.
+
+The indoor manual also lists a passive-PoE input range (18-57 V) beside 802.3af/at. The spec keeps
+`802.3af`/`802.3at` in `capabilities` and does not claim `802.3bt`: the page names af/at only.
+
 ## What is left
 
-Thirty-four MikroTik specs still declare `poe-pd` with no inlet figure. Two shapes recur:
+Thirty-two MikroTik specs still declare `poe-pd` with no inlet figure. The CRS310 pair is settled above; two shapes recur in the rest:
 
 - the reverse-PoE fan-outs (`crs318-1fi-15fr-2s-out`, `css610-1gi-7r-2s-out`, `netpower_*`), where
   the inlet is *many* sockets and the page prints a per-port current limit rather than watts;

@@ -17,7 +17,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 17
     },
     {
       "name": "SFP1",
@@ -107,5 +108,10 @@
   ],
   "icon": "switch",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/netfiber_9"
+  "sourceUrl": "https://mikrotik.com/product/netfiber_9",
+  "notes": "Port and powering census from MikroTik, read 2026-12-08. netFiber 9 is the CRS310-1G-5S-4S+IN board in an\nIP54 outdoor case, and its product page https://mikrotik.com/product/netfiber_9 prints the powering\nblock: \"Number of DC inputs 2 (DC jack, PoE-IN)\", \"DC jack input Voltage 18-57 V\", \"Max power consumption\n17 W\", \"Max power consumption without attachments 10 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage\n18-57 V\". The manual https://manual.mikrotik.com/hardware/netfiber-9/ puts a slightly lower ceiling on the\nsame inlet: \"PoE in 802.3af/at 18 - 57 V DC. The power consumption under maximum load can reach 10 W,\nwith attachments 16.3 W.\"\n\npoeIn is 17 W on eth1: the higher of the two printed ceilings (product page 17 W, manual 16.3 W with\nattachments), so a reservation never books the box under what MikroTik says it can draw. Nothing else\ndraws on the inlet - the box has no PoE-out, and the \"OUT\" in CRS310-1G-5S-4S+OUT means outdoor, not\nPoE-out: the page lists two DC inputs and no PoE-out ports, so this spec has no `poe` budget block. The\nfield was absent, and derivePortHardware() filled it at 12.95 W, 4 W under a box that needs 802.3at.\n\nThe nine cages (5x SFP 1G, 4x SFP+ 10G) carry no PoE field.",
+  "sources": [
+    "https://mikrotik.com/product/netfiber_9",
+    "https://manual.mikrotik.com/hardware/netfiber-9/"
+  ]
 }
