@@ -5648,10 +5648,51 @@ class CliSession {
     const idChk = this._channelGroupId(tokens[0]);
     if (idChk.error) return [idChk.error];
     let typed = 'active';
-    const mi = t.indexOf('mode');
-    if (mi !== -1 && t[mi + 1]) typed = t[mi + 1];
+    // What may follow the group number, and what may follow the mode.
+    //
+    // The vendor's command-mode syntax is one line, and it is closed at both ends:
+    //
+    //   channel-group channel-group-number mode {active | auto [non-silent] | desirable [non-silent]
+    //                                          | on | passive}
+    //
+    // (Command Reference, Cisco IOS XE Amsterdam 17.2.x (Catalyst 9600 Switches), Layer 2/3 Commands,
+    // `channel-group`,
+    // https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9600/software/release/17-2/command_reference/b_172_9600_cr/layer_2_3_commands.html
+    // ; the 2960-X 15.2(6)E reference and "Configuring EtherChannels", Catalyst 9500 16.6.x, print the same
+    // line as `{auto [non-silent] | desirable [non-silent] | on} | {active | passive}` -
+    // https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/16-6/configuration_guide/b_166_lyr2_lyr3_9500_cg/b_166_lyr2_lyr3_9500_cg_chapter_011.html .)
+    // So `mode` is the only word that may follow the number, and the only word the grammar admits after a mode
+    // is `non-silent`, which the same page binds to the two PAgP modes: "Use in PAgP mode with the auto or
+    // desirable keyword". After `active`, `passive` or `on` it is not in the line at all - and this console
+    // offers neither PAgP mode (`% Invalid mode: auto`), so no `non-silent` line here is one a box would take.
+    //
+    // This handler read the mode with `indexOf('mode')` and dropped every other word, so a typo built the
+    // bundle: `channel-group 5 flurbish` answered `Creating a port-channel interface Port-channel 5` and
+    // `Interface Gi1/0/1 added to channel group 5 (mode active)`, and the link's forwarding changed on a line
+    // a box refuses - the same silence the `no` side of this command was fixed for (#1510). A bare
+    // `channel-group 5 mode` was read as `mode active`, where a box stops at the missing keyword
+    // (`% Incomplete command.`). A word is accepted where a box accepts one: `mode` may be abbreviated to any
+    // prefix (`channel-group 5 mo active`), because it is the only keyword in that position.
+    if (t.length > 1) {
+      const isMode = t[1] === 'mode' || shortenedKeyword(tokens[1], 'mode') === 'mode';
+      if (!isMode) {
+        return ['% channel-group takes the group number and, after it, only \"mode\": the word \"' +
+          tokens[1] + '\" was not used, and nothing was changed'];
+      }
+      if (t.length < 3 || t[2] === '') {
+        return ['% Incomplete command: channel-group ' + id + ' mode active|passive|on'];
+      }
+      typed = t[2];
+    }
     if (['active', 'passive', 'on', 'static'].indexOf(typed) === -1) {
       return ['% Invalid mode: ' + typed + ' (use active|passive|on)'];
+    }
+    // ...and nothing past the mode. Read after the mode is checked, so a PAgP word still gets the sentence
+    // about PAgP, which is the fault that matters on `channel-group 5 mode auto non-silent`: the line cannot
+    // be applied here at all, whatever follows it.
+    if (t.length > 3) {
+      return ['% channel-group takes the group number and one mode, and then nothing: the word \"' +
+        tokens.slice(3).join(' ') + '\" was not used, and nothing was changed'];
     }
     // The console's word is translated to the model's once, here; nothing downstream should ever see "active".
     const mode = lagLib.canonicalMode(typed);
