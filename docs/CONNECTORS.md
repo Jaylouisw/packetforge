@@ -68,7 +68,7 @@ console / other.
 | `coax` | F-connector | coax | `coax` only | `moca-11`, `moca-25`, `docsis-30`, `docsis-30-us`, `docsis-31`, `docsis-31-us` | 175, 200, 1000, and 2500 / 5000 / 10000 gated by rating |
 | `dsl` | RJ11 | dsl | `dsl` only | `adsl2plus`, `vdsl2-17a`, `vdsl2-35b` | 24, 100, and 300 when rated 300M |
 | `powerline` | Mains | powerline | `powerline` only | `homeplug-av`, `homeplug-av2`, `ghn`, `ghn-25` | 200, 1000, 1700, 2500 (filtered by rating) |
-| `serial` | V.35 | serial | `serial` only | `serial-v35` | 64k – 8M, **clocked** by the DCE end |
+| `serial` | V.35 | serial | `serial` only | `serial-v35` | 0.064 … 8 (the ladder), filtered by the port - 1.544 on the 2811's WIC-2T, **clocked** by the DCE end |
 | `console` | Console | management | `console` only | `console-rs232` at 115200, plus the slower variants `console-rs232-57600`, `console-rs232-38400`, `console-rs232-19200`, `console-rs232-9600` | 0.0096, 0.0192, 0.0384, 0.0576, 0.1152 (fixed) |
 | `usb` | USB | management | `usb` only | `usb-console` | 12 |
 | `antenna` | Antenna | wireless | `antenna` only | the bands the port's generation reaches (`wireless-2.4`, `wireless-5`, `wireless-6`, `wireless-7` for 802.11be), or exactly the one band it declares — `wireless-60` included | the port's declared rate |
