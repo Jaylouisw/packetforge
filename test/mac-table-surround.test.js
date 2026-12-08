@@ -66,9 +66,11 @@ console.log('The table is titled and ruled, the way the device prints it:');
   ok(out[2] === '', 'and a blank line separates the rule from the headings', JSON.stringify(out[2]));
   ok(/^Vlan\s+Mac Address\s+Type\s+Age\s+Ports$/.test(out[3]), 'the headings are the fourth line', JSON.stringify(out[3]));
   // The device underlines each field with its own fixed run of dashes - 4, 11, 8 and 5 for Vlan, Mac Address,
-  // Type and Ports - even though a dotted MAC is wider than its 11-dash rule. `Age` is this model's column and
-  // has no counterpart there, so it takes the length of its own heading.
-  ok(/^----\s{4}-{11}\s{9}-{8}\s{4}-{3}\s{5}-{5}$/.test(out[4]),
+  // Type and Ports - even though a dotted MAC is wider than its 11-dash rule. The runs sit inside the device's
+  // field widths, 8 / 18 / 12, which the underline's own spacing states (4+4, 11+7, 8+4, 5). `Age` is this
+  // model's column and has no counterpart there, so it is appended after `Type` and takes the length of its
+  // own heading (research/mac-table-mac-column-width.md).
+  ok(/^----\s{4}-{11}\s{7}-{8}\s{4}-{3}\s{5}-{5}$/.test(out[4]),
     'the underline is the device\'s 4/11/8/5, with Age under its own name', JSON.stringify(out[4]));
 }
 

@@ -74,7 +74,7 @@ each is the durable half, because the console grows and they move:
 | `cli.js:2393-2437` config-mode BGP dispatch | `router bgp` / `no router bgp` / `neighbor` / `bgp` | add `route-map`, `match`, `set` branches |
 | `cli.js:4380` `_bgp(tokens)` | `as`, `router-id`, `<ip> remote-as` | add `always-compare-med`, `default local-preference`, `<ip> route-map`, `<ip> next-hop-self` |
 | `cli.js:4495` `this._dnsZone` | sticky "current zone" context, no new prompt mode | same pattern for the current route-map (§9.2) |
-| `cli.js:10354` `_help()` | command list | add the new lines |
+| `cli.js:10362` `_help()` | command list | add the new lines |
 
 Design invariants that must survive the change, because every existing test
 relies on them:
@@ -850,7 +850,7 @@ duplicates" behaviour already required of `neighbor ... remote-as`
 
 ### 9.4 `_help()` additions
 
-Append these lines to `_help()` (`cli.js:10354`), keeping the existing column
+Append these lines to `_help()` (`cli.js:10362`), keeping the existing column
 alignment:
 
 ```

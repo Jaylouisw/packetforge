@@ -147,12 +147,12 @@ carrier push in switchport configuration.
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Source MAC is learned on ingress, into a table **scoped to the frame's VLAN**. | `engine/simulator.js:3781` (`learnMac()` on the way in), `engine/device.js:987` (`learnMac()`, one table per VLAN) |
-| **Modelled** | Known unicast → one egress port. Unknown unicast, broadcast and multicast → flood within the VLAN only. | `engine/simulator.js:3973-4115` (`_forwardL2()`) |
-| **Modelled** | A flood never returns out of the ingress port, and never out of the LAG it arrived on. | `engine/simulator.js:3979` (the ingress port is not a candidate), `engine/simulator.js:4134` (`_egressRefusal()` answers `bundle`) |
-| **Modelled** | A learned entry pointing back at the ingress port is dropped with `loop`, rather than forwarded. | `engine/simulator.js:3998` |
-| **Approximate** | Learning happens before the ACL and the STP egress checks, so a frame that is then dropped still taught the switch a MAC. Real hardware does the same; worth knowing when reading a table after a denied flow. | `engine/simulator.js:3781` (learning) before `3788` (the inbound ACL) and `4024` (the egress filter, whose first refusal is the spanning tree's) |
-| **Approximate** | Multicast is treated as broadcast: no IGMP snooping, no per-group filtering. This is deliberate — IPv6 neighbour discovery would never arrive otherwise. | `engine/simulator.js:3819` (`isMulticastMac()` folded into `flood`) |
+| **Modelled** | Source MAC is learned on ingress, into a table **scoped to the frame's VLAN**. | `engine/simulator.js:3831` (`learnMac()` on the way in), `engine/device.js:987` (`learnMac()`, one table per VLAN) |
+| **Modelled** | Known unicast → one egress port. Unknown unicast, broadcast and multicast → flood within the VLAN only. | `engine/simulator.js:4023-4165` (`_forwardL2()`) |
+| **Modelled** | A flood never returns out of the ingress port, and never out of the LAG it arrived on. | `engine/simulator.js:4029` (the ingress port is not a candidate), `engine/simulator.js:4184` (`_egressRefusal()` answers `bundle`) |
+| **Modelled** | A learned entry pointing back at the ingress port is dropped with `loop`, rather than forwarded. | `engine/simulator.js:4048` |
+| **Approximate** | Learning happens before the ACL and the STP egress checks, so a frame that is then dropped still taught the switch a MAC. Real hardware does the same; worth knowing when reading a table after a denied flow. | `engine/simulator.js:3831` (learning) before `3838` (the inbound ACL) and `4074` (the egress filter, whose first refusal is the spanning tree's) |
+| **Approximate** | Multicast is treated as broadcast: no IGMP snooping, no per-group filtering. This is deliberate — IPv6 neighbour discovery would never arrive otherwise. | `engine/simulator.js:3869` (`isMulticastMac()` folded into `flood`) |
 | **Modelled** | A dynamically learned entry ages out after **300 s** of silence (`MAC_AGE_MS`), and the aged lookup is what the data path uses, not just what the report prints: an entry the table only remembers is not a port a frame may be sent to. The `Age` column in `show mac address-table` is that silence, refreshed by traffic, not a lifetime. | `engine/device.js:6` (`MAC_AGE_MS`), `macLookup()` and `ageMacs()` |
 | **Absent** | MAC move detection, per-port MAC limits, port security, storm control, error counters, CRC/FCS errors, collisions. | — |
 
@@ -184,6 +184,15 @@ that explains it, and those fifteen lines sit above the frame path. `learnMac()`
 tree at `fd84db5d`; what each one names is unchanged, and `engine/device.js`'s two cells needed nothing because that
 file has not moved. The rest of this page's `engine/simulator.js` numbers were not re-measured here: every one of
 them below `resolveName()` has moved at least the same fifteen lines, on top of whatever the earlier passes left.
+
+They moved once more, all by the same fifty: #1937 put `poePortCeiling()` at module scope, above the class, and the
+comment that justifies it inside `computePoe()`, so `learnMac()` 3781 -> 3831, `_forwardL2()` 3973-4115 -> 4023-4165,
+the ingress skip 3979 -> 4029, `_egressRefusal()`'s `bundle` answer 4134 -> 4184, the `loop` drop 3998 -> 4048, the
+inbound ACL 3788 -> 3838, the egress filter 4024 -> 4074, and `isMulticastMac()` 3819 -> 3869. `engine/device.js` needed
+nothing again - that file has not moved - so its `learnMac()` is still 987. The six rows are re-read off the tree at
+`17580368`; what each one names is unchanged. The rest of this page's `engine/simulator.js` numbers were not re-measured
+here: everything below the PoE allocator has moved those fifty lines on top of whatever the earlier passes left, so read
+every citation below it as a place to start looking for the symbol, not for the line.
 
 ### 2.2 VLANs (802.1Q)
 
@@ -644,10 +653,19 @@ pair and stops short of the walk that does the selecting (`dnsServers` at 308, t
 |---|---|---|
 | **Modelled** | Per-port PSE/PD wattage, derived from the spec or inferred (802.3af 15.4 W out / 12.95 W in defaults). The inference reads the port's own name first, then the device's model and label - and a label that denies PoE ("... no PoE") is a denial, not a claim: the three EnGenius non-PoE rows (ECS1528, ECS2512, ECS5512) source nothing, as the vendor's model-comparison table prints "PoE Capable Ports: -" and "Total PoE Budget: -" for each ([EnGenius model comparison](https://www.engeniustech.com/eu/products/network-switches/ecs2512fp/)). | `engine/media.js:1139-1172` `isPoePse()` |
 | **Modelled** | Device-level budget, read from the spec or parsed out of the model string (`"… PoE+ 370W"`). | `engine/device.js:218-230` (spec, research, unknown, then the name), `engine/media.js:1579-1585` `parsePoeBudget()` |
-| **Modelled** | Budget is allocated before the run; a port that cannot be funded marks its peer `poeUnpowered`, and that device then neither transmits nor receives (`poe-deny` events both ways). | `engine/simulator.js:2711-2775` `computePoe()` (the denial is emitted at `2760`), the transmit gate in `_emitFrame()` `engine/simulator.js:3213-3219`, the receive gate in `_processFrame()` `engine/simulator.js:3519-3524` |
+| **Modelled** | Budget is allocated before the run; a port that cannot be funded marks its peer `poeUnpowered`, and that device then neither transmits nor receives (`poe-deny` events both ways). | `engine/simulator.js:3036-3116` `computePoe()` (the denial is emitted at `3100`), the transmit gate in `_emitFrame()` `engine/simulator.js:3554-3559`, the receive gate in `_processFrame()` `engine/simulator.js:3860-3865` |
 | **Modelled** | Cable-time check: `E_POE_BUDGET` refuses a link that would over-subscribe the PSE; `W_POE_DRAW` warns about a powered device on a port that cannot supply power. | `engine/validation.js:823-841`, `engine/validation.js:973-987` |
 | **Modelled** | Allocation order is **port order** - numeric, not string order - so the ports left dark are the highest-numbered ones. That is the one ordering Cisco states (power is granted "in ascending order of the port numbers" and denied "in descending order of the port numbers", [research/poe-allocation-order.md](../research/poe-allocation-order.md)). Budgets are accounted in milliwatts, so a budget exactly equal to the draw of N ports funds all N. | `engine/simulator.js` `computePoe()`, `engine/iface-name.js` `comparePortNames()` |
 | **Absent** | PoE class negotiation and classification, 802.3bt Type 3/4 class levels, power priority/critical ports, per-port current limits, power budgeting over time, inrush. | — |
+
+The three `engine/simulator.js` cells in this table were stale by more than a screenful, and not by one
+amount: `computePoe()` is `3036-3116`, so the old `2711-2775` opened 325 lines early, inside the IPv6
+router-advertisement `_emitFrame()` call, and the denial the row describes is at `3100`, not `2760`. The two
+gates are not on one delta either - the transmit gate in `_emitFrame()` is `3554-3559` and the receive gate
+in `_processFrame()` is `3860-3865`, which are different distances from their old `3213` and `3519` because
+the SCION and LLDP code between them grew on its own. Read each off its symbol
+(`grep -n 'computePoe()' engine/simulator.js`), never off the previous figure plus a delta. The
+`engine/media.js`, `engine/device.js` and `engine/validation.js` cells in the same table held their lines.
 
 ### 6.4 Optical budget and PON splitters
 

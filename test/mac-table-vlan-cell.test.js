@@ -109,7 +109,7 @@ console.log('Nothing else in the row moved:');
   ok(atEight.length > 0 && atEight.every(Boolean), 'every row starts its MAC cell in column 8');
   const one = rowOf(lines, macA);
   ok(one.indexOf(macA) === 8, 'the learned MAC is the cell at column 8', one);
-  ok(one.slice(28, 35) === 'DYNAMIC', 'and `DYNAMIC` still begins in column 28', JSON.stringify(one.slice(28, 36)));
+  ok(one.slice(26, 33) === 'DYNAMIC', 'and `DYNAMIC` begins in column 27, the offset the vendor table uses - not 29, which a 20-wide MAC field produced', JSON.stringify(one.slice(26, 34)));
 }
 
 console.log('');
