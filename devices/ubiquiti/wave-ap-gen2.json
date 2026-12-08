@@ -3,7 +3,7 @@
   "model": "Wave-AP-Gen2",
   "label": "UniFi Wave AP Gen2",
   "category": "ptp",
-  "description": "UniFi Wave AP Gen2 (Wave-AP-Gen2) - second-generation 60 GHz PtMP access point with one 2.5G RJ45 uplink and passive PoE in.",
+  "description": "UniFi Wave AP Gen2 (Wave-AP-Gen2) - second-generation 60 GHz PtMP access point with one 2.5G RJ45 uplink, one 10G SFP+ cage and passive PoE in.",
   "capabilities": [
     "l2-forward",
     "wireless",
@@ -21,6 +21,17 @@
       "speedCaps": [
         "2.5G",
         "1G"
+      ],
+      "poeIn": 24
+    },
+    {
+      "name": "sfp1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        "10G",
+        "1G"
       ]
     },
     {
@@ -31,5 +42,6 @@
   ],
   "icon": "bridge",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/uisp/60ghz-wireless/wave-ap-gen2"
+  "sourceUrl": "https://techspecs.ui.com/uisp/60ghz-wireless/wave-ap-gen2",
+  "notes": "Ubiquiti tech-spec rows read 2026-12-08 from https://techspecs.ui.com/uisp/60ghz-wireless/wave-ap-gen2: \"Networking Interface (1) 2.5 GbE RJ45 port (1) 10G SFP+ port\", \"Max. Power Consumption 24W\", Power Method \"Passive PoE 4-pairs (1, 2+; 3, 6-) (4, 5+; 7, 8-) Passive PoE 2-pairs (4, 5+; 7, 8-), for 44-54V DC only\", \"Supported Voltage Range 44-54V DC 22-27V DC\", \"Power Supply 48V DC, 0.65A 2.5 GbE PoE adapter (Included)\".\n\nThe inlet was silent, so derivePortHardware() filled it from the poe-pd capability at 12.95 W - the 802.3af Class 3 allotment. That is a guess borrowed from a standard this box does not speak: the power method is passive PoE on four pairs or on the spare pair at 44-54 V (22-27 V on the low range), there is no negotiation, and the 48 V adapter Ubiquiti ships is the supply. The socket now states the printed 24 W ceiling instead.\n\nThe 10G SFP+ port on that same Networking Interface row was missing from the sheet, which modelled the 2.5G socket and the radio only; sfp1 is now an sfp+ cage at 10G/1G with no PoE field. Unlike the first-generation Wave AP, this row parenthesizes no rate table for the RJ45 socket, so eth0 keeps 2.5G/1G rather than gaining a 100M rung the page does not print."
 }

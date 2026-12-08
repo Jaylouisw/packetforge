@@ -17,7 +17,8 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 20
     },
     {
       "name": "radio0",
@@ -27,5 +28,6 @@
   ],
   "icon": "bridge",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/uisp/60ghz-wireless/wave-nano"
+  "sourceUrl": "https://techspecs.ui.com/uisp/60ghz-wireless/wave-nano",
+  "notes": "Ubiquiti tech-spec rows read 2026-12-08 from https://techspecs.ui.com/uisp/60ghz-wireless/wave-nano: \"Networking Interface (1) GbE RJ45 port\", \"Max. Power Consumption 20W\", Power Method \"Passive PoE 4-pairs (1, 2+; 3, 6-) (4, 5+; 7, 8-) Passive PoE 2-pairs (4, 5+; 7, 8-), for 44-54V DC only\", \"Supported Voltage Range 44-54V DC 22-27V DC\". The page prints the product code Wave-Nano-US; the sheet keeps the family model name Wave-Nano that the rest of the catalogue and the tests look up.\n\nThe inlet was silent, so derivePortHardware() filled it from the poe-pd capability at 12.95 W - the 802.3af Class 3 allotment. That is a guess borrowed from a standard this box does not speak: the power method is passive PoE on four pairs or on the spare pair at 44-54 V (22-27 V on the low range), there is no negotiation, and the 48 V adapter Ubiquiti ships is the supply. The socket now states the printed 20 W ceiling instead.\n\nOne GbE socket, no cage, no PoE-out: a single inlet and nothing else to declare false."
 }
