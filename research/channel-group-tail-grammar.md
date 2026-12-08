@@ -96,14 +96,15 @@ running-config untouched.
 * **`channel-group 5 mode static`** - this console's own spelling for `mode on`, which it already accepted, and
   which is outside the vendor line. Left as it is: it is an accepted spelling, not a swallowed word, and a
   separate question.
-* **A bare `channel-group 5`** - still `mode active`, as before. Whether a box takes the line without `mode` at
-  all is not settled by the pages above (the 9600 reference shows `mode {...}` as mandatory), so the existing
-  behaviour stands.
+* **A bare `channel-group 5`** - no longer `mode active`. This note left the line open; it is settled in
+  `research/channel-group-needs-a-mode.md` (the 2960/3550 transcripts answer `% Incomplete command.`), and the
+  console now refuses it.
 
 ## Unresolved
 
-1. **The bare form.** Is `channel-group 1` (no `mode`) a line a box takes, and if so which mode does it assume?
-   No capture in hand; the console's answer is `mode active`, which is also the PAgP-free one.
+1. ~~**The bare form.**~~ **Settled** by `research/channel-group-needs-a-mode.md`: the number alone is
+   `% Incomplete command.` on a 3550 and a 2960, the vendor's Defaults row says "No mode is configured", and the
+   console refuses the line instead of assuming `active`.
 2. **`non-silent` on an LACP mode.** The bracket says no and the field text says "in PAgP mode", but no
    transcript in hand shows a box refusing `channel-group 1 mode active non-silent`. The caret answer is what
    the error table predicts, and this console cannot reach the question anyway: it refuses `auto`/`desirable`
@@ -113,5 +114,6 @@ running-config untouched.
 
 ## What would settle it
 
-A console paste of `channel-group 1 mode active non-silent`, and of `channel-group 1` alone, on any IOS or IOS XE
-switch, showing whether the first is refused with the caret form and which mode the second lands in.
+A console paste of `channel-group 1 mode active non-silent` on any IOS or IOS XE switch, showing whether it is
+refused with the caret form. (The bare `channel-group 1` half was settled by the 3550 and 2960 transcripts in
+`research/channel-group-needs-a-mode.md`.)

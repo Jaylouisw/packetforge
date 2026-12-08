@@ -592,11 +592,13 @@ the per-interface cost override at 1586 and the fixed `cost: 10` the simulator h
 | **Absent in the CLI** | `router bgp`, `neighbor … remote-as`, `router-id` only. | `engine/cli.js:2472-2475` (`router bgp`), `engine/cli.js:4459-4552` (`_bgp()`), `engine/cli.js:4496-4516` (`as`) and `engine/cli.js:4526-4548` (`neighbor ... remote-as`) |
 
 Every pointer in the three rows above was re-read off this tree, and all nine had rotted. The five
-`engine/simulator.js` numbers were right at `29713ba8`, where `computeBgp()` began at 1765: the ~340 lines that
-landed above it since (#1771's `resolveName()` preamble among them) pushed `computeBgp()` to 2104 and left every
-one of those numbers inside `computeOspf()`, which runs from 1524 to 2065 - `1810` on its designated-router
-election, `1989-2040` on its SPF route install and `1998`/`2009`/`2016` on the candidates that install reads. A
-reader following any of them learned how OSPF builds a route, not how BGP advertises one.
+`engine/simulator.js` numbers were right at `29713ba8`, where `computeBgp()` began at 1765: the ~380 lines that
+landed above it since (#1771's `resolveName()` preamble among them) pushed `computeBgp()` to 2143 and left every
+one of those numbers inside `computeOspf()`, which this tree runs from 1558 to 2089 - `1810` in the segment
+election's union-find, `1989-2040` across the 2-Way neighbour list and the `spf()` install at 2017, and
+`1998`/`2009`/`2016` on the neighbour dedupe, the `adjacent` flag and `ospfConverged`. A reader following any of
+them learned how OSPF builds a route, not how BGP advertises one. `2104` is now the last comment line above
+`_bgpReachable()` (`engine/simulator.js:2105`), the reachability floor the session walk consults.
 
 The four `engine/cli.js` cells rotted the same way. An earlier pass replaced `2212`/`3830`/`3867`/`3893-3903` with
 2273, 4015, 4052 and 4077 - and the row was left carrying a third set, `2292-2336`/`4066-4159`/`4103-4123`/
