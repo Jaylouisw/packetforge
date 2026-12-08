@@ -661,13 +661,36 @@ jobs:
           # are summed afterwards, and the sum is checked against the count the split said
           # this shard was worth - a two-character unit is counted exactly like a one-
           # character bucket, so cutting a bucket cannot hide a suite.
+          # The inner bound is per unit, but the job's bound is per job, and this shard has
+          # up to six units: 6 x 300 s is 1800 s of possible work inside a
+          # `timeout-minutes: 10`. A suite that hung in the third unit would therefore not
+          # be reported as a hung suite at all - the first two units would spend their own
+          # 300 s each, the job would be killed at 600 s, and the log would go with it,
+          # which is the one thing these step-level bounds exist to prevent. So the units
+          # share one budget, measured on this step's own clock and inside the job's: what
+          # is left of it is the next unit's bound, and a unit that gets none is named
+          # instead of being skipped quietly. A sixth of a leg takes 10-15 s here and the
+          # slowest unit ever measured in this tree is under 10 s, so 480 s is not a bound
+          # on a slow box - it is a bound on a box that has stopped doing the work. It is
+          # also where the flake re-runs below draw from, so they cannot run past it either.
+          suite_budget="${SUITE_BUDGET_SECONDS:-480}"
+          suite_started=$SECONDS
           test_rc=0
           ran=0
+          unrun=""
           while IFS= read -r bucket; do
             [ -n "$bucket" ] || continue
             blog="$dir/suite-${bucket}.log"
-            echo "--- suites in ${bucket}, ${PF_TEST_CONCURRENCY} at a time, on Node ${{ matrix.node }} ---"
-            PF_TEST_CONCURRENCY="${PF_TEST_CONCURRENCY}" timeout --signal=TERM --kill-after=15 300 node scripts/run-tests.js --filter="test/${bucket}" > "$blog" 2>&1
+            left=$((suite_budget - (SECONDS - suite_started)))
+            if [ "$left" -le 5 ]; then
+              echo "--- suites in ${bucket} were not run: the shard's ${suite_budget} s of suite time was spent by the units before this one (a sixth of a leg takes 10-15 s here, so this box had stopped making progress, it was not slow) ---"
+              unrun="${unrun} ${bucket}"
+              continue
+            fi
+            unit_bound=300
+            [ "$left" -lt "$unit_bound" ] && unit_bound="$left"
+            echo "--- suites in ${bucket}, ${PF_TEST_CONCURRENCY} at a time, on Node ${{ matrix.node }} (${unit_bound} s of the shard's ${suite_budget} s left) ---"
+            PF_TEST_CONCURRENCY="${PF_TEST_CONCURRENCY}" timeout --signal=TERM --kill-after=15 "$unit_bound" node scripts/run-tests.js --filter="test/${bucket}" > "$blog" 2>&1
             rc=$?
             cat "$blog"
             cat "$blog" >> "$dir/suite.log"
@@ -677,6 +700,10 @@ jobs:
               test_rc=$rc
             fi
           done < "$mine"
+          if [ -n "${unrun:-}" ]; then
+            echo "::error title=Full test suite::the shard's ${suite_budget} s of suite time ran out before unit(s)${unrun} - this box had stopped making progress, not slowed down; the units above are the ones that ran, and every suite in the shard has to run for this leg to mean what it says"
+            exit 1
+          fi
           # A shard that ran less than its share is the failure this split could invent, so
           # it is the one this step checks: same tree, same discovery, the units
           # re-counted against what the runner actually reported.
@@ -690,7 +717,13 @@ jobs:
           # called a flake, and it is reported as a warning. A harness that cannot name its
           # failure, or six suites failing together, stays red.
           if [ "$test_rc" -ne 0 ] && [ "$test_rc" -ne 124 ] && [ "$test_rc" -ne 137 ] && [ -f "$dir/suite.log" ]; then
-            flaked=$(grep -oE 'test/[A-Za-z0-9._/-]+\.test\.js$' "$dir/suite.log" 2>/dev/null | sort -u | tr '\n' ' ' | sed 's/ *$//')
+            # `(js|ts)`, because the runner discovers both (`readdirSync` filters on the two
+            # extensions) and the three `.test.ts` suites in this tree - `check-module-paths`,
+            # `github-api-client`, `no-any` - were invisible to this pattern: a flake in one of
+            # them read as "named no suite file", which is the message for a harness that
+            # cannot say what failed, so the leg stayed red on a diagnosis that was wrong and
+            # the suite was never re-run alone.
+            flaked=$(grep -oE 'test/[A-Za-z0-9._/-]+\.test\.(js|ts)$' "$dir/suite.log" 2>/dev/null | sort -u | tr '\n' ' ' | sed 's/ *$//')
             count=$(printf '%s' "$flaked" | wc -w | tr -d ' ')
             if [ "$count" -eq 0 ]; then
               echo "the suite exited ${test_rc} and named no suite file - a harness that cannot say what failed is not a flake, so nothing is re-run and the leg stays red"
@@ -704,8 +737,19 @@ jobs:
                   alone_failed="${alone_failed} ${f}"
                   continue
                 fi
+                # A re-run draws from the shard's own budget too: six of them at 90 s is nine
+                # minutes of a ten-minute job, and a suite that hangs alone would be killed by
+                # the job before it said which one it was.
+                left=$((suite_budget - (SECONDS - suite_started)))
+                if [ "$left" -le 5 ]; then
+                  echo "--- ${f} was not re-run: the shard's ${suite_budget} s of suite time is spent, so this leg cannot say whether the failure was the commit or the box - it stays red"
+                  alone_failed="${alone_failed} ${f}"
+                  continue
+                fi
+                rerun_bound=90
+                [ "$left" -lt "$rerun_bound" ] && rerun_bound="$left"
                 echo "--- re-running ${f} on its own: it failed at ${PF_TEST_CONCURRENCY}-way concurrency, this is the same tree and the same runtime ---"
-                if timeout --signal=TERM --kill-after=10 90 node "$f"; then
+                if timeout --signal=TERM --kill-after=10 "$rerun_bound" node "$f"; then
                   echo "${f} passes when it is the only suite running"
                 else
                   rc=$?
@@ -720,7 +764,7 @@ jobs:
             fi
           fi
           if [ "$test_rc" -eq 124 ] || [ "$test_rc" -eq 137 ]; then
-            echo "::error title=Full test suite::a bucket was still running after 300 s and was stopped - a sixth of a leg takes about 10-15 s here, so this is a hung suite, not a slow one; the suites that had already reported are above"
+            echo "::error title=Full test suite::a bucket was still running when its bound ran out and was stopped (300 s a unit, drawn from the shard's ${suite_budget} s) - a sixth of a leg takes about 10-15 s here, so this is a hung suite, not a slow one; the suites that had already reported are above"
           elif [ "$test_rc" -ne 0 ]; then
             echo "::error title=Full test suite::a bucket exited ${test_rc} - the suites it named are above"
           fi
