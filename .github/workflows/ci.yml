@@ -1365,12 +1365,46 @@ jobs:
             # has already made. The head is then read from the branch's own ref, so the run
             # this approves is the tree the update just produced: a held run left over from
             # the head it replaced is not approved in its place.
-            want=$(gh api "repos/${repo}/branches/${head_ref}" --jq .commit.sha 2>/dev/null || true)
-            case "${want:-}" in
-              ''|*[!0-9a-f]*)
-                echo "the head of ${head_ref} could not be read after the update, so a held run from the head it replaced could be approved in its place - approving nothing"
-                return 1 ;;
-            esac
+            #
+            # ...and that read is itself a read of a push that has just happened, so it can
+            # answer with the tree from *before* it. A stale answer here is worse than a
+            # missing one, because it does not look stale: on #1997 (run 48025469316, arm
+            # log 09:04:13.498) the update had already made 29dcec20 and
+            # `branches/catalogue/1208-0853` still answered dd1b2297, the head this run had
+            # just moved away from. The filter below then matched *this* run ("already has
+            # 17 job(s)"), reported `approved=0`, and spent the fallback dispatch - which
+            # cannot satisfy the protection rule, so run 48025623097 read every check green
+            # on 29dcec20 and was refused at 09:05:03, red, with a comment on a pull request
+            # that needed nothing from a person. The pull request's own run for 29dcec20
+            # (48025637504) was created at 09:04:19 and approved at 09:07:19; it merged that
+            # same head at 09:08:18.
+            #
+            # The update moves the branch off HEAD_SHA by construction (`update-branch` names
+            # it as `expected_head_sha`), so an answer that is still HEAD_SHA is a read of
+            # the tree before the push and nothing else. It is asked again, for up to
+            # HEAD_WAIT_SECONDS, and a read that never moves on is named as the reason
+            # nothing is approved. A read that *failed* is still a failure and still gives up
+            # at once: a token that cannot read the branch will not read it three seconds
+            # later, and the extracted-step tests rely on that.
+            head_wait="${HEAD_WAIT_SECONDS:-30}"
+            head_step="${HEAD_POLL_SECONDS:-3}"
+            head_waited=0
+            want=""
+            while : ; do
+              want=$(gh api "repos/${repo}/branches/${head_ref}" --jq .commit.sha 2>/dev/null || true)
+              case "${want:-}" in
+                ''|*[!0-9a-f]*)
+                  echo "the head of ${head_ref} could not be read after the update, so a held run from the head it replaced could be approved in its place - approving nothing"
+                  return 1 ;;
+              esac
+              if [ "$want" != "$HEAD_SHA" ]; then break ; fi
+              if [ "$head_waited" -ge "$head_wait" ]; then
+                echo "${head_ref} still answers ${HEAD_SHA} ${head_waited} s after the update, so it has not moved off the head this run updated: any pull request run listed for the branch is the run this step is in, and a run of the head this one replaced is not approved in its place - approving nothing"
+                return 1
+              fi
+              sleep "$head_step"
+              head_waited=$((head_waited + head_step))
+            done
             # The run the update's push starts is a *pull request* run on the new head,
             # and GitHub does not always label it `action_required`. Measured on #1867:
             # the update's push made run 47807751958 (head f014efda, 11:12:27), the list

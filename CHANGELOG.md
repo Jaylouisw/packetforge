@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`show ip route` padded the code to four characters, so every row started its destination one or two
+  columns left of the box's.** The run after a code is a fixed-width field, not a separator: in the Genie
+  parser's thirteen live IOS-XE goldens an ungrouped destination starts in column 6 (`S*    0.0.0.0/0 [1/0]
+  via 10.50.15.1`, `B     192.168.4.0/24 [200/0] via ...`) and in ntc-templates' IOS 12.4 capture in column 5,
+  with a row under a classful group header three columns further right in both (9 and 8). This console padded
+  to four, which matches neither train, so a table pasted beside a capture never diffed. The field is now six
+  - the XE column, the train whose nine-line legend and `L` rows this table already prints - and it is one
+  pad for every shape, `C`, `L`, `S`, `S*`, `O`, `B` alike. Classful group headers are still not printed, which
+  is the one thing that keeps a grouped row out of the box's column 9; the continuation indent a box uses for
+  a second next hop is not modelled either, because this engine prints one next hop per row.
+  `research/show-ip-route-code-field-width.md` (both corpora, the counts, and what a terminal capture from a
+  9200 would settle); `test/show-ip-route-code-field-width.test.js`.
+
 - **`show ip ospf neighbor` printed the Hello priority in the `Pri` column of a point-to-point row, where
   a box prints `0`.** A serial link elects no DR and no BDR, and IOS reports the priority the election
   would have used - none - rather than the one the far port's Hello carries: a 17.12 capture shows

@@ -7,7 +7,9 @@
   "capabilities": [
     "host",
     "dhcp-client",
-    "http-server"
+    "http-server",
+    "poe-pd",
+    "802.3at"
   ],
   "interfaces": [
     {

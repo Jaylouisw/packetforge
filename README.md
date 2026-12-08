@@ -87,7 +87,7 @@ echo/reply travel across the link with a live animation and event log.
 | Area | What's implemented |
 |------|--------------------|
 | Devices | router, L2 switch, L3 switch, PC, server, firewall, access point, PTP radio, cloud |
-| Vendors | **2,358 models across 258 vendors**, in 25 categories (router, switch, L3 switch, firewall, AP, wireless, PTP radio, OLT, ONT, modem, powerline, NAS, server, desktop, laptop, tablet, phone, printer, camera, NVR, IoT, tap, splitter, cloud, host) + generic models. Adding one is a single JSON file ([registry](docs/DEVICE_REGISTRY.md)) |
+| Vendors | **2,360 models across 258 vendors**, in 25 categories (router, switch, L3 switch, firewall, AP, wireless, PTP radio, OLT, ONT, modem, powerline, NAS, server, desktop, laptop, tablet, phone, printer, camera, NVR, IoT, tap, splitter, cloud, host) + generic models. Adding one is a single JSON file ([registry](docs/DEVICE_REGISTRY.md)) |
 | L2 | MAC address table, learning, unknown-unicast/broadcast flooding |
 | L3 | IPv4 addressing, connected + static routes, default gateway, longest-prefix match |
 | Protocols | ARP, IPv4, ICMP echo + errors, traceroute, **DHCP client + server** (pools, ranges, exclusions, reservations — in the data path), DNS (NXDOMAIN/NODATA/SERVFAIL), NAT (static + PAT), extended ACLs, OSPF, BGP, SCION, **VRRP** (election, virtual MAC, gratuitous ARP on takeover), IPv6 with SLAAC/RA, LLDP, 802.1D STP, 802.1Q VLANs, LACP |
@@ -124,10 +124,10 @@ Each of these is a tracked issue rather than a surprise.
 
 ```
 packetforge/
-├── engine/          # pure-JS simulation engine (zero deps)
+├── engine/          # simulation engine (zero runtime deps; a converted module is .ts, run unbuilt)
 │   ├── net.js       #   IPv4 / MAC / subnet helpers
 │   ├── device.js    #   Device + Interface model
-│   ├── link.js      #   Link model
+│   ├── link.ts      #   Link model
 │   ├── topology.js  #   Topology container + (de)serialization
 │   ├── simulator.js #   event-driven L2/L3/ARP/ICMP engine
 │   ├── cli.js       #   vendor-agnostic management console

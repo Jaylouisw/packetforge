@@ -16,10 +16,12 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 51
     }
   ],
   "icon": "camera",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-ai-ptz-precision"
+  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-ai-ptz-precision",
+  "notes": "UniFi tech specs (https://techspecs.ui.com/unifi/physical-security/uvc-ai-ptz-precision, read 2026-12-08): the Hardware block reads \"Max. Power Consumption 51W\" beside \"Power Method PoE++\" and \"Supported Voltage Range 42.5–57V DC\"; the Networking Interface row is \"GbE RJ45 port\", one socket and no second inlet. This sheet's description already printed 51 W, but eth0 carried no poeIn, so the engine's isPoePd() filled the silence at 12.95 W - the 802.3af Class 3 allotment - for a camera that asks 51. Same inlet and same 51 W as the PTZ Industrial; the two differ in lens (31x against 22x) and in nothing this field records. Uncabling the rest of the family turns up the same gap eleven times: the guess is a class, never a model."
 }

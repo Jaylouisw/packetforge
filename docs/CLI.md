@@ -1221,10 +1221,10 @@ Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
        a - application route
        + - replicated route, % - next hop override, p - overrides from PfR
 Gateway of last resort is not set
-C   10.0.1.0/24 is directly connected, GigabitEthernet0/0
-L   10.0.1.1/32 is directly connected, GigabitEthernet0/0
-C   10.0.2.0/24 is directly connected, GigabitEthernet0/1
-L   10.0.2.1/32 is directly connected, GigabitEthernet0/1
+C     10.0.1.0/24 is directly connected, GigabitEthernet0/0
+L     10.0.1.1/32 is directly connected, GigabitEthernet0/0
+C     10.0.2.0/24 is directly connected, GigabitEthernet0/1
+L     10.0.2.1/32 is directly connected, GigabitEthernet0/1
 R1# ping 10.0.1.10
 Type escape sequence to abort.
 Sending 5, 100-byte ICMP Echos to 10.0.1.10, timeout is 2 seconds:
@@ -1855,8 +1855,8 @@ Two neighbours of that rule live here too, because they are the same mistake in 
   the same non-answer #1657 removed for a line typed twice. It now names the tie-break instead:
 
   ```
-  S   10.9.0.0/16 [1/0] via 10.0.0.254
-  S   10.9.0.0/16 [1/0] via 10.0.0.253  (not installed: no ECMP - the S route for this prefix is the one the table keeps)
+  S     10.9.0.0/16 [1/0] via 10.0.0.254
+  S     10.9.0.0/16 [1/0] via 10.0.0.253  (not installed: no ECMP - the S route for this prefix is the one the table keeps)
   ```
 
   The reason is the model's: one best route, one egress port, no ECMP ([SIMULATION.md](SIMULATION.md)). A
@@ -3648,8 +3648,8 @@ An installed route can still lead nowhere. When its egress port cannot carry a f
 same words the other tables use:
 
 ```
-C   10.0.0.0/24 is directly connected, GigabitEthernet0  (down: link down)
-S   172.20.0.0/16 [1/0] via 10.0.0.1  (down: link down)
+C     10.0.0.0/24 is directly connected, GigabitEthernet0  (down: link down)
+S     172.20.0.0/16 [1/0] via 10.0.0.1  (down: link down)
 ```
 
 A connected route or a static route stays listed when its port goes down — they are configuration, not
@@ -4204,7 +4204,7 @@ Route added: 192.168.9.0/24 out Gi0
   no next hop: this resolves by ARP on that segment, which needs proxy ARP on the far side
 
 r1#show ip route
-S   192.168.9.0/24 is directly connected, GigabitEthernet0  (no next hop: ARP for the destination on that segment)
+S     192.168.9.0/24 is directly connected, GigabitEthernet0  (no next hop: ARP for the destination on that segment)
 ```
 
 Anything that is neither an address nor a port is refused, naming it and the route:
@@ -4238,8 +4238,11 @@ and disagreed with the inspector's Routes panel, which has always shown `dest/le
 pair: `C 10.44.192.0/24 is directly connected, GigabitEthernet0/0` and `S* 0.0.0.0/0 [1/0] via 10.108.99.2` in
 Cisco's [gateway-of-last-resort note](https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/16448-default.html),
 `C 10.2.1.0/24 is directly connected, Loopback1` in the [`show ip route` command reference](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_pi/command/Cisco_IOS_IP_Routing_Protocol-Independent_Command_Reference/IP_Routing_Protocol-Independent_Commands_S_through_T.html).
-What IOS pads is the *code*, to a wider field than this console uses; the prefix is never split, because it is
-one token read as a whole. `test/show-ip-route-prefix-one-field.test.js` pins the rule on every kind of row
+What IOS pads is the *code*: a five-character field on IOS 12.4 and a six-character one on IOS XE, with three
+more columns for a row that sits under a classful group header - a header this console does not print, so every
+row here takes the ungrouped column, six, the column its nine-line legend and `L` rows come from
+([research/show-ip-route-code-field-width.md](../research/show-ip-route-code-field-width.md)). The prefix is
+never split, because it is one token read as a whole. `test/show-ip-route-prefix-one-field.test.js` pins the rule on every kind of row
 (connected, static, static default, configured gateway, OSPF, eBGP).
 
 The **separator after the prefix is one space**, not two: `C 10.44.192.0/24 is directly connected,
@@ -4293,8 +4296,8 @@ the line breaks and the seven-space indent are measured in
 An interface address is a row of its own, one line under the subnet that holds it:
 
 ```
-C   10.1.1.0/30 is directly connected, GigabitEthernet0/0
-L   10.1.1.1/32 is directly connected, GigabitEthernet0/0
+C     10.1.1.0/30 is directly connected, GigabitEthernet0/0
+L     10.1.1.1/32 is directly connected, GigabitEthernet0/0
 ```
 
 The `L` row is the address, as a `/32`, and its job is to be a *receive* entry: a packet for it is handed to the
@@ -4478,10 +4481,10 @@ configured gateway 254 — and it always did. The table did not say so: it print
 
 ```
 r1#show ip route
-C   10.0.12.0/24 is directly connected, GigabitEthernet0
-B   10.0.12.0/24 [20/0] via 10.0.12.2, GigabitEthernet0  (not installed: the C route for this prefix has distance 0)
-O   10.3.3.0/24 [110/2] via 10.0.12.2, GigabitEthernet0  (not installed: the B route for this prefix has distance 20)
-B   10.3.3.0/24 [20/0] via 10.0.12.2, GigabitEthernet0
+C     10.0.12.0/24 is directly connected, GigabitEthernet0
+B     10.0.12.0/24 [20/0] via 10.0.12.2, GigabitEthernet0  (not installed: the C route for this prefix has distance 0)
+O     10.3.3.0/24 [110/2] via 10.0.12.2, GigabitEthernet0  (not installed: the B route for this prefix has distance 20)
+B     10.3.3.0/24 [20/0] via 10.0.12.2, GigabitEthernet0
 ```
 
 Two rows, one destination, and now the table says which one a packet follows. A losing row is **not deleted** —

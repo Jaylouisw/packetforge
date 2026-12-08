@@ -16,10 +16,12 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 34.6
     }
   ],
   "icon": "camera",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-ai-ms-4"
+  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-ai-ms-4",
+  "notes": "UniFi tech specs (https://techspecs.ui.com/unifi/physical-security/uvc-ai-ms-4, read 2026-12-08): the Hardware block reads \"Max. Power Consumption 34.6W\" beside \"Power Method PoE++\" and \"Supported Voltage Range 42.5–57V DC\"; the Networking Interface row is \"GbE RJ45 port\", one socket and no second inlet. This sheet's description already printed 34.6 W, but eth0 carried no poeIn, so the engine's isPoePd() filled the silence at 12.95 W - the 802.3af Class 3 allotment - for a camera that asks 34.6. 34.6 W is past the 30 W a Type 2 port puts on the cable, which is why the sheet's method row reads PoE++ rather than PoE+ as on the Multi Sensor 2 - and why the 12.95 W guess under-billed this camera by 21.65 W. Uncabling the rest of the family turns up the same gap eleven times: the guess is a class, never a model."
 }
