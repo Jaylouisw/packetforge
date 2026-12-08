@@ -662,10 +662,10 @@ jobs:
           # this shard was worth - a two-character unit is counted exactly like a one-
           # character bucket, so cutting a bucket cannot hide a suite.
           # The inner bound is per unit, but the job's bound is per job, and this shard has
-          # up to six units: 6 x 300 s is 1800 s of possible work inside a
+          # up to six units: 6 x 330 s is 1980 s of possible work inside a
           # `timeout-minutes: 10`. A suite that hung in the third unit would therefore not
           # be reported as a hung suite at all - the first two units would spend their own
-          # 300 s each, the job would be killed at 600 s, and the log would go with it,
+          # 330 s each, the job would be killed at 600 s, and the log would go with it,
           # which is the one thing these step-level bounds exist to prevent. So the units
           # share one budget, measured on this step's own clock and inside the job's: what
           # is left of it is the next unit's bound, and a unit that gets none is named
@@ -687,7 +687,23 @@ jobs:
               unrun="${unrun} ${bucket}"
               continue
             fi
-            unit_bound=300
+            # 300 s is what the *runner* allows one suite: `scripts/run-tests.js` kills a
+            # suite that never returns at its own 300 s, names it, and the unit carries on
+            # with the rest. The step's bound has to be larger than that, or the two fire in
+            # the same instant and the outer one always wins the race - which is what run
+            # 48173314836 did: `Test (Node 24) shard 5/6` opened unit `h` at 22:10:19.899
+            # ("300 s of the shard's 480 s left") and was SIGTERMed at 22:15:19.907, 300.008 s
+            # later, with 2 of its 17 suites reported and 15 never run. The runner's own
+            # report says it could not help: "No suite had failed at this point - the failure
+            # is the runner, not a suite", then fifteen names and no culprit. Thirty seconds
+            # of slack is enough for the inner bound to land first, name the hanging suite,
+            # run the other sixteen and print a summary, so the shard goes red on a suite
+            # instead of red on a hole. It is not slack for a slow box: a sixth of a leg is
+            # 10-15 s here, and the largest unit ever measured in this tree is under 10 s.
+            # When the shared budget above is already down to 300 s or less the step bound
+            # shrinks under the runner's again - but that is a shard that has spent its 480 s
+            # on a hang already, and it reports the unrun units by name after this.
+            unit_bound=330
             [ "$left" -lt "$unit_bound" ] && unit_bound="$left"
             echo "--- suites in ${bucket}, ${PF_TEST_CONCURRENCY} at a time, on Node ${{ matrix.node }} (${unit_bound} s of the shard's ${suite_budget} s left) ---"
             PF_TEST_CONCURRENCY="${PF_TEST_CONCURRENCY}" timeout --signal=TERM --kill-after=15 "$unit_bound" node scripts/run-tests.js --filter="test/${bucket}" > "$blog" 2>&1
@@ -725,7 +741,15 @@ jobs:
             # the suite was never re-run alone.
             flaked=$(grep -oE 'test/[A-Za-z0-9._/-]+\.test\.(js|ts)$' "$dir/suite.log" 2>/dev/null | sort -u | tr '\n' ' ' | sed 's/ *$//')
             count=$(printf '%s' "$flaked" | wc -w | tr -d ' ')
-            if [ "$count" -eq 0 ]; then
+            # A suite the runner killed at its own 300 s bound is not a suite that lost a
+            # race, and the flake path below - "it passes alone, so call it a warning" - is
+            # exactly the shape that would turn a deadlock green. It is named here and the
+            # leg stays red; everything else in the unit ran, so the coverage check above
+            # has already passed and this is a diagnosis, not a gap.
+            hung=$(grep -F 'killed after 300 s' "$dir/suite.log" 2>/dev/null | grep -oE 'test/[A-Za-z0-9._/-]+\.test\.(js|ts)' | sort -u | paste -sd' ' - | sed 's/ *$//')
+            if [ -n "$hung" ]; then
+              echo "::error title=Full test suite::${hung} was killed at the runner's own 300 s per-suite bound - it never returned, which is a bug in the suite and not a suite that lost a race, so it is not re-run alone into a green and this leg stays red; every other suite in this shard ran"
+            elif [ "$count" -eq 0 ]; then
               echo "the suite exited ${test_rc} and named no suite file - a harness that cannot say what failed is not a flake, so nothing is re-run and the leg stays red"
             elif [ "$count" -gt 6 ]; then
               echo "${count} suites failed together (${flaked})- that is a broken tree, not one suite losing a race, so nothing is re-run and the leg stays red"
@@ -764,7 +788,7 @@ jobs:
             fi
           fi
           if [ "$test_rc" -eq 124 ] || [ "$test_rc" -eq 137 ]; then
-            echo "::error title=Full test suite::a bucket was still running when its bound ran out and was stopped (300 s a unit, drawn from the shard's ${suite_budget} s) - a sixth of a leg takes about 10-15 s here, so this is a hung suite, not a slow one; the suites that had already reported are above"
+            echo "::error title=Full test suite::the runner itself was still going when the step stopped it (330 s a unit, drawn from the shard's ${suite_budget} s) - one suite that hangs is killed and named by the runner at 300 s, so this is the runner or the box that stopped making progress, not a slow suite; the suites that had already reported are above"
           elif [ "$test_rc" -ne 0 ]; then
             echo "::error title=Full test suite::a bucket exited ${test_rc} - the suites it named are above"
           fi
