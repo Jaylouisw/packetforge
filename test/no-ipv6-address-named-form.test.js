@@ -135,5 +135,57 @@ if (learned) {
   ok(!pc3.config.ip6.eth0, 'the entry is gone');
 }
 
+console.log('');
+console.log('The bare form is not a synonym for `no ipv6 address autoconfig` either:');
+{
+  // The same rig, a fresh host: an address on the port, and it was formed rather than typed.
+  const t4 = new Topology();
+  const r4 = t4.addDevice(spec('generic', 'generic-router'));
+  const sw4 = t4.addDevice(spec('generic', 'generic-switch'));
+  const pc4 = t4.addDevice(spec('generic', 'generic-pc'));
+  r4.name = 'R4'; sw4.name = 'SW4'; pc4.name = 'PC4';
+  t4.connect(pc4.id, 'eth0', sw4.id, 'Fa0/1');
+  t4.connect(r4.id, 'Gi0/0', sw4.id, 'Fa0/3');
+  cli(t4, r4, ['interface Gi0/0', 'ipv6 address 2001:db8:bb::1/64']);
+  cli(t4, pc4, ['interface eth0', 'ipv6 address autoconfig']);
+  const sim4 = new Simulator(t4);
+  sim4.announceRa();
+  const learned4 = (pc4.config.ip6 && pc4.config.ip6.eth0) || null;
+  ok(!!learned4 && learned4.autoconfig === true, 'the host formed an address from the advertisement',
+    JSON.stringify(learned4));
+  const formed = learned4 ? learned4.addr + '/' + learned4.prefix : '';
+  out = cli(t4, pc4, ['interface eth0', 'no ipv6 address'], sim4);
+  eq(out[out.length - 1],
+    '% No configured IPv6 address on eth0: ' + formed + ' was formed by autoconfiguration ' +
+    '(`no ipv6 address autoconfig` removes it), and nothing was removed',
+    'the bare form names the address and the command that owns it');
+  ok(!!(pc4.config.ip6 && pc4.config.ip6.eth0 && pc4.config.ip6.eth0.autoconfig),
+    'the learned address is still on the port', cfg(pc4));
+  ok(pc4.interfaces.get('eth0').autoconfig === true, 'and autoconfiguration is still on');
+  ok(/ipv6 address autoconfig/.test(show(t4, pc4, 'show running-config')),
+    'so the running-config still asks for it');
+  ok(/\(autoconfig\)/.test(show(t4, pc4, 'show interfaces eth0')),
+    'and the port still reports the address as learned');
+  out = cli(t4, pc4, ['interface eth0', 'no ipv6 address autoconfig'], sim4);
+  ok(out.some(function (l) { return /^SLAAC address .+ removed from eth0$/.test(l); }),
+    'only `no ipv6 address autoconfig` withdraws it', out.join(' | '));
+  ok(!(pc4.config.ip6 && pc4.config.ip6.eth0), 'and the entry is gone');
+}
+
+console.log('');
+console.log('A port still waiting for a router says what it is waiting for:');
+{
+  const t5 = new Topology();
+  const r5 = t5.addDevice(spec('cisco', 'ISR 4331'));
+  r5.name = 'R5';
+  cli(t5, r5, ['interface ' + PORT, 'ipv6 address autoconfig']);
+  out = cli(t5, r5, ['interface ' + PORT, 'no ipv6 address']);
+  eq(out[out.length - 1],
+    '% No IPv6 address on Gi0/0/0 (autoconfiguration is on, waiting for a router advertisement)',
+    'the bare form names the wait and changes nothing');
+  ok(/ipv6: autoconfig, no address yet/.test(show(t5, r5, 'show interfaces ' + PORT)),
+    'the port is still waiting for a router advertisement');
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exitCode = failed ? 1 : 0;

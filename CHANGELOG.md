@@ -18,6 +18,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`no ipv6 address` reads the name it is given, and the bare line is not `no ipv6 address autoconfig`.**
+  The handler read neither the address nor the prefix: on a port holding `2001:db8::1/64`, `no ipv6 address
+  2001:db8:99::1/64` deleted the address the port held, cleared a pending autoconfiguration and answered
+  `IPv6 address removed from Gi0/0/0`; the bare form answered the same on an empty port. The vendor draws the
+  line in one sentence - "To remove all manually configured IPv6 addresses from an interface, use the **no
+  ipv6 address** interface configuration command without arguments" - so the named form removes **that**
+  address, compared with what the port holds by value (address and length), and refuses a name it does not
+  hold in the box's own two words, `% Invalid address: <port> holds <held>, not <typed> - nothing was
+  removed`. The bare form removes the **manually configured** address only: a SLAAC address is not its to
+  take, and it answers ``% No configured IPv6 address on eth0: 2001:db8::ff:fe00:200/64 was formed by
+  autoconfiguration (`no ipv6 address autoconfig` removes it), and nothing was removed`` instead of
+  performing that command unasked - it used to take the learned address, the default gateway learned from the
+  same advertisement, and the `ipv6 address autoconfig` line away with it. `no ipv6 address autoconfig` is
+  unchanged. `test/no-ipv6-address-named-form.test.js` (35 assertions); `research/no-ipv6-address-named-form.md`
+  carries the sources and what is still open.
 - **`ipv6 address <prefix>/64 eui-64` fell through to the plain form and stored the subnet-router anycast
   address.** The handler read `tokens[1]` only for `link-local`, so the keyword was dropped: `ipv6 address
   2001:db8:1::/64 eui-64` stored `2001:db8:1::/64` - an all-zero interface ID, the anycast address of RFC
