@@ -5,10 +5,12 @@
 **retained read-only archive**: it still answers, it still holds the history of the months the
 project spent there, and nothing new is merged into it.
 
-**The move happened on 2026-11-27.** `origin` is `https://github.com/jaylouisw/packetforge.git` and
-`main` is the same commit on both hosts, so the archive is a faithful copy of the moment the move
-happened — not of anything after it. Any commit pushed to the archive from now on is work that
-GitHub will never see, which is exactly the class of mistake this page exists to prevent.
+**The move happened on 2026-11-27.** `origin` is `https://github.com/jaylouisw/packetforge.git`.
+The two hosts' `main` agreed on that day and have not since: the archive's `main` is `47844503` —
+the commit the move ended on, 2026-11-27 14:29 UTC — so the archive is a faithful copy of that
+moment and of nothing after it, and `git ls-remote` on the two will not print the same hash. Any
+commit pushed to the archive from now on is work that GitHub will never see, which is exactly the
+class of mistake this page exists to prevent.
 
 | Thing | Where it lives now | What the archive does |
 |---|---|---|

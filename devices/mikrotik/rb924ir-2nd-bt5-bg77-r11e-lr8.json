@@ -3,7 +3,7 @@
   "model": "RB924iR-2nD-BT5&BG77&R11e-LR8",
   "label": "KNOT LR8 kit",
   "category": "iot",
-  "description": "MikroTik KNOT LR8 kit (RB924iR-2nD-BT5&BG77&R11e-LR8) \u2014 2x 100M RJ45, Wi-Fi 2.4 GHz. MIPSBE 1-core QCA9531.",
+  "description": "MikroTik KNOT LR8 kit (RB924iR-2nD-BT5&BG77&R11e-LR8) — 2x 100M RJ45, Wi-Fi 2.4 GHz. MIPSBE 1-core QCA9531.",
   "capabilities": [
     "l3-forward",
     "nat",
@@ -22,12 +22,14 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": 23
     },
     {
       "name": "eth2",
       "type": "ethernet",
-      "speed": "100M"
+      "speed": "100M",
+      "poeIn": false
     },
     {
       "name": "radio0",
@@ -37,5 +39,10 @@
   ],
   "icon": "iot",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/knot_lr8"
+  "sourceUrl": "https://mikrotik.com/product/knot_lr8",
+  "sources": [
+    "https://mikrotik.com/product/knot_lr8",
+    "https://manual.mikrotik.com/hardware/knot-lr8-kit/"
+  ],
+  "notes": "Powering, read 2026-12-08, per SKU. The kit page prints \"Max power consumption 23 W\", \"PoE in 802.3af/at\", \"PoE in input Voltage 18-57 V\", \"Number of DC inputs 3 (DC jack, PoE-IN, MicroUSB)\", \"PoE-out ports Ether2\". The kit's own manual prints the same inlet standard and a LOWER ceiling - \"The power consumption under maximum load with attachments can reach 20 W\" - and the KNOT manual carries the same 20 W in a parenthetical (\"for KNOT LR8/LR8G kit and KNOT LR9/LR9G kit under maximum load with attachments can reach 20 W\"). 23 W is taken by the netFiber 9 rule: the higher printed ceiling, because booking the lower one under-reserves the inlet irrecoverably while 3 W of slack costs a PSE nothing. The tie-break is safe here for a second reason - 23 W still sits under 802.3at's 25.5 W PD ceiling, so it remains a figure this inlet is rated to carry. That same arithmetic is the argument that the 23 W row is the whole inlet draw and not own-draw-only: 23 W plus the passthrough this port can hand on would not fit an 802.3af/at inlet at all.\n\nNot one figure across the family, unlike the LtAP mini: the bare KNOT prints 18 W and every R-kit prints 23 W. The R-kits add a LoRa card and the miniPCI-e slot that holds it (both rows on the pages, absent from the bare KNOT), which is the obvious reason for the delta - but the figures are read per SKU either way.\n\neth1 was silent (12.95 W fill from poe-pd) and so was eth2, which is the PoE-out port: isPoePse() reads only port names and switch categories, so an `iot` box's Ether2 collected an inlet guess. eth2 now states poeIn: false.\n\nVoltage, recorded and not modelled: page 18-57 V, manual 12-57 V on the same inlet."
 }

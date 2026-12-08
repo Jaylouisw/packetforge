@@ -1,0 +1,36 @@
+{
+  "vendor": "cambium",
+  "model": "ePMP 3000L",
+  "label": "Cambium ePMP 3000L Sector AP",
+  "category": "ptp",
+  "capabilities": [
+    "l2-forward",
+    "wireless",
+    "cli",
+    "http-server",
+    "poe-pd",
+    "passive-poe"
+  ],
+  "interfaces": [
+    {
+      "name": "eth0",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": 15
+    },
+    {
+      "name": "radio0",
+      "type": "wireless",
+      "speed": "600M",
+      "bands": [
+        "5"
+      ]
+    }
+  ],
+  "icon": "ptp",
+  "color": "#f97316",
+  "sourceUrl": "https://www.cambiumnetworks.com/wp-content/uploads/Cambium_Networks_data_sheet_ePMP_3000_Series.pdf",
+  "description": "Cambium ePMP 3000L - 5 GHz (4910-6080 MHz) 2x2 MIMO sector access point for up to 64 subscribers, 600 Mbps aggregate, 2x SMA antenna ports. One 1G RJ45 carrying data and 29 V Cambium PoE in; no SFP cage. 12 W maximum, rising to 15 W when the cold-weather heater runs.",
+  "notes": "Source: Cambium Networks data sheet \"ePMP 3000 Series\" (PDF text layer, read 2026-12-08, HTTP 200, 614,280 B), https://www.cambiumnetworks.com/wp-content/uploads/Cambium_Networks_data_sheet_ePMP_3000_Series.pdf. The 3000L is the one member of the family that is not an 802.3at device. Its column of the Spectrum and Interface block reads \"Ethernet Interfaced 100/1000 BaseT, rate auto-negotiated\" - one copper socket and no SFP, where the 3000's row adds \"& Aux SFP port\" - and \"Supported Powering Methods 29 V Cambium PoE (included)\". The Physical block reads \"Power Consumption 12W (Up to 15W in extreme cold temperatures when heater is activated.)\" and \"Input Voltage 30 V Nominal (14 V to 30 V Range) (Note: 14V minimum must be maintained at radio connector under all conditions including long cable lengths)\". The Performance block prints \"Up to 64\" subscribers per sector, and the overview prints \"up to 600 Mbps to as many as 64 end users\".\n\npoeIn is 15 W, the top of the printed range, not the 12 W steady figure: an injector or switch port has to reserve for the heater, and the catalogue already budgets the top of a documented range for that reason (Axis P3275-LVE sizes on its 10 W heater-and-IR maximum rather than the 3.4 W typical; DragonWave Harmony Enhanced on the 60 W top of a printed 43-60 W). 12 W is the number Cambium prints first, and it is recorded here so nobody has to re-open the PDF to find it.\n\npassive-poe, not 802.3at: 29 V Cambium PoE is a fixed-voltage vendor injector and the input range is 14-30 V, so a standards-compliant 802.3at PSE (44-57 V) sits outside it entirely. The engine has no voltage and no power-method field on an inlet, so a model that cables this sheet to a 25.5 W at port will report it powered: that is a limitation of the model, not a claim Cambium makes. The 15 W figure is also what the included 29 V injector has to deliver, which is why a plain PoE switch port is not a substitute for it.\n\nWhy the inlet is not silent: it carried nothing, and because the category is ptp, isPoePd() would have billed it 12.95 W - the 802.3af Class 3 allotment, a standard this box does not speak, on a socket fed at 29 V."
+}

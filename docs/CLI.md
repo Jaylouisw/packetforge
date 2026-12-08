@@ -1108,8 +1108,11 @@ never reaches a router advertisement as a SLAAC prefix.
 
 A router advertises a prefix **only on the link where it holds an address inside
 that prefix**, because a prefix is a promise to route the traffic addressed in
-it. `show ipv6 nd` prints that mapping and says so when a configured prefix is
-attached to no interface.
+it. `show ipv6 nd` prints that mapping, and when a configured prefix is held by no
+port that could send it the report names the port that holds it and what keeps it
+off the wire - `not cabled`, `administratively down`, or a subinterface, which
+nothing is advertised from - and only says `no interface has an address inside it`
+when that is true of every port on the box.
 
 A `/64` **address is an announcement by itself**. Cisco's `ipv6 nd prefix`
 reference states the default in its Usage Guidelines - "By default, prefixes

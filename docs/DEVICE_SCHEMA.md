@@ -28,7 +28,7 @@ importer's to state, and is taken from `engine/device.js` (`CAPABILITIES`).
 | `vendor` | yes | **lowercase letters, digits and dashes only** (`^[a-z0-9][a-z0-9-]*$`). It names the directory, so `HPE` fails and `hpe` is right. |
 | `model` | yes | the variant, unique inside the vendor. Becomes the filename. |
 | `label` | recommended | what the UI shows, with the SKU in parentheses. |
-| `category` | yes | one of the 25 below. |
+| `category` | yes | one of the 24 below - the importer's `CATEGORIES`, which has no `ap`. |
 | `description` | recommended | prose. Must agree with the ports — see the invariant. |
 | `capabilities` | yes | non-empty array from the vocabulary below. |
 | `interfaces` **or** `portTemplate` | yes | at least one port has to exist. |
@@ -59,16 +59,16 @@ where that complement lives:
 
 ### Categories
 
-`router` `switch` `l3-switch` `firewall` `ap` `ont` `host` `server` `wireless` `ptp` `cloud`
-`olt` `splitter` `modem` `powerline` `nas` `desktop` `laptop` `phone` `tablet` `printer` `camera`
-`nvr` `iot` `tap`
+`router` `switch` `l3-switch` `firewall` `ont` `host` `server` `wireless` `ptp` `cloud` `olt`
+`splitter` `modem` `powerline` `nas` `desktop` `laptop` `phone` `tablet` `printer` `camera` `nvr`
+`iot` `tap`
 
 `tap` covers passive and active network taps, including packet brokers. `splitter` is for passive
-optical splits — a different device with a different failure mode. `ap` is in use once, by
-`devices/huawei/wifi-extender-ax3000.json`; the catalogue's other 216 wireless devices — access points and
-wireless routers from MikroTik, Ubiquiti, Aruba and others — are `wireless`, so the two are not spellings of
-one category: `web/canvas.js` draws them with the same icon, and `devices/registry.js` sorts `ap` after
-every category named in its `CATEGORY_ORDER`, because `ap` is not in that array.
+optical splits — a different device with a different failure mode. `ap` is not in the list above: the
+importer's `CATEGORIES` has no such value, and `validateSpec()` says so to the one spec that spells it,
+`devices/huawei/wifi-extender-ax3000.json` — `category "ap" is not one of router/switch/…/iot/tap`.
+It still loads, because `loadCatalog()` validates nothing: `web/canvas.js` draws it with the same 📶
+icon and `devices/registry.js` sorts it after every named category. `wireless` is the token it wants.
 
 ### Capabilities
 
@@ -744,6 +744,29 @@ declared `802.3at` (or nothing at all) beside a 60 W or 90 W port while their ow
 records. Switches are deliberately outside the gate: a vendor may pair "PoE+" with a proprietary
 over-power mode above the standard's ceiling (PLANET's 36 W IGS-5225 ports), and no field in the schema
 records that mode.
+
+The 60 GHz UISP Wave family was the same silence six times over, and two of the six were also
+missing a port. `devices/ubiquiti/wave-ap.json`, `wave-ap-gen2.json`, `wave-ap-micro.json`,
+`wave-lr.json`, `wave-nano.json` and `wave-pico.json` each carried `poe-pd` and `passive-poe` and
+no `poeIn`, so `isPoePd()` - which answers yes for every `category: "ptp"` board - had the
+allocator billing all six at the 12.95 W 802.3af Class 3 allotment. Ubiquiti prints 24 W for the
+three APs, 20 W for the Long-Range and the Nano and 10 W for the Pico (tech-spec pages read
+2026-12-08), and each page says how the watts arrive: "Power Method Passive PoE 4-pairs
+(1, 2+; 3, 6-) (4, 5+; 7, 8-) Passive PoE 2-pairs (4, 5+; 7, 8-), for 44-54V DC only", with a
+"Supported Voltage Range 44-54V DC 22-27V DC" row and a 48 V adapter in the box. None of the six
+names an 802.3 standard, and 24 W is above the 15.4 W an 802.3af PSE reserves, so none gains an
+802.3 token; all six keep `poe-pd` + `passive-poe` and now state their printed ceiling. The family
+prints two different figures, so a family-wide number would have been wrong for one half of it.
+The Wave AP and Wave AP Gen2 rows also print "(1) 10G SFP+ port" beside the 2.5G socket, which
+neither sheet modelled, so both gained an `sfp1` cage at 10G/1G with no PoE field; the Wave AP
+socket additionally regains the `100M` rung its row spells out as "(100/1000/2500)", while the
+Gen2 sheet - whose row prints no rate table - keeps 2.5G/1G rather than inventing one.
+`test/ubiquiti-wave-poe.test.js` pins all six, the cages and the billing on a 90 W PoE++ port,
+and `research/ubiquiti-wave-inlets.md` carries the vendor rows. Narrowing
+`test/ubiquiti-passive-poe-draw.test.js` was part of the change: that suite flags a Ubiquiti
+`poeIn` of 24, 27, 48 or 54 as an adapter voltage typed into the watts slot, so it now excuses a
+value only when the same sheet quotes "Max. Power Consumption <n>W" in its notes - and asserts
+the exemption is spent on exactly the three Wave AP sheets.
 
 ## Serial consoles, USB, FXS
 
