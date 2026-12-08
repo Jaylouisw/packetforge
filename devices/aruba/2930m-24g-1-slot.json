@@ -1,0 +1,202 @@
+{
+  "vendor": "aruba",
+  "model": "2930M 24G 1-slot",
+  "label": "Aruba 2930M 24G 1-slot (JL319A)",
+  "category": "l3-switch",
+  "description": "Aruba 2930M 24G 1-slot (JL319A) - 20x 1G RJ45 ports plus 4 dual-personality positions wired as either 1G RJ45 or 100/1000 Mbps SFP, one empty uplink module slot. ArubaOS-Switch stackable L3 access switch, no PoE.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "11",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "12",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "13",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "14",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "15",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "16",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "17",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "18",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "19",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "20",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "21",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "21-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "21-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "21",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "22",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "22-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "22-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "22",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "23",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "23-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "23-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "23",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "24",
+      "type": "ethernet",
+      "speed": "1G",
+      "comboWith": "24-sfp",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "24-sfp",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "comboWith": "24",
+      "comboRole": "sfp"
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "JL319A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/a00004551enw",
+  "notes": "QuickSpecs a00004551enw (rev 28), Technical Specifications p.17: \"I/O ports and slots - 20 Autosensing 10/100/1000 ports (IEEE 802.3 Type 10BASE-T, IEEE 802.3u Type 100BASETX, IEEE 802.3ab Type 1000Base-T); Duplex: 10BASE-T/100BASE-TX:half or full; 1000BASE-T:full only / 4 Combo 10/100/1000BASE-T or 100/1000Mbps SFP Ports\"; \"Additional ports and slots - 1 Dual Personality (RJ-45 or USB Micro-B) serial console port ... 1 Uplink Slot / 1 Stacking Module Slot / 2 Power Supply Slots (power supplies not included)\". Electrical p.18 prints \"PoE Power(Max Possible) N/A\" - this is the non-PoE 24G box, and the Installation Guide keys the 250 W JL085A 12 V supply to exactly this SKU (and JL321A). The uplink slot ships empty (a JL078A/JL081A/JL083A is a separate purchase), so no cage is modelled; the 4 combo positions are modelled as port n (RJ45) and n-sfp (SFP) because Aruba answers that the combo ports are usable \"either 100/1000Mbps UTP or SFP ... not both at the same time for a given port number\".",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/a00004551enw",
+    "https://arubanetworking.hpe.com/techdocs/hardware/switches/2930/IGSG/igsg_2930M.pdf"
+  ]
+}

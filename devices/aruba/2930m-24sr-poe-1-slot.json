@@ -1,0 +1,346 @@
+{
+  "vendor": "aruba",
+  "model": "2930M 24 HPE Smart Rate PoE+ 1-slot",
+  "label": "Aruba 2930M 24 HPE Smart Rate PoE+ 1-slot (JL324A)",
+  "category": "l3-switch",
+  "description": "Aruba 2930M 24 HPE Smart Rate PoE+ 1-slot (JL324A) - 24x 802.3at PoE+ Smart Rate ports at 100M/1G/2.5G/5G, no 10G, 720 W of PoE+ budget (24 ports at 30 W), one empty uplink module slot. ArubaOS-Switch stackable L3 access switch for multi-gigabit access points.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "11",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "12",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "13",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "14",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "15",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "16",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "17",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "18",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "19",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "20",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "21",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "22",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "23",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    },
+    {
+      "name": "24",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 30
+    }
+  ],
+  "poe": {
+    "budgetW": 720,
+    "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/a00004551enw",
+    "note": "JL324A: two power supply slots, both empty as shipped (\"power supplies not included\"). 720 W is the panel its own ceiling - 24 PoE+ ports at 30 W (802.3at) - and QuickSpecs a00004551enw p.26 prints \"PoE Power (Max Possible) 840 Watts\", the two-supply figure (PSU rating 554 W / 957 W each on this model). The Installation Guide prints 740 W of PoE for one 1050 W JL087A, more than these 24 sockets can draw; the port count is the binding limit, so 720 W is recorded rather than 740 W or the 840 W two-supply maximum."
+  },
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "JL324A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/a00004551enw",
+  "notes": "QuickSpecs a00004551enw (rev 28), Technical Specifications p.25-26: \"I/O ports and slots - 24 Autosensing 100M, 1/2.5/5GBASE-T ports PoE+\"; \"1 Uplink Slot / 1 Stacking Module Slot / 2 Power Supply Slots (power supplies not included)\". No combo positions and no 1G-only group: the whole panel is Smart Rate. Installation Guide Table 3 footnote 4: \"JL324A and R0M68A Smart Rate ports are 1G/2.5/5G (no 10G support)\" - the 100M floor is the QuickSpecs I/O row, the 10G refusal is both documents. Electrical p.26: \"PoE Power (Max Possible) 840 Watts\", Idle 95 W. IEEE 1588v2 (PTP) is not supported on this model (QuickSpecs note p.8).",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/a00004551enw",
+    "https://arubanetworking.hpe.com/techdocs/hardware/switches/2930/IGSG/igsg_2930M.pdf"
+  ]
+}
