@@ -89,7 +89,8 @@ console.log('\nA word this console cannot honour is refused, and nothing is touc
 cli(t, r1, ['interface ' + PORT, 'ipv6 address ' + HELD]);
 const before = cfg(r1);
 out = cli(t, r1, ['interface ' + PORT, 'no ipv6 address 2001:db8::1/64 link-local']);
-ok(/takes an address and a prefix length, or nothing/.test(out.join(' ')), 'a trailing word is named and refused', out.join(' | '));
+ok(/takes an address and a prefix length/.test(out.join(' ')) && /or nothing/.test(out.join(' ')),
+  'a trailing word is named and refused', out.join(' | '));
 ok(/nothing was removed/.test(out.join(' ')), 'and the refusal says nothing was removed');
 out = cli(t, r1, ['interface ' + PORT, 'no ipv6 address 2001:db8:nope/64']);
 ok(/Invalid IPv6 address "2001:db8:nope" - nothing was removed/.test(out.join(' ')), 'an address that does not parse is refused', out.join(' | '));

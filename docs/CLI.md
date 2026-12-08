@@ -967,9 +967,11 @@ Interface mode:
 | Command | Effect |
 |---------|--------|
 | `ipv6 address <addr>/<len>` | assign a static **global** address; `<len>` is a whole number 0-128 and nothing else (`/64abc` is refused with the word quoted, and a bare `/` is `% Incomplete command`); with no `/<len>` the prefix is 64; a `fe80::/10` address is refused (see below) |
+| `ipv6 address <prefix>/64 eui-64` | name a prefix and let the port form the interface ID from its MAC address; only a bare prefix and only `/64` (see below) |
 | `ipv6 address autoconfig` | take an address from a router advertisement (SLAAC) |
 | `no ipv6 address` | remove the address the port holds - the vendor's "without arguments" form, which is documented to remove them all |
 | `no ipv6 address <addr>/<len>` | remove **that** address; an address the port does not hold is refused by name and nothing changes |
+| `no ipv6 address <prefix>/64 eui-64` | remove the address that line formed; the formed address is not a name this command takes (see below) |
 | `no ipv6 address autoconfig` | stop autoconfiguring and drop the learned address |
 
 **The bare form and the named form are two commands.** The vendor says so once, in the note every IPv6
@@ -992,6 +994,52 @@ A named removal that cannot be honoured changes nothing at all - it does not eve
 autoconfiguration, which only `no ipv6 address autoconfig` owns. Removing an address that a router
 advertisement put on the port goes through that command instead, so the receipt says what it was:
 `SLAAC address ... removed from eth0`.
+
+**`eui-64` names a prefix, and the box builds the low 64 bits.** `ipv6 address <prefix>/64 eui-64` takes
+no interface ID: "Only the 64-bit network prefix for the address needs to be specified; the last 64 bits
+are automatically computed from the interface ID" (Cisco IOS XE 17.15 IP Addressing guide, IPv6
+Addressing and Basic Connectivity). The port therefore holds the address that identifier makes - the same
+one its link-local uses - and the views print it:
+
+```
+R1(config-if)#ipv6 address 2001:db8:1::/64 eui-64
+IPv6 address 2001:db8:1::ff:fe00:0/64 on Gi0/0 (EUI-64: interface ID from the port MAC 0200.0000.0000)
+R1#show running-config interface Gi0/0
+ ipv6 address 2001:db8:1::/64 eui-64
+R1#show interfaces Gi0/0
+  ipv6: 2001:db8:1::ff:fe00:0/64 (EUI-64), link-local fe80::ff:fe00:0
+```
+
+The running-config keeps the line as typed, because a box prints `ipv6 address 2001:DB8:0:1::/64 eui-64`
+and not the address it formed - so a saved config replays to the same address instead of to an all-zero
+interface ID, which is the subnet-router anycast address and belongs to no host.
+
+Three forms are refused by name instead of being guessed at, because the sources do not settle them:
+
+```
+R1(config-if)#ipv6 address 2001:db8:1::/80 eui-64
+% This console models the eui-64 form at /64 only: `ipv6 address <prefix>/64 eui-64`. A box accepts other
+lengths and lets the prefix bits win over the interface ID (Cisco IOS IPv6 Command Reference, `ipv6 address
+eui-64`); that rule is not modelled here. Nothing was configured.
+R1(config-if)#ipv6 address 2001:db8:1::1/64 eui-64
+% This console models the eui-64 form with a bare prefix, as the vendor writes it - "Only the 64-bit
+network prefix needs to be specified; the last 64 bits are automatically computed": `ipv6 address
+2001:db8:1::/64 eui-64`. "2001:db8:1::1/64" has host bits set; type the address you mean without `eui-64`
+for those. Nothing was configured.
+R1(config-if)#ipv6 address 2001:db8:1::1/64 anycast
+% This console models `ipv6 address <addr>/<len>` and `ipv6 address <prefix>/64 eui-64`: the word
+"anycast" was not used and nothing was configured
+```
+
+`no ipv6 address <prefix>/64 eui-64` removes the address that line formed. Naming the formed address
+instead is refused, because the line that made it names a prefix and that is the line a box takes:
+
+```
+R1(config-if)#no ipv6 address 2001:db8:1::ff:fe00:0/64
+% Invalid address: Gi0/0 holds 2001:db8:1::ff:fe00:0/64, which `ipv6 address 2001:db8:1::/64 eui-64`
+formed: the removal names that line, not the address it produced. Nothing was removed. Type `no ipv6 address
+2001:db8:1::/64 eui-64` to remove it.
+```
 
 **A link-local is not this command's to take.** `ipv6 address <addr>/<len>` is the
 global form, and `fe80::/10` is not a global prefix (RFC 4291 §2.5.6). IOS keeps a
@@ -3205,7 +3253,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5406`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5511`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4078`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
