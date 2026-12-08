@@ -720,17 +720,20 @@ and `_duplex()` is `4958-4997`; the symbols are the ones the row named before an
 |---|---|---|
 | **Modelled** | Per-port PSE/PD wattage, derived from the spec or inferred (802.3af 15.4 W out / 12.95 W in defaults). The inference reads the port's own name first, then the device's model and label - and a label that denies PoE ("... no PoE") is a denial, not a claim: the three EnGenius non-PoE rows (ECS1528, ECS2512, ECS5512) source nothing, as the vendor's model-comparison table prints "PoE Capable Ports: -" and "Total PoE Budget: -" for each ([EnGenius model comparison](https://www.engeniustech.com/eu/products/network-switches/ecs2512fp/)). | `engine/media.js:1139-1172` `isPoePse()` |
 | **Modelled** | Device-level budget, read from the spec or parsed out of the model string (`"… PoE+ 370W"`). | `engine/device.js:218-230` (spec, research, unknown, then the name), `engine/media.js:1579-1585` `parsePoeBudget()` |
-| **Modelled** | Budget is allocated before the run; a port that cannot be funded marks its peer `poeUnpowered`, and that device then neither transmits nor receives (`poe-deny` events both ways). | `engine/simulator.js:3036-3116` `computePoe()` (the denial is emitted at `3100`), the transmit gate in `_emitFrame()` `engine/simulator.js:3554-3559`, the receive gate in `_processFrame()` `engine/simulator.js:3860-3865` |
+| **Modelled** | Budget is allocated before the run; a port that cannot be funded marks its peer `poeUnpowered`, and that device then neither transmits nor receives (`poe-deny` events both ways). | `engine/simulator.js:3041-3121` `computePoe()` (the denial is emitted at `3106`), the transmit gate in `_emitFrame()` `engine/simulator.js:3559-3565`, the receive gate in `_processFrame()` `engine/simulator.js:3865-3871` |
 | **Modelled** | Cable-time check: `E_POE_BUDGET` refuses a link that would over-subscribe the PSE; `W_POE_DRAW` warns about a powered device on a port that cannot supply power. | `engine/validation.js:823-841`, `engine/validation.js:973-987` |
 | **Modelled** | Allocation order is **port order** - numeric, not string order - so the ports left dark are the highest-numbered ones. That is the one ordering Cisco states (power is granted "in ascending order of the port numbers" and denied "in descending order of the port numbers", [research/poe-allocation-order.md](../research/poe-allocation-order.md)). Budgets are accounted in milliwatts, so a budget exactly equal to the draw of N ports funds all N. | `engine/simulator.js` `computePoe()`, `engine/iface-name.js` `comparePortNames()` |
 | **Absent** | PoE class negotiation and classification, 802.3bt Type 3/4 class levels, power priority/critical ports, per-port current limits, power budgeting over time, inrush. | — |
 
-The three `engine/simulator.js` cells in this table were stale by more than a screenful, and not by one
-amount: `computePoe()` is `3036-3116`, so the old `2711-2775` opened 325 lines early, inside the IPv6
-router-advertisement `_emitFrame()` call, and the denial the row describes is at `3100`, not `2760`. The two
-gates are not on one delta either - the transmit gate in `_emitFrame()` is `3554-3559` and the receive gate
-in `_processFrame()` is `3860-3865`, which are different distances from their old `3213` and `3519` because
-the SCION and LLDP code between them grew on its own. Read each off its symbol
+The three `engine/simulator.js` cells in this table had drifted, and not by one amount. `computePoe()` opened
+at `3036` when this note was written (`e9a4bc14`), so the old `2711-2775` opened 325 lines early, inside the
+IPv6 router-advertisement `_emitFrame()` call, and the denial the row describes was at `3101`, not `2760`. The
+gates were a line short at the end as well: the transmit gate in `_emitFrame()` was `3554-3560` and the
+receive gate in `_processFrame()` was `3860-3866`, not the `3554-3559` and `3860-3865` this note used to
+print. #1991 then added five lines to `computeOspf()`, above the class, so every one of them reads five
+lower today: `3041-3121` and `3106` in place of `3036-3116` and `3101`, `3559-3565` and `3865-3871` in place
+of `3554-3560` and `3860-3866`. Both gates happen to sit the same distance below their old `3213` and `3519`
+(341 lines at `e9a4bc14`, 346 now), which is coincidence, not a rule: read each off its symbol
 (`grep -n 'computePoe()' engine/simulator.js`), never off the previous figure plus a delta. The
 `engine/media.js`, `engine/device.js` and `engine/validation.js` cells in the same table held their lines.
 
