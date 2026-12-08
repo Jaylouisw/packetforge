@@ -3172,11 +3172,26 @@ rather than accepted and quietly applied to everything:
 `no spanning-tree priority` returns the bridge to the default `32768` and says what the default is. The value is
 printed by `show running-config` and survives a save, so a reloaded lab elects the same root it did before.
 
-With **no simulation run** behind the device the command says
+A bridge reports a tree only when it has one. A VLAN's spanning-tree instance comes up when at least one of
+that VLAN's ports has a link in an operational state; until then the box answers with the one line a router does,
+and nothing above it:
+
+```
+Switch# show spanning-tree
+No spanning tree instance exists.
+```
+
+One cable into any port brings the block, the timers and the port table back, and shutting the last live port
+takes them away again. The captures are in
+[research/stp-no-instance-wording.md](../research/stp-no-instance-wording.md) — a CCNP lab with every port shut,
+a brand-new 2960-X in PVST mode, and a switch whose trunks were not patched in yet. This console used to print
+the full header over `No ports are bridging: this device is not part of an L2 loop.`, which is both a sentence
+no box prints and a claim that is false — spanning tree runs on a port whether or not the lab contains a loop.
+
+With **no simulation run** behind the device the tree is not reported at all, and the command says
 `Not measured (no simulation run): nothing has computed the spanning tree` — the same distinction
-`show interfaces` makes for its counters. "No ports are bridging" is a claim about the lab; "nothing has
-looked" is a claim about this session, and printing the first when the second is true is how a lab gets
-declared loop-free before anyone has looked at it.
+`show interfaces` makes for its counters. That sentence is about this session, not about the lab; printing a
+lab fact before anything has looked is how a lab gets declared loop-free before anyone has run it.
 
 ### Reading `show etherchannel summary`
 

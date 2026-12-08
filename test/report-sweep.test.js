@@ -108,7 +108,11 @@ console.log('');
 console.log('A lone bridge is the root of its own tree');
 {
   const t = new Topology();
-  t.addDevice(SWITCH, 'sw1');
+  t.addDevice(pick(/^generic-switch$/), 'sw1');
+  // Cabled, because a bridge with no operational link has no instance to report (#1971): one link to a host is
+  // enough for the VLAN's tree to come up, and the box is then the root of its own one-bridge tree.
+  t.addDevice(HOST, 'h1');
+  t.connect('sw1', 'Fa0/1', 'h1', 'eth0');
   const sim = new Simulator(t);
   sim.setRunTime(0);
   const out = (new CliSession(t.getDevice('sw1'), t, sim).run('show spanning-tree').output || []).join('\n');

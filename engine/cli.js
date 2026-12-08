@@ -9117,6 +9117,27 @@ class CliSession {
         out.push('No spanning tree instance exists.');
         return out;
       }
+
+      // A bridge with no link in an operational state has no tree to report either, and answers with the same one
+      // line - no VLAN header, no root, no bridge ID, no timers. A Catalyst brings a VLAN's instance up only when
+      // at least one of that VLAN's ports has an operational link: a brand-new 2960-X (15.2(2)E3, PVST) asked for
+      // its tree answered `No spanning tree instance exists.`, and the answer on the thread is the rule - "For
+      // each VLAN, at least one link has to be operational to bring the associated STP instance up"
+      // (https://community.cisco.com/t5/switching/no-spanning-tree-instance-exists-in-2960x-switch/td-p/3045285).
+      // Cisco's own CCNP SWITCH lab is the same switch with every port shut, printing the line and then the tree
+      // once `no shutdown` is issued on the range
+      // (https://netacad.fit.vutbr.cz/wp-content/uploads/ccnp/switch/SWITCH_SLM.pdf), and an operator configuring
+      // a switch before its trunks were patched in got it with the VLANs already built
+      // (https://www.experts-exchange.com/questions/27408733/). This console printed a full header over the
+      // sentence "No ports are bridging: this device is not part of an L2 loop", which is both a claim no box
+      // makes and a wrong one: spanning tree runs on a port whether or not the lab has a loop. The sentence stays
+      // where it is true of this session rather than of the lab - a console with no simulator behind it has not
+      // looked, and says so below (research/stp-no-instance-wording.md).
+      const anyLivePort = names.length > 0;
+      if (this.sim && !anyLivePort) {
+        out.push('No spanning tree instance exists.');
+        return out;
+      }
       // -------------------------------------------------------------------------------------------
       // The header block a Catalyst prints above its port table (#1713).
       //
@@ -9204,12 +9225,12 @@ class CliSession {
       out.push('             Aging Time  ' + Math.round(MAC_AGE_MS / 1000) + ' sec');
       out.push('');
       if (!names.length) {
-        // With nothing having run, "no ports are bridging" is a claim the command cannot make - the same
-        // distinction `show interfaces` makes for its counters (#1252). Both answers used to be the same
-        // sentence, so a lab that had never been simulated reported itself as loop-free (#1261).
-        out.push(this.sim
-          ? '  No ports are bridging: this device is not part of an L2 loop.'
-          : '  Not measured (no simulation run): nothing has computed the spanning tree.');
+        // The only way to reach this block with no rows is a console with no simulator behind it: a bridge with a
+        // run behind it and no live port answered the box's one line and returned above (#1971). Here the command
+        // can only say what it knows about this session - the distinction `show interfaces` makes for its
+        // counters (#1252) - rather than claim anything about the lab, which is how a lab that had never been
+        // simulated reported itself as loop-free (#1261).
+        out.push('  Not measured (no simulation run): nothing has computed the spanning tree.');
       } else {
         // The Port column names a bundle the way every other table cell does. `Simulator` keys the tree by the
         // internal logical port name `lag-N` - one port for the whole bundle, which is the right model - and this
