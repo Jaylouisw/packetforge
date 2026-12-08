@@ -23,6 +23,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -34,6 +35,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -45,6 +47,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -56,6 +59,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -67,6 +71,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -78,6 +83,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -89,6 +95,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -100,6 +107,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -111,6 +119,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -122,6 +131,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -133,6 +143,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -144,6 +155,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -155,6 +167,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -166,6 +179,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -177,6 +191,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -188,6 +203,7 @@
       "connector": "sfp28",
       "speedCaps": [
         1000,
+        2500,
         10000,
         25000
       ]
@@ -199,6 +215,7 @@
       "connector": "qsfp28",
       "speedCaps": [
         40000,
+        50000,
         100000
       ]
     },
@@ -209,11 +226,13 @@
       "connector": "qsfp28",
       "speedCaps": [
         40000,
+        50000,
         100000
       ]
     }
   ],
   "icon": "switch",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/crs518_16xs_2xq"
+  "sourceUrl": "https://mikrotik.com/product/crs518_16xs_2xq",
+  "notes": "Rate ladder from MikroTik's own hardware manual, not from the cage defaults: https://manual.mikrotik.com/hardware/crs518-16xs-2xq-rm/ (read 2026-12-08), *Extension slots and ports*: \"A number of 100M Ethernet ports 1. A number of 25G SFP28 ports 16. A number of 100G QSFP28 ports 2.\" and the two ladders this spec now carries - \"100G QSFP28 supported speeds: 1x 100G; 2x 50G; 1x 50G; 1x 40G; 4x 25G; 4x 10G; 4x 1G. Not supported: 2x 40G\"; \"25G SFP28 supported speeds: 1x 25G; 1x 10G; 1x 2.5G; 1x 1G. Not supported: 1x 5G\".\n\nSo the sixteen SFP28 cages are [1000, 2500, 10000, 25000] - the engine's sfp28 default stops at 1G/10G/25G and refused `speed 2.5g` on a cage MikroTik lists as supporting 1x 2.5G. 5G is not offered, because the manual excludes it by name. The two QSFP28 cages are [40000, 50000, 100000]: 1x 50G is a single-interface rate the engine's qsfp28 default did not have. 25G/10G/1G stay out of the QSFP28 ladder for the same reason as on the CRS504 - they are channelised modes (4x25G, 4x10G, 4x1G), four interfaces out of one cage, not a rate the cage takes as one port.\n\nThe product page (https://mikrotik.com/product/crs518_16xs_2xq) confirms the same hardware in prose - \"With 2x 100 Gigabit QSFP28 ports and 16x 25 Gigabit SFP28 ports\" - and calls the SFP28 cages backward compatible: \"The 25-gigabit ports are backward compatible with 10 Gigabit and 1 Gigabit SFP devices.\" The single 100M copper socket is the manual's \"A number of 100M Ethernet ports 1\"."
 }

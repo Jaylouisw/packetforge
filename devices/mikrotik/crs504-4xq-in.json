@@ -28,6 +28,7 @@
       "connector": "qsfp28",
       "speedCaps": [
         40000,
+        50000,
         100000
       ]
     },
@@ -38,6 +39,7 @@
       "connector": "qsfp28",
       "speedCaps": [
         40000,
+        50000,
         100000
       ]
     },
@@ -48,6 +50,7 @@
       "connector": "qsfp28",
       "speedCaps": [
         40000,
+        50000,
         100000
       ]
     },
@@ -58,6 +61,7 @@
       "connector": "qsfp28",
       "speedCaps": [
         40000,
+        50000,
         100000
       ]
     }
@@ -65,5 +69,5 @@
   "icon": "switch",
   "color": "#14b8a6",
   "sourceUrl": "https://mikrotik.com/product/crs504_4xq_in",
-  "notes": "Port and powering census from MikroTik, read 2026-12-08. Product page https://mikrotik.com/product/crs504_4xq_in, Powering block: **Number of DC inputs 3 (DC jack, PoE-IN, 2-pin terminal)**, **DC jack input Voltage 36-57 V**, **2-pin terminal input Voltage 36-57 V**, **Max power consumption 41 W**, **Max power consumption without attachments 25 W**, **PoE in 802.3 bt**, **PoE in input Voltage 43-57 V**; Ethernet block: **10/100 Ethernet ports 1**; Fiber: **Number of 100G QSFP28 ports 4**. Manual https://manual.mikrotik.com/hardware/crs504-4xq-in/ repeats them in prose: \"DC jack input Voltage 36-57 V DC. 2-pin terminal input Voltage 36-57 V DC. PoE in input 43-57 V DC. The power consumption under maximum load can reach 41 W.\"\n\nThe box has exactly one copper socket (\"10/100 Ethernet ports 1\") and the Powering block lists PoE-IN among its three DC inputs, so that one socket is the inlet - there is no other RJ45 it could be.\n\npoeIn is 41 W: the vendor's printed power consumption under maximum load, which is what the inlet must supply with every cage populated. The field was absent, and engine/media.js derivePortHardware() filled that silence from the poe-pd capability at 12.95 W - the 802.3af Class 3 allotment - so a 41 W 100-gigabit switch was booked as a 12.95 W desk phone on every upstream PSE, and a 15.4 W af port could be cabled to it and report it powered. 41 W is inside every 802.3bt PD ceiling (Type 3 Class 6 = 51 W), so the printed figure is a feasible inlet draw. 25 W (\"without attachments\") is the figure with the cages empty and would under-reserve 16 W of optics.\n\nThe four QSFP28 cages carry no PoE field: no watts travel down a strand of glass. The box sources no power at all - no port states poeOut - so it has no `poe` budget block."
+  "notes": "Port and powering census from MikroTik, read 2026-12-08. Product page https://mikrotik.com/product/crs504_4xq_in, Powering block: **Number of DC inputs 3 (DC jack, PoE-IN, 2-pin terminal)**, **DC jack input Voltage 36-57 V**, **2-pin terminal input Voltage 36-57 V**, **Max power consumption 41 W**, **Max power consumption without attachments 25 W**, **PoE in 802.3 bt**, **PoE in input Voltage 43-57 V**; Ethernet block: **10/100 Ethernet ports 1**; Fiber: **Number of 100G QSFP28 ports 4**. Manual https://manual.mikrotik.com/hardware/crs504-4xq-in/ repeats them in prose: \"DC jack input Voltage 36-57 V DC. 2-pin terminal input Voltage 36-57 V DC. PoE in input 43-57 V DC. The power consumption under maximum load can reach 41 W.\"\n\nThe box has exactly one copper socket (\"10/100 Ethernet ports 1\") and the Powering block lists PoE-IN among its three DC inputs, so that one socket is the inlet - there is no other RJ45 it could be.\n\npoeIn is 41 W: the vendor's printed power consumption under maximum load, which is what the inlet must supply with every cage populated. The field was absent, and engine/media.js derivePortHardware() filled that silence from the poe-pd capability at 12.95 W - the 802.3af Class 3 allotment - so a 41 W 100-gigabit switch was booked as a 12.95 W desk phone on every upstream PSE, and a 15.4 W af port could be cabled to it and report it powered. 41 W is inside every 802.3bt PD ceiling (Type 3 Class 6 = 51 W), so the printed figure is a feasible inlet draw. 25 W (\"without attachments\") is the figure with the cages empty and would under-reserve 16 W of optics.\n\nThe four QSFP28 cages carry no PoE field: no watts travel down a strand of glass. The box sources no power at all - no port states poeOut - so it has no `poe` budget block.\n\nThe QSFP28 cages carry the manual's own rate ladder, not the cage default. Manual https://manual.mikrotik.com/hardware/crs504-4xq-in/ (read 2026-12-08), *Extension slots and ports*: \"100G QSFP28 supported speeds: 1x 100G; 2x 50G; 1x 50G; 1x 40G; 4x 25G; 4x 10G; 4x 1G. Not supported: 2x 40G\". The three rates a single port takes as one interface are 40G, 50G and 100G, so speedCaps is [40000, 50000, 100000]. The old [40000, 100000] refused `speed 50g` on a cage MikroTik lists as supporting 1x 50G. 25G, 10G and 1G are channelised modes (4x25G, 4x10G, 4x1G) - one cage becoming four interfaces - so they are not port rates and are not in speedCaps. 2x 40G is the one combination the manual rules out by name."
 }
