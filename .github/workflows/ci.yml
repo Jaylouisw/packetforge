@@ -136,10 +136,14 @@ jobs:
           persist-credentials: false
 
       # The two questions this job used to wait for another job to answer. Both are asked
-      # here because this step already has the tree: the liveness call stands a merged or
-      # closed pull request down, and `classify-change.js` is the same script with the same
+      # here because this step already has the tree: the liveness call stands a *merged*
+      # pull request down, and `classify-change.js` is the same script with the same
       # arguments, so `data_only` means exactly what it meant there. Every failure path
       # below answers "run".
+      #
+      # Only a merge stands this job down. `closed` is not terminal - a closed pull request
+      # can be reopened - and a job that stood down reports `success` without building
+      # anything, which on a reopened head is a check that passed having run nothing.
       - name: Is this pull request still open, and is the diff data-only
         id: gate
         env:
@@ -151,12 +155,14 @@ jobs:
           echo "data_only=false" >> "$GITHUB_OUTPUT"
 
           if [ -n "${NUMBER:-}" ]; then
-            state=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq .state 2>/dev/null || true)
+            state=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq 'if .merged then "merged" else .state end' 2>/dev/null || true)
             case "${state:-}" in
-              closed)
+              merged)
                 echo "skip=true" >> "$GITHUB_OUTPUT"
-                echo "pull #${NUMBER} is closed or merged - this job cannot gate anything, so its steps stand down"
+                echo "pull #${NUMBER} has merged - this job cannot gate anything, so its steps stand down"
                 exit 0 ;;
+              closed)
+                echo "pull #${NUMBER} is closed but not merged - a closed pull request can be reopened, so this job builds rather than report a check that ran nothing" ;;
               open)
                 echo "pull #${NUMBER} is open - building unless the diff is data-only" ;;
               *)
@@ -434,9 +440,17 @@ jobs:
         with:
           persist-credentials: false
 
-      # Stood down only for a pull request the API positively reports as closed or merged:
-      # the job cannot change an outcome there. An absent answer, a timed-out API call or a
-      # body that does not parse runs the leg exactly as before.
+      # Stood down only for a pull request that has *merged*: that is the one state it cannot
+      # come back from. `closed` on its own is not - GitHub reopens a closed pull request -
+      # and a leg that stood down reports `success` in about 2 s having run nothing, so a
+      # close-then-reopen during a run leaves the pull request with a rollup that is green and
+      # empty: every required check `pass` and not one suite run. It stays that way, because
+      # a reopen starts no run of its own, so nothing re-tests the head until someone pushes.
+      #
+      # One read answers both parts: `gh api pulls/N` reports `state: closed` for a merged and
+      # an unmerged close alike (measured: #1964 and #1958 are closed, unmerged, `state:
+      # closed`), so `.merged` is what tells them apart. An absent answer, a timed-out API
+      # call or a body that does not parse runs the leg exactly as before.
       - name: Is this pull request still open
         id: still_open
         env:
@@ -447,11 +461,13 @@ jobs:
           if [ "${{ github.event_name }}" != "pull_request" ]; then
             exit 0
           fi
-          state=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq .state 2>/dev/null || true)
+          state=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq 'if .merged then "merged" else .state end' 2>/dev/null || true)
           case "${state:-}" in
-            closed)
+            merged)
               echo "closed=true" >> "$GITHUB_OUTPUT"
-              echo "pull #${NUMBER} is closed or merged - this leg cannot gate anything, so it stands down" ;;
+              echo "pull #${NUMBER} has merged - this leg cannot gate anything, so it stands down" ;;
+            closed)
+              echo "pull #${NUMBER} is closed but not merged - a closed pull request can be reopened, and this leg would then be a green check that ran nothing, so it runs" ;;
             "")
               echo "could not ask whether pull #${NUMBER} is still open - no reply from the API - running the leg" ;;
             *)
