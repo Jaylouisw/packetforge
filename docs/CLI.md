@@ -142,6 +142,22 @@ r1(config)#host 192.168.1.5 aa:bb:cc:dd:ee:ff
 `host r1` still renames the box: it is the two tokens of a reservation - either order, colon, hyphen or dotted
 MAC (`test/config-host-is-not-a-dhcp-host.test.js`) - that the name handler will not take.
 
+A pair the pool itself would refuse is refused at `(config)#` too - one hex pair short, one pair too long, a
+non-hex pair, two addresses. An address in one of the pool's two positions is the one thing no host name holds
+as a whole word (letters, digits and hyphens only), and each of these lines used to rename the box to a prompt
+nobody can type back - the #1988 symptom, one typo away from the case that was fixed. The rule the pool prints
+for a mistyped MAC is repeated here word for word, so the two doors cannot drift apart:
+
+```
+r1(config)#host 192.168.1.5 aa:bb:cc:dd:ee
+% 192.168.1.5 aa:bb:cc:dd:ee is neither a hostname nor a DHCP pool reservation
+  a MAC is six hex pairs, as aa:bb:cc:00:00:99, aa-bb-cc-00-00-99 or aabb.cc00.0099.
+  enter "ip dhcp pool <name>" first - the hostname is still "r1"
+```
+
+The guard is asked of the abbreviation only, so the literal `hostname <name>` line keeps the multi-word
+leniency `research/hostname-multi-word.md` records, address or not.
+
 The rule stops where this console has no complete list of the words that could appear, and a *value* is never
 shortened: `sh int Fa` names no port rather than guessing one. The view word after `show ip` is a keyword, and it has
 a list - the whole `show ip ?` of a router image, not just the doors this console prints - so `sh ip int br` is
@@ -4670,6 +4686,23 @@ was changed` — and the two list lines check each token instead, so `dns-server
 names the token that is not a number (`lease 1 flurbish`) and refuses a fourth number, instead of filtering
 both out and storing the rest of the line. A pool that has already been given a good value keeps it: a refused
 line writes nothing at all.
+
+**An address line checks the address.** `default-router`, both ends of `range`, the network part of `network`
+and `network`'s mask are values with a shape, and each is checked where it is typed. Stored unchecked, a word
+made the pool fail validation, so the server answered no host at all and the run blamed `no-pool` on the
+server's own address:
+
+```
+R1(dhcp-config)#default-router flurbish
+% default-router takes an IPv4 address: "flurbish" is not an IPv4 address (nothing was changed)
+R1(dhcp-config)#network 10.0.0.0 255.0.255.0
+% network takes a contiguous mask or a prefix length: "255.0.255.0" is neither (nothing was changed)
+```
+
+The mask may be dotted or a prefix length (`network 10.0.0.0 24` and `network 10.0.0.0/24` are the same pool),
+and a bare `network 10.0.0.0` is still taken. A pool that is well-formed but wrong — a backwards range, a
+gateway outside the subnet, a range overlapping the network address — is the validator's verdict at `exit`,
+not the keystroke's.
 
 ## VRRP (first-hop redundancy)
 
