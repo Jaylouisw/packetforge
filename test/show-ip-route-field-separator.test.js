@@ -90,19 +90,19 @@ console.log('');
 console.log('Each shape reads the way the captures read');
 {
   const c = table.filter(function (l) { return /^C\s/.test(l) && /10\.1\.2\.0\/24/.test(l); })[0] || '';
-  ok(c === 'C   10.1.2.0/24 is directly connected, ' + long(lab.ports[0].name),
+  ok(c === 'C     10.1.2.0/24 is directly connected, ' + long(lab.ports[0].name),
     'the connected row: one space, sentence, comma-separated interface', c);
   const l = table.filter(function (l) { return /^L\s/.test(l) && /10\.1\.2\.3\/32/.test(l); })[0] || '';
-  ok(l === 'L   10.1.2.3/32 is directly connected, ' + long(lab.ports[0].name),
+  ok(l === 'L     10.1.2.3/32 is directly connected, ' + long(lab.ports[0].name),
     'the local row, said the same way', l);
   const s = table.filter(function (l) { return /^S\s/.test(l) && /10\.8\.0\.0\/16/.test(l); })[0] || '';
-  ok(s === 'S   10.8.0.0/16 [1/0] via 10.1.2.9, ' + long(lab.ports[1].name),
+  ok(s === 'S     10.8.0.0/16 [1/0] via 10.1.2.9, ' + long(lab.ports[1].name),
     'the static row: one space before the bracket, as `S 192.168.1.0/24 [1/0] via` on the hardware', s);
   const def = table.filter(function (l) { return /^S\*/.test(l); })[0] || '';
-  ok(def === 'S*  0.0.0.0/0 [1/0] via 10.1.2.9',
+  ok(def === 'S*    0.0.0.0/0 [1/0] via 10.1.2.9',
     'the candidate default keeps its two-character code and gains the one-space separator', def);
   const direct = table.filter(function (l) { return /^S\s/.test(l) && /192\.168\.2\.0\/24/.test(l); })[0] || '';
-  ok(direct.replace(/  \(.*$/, '') === 'S   192.168.2.0/24 is directly connected, ' + long(lab.ports[1].name),
+  ok(direct.replace(/  \(.*$/, '') === 'S     192.168.2.0/24 is directly connected, ' + long(lab.ports[1].name),
     'a static whose next hop is only an interface takes the sentence, with the same one space', direct);
   const o = table.filter(function (l) { return /^O\s/.test(l); })[0] || '';
   ok(/^O\s+10\.77\.0\.0\/16 \[110\/2\] via 10\.1\.2\.9, \S+$/.test(o),
