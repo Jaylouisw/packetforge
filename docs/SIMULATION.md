@@ -373,14 +373,17 @@ a `/25` connected route regardless of list order.
 
 - Route redistribution in any direction (connected ↔ OSPF ↔ BGP). Each protocol
   originates only its own source of truth: OSPF from configured OSPF
-  interfaces, BGP from connected prefixes (`computeBgp()`, `engine/simulator.js:2138`, originating at `2336-2350`).
+  interfaces, BGP from connected prefixes (`computeBgp()`, `engine/simulator.js:2143`, originating at `2341-2355`).
 - Route-maps, distribute-lists, offset-lists, policy routing, VRF, tunnels.
 - Fragmentation and reassembly, PMTUD, IP options, jumbo frames.
 
 Both coordinates that name the BGP origination block were re-read off `a976e298`: `computeBgp()` begins at
-`engine/simulator.js:2138` and `// --- originate every connected prefix ---` is `2336`, closing at `2350` - the +34 that
-#1937 added above `computeStp()` runs under this function too, which is why the block sits 198 lines into it. The §9
-"Routes redistribute" row carries both numbers; what the bullet and the row say is unchanged, on the tree as it stands.
+`engine/simulator.js:2138` there and `// --- originate every connected prefix ---` is `2336`, closing at `2350` - the +34
+that #1937 added above `computeStp()` runs under this function too, which is why the block sits 198 lines into it.
+#1991's five lines - the point-to-point neighbour's `Pri` flag - landed above this function as well, so on this tree
+all three are five further down: `2143`, `2341` and `2355`, still 198 lines into the function. The §9 "Routes
+redistribute" row cites the banner and now carries `2341`; the bullet above carries the pair. What both say about
+behaviour is unchanged; only the arithmetic.
 
 The rest of this section's coordinates were older still. §3.2 and §3.3 named `engine/simulator.js:2003-2029` and
 `2031-2090`, which is the OSPF route installation inside `computeOspf()` on this tree: `_handleArp()` is
@@ -826,7 +829,7 @@ actually true.
 | "Loss happens." | Nothing is lost except by an explicit rule: VLAN, ACL, STP, PoE, TTL, no route, NAT failure. A cable 10× over its reach still delivers every packet. | — |
 | "There are real timers." | Nothing sleeps, nothing interleaves, no thread runs against another — but simulated time is real to the model. A MAC entry ages out after 300 s and an ARP entry after 4 h, measured against the instant a question asks (`MAC_AGE_MS`, `ARP_AGE_MS`); STP, OSPF, the DHCP exchange and the VRRP election finish on a schedule rather than at t=0. See [§8](#8-time-what-rtt-means-and-what-it-does-not) and the convergence section at the end. | `engine/device.js:6`, `engine/device.js:12`, `engine/convergence.js:318` (`buildSchedule()`) |
 | "It's a stateful firewall." | ACLs are per-packet, stateless, IPv4-only. The `firewall` capability is inert. | `engine/simulator.js:3357-3377` (every IPv4 frame through `evaluate()`, and an IPv6 frame returns `permit` before a list is read), `engine/acl.js:455` (`evaluate()`), `test/capability-vocabulary.test.js:45` |
-| "Routes redistribute." | They do not. Connected → OSPF and connected → BGP only; no OSPF→BGP, no BGP→OSPF, no static→anything. | `engine/simulator.js:2017-2034` (OSPF installs nothing the connected route already covers), `engine/simulator.js:2336` (BGP originates every connected prefix) |
+| "Routes redistribute." | They do not. Connected → OSPF and connected → BGP only; no OSPF→BGP, no BGP→OSPF, no static→anything. | `engine/simulator.js:2017-2034` (OSPF installs nothing the connected route already covers), `engine/simulator.js:2341` (BGP originates every connected prefix) |
 | "MPLS / VXLAN / GRE / IPsec / LISP / SRv6." | None of them. `grep -rni "mpls\|vxlan" engine/` finds three comment lines in `engine/cli.js:7688-7693` (BGP research notes) and no code. | — |
 | "DAI, DHCP snooping, IP Source Guard, RA guard." | None. ARP and ND are trusted completely. | — |
 | "IPv6 is first-class." | ND and SLAAC are good; ACLs, NAT, routing protocols and first-hop redundancy are IPv4-only or absent. | `engine/device.js:1238-1263` (`route6To()`: on-link, static, default, and no protocol), `engine/simulator.js:3360` (an ACL is not consulted for an IPv6 frame) |
