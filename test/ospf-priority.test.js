@@ -215,8 +215,17 @@ console.log('On a point-to-point serial port the command is stored and no electi
   const a2 = show(t, sim, 'a2', 'show ip ospf neighbor');
   ok(/FULL\/ -/.test(rowOf(a2, '1.1.1.1')),
     'the role cell is still a dash - point-to-point has no election', rowOf(a2, '1.1.1.1'));
-  ok(/\s200\s+FULL/.test(rowOf(a2, '1.1.1.1')),
-    'but the Pri column carries what the far end configured', rowOf(a2, '1.1.1.1'));
+  // ...and the Pri cell does *not* carry the 200, because a point-to-point link elects nothing: the box
+  // prints the priority the election did not use, `0`, and the configured value only travels in the
+  // Hello (research/ospf-p2p-neighbor-pri.md). This assertion used to demand the 200 here, which is the
+  // reading a serial row and a broadcast row sharing one rule produces - and the capture that settles
+  // it shows the Hello carrying `Router Priority: 1` while the table prints `0`.
+  ok(/\s0\s+FULL/.test(rowOf(a2, '1.1.1.1')),
+    'and the Pri cell reads 0 - no election runs, so the Hello priority is not printed',
+    rowOf(a2, '1.1.1.1'));
+  const ownRow = rowOf(show(t, sim, 'a1', 'show ip ospf interface Se0/0/0'), 'Se0/0/0');
+  ok(ownRow.indexOf('200') !== -1,
+    'while the far box still stores and reports the 200 it was given', ownRow);
   ok(/^\s+ip ospf priority 200$/m.test(show(t, sim, 'a1', 'show running-config')),
     'and the line survives a save on a point-to-point port too');
 }

@@ -1972,6 +1972,11 @@ class Simulator {
           // same number the election above compares - one source, so the `Pri` cell cannot disagree with
           // the `State` cell beside it.
           priority: nbr[peerId].priority,
+          // Whether this row is a point-to-point adjacency - the case where the role slot is `-`. On such a
+          // link IOS prints `0` in the Pri column whatever the far port's Hello carried, because no
+          // election runs there; the flag rides on the row so the console does not have to re-derive it
+          // from the spelling of the State cell (research/ospf-p2p-neighbor-pri.md).
+          p2p: nbr[peerId].role === '-',
           // `full` is what the row claims and what the route table is allowed to use: a 2-Way row
           // below is a real neighbour that carries no LSA.
           full: true,
