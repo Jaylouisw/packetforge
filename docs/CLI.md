@@ -128,6 +128,20 @@ r1(dhcp-config)#e
 % Ambiguous DHCP pool command "e": excluded-address | exit | end (type more characters)
 ```
 
+The one shortening that does not reach its door is `host` outside a pool. `host` is the pool's static
+reservation as well as the abbreviation of `hostname`, so a reservation line at `(config)#` - a pool block
+pasted without its `ip dhcp pool` header, or onto a device that refused to open one - is refused rather than
+read as a rename:
+
+```
+r1(config)#host 192.168.1.5 aa:bb:cc:dd:ee:ff
+% host 192.168.1.5 aa:bb:cc:dd:ee:ff is a DHCP pool reservation, not a hostname
+  enter "ip dhcp pool <name>" first - the hostname is still "r1"
+```
+
+`host r1` still renames the box: it is the two tokens of a reservation - either order, colon, hyphen or dotted
+MAC (`test/config-host-is-not-a-dhcp-host.test.js`) - that the name handler will not take.
+
 The rule stops where this console has no complete list of the words that could appear, and a *value* is never
 shortened: `sh int Fa` names no port rather than guessing one. The view word after `show ip` is a keyword, and it has
 a list - the whole `show ip ?` of a router image, not just the doors this console prints - so `sh ip int br` is
@@ -3304,7 +3318,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5573`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5688`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4078`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -4684,7 +4698,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3139`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3156`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3131-3221`:
 
 ```
