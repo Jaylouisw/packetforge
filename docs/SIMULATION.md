@@ -216,52 +216,23 @@ where `internalConfig` calls `addSubinterface()` - `1754` is a device-name assig
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | A LAG is one logical port: frames are hashed onto exactly one member, the event log records which. | `engine/simulator.js:4036-4093` (the `Collapse LAG members` loop - `selectMember()` at `4078`), `engine/lag.ts:407` (`selectMember()`) |
+| **Modelled** | A LAG is one logical port: frames are hashed onto exactly one member, the event log records which. | `engine/simulator.js:4086-4143` (the `Collapse LAG members` pass - `selectMember()` at `4128`), `engine/lag.ts:407` (`selectMember()`) |
 | **Modelled** | Hash policies `l2`, `l3`, `l3l4`, deterministic FNV-1a — the same frame always lands on the same member. | `engine/lag.ts:235` (`HASH_POLICIES`), `engine/lag.ts:337` (`fnv1a()`), `engine/lag.ts:372` (`hashFrame()`) |
-| **Modelled** | Spanning tree sees one edge per bundle, so it does not block members against each other. | `engine/simulator.js:970-990` (`computeStp()` groups members under `_logicalPortName()`) |
-| **Modelled** | A frame that arrived on a member never leaves by the same group (no hairpin). | `engine/simulator.js:4134` (`_egressRefusal()` answers `bundle`) |
+| **Modelled** | Spanning tree sees one edge per bundle, so it does not block members against each other. | `engine/simulator.js:1004-1024` (`computeStp()` groups members under `_logicalPortName()`, defined at `996`, called at `1021`) |
+| **Modelled** | A frame that arrived on a member never leaves by the same group (no hairpin). | `engine/simulator.js:4179-4184` (`_egressRefusal()` answers `bundle`) |
 | **Approximate** | `mode` (`lacp-active`, `lacp-passive`, `static`) is validated and stored and now decides two things — whether the two ends would negotiate at all, and how wide the group may be (16 members for LACP, 8 for `on`) — but no LACPDU crosses the wire: a passive/passive pair and a one-ended group are answered by rule, not by a protocol. | `engine/lag.ts:488` (`negotiationVerdict()`), `engine/lag.ts:521` (`memberSuspension()`), `engine/lag.ts:260` (`maxMembers()`) |
 | **Approximate** | `minLinks` is normalised and validated but never read at runtime: a bundle keeps forwarding at one member, it never shuts down. | `engine/lag.ts:299-301` (`minLinks` normalisation) |
 | **Modelled** | A bundle carries **eight active links**; the rest of a LACP group (up to 16 members) are **hot-standby** — chosen in port order, shown `(H)` in `show etherchannel summary`, never hashed onto, and promoted when an active link goes away. A non-negotiating (`mode on`) group holds eight members and refuses a ninth. | `engine/lag.ts:254` (`MAX_ACTIVE_LINKS`), `engine/lag.ts:427` (`carryingMembers()`), `:443` (`activeMembers()`), `:448` (`standbyMembers()`) |
 | **Absent** | LACPDUs, negotiation, per-member failure detection beyond `iface.enabled`, load-based member selection, L3/L4 hash entropy from anything but the fields present. | — |
 
-Two rows in this table were still carrying the numbers from before the OSPF work, because the §2.1 pass
-re-measured its own six cells and left the tables below them alone: `3739-3752`, cited for `selectMember()`
-and the `lag` event, is now the refused-port list and the `Collapse LAG members` comment, and `3795`, cited
-for `_egressRefusal()`'s `bundle` answer, is the `degraded:` comment inside the `lag` event. It is the same
-+48 lines the two OSPF adjacency changes (#1646, #1652) put above the frame path: the call and its event are
-at `3787-3800`, and `_egressRefusal()` answers `stp` before `bundle` at `3843`. The four rows citing
-`engine/lag.ts` needed nothing - that file has not moved. Re-read off the tree at `bd2c1896`; the rows below
-this section were not re-measured in this pass either.
-
-They slid again, and this time by one amount. Six commits touched `engine/simulator.js` after those passes - two OSPF
-changes (#1738, #1741) and four spanning-tree ones (#1713, #1722, #1731) - and not one of them was about forwarding:
-together they put **276 lines** above `_deliver()`, so every frame-path number below them was exactly 276 short -
-`learnMac()` 3490 -> 3766, `_forwardL2()` 3682-3824 -> 3958-4100, the ingress skip 3688 -> 3964,
-`_egressRefusal()`'s `bundle` answer 3843 -> 4119, the `loop` drop 3707 -> 3983, the inbound ACL 3497 -> 3773,
-the egress filter 3733 -> 4009, `isMulticastMac()` 3528 -> 3804, `_emitFrame()` 3210-3286 -> 3486-3562, and
-`engine/device.js`'s `learnMac()` 968 -> 987. A reader following the old `_forwardL2()` range landed in the wire
-hand-off at the end of `_deliver()` and then in `_processFrame()`'s ingress gates, neither a lookup nor a flood; the
-old `learnMac()` number landed on `_emitFrame()`'s PoE refusal.
-
-The section-1 bullets moved by their own amounts rather than that one, because different code sits above them:
-`ping()`'s eight recomputes by 50 (662-678), the `_run()` drain loop by 327 (3571-3577), `ping6()`'s five by 325
-(2849-2855), `openFlow()`'s six by 325 (4547-4552), and `computeBgp()`'s connected-prefix block by 562 (2287-2301),
-the number §3 also carried until #1771 moved the block fifteen lines on - §3 now points at 2302-2316. Fifth pass:
-every number in the section-1 bullets, in the six rows of §2.1, in §2.2's `_emitFrame()` cell and in §2.3's two
-`engine/simulator.js` cells was read off the definition it belongs to at `914559f5`. The tables below §2.3 were not
-re-measured in this pass either.
-
-Neither `engine/simulator.js` cell of §2.3 points where it says it does. The LAG cell was right at `914559f5` -
-`selectMember()` was called at `4063` - but the fifteen lines #1771 put above the frame path moved it, and the cell
-never followed: the `Collapse LAG members` loop is `4036-4093` now, the call is `4078` and the `lag` event
-`4082-4091`, while the old range opens on the member pool's `.sort()` and stops on the comment above the call. The
-spanning-tree cell was wrong even then: `computeStp()` was at `955` and grouped members under
-`_logicalPortName()` at `971-975`, while `922-925` was the `return` of `_traceProbe()`'s discarded-probe branch -
-which is what it still is. The `bundle` row's `4134` is right (`_egressRefusal()` answers `stp` at `4130` and
-`bundle` at `4134`), and so are the rows citing `engine/lag.ts`, though there are five of them and the note above
-says four: that file has not moved since it became TypeScript (#2504). Re-read off the tree at `0ba1fbed`; the
-tables below §2.3 were not re-measured in this pass either.
+Only the `engine/simulator.js` cells of this table move, and they move by two amounts. `engine/lag.ts` has not
+changed since it became TypeScript (#2504), so its five rows need no re-measurement. #1937 - a PoE fix with
+nothing to do with forwarding - put 34 lines above `computeStp()` and 50 above the frame path, which is why the
+three simulator cells are now `1004-1024`, `4086-4143` and `4179-4184`. Read each number off the definition it
+names (`grep -n 'Collapse LAG members' engine/simulator.js`, `grep -n '_egressRefusal(' engine/simulator.js`)
+rather than adding a delta to the last pass's figure: the two regions do not move together, so a number
+certified at one commit - `4134` was right at `0ba1fbed` - is one unrelated PoE commit away from naming a
+capacity comment. Re-read off the tree at `f7639dca`; the tables below §2.3 were not re-measured in this pass.
 
 ### 2.4 Spanning tree (802.1D)
 
