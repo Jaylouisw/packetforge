@@ -47,6 +47,25 @@ const DEFAULTS = {
   preferredLifetime: 604800
 };
 
+// Two ceilings on a Router Lifetime, and they are not the same number.
+//
+// The *field* is 16 bits - "Router Lifetime 16-bit unsigned integer" (RFC 4861 S4.2) - and `encodeRa()`
+// keeps writing one, because a lab imported from a capture may hold what some box advertised.
+//
+// The *command* stops at 9000. Every Cisco CLI that states a range for it states that one and no other:
+// "The acceptable range is 0 or from <Maximum RA Interval> to 9000 seconds" (Cisco Catalyst 1300
+// Switches Series CLI Guide, `ipv6 nd ra lifetime`; the Catalyst 1200/1300 and CBS 250/350 IPv6 command
+// lists print the same sentence), "Valid values for the value argument range from 0 to 9000 seconds"
+// (Cisco ASA Series General Operations CLI Configuration Guide 9.2, `ipv6 nd ra-lifetime`, default 1800),
+// and "The range is from 0 to 9000 seconds" (Cisco Nexus 9000 NX-OS 9.3 Unicast Routing Configuration
+// Guide, `ra-lifetime`). The console read `0..65535`, which is the width of the field rather than the
+// range of the command, so `ipv6 nd ra lifetime 9001` was accepted and written into the configuration of
+// a box that would have refused it. research/ipv6-nd-ra-lifetime-no-form.md has the captures and the half
+// that is still open (the "or from <Maximum RA Interval>" floor, which needs an `ipv6 nd ra interval` this
+// tree does not have).
+const WIRE_ROUTER_LIFETIME_MAX = 65535;
+const MAX_ROUTER_LIFETIME_S = 9000;
+
 const MAX_BIGINT = (1n << 128n) - 1n;
 
 // --- error plumbing -------------------------------------------------------
@@ -151,7 +170,7 @@ function normalizeConfig(cfg) {
     m: c.m === true,
     o: c.o === true,
     curHopLimit: clampInt(c.curHopLimit, 0, 255, DEFAULTS.curHopLimit),
-    routerLifetime: clampInt(c.routerLifetime, 0, 65535, DEFAULTS.routerLifetime),
+    routerLifetime: clampInt(c.routerLifetime, 0, WIRE_ROUTER_LIFETIME_MAX, DEFAULTS.routerLifetime),
     reachableTime: clampInt(c.reachableTime, 0, INFINITE, DEFAULTS.reachableTime),
     retransTimer: clampInt(c.retransTimer, 0, INFINITE, DEFAULTS.retransTimer),
     prefixes: prefixes
@@ -467,6 +486,8 @@ module.exports = {
   OPT_PREFIX_INFO,
   INFINITE,
   DEFAULTS,
+  WIRE_ROUTER_LIFETIME_MAX,
+  MAX_ROUTER_LIFETIME_S,
   normalizeConfig,
   normalizePrefixInfo,
   addressPrefixes,

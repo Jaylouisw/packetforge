@@ -4100,10 +4100,22 @@ class CliSession {
       }
       // Seconds on this line are a value, not a keyword, so the one validator answers in both
       // directions: the set form and the no form refuse the same words in the same sentence.
+      //
+      // The ceiling is the command's, not the field's, and the two are different numbers. 65535 is the
+      // width of the Router Lifetime field an RA carries (RFC 4861 S4.2); every Cisco CLI that states a
+      // range for `ipv6 nd ra lifetime` stops at 9000 seconds - see MAX_ROUTER_LIFETIME_S in engine/ra.js
+      // for the three command references - so `ipv6 nd ra lifetime 9001` used to be accepted and written
+      // into a configuration no box would take. The number is read from the library rather than typed
+      // here, so the wire encoder and this door cannot disagree about which 65535 is which.
+      //
+      // A word is still a word, not a range error: `soon` never becomes a number, however wide the range.
+      // A digit-string of any length goes to the range branch, so a typed 100000 is answered with the
+      // ceiling it passed rather than with the sentence a misspelt keyword gets.
       function seconds(word) {
-        if (!/^\d{1,5}$/.test(word)) return { line: '% Invalid router lifetime "' + word + '" (0..65535 seconds)' };
+        const max = raLib.MAX_ROUTER_LIFETIME_S;
+        if (!/^\d+$/.test(word)) return { line: '% Invalid router lifetime "' + word + '" (0..' + max + ' seconds)' };
         const n = parseInt(word, 10);
-        if (n > 65535) return { line: '% Router lifetime out of range: ' + word + ' (0..65535)' };
+        if (n > max) return { line: '% Router lifetime out of range: ' + word + ' (0..' + max + ')' };
         return { n: n };
       }
       if (sub === 'lifetime') {

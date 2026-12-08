@@ -61,6 +61,28 @@ printed only when it differs from `ra.DEFAULTS.routerLifetime`.
 
 `test/ipv6-nd-ra-lifetime-no-form.test.js` (34 assertions) holds the console to all of it.
 
+## The ceiling: 0..9000 seconds, not the field's 65535 (settled 2026-12-08)
+
+The console had taken the width of the *field* for the range of the *command*: `show ipv6 nd` encodes Router Lifetime in 16 bits
+(RFC 4861 S4.2), and `encodeRa()` still writes exactly that, because an imported lab may hold any value the
+wire can carry. But no Cisco CLI takes a value above 9000, and four of them say so in as many words:
+
+| Source | Says |
+|---|---|
+| [Cisco Catalyst 1300 Switches CLI Guide, `ipv6 nd ra lifetime`](https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/cli/C1300-cli/ipv6-commands.html) (read from the page) | "The acceptable range is 0 or from <Maximum RA Interval> to 9000 seconds"; the chapter also gives the default lifetime as "3*<Maximum RA Interval> seconds" |
+| [Cisco CBS 250/350 CLI, IPv6 Commands (PDF)](https://cisco.com/c/en/us/td/docs/switches/lan/csbms/CBS_250_350/CLI/cbs-250-cli/ipv6-commands.pdf) | the same sentence, the same default rule |
+| [Cisco ASA Series General Operations CLI Configuration Guide 9.2, *ipv6 nd-ra-lifetime*](https://cisco.com/c/en/us/td/docs/security/asa/asa92/configuration/general/asa-general-cli/route-ipv6-neighbor.html) | "Valid values for the *value* argument range from 0 to 9000 seconds"; default 1800 (the ASA spells the command `ipv6 nd-ra-lifetime`) |
+| [Cisco Nexus 9000 NX-OS 9.3 Unicast Routing Configuration Guide, *ra-lifetime*](https://www.cisco.com/c/en/us/td/docs/switches/datacenter/nexus9000/sw/93x/unicast/configuration/guide/b-cisco-nexus-9000-series-nx-os-unicast-routing-configuration-guide-93x/b-cisco-nexus-9000-series-nx-os-unicast-routing-configuration-guide-93x_chapter_011000.html) | "The range is from 0 to 9000 seconds" beside an RA interval of "4 to 1800 seconds" |
+| [Cisco IOS IPv6 Command Reference, *ipv6 nd ra lifetime*](https://www.cisco.com/c/en/us/td/docs/ios/ipv6/command/reference/ipv6_book/ipv6_07.html) | states no range at all, only the default (1800 s) - the silence that made this look unresolved |
+
+So the derived rule is: the *command* is validated against 0..9000 (`MAX_ROUTER_LIFETIME_S` in
+`engine/ra.js`, read by the one validator both directions of the line share), while the *encoder* keeps the
+16-bit field (`WIRE_ROUTER_LIFETIME_MAX`). `ipv6 nd ra lifetime 9001` and `no ipv6 nd ra lifetime 9001` now
+answer `% Router lifetime out of range: 9001 (0..9000)` instead of taking the line; 9000 is accepted; `0`
+is unchanged; `soon` is still an invalid word rather than a range error.
+`test/ipv6-nd-ra-lifetime-no-form.test.js` (42 assertions) and
+`test/stated-range-is-the-enforced-range.test.js` pin both edges.
+
 ## What is inferred, and what would settle it
 
 * **Inferred: the receipt.** IOS accepts a config line silently. This console prints a receipt for every line
@@ -72,8 +94,12 @@ printed only when it differs from `ra.DEFAULTS.routerLifetime`.
   typed at a box that holds 1200 - accepted-and-reset, or `% Invalid input` - would settle whether the
   value-must-match rule is stricter than the vendor. Refusing is the safe side of that line: it changes
   nothing and names what is set.
-* **Unresolved: the accepted range.** This console keeps the 16-bit field, `0..65535` (RFC 4861 S4.2), which
-  is what `show ipv6 nd` advertises. The Catalyst 1200/1300 and CBS 250/350 command lists say the acceptable
-  range is "0 or from <Maximum RA Interval> to 9000 seconds", and the IOS 15.x reference gives no range for
-  this command at all. A `show version` plus one range probe from an IOS 15.2 switch would say whether the
-  ceiling is a platform limit or a documentation habit; nothing in hand justifies changing the field width.
+* **Still unresolved: the "or from <Maximum RA Interval>" floor.** Both Catalyst command lists give the range
+  as *zero, or between the maximum RA interval and 9000*, which is also the RFC 4861 S6.2.1 rule ("either zero
+  or >= Maximum Router Advertisement Interval"). This tree has no `ipv6 nd ra interval` command and no
+  interval in `ra.DEFAULTS`, so there is no number for a floor to be measured against, and the interval's own
+  default is where the vendors disagree: IOS prints "ND router advertisements are sent every 200 seconds"
+  while the 1300 guide derives the default lifetime as `3 * <Maximum RA Interval>`, which with 200 s would be
+  600 s rather than the 1800 s every box defaults to. A capture of `show ipv6 interface` plus
+  `ipv6 nd ra lifetime 5` on a 2960 (accepted, or `% ... must be 0 or greater than or equal to ...`?) would
+  settle both the floor and the default rule in one session.

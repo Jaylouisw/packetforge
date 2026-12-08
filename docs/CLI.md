@@ -508,6 +508,21 @@ no form removes it like any other, and the seconds field is refused in the set f
 direction the line is written in. research/ipv6-nd-ra-lifetime-no-form.md has the citations and the one
 question a second capture would settle.
 
+The ceiling on that field was the *field's* width rather than the command's, and the two are different
+numbers: `show ipv6 nd` carries the Router Lifetime in 16 bits (RFC 4861 §4.2), while every Cisco CLI that
+states a range for `ipv6 nd ra lifetime` stops at 9000 seconds — "The acceptable range is 0 or from
+<Maximum RA Interval> to 9000 seconds" (Cisco Catalyst 1300 Switches CLI Guide, *ipv6 nd ra lifetime*; the
+Catalyst 1200/1300 and CBS 250/350 IPv6 command lists print the same sentence), "Valid values for the value
+argument range from 0 to 9000 seconds" (ASA 9.2 CLI guide, *ipv6 nd-ra-lifetime*), "The range is from 0 to
+9000 seconds" (Nexus 9000 NX-OS 9.3 unicast routing guide, *ra-lifetime*). This console took 65535 from the
+wire format, so `ipv6 nd ra lifetime 9001` was accepted and written into a configuration no box would take;
+it now answers `% Router lifetime out of range: 9001 (0..9000)` and the running-config keeps the 9000 that
+was there. A word is still a word — `soon` cannot become a number however wide the range — and a digit
+string of any length reaches the range sentence instead of the invalid-word one, so a typed `100000` is
+answered with the ceiling it passed. The encoder is untouched: a lab imported from a capture may hold all
+sixteen bits, and `research/ipv6-nd-ra-lifetime-no-form.md` keeps the "or from <Maximum RA Interval>" floor
+open, because this tree has no `ipv6 nd ra interval` for a floor to be measured against.
+
 Two of those refusals are there for more than tidiness:
 
 * `no ip access-group 103 in` while **102** is applied refuses and names 102. Silently clearing "whatever is
@@ -5313,7 +5328,7 @@ the low edge, the high edge, above the range — and requires refused, accepted,
 | `vrrp <vrid>` | 1-255 | 0, 1, 255, 256 |
 | `vrrp <vrid> priority` | 1-254 | 0, 1, 254, 255 |
 | `spanning-tree priority` | 0-61440 in steps of 4096 | -1, 0, 61440, 61441 |
-| `ipv6 nd ra lifetime` | 0-65535 | 0, 65535, 65536 |
+| `ipv6 nd ra lifetime` | 0-9000 | 0, 9000, 9001 |
 | `ip ospf cost` | 1-65535 | 0, 1, 65535, 65536 |
 | `ip ospf priority` | 0-255 | -1, 0, 255, 256 |
 | `ping <address> <count>`, `ping <address> repeat <count>` | 1-50 | 0, 1, 50, 51 |
