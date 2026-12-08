@@ -3,7 +3,7 @@
   "model": "GPERx6",
   "label": "MikroTik GPERx6 (CSS606)",
   "category": "switch",
-  "description": "Outdoor Layer-2 switch: 3x gigabit with PoE-out on 2, 3x SFP+, and 802.3bt PoE input.",
+  "description": "Outdoor Layer-2 switch: 3x gigabit (Ether1 is the 802.3bt PoE inlet, Ether2-Ether3 source passive PoE), 3x SFP+, 3x DC-out, IP66.",
   "capabilities": [
     "l2-forward",
     "cli",
@@ -18,7 +18,8 @@
       "type": "ethernet",
       "connector": "rj45",
       "speed": "1G",
-      "poeOut": false
+      "poeOut": false,
+      "poeIn": 51
     },
     {
       "name": "eth2",
@@ -26,7 +27,8 @@
       "connector": "rj45",
       "speed": "1G",
       "poeOut": true,
-      "poeOutClass": "passive"
+      "poeOutClass": "passive",
+      "poeIn": false
     },
     {
       "name": "eth3",
@@ -34,7 +36,8 @@
       "connector": "rj45",
       "speed": "1G",
       "poeOut": true,
-      "poeOutClass": "passive"
+      "poeOutClass": "passive",
+      "poeIn": false
     },
     {
       "name": "SFP+1",
@@ -68,10 +71,10 @@
     }
   ],
   "sourceUrl": "https://mikrotik.com/product/gperx6",
-  "notes": "Vendor figures from the MikroTik product page specification table: 3x 10/100/1000 Ethernet ports, **1 with Reverse PoE (PoE-in) and 2 with PoE-out** (Ether2-Ether3, passive PoE up to 57 V), 3x SFP+ ports (10G), PoE in 802.3bt, Max total out 2.4 A, Total output power 150 W. Ether1 is the powered input, not a PSE; the 802.3bt standard is the unit's input, the output is fixed-voltage passive.",
+  "notes": "Vendor figures from MikroTik, read 2026-12-08. Product page https://mikrotik.com/product/gperx6, Specification table: **3x 10G SFP+**, **3x Gigabit Ethernet**, **Product code CSS606-1G-2Gi-3S+OUT**, Powering block **Number of DC inputs 2 (DC jack, PoE-IN)**, **DC jack input Voltage 12-57 V**, **Max power consumption 160 W**, **Max power consumption without attachments 6 W**, **PoE in 802.3 bt**, **PoE in input Voltage 42-57 V**; PoE-out block **PoE-out ports Ether2-Ether3**, **PoE out Passive PoE up to 57V**, **Low voltage PoE-Out current limit 1.2 A**, **High voltage PoE-Out current limit 0.625 A**, **Max total out (A) 2.4 A**, **Total output power 150**; Ethernet block **10/100/1000 Ethernet ports 3**, **Number of 1G Ethernet ports with Reverse PoE (PoE-in) 1**, **Number of 1G Ethernet ports with PoE-out 2**. Manual https://manual.mikrotik.com/hardware/gperx6/ agrees row for row and names the socket: \"**1G Ethernet with PoE-IN** One, Ether1 802.3 bt\", \"**1G Ethernet with PoE-OUT** Passive PoE up to 57V (Ether2- Ether3)\", \"**Number of DC-out ports** 3, DC1-DC3 Max total out 3.6 A\". Brochure https://cdn.mikrotik.com/web-assets/product_files/CSS606-1G-2Gi-3SOUTGPERx6_251006.pdf prints \"3 Gigabit Ethernet ports with PoE-in (#1) and PoE-out (#2 & #3)\" plus the same powering rows.\n\nPORTS. Ether1 is the inlet, Ether2-Ether3 the two passive PoE-out sockets, the three SFP+ cages carry data only, and the three DC-out terminals are not network ports and are not modelled.\n\nINLET (eth1 = 51 W). MikroTik states the standard and the voltage window but prints no inlet wattage; the 160 W row cannot be it, because no 802.3bt port delivers 160 W - Type 3 (Class 6) allots 51 W at the PD and Type 4 (Class 8) 71.3 W (IEEE 802.3bt-2018; the 51 W / 71.3 W pair is the published class table, https://en.wikipedia.org/wiki/Power_over_Ethernet#Standards_development). 51 W is the figure declared here: it is the Class 6 ceiling MikroTik names for the identical 802.3bt inlet on the same generation of hardware (\"PoE-in input Voltage 43-57 V Passive PoE or 802.3bt Class 6\", https://manual.mikrotik.com/hardware/crs510-8xs-2xq-in/), and the largest figure a Type 3 port delivers. It is a stated class ceiling used as an upper bound on the reservation, not a measured idle draw - the vendor prints 6 W for the box with nothing attached. The 160 W total is the DC-terminal case: 150 W of PoE-out plus 3.6 A of DC-out cannot arrive on a 71.3 W port. The field was absent, so computePoe() billed the inlet at 0 W and its own 150 W budget went unbacked: an upstream 15.4 W 802.3af port could be cabled to it and report the box powered while it sat there claiming 150 W of output.\n\nOUTLETS (Ether2-Ether3). Passive PoE up to 57 V, 1.2 A per port below 30 V input and 0.625 A above it, 2.4 A total, \"Total output power 150\". The per-port ceiling is a current, not a wattage, and a passive port's wattage follows the input voltage the operator plugs in, so the ports carry `poeOut: true` with no invented watt figure. `poe.budgetW` is the vendor's own 150 W total. Neither socket accepts power, so each states `poeIn: false` - a claim, not the silence isPoePd() fills.",
   "poe": {
     "budgetW": 150,
     "sourceUrl": "https://mikrotik.com/product/gperx6",
-    "note": "Total output power 150 W on the two passive PoE-out ports (Ether2-Ether3, 2.4 A max total out, low-voltage limit 1.2 A / high-voltage 0.625 A). The unit is itself PoE-powered (802.3bt on Ether1), so the pass-through ceiling is set by the input: Max power consumption 160 W, 6 W without attachments."
+    "note": "Total output power 150 W on the two passive PoE-out ports (Ether2-Ether3, 2.4 A max total out, low-voltage limit 1.2 A / high-voltage 0.625 A, per https://mikrotik.com/product/gperx6). The unit is itself PoE-powered (802.3bt on Ether1) or fed from the 12-57 V DC terminal; the 150 W ceiling is only reachable from the DC terminal, since an 802.3bt inlet carries at most 51 W (Type 3, Class 6) or 71.3 W (Type 4, Class 8) to the PD. Max power consumption 160 W with attachments, 6 W without."
   }
 }
