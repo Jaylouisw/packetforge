@@ -82,10 +82,11 @@ not being moved by `channel-group 7`; and the neighbours above still answering a
 
 ## Unresolved
 
-1. **`channel-group auto`.** The 2960-X 15.2(7)E syntax line offers a bare `auto` as an alternative to the
-   number form (the auto-LAG feature, "By default, the auto-LAG feature is enabled on the port"). No transcript
-   in hand shows what the box prints for `channel-group auto`, and this console has no auto-LAG model, so the
-   word is not taken. A paste of `channel-group auto` on a 2960-X would settle the sentence.
+1. ~~**`channel-group auto`.**~~ **Settled** by `research/channel-group-auto-is-auto-lag.md`: the bare `auto` is
+   not the number form with a missing mode but auto-LAG's own `[no] channel-group auto` (per-port, on by
+   default, armed by the global `port-channel auto`), which no capture shows printing anything. The console
+   models no auto-LAG, so it answers the word by name instead of reporting it as a number outside 1-4096; what
+   the box prints for the two lines is still unwitnessed.
 2. **`non-silent` after an LACP mode** is still open (`research/channel-group-tail-grammar.md`): the bracket
    and the field text say PAgP-only, but no capture shows a box refusing `channel-group 1 mode active
    non-silent`, and this console cannot reach the question because it refuses `auto`/`desirable` outright.
