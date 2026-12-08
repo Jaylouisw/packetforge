@@ -1,0 +1,270 @@
+{
+  "vendor": "aruba",
+  "model": "3810M 24SFP+ 250W",
+  "label": "Aruba 3810M 24SFP+ 250W (JL430A)",
+  "category": "l3-switch",
+  "description": "Aruba 3810M 24SFP+ 250W (JL430A) - 24x 10G SFP+ cages: 16 fixed 1/10G ports plus a JL083A 4-port module in each of the two Flex Port slots, one X371 250W supply. ArubaOS-Switch fibre aggregation L3 switch.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "11",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "12",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "13",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "14",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "15",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "16",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "A1",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "A2",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "A3",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "A4",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "B1",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "B2",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "B3",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "B4",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "JL430A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04843019",
+  "notes": "Aruba 3810M 24SFP+ 250W Switch (JL430A), Aruba 3810M Switch Series QuickSpecs (doc id c04843019), Technical Specifications p.35, \"Included accessories\": \"1 Aruba 3810M 16SFP+ 2-slot Switch (JL075A); 1 Aruba X371 12VDC 250W Power Supply (JL085A); 2 Aruba 3810M 4SFP+ Module (JL083A); 1 Aruba 3810 Switch Fan Tray (JL088A)\". That accessories list is the census: 16 fixed cages on the JL075A plus 2 x 4 cages on the two JL083A modules = 24 SFP+ cages, which is what the 24SFP+ in the SKU name counts. The I/O row in the same block still says \"2 open module slots\", but it is the JL075A paragraph carried over verbatim (it also says \"16 SFP+ fixed 1000/10000 SFP+ ports ... Ports 1 - 16 support MACSec\"); the ordering rule on p.14 settles the contradiction - \"JL430A Only System (std 2 // max 2) User Selection (min 0 / max 0) per Chassis\", i.e. both Flex Port slots ship populated and the box cannot take another module. So no free slots are modelled here. Module type from the same QuickSpecs module table: \"HPE Aruba Networking 3810M/2930M 4-port 100M/1G/10G SFP+ MACsec Module - min=0 \\ max=4 SFP/SFP+ Transceivers\" (JL083A), which is why the A/B cages carry 100 as well as 1000 and 10000 while the 16 fixed cages are 1000/10000 only. The JL075A chassis supports that module: Installation and Getting Started Guide, Table 10 Switch Module/Support Matrix, \"JL075A Aruba 3810M 16SFP+ 2-slot Switch - JL078A Yes / JL079A No / JL083A Yes\". Module ports are named the ArubaOS-Switch way: Advanced Traffic Management Guide for AOS-S 16.11 (3810/5400R), \"Naming FUP in standalone\": \"A1, A2, A3...AN, B1, B2...BN\", where A and B are the flexible module names - the same A1-A4 naming the JL074A spec already uses. No PoE: the 250W X371 is a 12VDC system supply and the QuickSpecs power table carries \"PoE Power (Max Possible) N/A\" for this model. The stacking module slot (JL084A) and the OOBM/serial ports are not modelled as traffic ports. sources: https://support.hpe.com/hpesc/public/api/document/c04843019 (read 2026-12-08); https://arubanetworking.hpe.com/techdocs/AOS-S/16.11/ATMG/KB/content/kb/nam-fup-wit-sta-ena.htm; https://arubanetworking.hpe.com/techdocs/AOS-Switch/16.11/Aruba%203810&5400R%20Advanced%20Traffic%20Management%20Guide%20for%20AOS-S%2016.11.pdf; https://gzhls.at/blob/ldb/7/5/b/d/a34da532b73dac1371b1b20e1b1db4d5ca21.pdf (3810M Installation and Getting Started Guide, mirror of the HPE PDF, read 2026-12-08)."
+}
