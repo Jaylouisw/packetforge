@@ -632,20 +632,24 @@ jobs:
           mine="$dir/suites-this-shard.txt"
           : > "$dir/suite.log"
           echo "suite width: ${PF_TEST_CONCURRENCY} workers on Node ${{ matrix.node }}, ${EXPECTED} of ${LISTED} suites"
-          # The JavaScript sweep and the three tree-wide static checks do not run here any
-          # more. Measured on run 46116368231, the same 524 suites took 73.7 s on this leg
-          # and 63.4 s on `Test (Node 24)`, which carries neither: the sweep starts eight
-          # `node --check` processes on the four cores the suite is already using. Both
-          # moved to `Typecheck` - the same Node 22 runtime, the same tree, and a job that
-          # finishes in seconds - so the parse check left the long pole, not the floor
-          # runtime. This leg is the suite alone now: the audits followed the sweep.
-          # The three tree-wide audits this step used to carry are gone from here: they ran
-          # in all twelve shards of both legs - three single-threaded scans apiece, beside a
-          # suite that already saturates the box's four cores - and they run once, in
-          # `Typecheck`, beside the JavaScript sweep that moved there for the same reason
-          # (#1716). What is left of `npm test` in this step is its last command, run once
-          # per unit; the shard no longer reads package.json at all, so there is no chain to
-          # drift from. Measured on run 48061013916 (before) and 480610XXXXX (after).
+          # This step is the suite and nothing else. Everything tree-wide that used to sit
+          # beside it has left, all of it for the same reason - it is a scan of the whole
+          # tree whose answer does not depend on the runtime, so a copy in every shard was
+          # the same answer computed again:
+          #
+          #   - the JavaScript sweep and three static checks (#1716): measured on run
+          #     46116368231, the same 524 suites took 73.7 s on the leg carrying them and
+          #     63.4 s on `Test (Node 24)`, which carried neither;
+          #   - the three audits (port types, device specs, control bytes) and the example-lab
+          #     build, which are measured below. They were three single-threaded processes
+          #     running beside four suite workers on a four-core box, and the lab build ran
+          #     *after* the suite, so it was the last second of every shard's clock.
+          #
+          # All of them live in `Typecheck` now - the same Node 22 runtime, the same tree, a
+          # job that finishes well inside the pole - with their titles, timeouts and ::error
+          # text unchanged, and `Typecheck` is a required check, so none of it can stand
+          # down without leaving a gap in the gate. A shard no longer reads package.json at
+          # all: what it runs is `npm test`'s last command, once per unit.
           # One invocation per unit: the runner is the thing that counts suites, names a
           # failing one and re-runs it alone, and every unit gets all of that. The units
           # are summed afterwards, and the sum is checked against the count the split said
@@ -715,25 +719,6 @@ jobs:
             echo "::error title=Full test suite::a bucket exited ${test_rc} - the suites it named are above"
           fi
           [ "$test_rc" -eq 0 ]
-
-      - name: Build & verify example labs
-        if: steps.still_open.outputs.closed != 'true'
-        run: |
-          set +e
-          timeout --signal=TERM --kill-after=10 120 node examples/build-examples.js
-          build_rc=$?
-          if [ "$build_rc" -ne 0 ]; then
-            if [ "$build_rc" -eq 124 ] || [ "$build_rc" -eq 137 ]; then
-              echo "::error title=Example labs::the example build was still running after 120 s and was stopped"
-            fi
-            exit "$build_rc"
-          fi
-          timeout --signal=TERM --kill-after=10 120 node scripts/missing-devices.js examples --no-issues
-          rc=$?
-          if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
-            echo "::error title=Lab models::the catalogue check was still running after 120 s and was stopped"
-          fi
-          exit "$rc"
 
   test24:
     name: Test (Node ${{ matrix.node }}) shard ${{ matrix.shard }}/${{ strategy.job-total }}
@@ -934,6 +919,31 @@ jobs:
           rc=$?
           if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
             echo "::error title=Module paths::the scan was still running after 120 s and was stopped"
+          fi
+          exit "$rc"
+
+      # The same measurement as the audits above, on the last tree-wide step the shards
+      # still carried: `examples/build-examples.js` rewrites every example topology and then
+      # `missing-devices.js examples` checks the catalogue covers them. Both read the whole
+      # tree and neither depends on the runtime, so eleven of the twelve copies were the same
+      # answer computed again - and this one ran *after* the suite in every shard, so it was
+      # the last second of every shard's clock. It runs here, last in this job, so nothing
+      # below it sees the JSON it rewrites.
+      - name: Build & verify example labs
+        run: |
+          set +e
+          timeout --signal=TERM --kill-after=10 120 node examples/build-examples.js
+          build_rc=$?
+          if [ "$build_rc" -ne 0 ]; then
+            if [ "$build_rc" -eq 124 ] || [ "$build_rc" -eq 137 ]; then
+              echo "::error title=Example labs::the example build was still running after 120 s and was stopped"
+            fi
+            exit "$build_rc"
+          fi
+          timeout --signal=TERM --kill-after=10 120 node scripts/missing-devices.js examples --no-issues
+          rc=$?
+          if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+            echo "::error title=Lab models::the catalogue check was still running after 120 s and was stopped"
           fi
           exit "$rc"
 
