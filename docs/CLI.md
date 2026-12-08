@@ -2530,7 +2530,13 @@ not have. `research/show-ip-ospf-interface-brief.md` has the captures, the measu
 of the seven cells the engine could fill. **Pri** is the neighbour's Hello priority - the value
 configured on the *far* port with `ip ospf priority <0-255>`, default 1. It is the same number the
 role in the State cell was decided by, taken from the same neighbour record, so the two columns
-cannot disagree. **Dead Time** is the Router Dead Interval
+cannot disagree. The one row it is not printed on is a point-to-point one: a serial link elects no
+DR and no BDR, and the box fills the cell with the priority that election did not use, `0`, even
+though the Hello still carries the configured 1 - a 17.12 capture shows `Router Priority: 1` in the
+packet and `2.2.2.2  0  FULL/ -` in the table, and the same box's detail form says `Neighbor
+priority is 0` in words. The record keeps the far port's real value; only the cell is zeroed.
+`research/ospf-p2p-neighbor-pri.md` has the five modern captures and the one 12.2(27) capture that
+prints 1. **Dead Time** is the Router Dead Interval
 counting down from the neighbour's last Hello, and it comes from `convergence.ospfTimers()` - the
 same timers the OSPF schedule converges on, not a second table - so a converged table prints the
 whole interval (00:00:40 over the default 10 s hello) and a run stopped 15 s in prints 00:00:35.
@@ -2591,8 +2597,10 @@ Gi0/0/1     192.168.1.1/24   0     1     link rate   1   no        yes
 ```
 
 `Pri` is the port's own Hello priority - the value `show ip ospf neighbor` prints beside the other
-end, and the first term of the DR election - so a box that set it can read it back without looking
-across the cable.
+end on a broadcast segment, and the first term of the DR election - so a box that set it can read it
+back without looking across the cable. A point-to-point port keeps its configured number here while
+the neighbour table beside it reads `0`: the Hello really does carry this value, and the neighbour
+table reports the priority the election would have used, which on a p2p link is none.
 
 `Cost from` answers the question the two numbers alone cannot: **25** because somebody typed `ip ospf cost 25`, or
 **1** because the wire is 100 Mbps and nothing was typed. The derived cost is IOS's own arithmetic -

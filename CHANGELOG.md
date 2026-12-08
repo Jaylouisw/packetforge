@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`show ip ospf neighbor` printed the Hello priority in the `Pri` column of a point-to-point row, where
+  a box prints `0`.** A serial link elects no DR and no BDR, and IOS reports the priority the election
+  would have used - none - rather than the one the far port's Hello carries: a 17.12 capture shows
+  `Router Priority: 1` inside the packet and `2.2.2.2  0  FULL/ -` in the table, and the same box's
+  detail form spells it out (`Neighbor priority is 0`). This console printed the Hello's value, so a
+  serial circuit read `2.2.2.2  1  FULL/ -` here against `0` on the box beside it - the one row an
+  operator opens this command for. The row record now carries `p2p` and the cell is zeroed for it;
+  the record keeps the far port's real priority, which is what a broadcast election compares, so
+  `FULL/DR` still has its explanation. A broadcast row is untouched. `research/ospf-p2p-neighbor-pri.md`
+  (five modern captures, one 12.2(27) capture that prints 1, and what is still open);
+  `test/show-ospf-p2p-pri.test.js`.
+
 - **`show vrrp` printed seven columns of its own making, one of them a device name and one a cell no box has.**
   A Catalyst's table is nine fields at columns 0/19/23/27/33/37/41/49/65 —
   `Interface Grp Pri Time Own Pre State Master addr Group addr` — recorded with its runs of spaces intact in

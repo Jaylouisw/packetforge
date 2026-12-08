@@ -7533,7 +7533,20 @@ class CliSession {
         // Hello packet; Cisco 13688-16 states the default ("By default, priorities are set to 1") and that
         // the field is the neighbour's, and the same number decides the role in the State cell beside it -
         // both come from the neighbour record the engine built, so the two columns cannot disagree.
-        const pri = (n.priority === null || n.priority === undefined) ? 1 : n.priority;
+        // ...except on a point-to-point link, where the cell is `0` and the far port's Hello priority is
+        // never printed. A p2p link elects no DR and no BDR, and IOS fills the column with the priority the
+        // election did not use rather than with the one the Hello carried: a 17.12 box's capture shows
+        // `Router Priority: 1` inside the Hello and `2.2.2.2  0  FULL/ -` in the table
+        // (networklessons, "OSPF Network Type Point-to-Point"), and the same box's `show ip ospf neighbor
+        // detail` says `Neighbor priority is 0` in words. The ntc-templates raw capture of this command
+        // prints `0` on three p2p interfaces at once (Port-channel1, Port-channel2, Vlan1000), and the
+        // Cisco Press OSPFv2 chapter prints `0` for an Ethernet port set to the point-to-point network
+        // type. The one capture that prints `1` here is Cisco's 13687-15, taken on IOS 12.2(27) in 2007 -
+        // and the community thread on exactly this question shows 12.x boxes disagreeing with themselves,
+        // one end of a link at 0 and the other at 1. This console follows the modern image.
+        // research/ospf-p2p-neighbor-pri.md has the sources and the split.
+        const pri = n.p2p ? 0
+          : ((n.priority === null || n.priority === undefined) ? 1 : n.priority);
         // The Interface cell names the port in FULL, the way the box names it in this table - not in the
         // panel spelling the catalogue stores. The capture this table's widths were measured on says so
         // (`Port-channel1`, `Vlan1000`: ntc-templates cisco_ios_show_ip_ospf_neighbor.raw), Cisco's own

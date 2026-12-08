@@ -17,7 +17,8 @@
     {
       "name": "eth1",
       "type": "ethernet",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 20
     },
     {
       "name": "SFP1",
@@ -107,5 +108,11 @@
   ],
   "icon": "switch",
   "color": "#14b8a6",
-  "sourceUrl": "https://mikrotik.com/product/crs310_1g_5s_4s_in"
+  "sourceUrl": "https://mikrotik.com/product/crs310_1g_5s_4s_in",
+  "notes": "Port and powering census from MikroTik, read 2026-12-08. The manual\nhttps://manual.mikrotik.com/hardware/crs310-1g-5s-4s-plus-in/ is the source for both the inlet and the\nfigure: \"The management port accepts 802.3af/at and passive PoE power input (18-57 V DC). The power\nconsumption of this device under maximum load is up to 20 W.\" The brochure\nhttps://cdn.mikrotik.com/web-assets/product_files/CRS310-1G-5S-4SIN_220314.pdf prints the same pair of\nrows: \"Number of DC inputs 2 (PoE-in, DC jack)\", \"PoE-in input Voltage 18-57 V\", \"Max power consumption\nwithout attachments 8 W\", \"Max power consumption 20 W\". The product page\nhttps://mikrotik.com/product/crs310_1g_5s_4s_in counts the ports the same way: \"Number of 1G Ethernet\nports 1\", five 1G SFP, \"Number of 10G SFP+ ports 4\".\n\npoeIn is 20 W on eth1, the printed maximum consumption under maximum load. The box sources no power at\nall - no PoE-out row on either page and no `poe` block in this spec - so the switch itself is the only\nthing drawing on the inlet. The field was absent, and derivePortHardware() filled it from the poe-pd\ncapability at 12.95 W, the 802.3af Class 3 allotment: 7 W light on a box whose manual says 802.3af/at and\n20 W, so a 15.4 W af port could be cabled to it and report it powered.\n\nThe nine cages (5x SFP 1G, 4x SFP+ 10G) carry no PoE field. The \"IN\" in the model name is about the\nindoor case - the outdoor variation is the same board as the netFiber 9 (CRS310-1G-5S-4S+OUT).",
+  "sources": [
+    "https://mikrotik.com/product/crs310_1g_5s_4s_in",
+    "https://manual.mikrotik.com/hardware/crs310-1g-5s-4s-plus-in/",
+    "https://cdn.mikrotik.com/web-assets/product_files/CRS310-1G-5S-4SIN_220314.pdf"
+  ]
 }
