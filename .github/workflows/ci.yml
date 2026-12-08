@@ -551,17 +551,32 @@ jobs:
                { r = ($2 in rate) ? rate[$2] : 134; print $1, $1 * r, $2 }' \
             "$dir/rates.txt" "$dir/counts.txt" | sort -k2,2nr -k3,3 > "$dir/buckets.txt"
           # A *unit* is what one shard hands the runner: a bucket, or - when that bucket is
-          # heavier than an even share - one second-character prefix of it. A bucket over the
-          # share is a floor no placement can lower (it is indivisible at one character), so
-          # the other shards pack up to the same ceiling while that one shard sits on it.
+          # heavier than half an even share - one second-character prefix of it. A bucket over
+          # the share is a floor no placement can lower (it is indivisible at one character),
+          # so the other shards pack up to the same ceiling while that one shard sits on it.
           # Cutting it is the only thing that moves the pole.
+          #
+          # Half a share, not a whole one, because a bucket *under* the share still sets the
+          # pole when it is the heaviest thing there is. Measured over four runs (47963941370,
+          # 47965957840, 47967509474, 47970704667, both legs, the unit walls in each run's own
+          # log): `c` is 62-63 suites at 172 ms in the rates file and 14.5-14.9 s on the clock,
+          # and no share of ~18.5 s ever cut it, so every run put 14.5 s of indivisible work on
+          # one shard and levelled the rest around it - the shard that drew `c b t so y`
+          # finished at 22.3 s while the shard that drew `f g h p sf` finished at 10.4 s. The
+          # realized pole was 21.4, 23.1, 22.9 and 22.3 s. Replaying each run's own suite
+          # timings through this job's packing at half a share makes `c` six units, `m` five
+          # and `p` six, 51 units instead of 32, and a modelled pole of 12.7-16.1 s. The extra
+          # units cost their own `node scripts/run-tests.js` start - 19 more, about a fifth of
+          # a second each, spread over six boxes - which the modelled figure already carries.
+          # It is still a partition: every suite lands in exactly one unit, and each shard
+          # reconciles its own count against the tree as before.
           total=$(awk '{ s += $2 } END { print s + 0 }' "$dir/buckets.txt")
           share=$((total / SHARDS))
           awk -v share="${share}" '
             FILENAME == ARGV[1] { sub(/^#.*/, ""); if (NF) rate[$1] = $2; next }
             FILENAME == ARGV[2] { cnt[$2] = $1; next }
             { w = $2; k = $3
-              if (length(k) == 1 && w > share) {
+              if (length(k) == 1 && w * 2 > share) {
                 for (p in cnt) if (substr(p, 1, 1) == k) {
                   r = (p in rate) ? rate[p] : (w / $1)
                   print cnt[p], int(cnt[p] * r), p
