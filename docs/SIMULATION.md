@@ -386,17 +386,17 @@ redistribute" row cites the banner and now carries `2341`; the bullet above carr
 behaviour is unchanged; only the arithmetic.
 
 The rest of this section's coordinates were older still. §3.2 and §3.3 named `engine/simulator.js:2003-2029` and
-`2031-2090`, which is the OSPF route installation inside `computeOspf()` on this tree: `_handleArp()` is
-`4344-4383`, and the echo half of `_handleLocalIp()` is `4392-4415`, with `_sendIcmp()` at `3415-3452` and
-`_roundTripFor()` at `474`. All four but `474` are five higher again on `2edcaa6e` - `4349-4388`, `4397-4420`,
-`3420-3457` - because #1991 put five lines above the frame path and nothing above `_roundTripFor()`. Those five
-lines sit above every `engine/simulator.js` citation this page makes except that one, so a number taken from that
-file is five short of the tree unless it has been re-read; §2.5, §2.6, §3.2 and §3.3 have been. §3.4 was low by 71
-on `engine/device.js` - `routeTo()` `1033` -> `1104`, `better()`
-`1036` -> `1107`, the `bgpRoutes` loop `1073-1090` -> `1144-1161`, the `ospfRoutes` loop `1092-1107` -> `1163-1178`
-and `egressFor()` `1207` -> `1278` - a shift that is not one commit's: `routeTo()` was already `1097` at
-`5cfbb406`, where §5.7 was re-measured. Every symbol named above is the one the row named before, and no
-behaviour described in §3.2-§3.4 changed; only the arithmetic.
+`2031-2090`, which is the OSPF route installation inside `computeOspf()`: `_handleArp()` is `4349-4388`, and the
+echo half of `_handleLocalIp()` is `4397-4420`, with `_sendIcmp()` at `3420-3457` and `_roundTripFor()` at `474`.
+All four but `474` were five lower before #1991 (`114cbd2a`) put five lines - the point-to-point neighbour's `Pri`
+flag - above the frame path and nothing above `_roundTripFor()`: `4344-4383`, `4392-4415` and `3415-3452` are
+`a976e298`'s, the tree those cells were first re-read on, and every tree from `2edcaa6e` on carries the numbers
+above. Those five lines sit above every `engine/simulator.js` citation this page makes except that one, so a number
+taken from that file is five short of the tree unless it has been re-read; §2.5, §2.6, §3.2 and §3.3 have been. §3.4
+was low by 71 on `engine/device.js` - `routeTo()` `1033` -> `1104`, `better()` `1036` -> `1107`, the `bgpRoutes` loop
+`1073-1090` -> `1144-1161`, the `ospfRoutes` loop `1092-1107` -> `1163-1178` and `egressFor()` `1207` -> `1278` - a
+shift that is not one commit's: `routeTo()` was already `1097` at `5cfbb406`, where §5.7 was re-measured. Every symbol
+named above is the one the row named before, and no behaviour described in §3.2-§3.4 changed; only the arithmetic.
 
 ---
 
