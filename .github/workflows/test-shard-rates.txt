@@ -71,24 +71,38 @@
 #
 # A letter this file does not name is worth 134 ms a suite. That is no longer the median
 # of the table below; 134 stays because `docs/CI.md` and the two fallbacks in
-# `ci.yml` already say it, and because every bucket this tree holds is named here - it is
-# a safety net, not a rate.
+# `ci.yml` already say it. It is a safety net, not a rate - and this file was wrong to
+# claim that no bucket falls through it: `y` (one suite, `test/yaml-*`) is absent from the
+# table below, so it was being read as 134 while measuring 238. It is named now.
+#
+# Four rates were re-measured on 2026-12-08 over runs 47963941370, 47965957840, 47967509474
+# and 47970704667 (both legs, each unit's own `N suite(s) in S s` line, sum(wall)/sum(count)
+# as above): `c` 172 -> 228, `f` 239 -> 157, `p` 234 -> 159, `m` 168 -> 128. Each is a
+# bucket of 17 suites or more that had drifted by a quarter or more, and `c` is the one
+# that matters: at 172 the split in `ci.yml` saw 63 suites as 10.8 s when the clock says
+# 14.6, so it was neither cut at a whole share nor weighted correctly when it was cut at
+# half of one - run 47972364855 put five `c` pieces on one shard and that shard finished
+# at 24.6 s against a predicted 18.3. `f` and `p` had drifted the other way: read as 239
+# and 234 they filled a shard to a predicted 18.3 s that finished at 10.4 s, while the
+# shard holding `c` finished at 22.4 s. Smaller deltas (`a` -15 %, `i` -16 %, `r` -12 %)
+# are inside the 24 % fleet swing these runs show and are left alone rather than being
+# fitted to four runs' worth of noise.
 #
 a 172
 b 236
-c 172
+c 228
 d 120
 e 120
-f 239
+f 157
 g 106
 h 128
 i 159
 j 250
 l 154
-m 168
+m 128
 n 122
 o 124
-p 234
+p 159
 q 333
 r 207
 s 211
@@ -96,6 +110,7 @@ t 136
 u 109
 v 108
 w 858
+y 238
 sc 125
 se 431
 sf 217
