@@ -1,0 +1,38 @@
+{
+  "vendor": "cambium",
+  "model": "MP 3000 MicroPOP",
+  "label": "Cambium ePMP MP 3000 MicroPOP",
+  "category": "ptp",
+  "description": "Cambium ePMP MP 3000 MicroPOP - 5 GHz (5150-5875 MHz) 2x2 MIMO omni access point for up to 32 subscribers, used as a hole filler beside a 3000 or 3000L; integrated omni antenna and no GPS synchronisation. One 1G RJ45 that is an 802.3af/802.3at powered device, 13 W maximum (15 W with the heater).",
+  "capabilities": [
+    "l2-forward",
+    "wireless",
+    "cli",
+    "http-server",
+    "poe-pd",
+    "802.3af",
+    "802.3at",
+    "passive-poe"
+  ],
+  "interfaces": [
+    {
+      "name": "eth0",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "poeIn": 15
+    },
+    {
+      "name": "radio0",
+      "type": "wireless",
+      "speed": "600M",
+      "bands": [
+        "5"
+      ]
+    }
+  ],
+  "icon": "ptp",
+  "color": "#f97316",
+  "sourceUrl": "https://www.cambiumnetworks.com/wp-content/uploads/Cambium_Networks_data_sheet_ePMP_3000_Series.pdf",
+  "notes": "Source: Cambium Networks data sheet \"ePMP 3000 Series\" (PDF text layer, read 2026-12-08, HTTP 200, 614,280 B), https://www.cambiumnetworks.com/wp-content/uploads/Cambium_Networks_data_sheet_ePMP_3000_Series.pdf. The MicroPOP is the family's standards-powered member, and it prints a figure 0.05 W above the class it names. Its column reads \"Ethernet Interfaced 100/1000 BaseT, rate auto-negotiated\", \"Supported Powering Methods 802.3af or 802.3at Powered Device; 56 VDC Passive PoE Injector (included)\", \"Power Consumption 13W (Up to 15W in extreme cold temperatures when heater is activated.)\" and \"Input Voltage 56 V Nominal (input range 41 V to 59 V)\"; the frequency range is \"5150-5875 MHz\", the sector serves \"Up to 32\" subscribers, and the GPS Synchronization row is \"n/a\" because this box does not synchronise.\n\npoeIn is 15 W for the same reason as the 3000L: the heater's cold-weather peak is reachable, so it is what a port must reserve, and the 13 W steady maximum is recorded in this note and in the description.\n\nThe 802.3af and 802.3at tokens are Cambium's own words (\"802.3af or 802.3at Powered Device\"), kept with the caveat that 13 W is 0.05 W above the 12.95 W an 802.3af Type 1 PD may draw - so a Type 1 port carries this AP at its printed steady maximum only inside the standard's tolerance, and the 15 W heater peak needs the Type 2 port the same row allows. The engine does not refuse that overrun (it bills min(poeIn, poeOut) and has no per-class PD check, docs/DEVICE_SCHEMA.md), so this sentence is the caveat. passive-poe is carried as well because Cambium ships a 56 V passive injector in the box, and at 56 V nominal the AP works on either.\n\nRadio: the sheet prints no throughput figure for the MicroPOP, only the 2x2 MIMO/OFDM physical layer on 20/40/80 MHz channels - the same layer whose 600 Mbps the same table prints for the 3000L - so radio0 is modelled at 600M. That is an inference from the shared physical-layer row, not a quoted number."
+}
