@@ -1081,7 +1081,7 @@ port shapes**, every one of which can be dragged onto a board.
 breadth — and takes about a second for the whole catalogue:
 
 ```
-(2358 models, 30187 sockets, 987 distinct port shapes)
+(2358 models, 30189 sockets, 987 distinct port shapes)
 ```
 
 Per model it requires: it renders without throwing, twice-gives-the-same-panel; every port the engine knows about
