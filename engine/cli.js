@@ -3782,7 +3782,14 @@ class CliSession {
     if (iface.cage !== 'serial') {
       return ['% clock rate is only configurable on a serial interface (' + iface.name + ' is ' + (iface.cage || 'unknown') + ')'];
     }
-    const raw = String(t[1] === undefined ? '' : t[1]);
+    // A line that stops where the rate belongs is a short line, not a wrong rate. A box separates the two
+    // faults: `% Incomplete command.` is "You did not enter all of the keywords or values required by this
+    // command" (Cisco IOS Basic Skills), and a lab transcript has `R1(config-if)#clock rate` answering
+    // exactly that. This console names the form after the same mark, as its other 52 incomplete doors do.
+    if (t[1] === undefined) {
+      return ['% Incomplete command: clock rate <bps> (give bits per second, e.g. 64000)'];
+    }
+    const raw = String(t[1]);
     let bps = null;
     const m = /^(\d+(?:\.\d+)?)([km]?)$/.exec(raw);
     if (m) {
@@ -6098,10 +6105,16 @@ class CliSession {
     // The positive form has the same two slots and neither is optional: `ip access-group <acl> in|out`. It read
     // the number with a lenient `parseInt`, so `ip access-group 101abc in` applied list 101 - a number the
     // operator did not type - and a third word was dropped without a mention. Both are named now.
-    const numTok = tokens[0] == null ? '' : String(tokens[0]);
+    if (tokens[0] == null) return ['% Incomplete command: ip access-group <acl> in|out'];
+    const numTok = String(tokens[0]);
     const num = aclNumber(numTok);
     const dir = String(tokens[1] || '').toLowerCase();
-    if (num === null) return ['% Invalid access list number: ' + (numTok || '(none)')];
+    if (num === null) return ['% Invalid access list number: ' + numTok];
+    // The direction is the second slot of the same line, so a line that stops before it is short, not
+    // misused: a box answers `ip access-group 101` with `% Incomplete command.` (Cisco community thread
+    // 2379624, `ip access-group ACL1` -> `% Incomplete command.`). A word where the direction belongs is
+    // a different fault and keeps the usage line.
+    if (tokens[1] === undefined) return ['% Incomplete command: ip access-group <acl> in|out'];
     if (dir !== 'in' && dir !== 'out') return ['% Usage: ip access-group <acl> in|out'];
     if (tokens.length > 2) {
       return ['% Unexpected word "' + String(tokens[2]) + '": ip access-group <acl> in|out takes an access list ' +

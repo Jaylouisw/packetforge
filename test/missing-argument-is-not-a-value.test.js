@@ -174,7 +174,83 @@ section('4. A missing value is reported as missing, not as invalid');
   ok(/owns 10\.0\.0\.254/.test(vrrpOk.join('\n')), 'and a good one is accepted', vrrpOk.slice(-1)[0]);
 }
 
-section('5. Whitespace a person produces does not change what a command means');
+section('5. The two config slots that stopped early quote no value back');
+{
+  // #2052: `clock rate` and `ip access-group` each read a value that never arrived and called it wrong,
+  // printing "(none)" where the value belonged. A box calls a short line `% Incomplete command.` - "You did
+  // not enter all of the keywords or values required by this command" (Cisco IOS Basic Skills) - and lab
+  // transcripts have the exact lines: `R1(config-if)#clock rate` -> `% Incomplete command.`, and
+  // `ip access-group 101` (a number, no direction) -> `% Incomplete command.` (Cisco community thread 2379624).
+  // The 2811 is the model with a serial cage, so the rate slot is measured on a port that can clock; the
+  // harness above uses an ISR 4331, whose ethernet ports answer with the capability sentence and never reach
+  // the value at all.
+  const t = new Topology();
+  const r = t.addDevice(spec('2811'), 'r1');
+  const s2811 = new cli.CliSession(r, t, new Simulator(t));
+  const said = function (cmds) {
+    const out = [];
+    cmds.forEach(function (l) {
+      (s2811.run(l) || { output: [] }).output.forEach(function (o) { out.push(o); });
+    });
+    return out;
+  };
+  said(['enable', 'configure terminal']);
+
+  const bare = said(['interface Se0/0/0', 'clock rate']);
+  ok(bare.length === 1 && bare[0] === '% Incomplete command: clock rate <bps> (give bits per second, e.g. 64000)',
+    'a bare `clock rate` on a serial port is incomplete: ' + bare.join(' / '));
+  ok(bare.join(' ').indexOf('(none)') === -1, 'and quotes no value nobody typed');
+  ok(r.interfaces.get('Se0/0/0').clockRateBps == null, 'nothing was clocked',
+    String(r.interfaces.get('Se0/0/0').clockRateBps));
+
+  const word = said(['clock rate banana']);
+  ok(word.length === 1 && word[0] === '% Invalid clock rate: banana (give bits per second, e.g. 64000)',
+    'a word where the rate belongs is still an invalid value: ' + word.join(' / '));
+
+  const rj45 = said(['interface Fa0/0', 'clock rate']);
+  ok(rj45.length === 1 && rj45[0].indexOf('only configurable on a serial interface') !== -1 &&
+    rj45[0].indexOf('Fa0/0 is rj45') !== -1,
+    'on a port that cannot clock the missing value does not hide the capability: ' + rj45.join(' / '));
+
+  // The other slot: the ISR 4331 has no serial cage, but its ethernet ports take an ACL.
+  const t2 = new Topology();
+  const isr = t2.addDevice(spec('ISR 4331'), 'r2');
+  const s2 = new cli.CliSession(isr, t2, new Simulator(t2));
+  const said2 = function (cmds) {
+    const out = [];
+    cmds.forEach(function (l) {
+      (s2.run(l) || { output: [] }).output.forEach(function (o) { out.push(o); });
+    });
+    return out;
+  };
+  const port = Array.from(isr.interfaces.values()).filter(function (p) {
+    return p.type === 'ethernet';
+  })[0].name;
+  said2(['enable', 'configure terminal', 'interface ' + port]);
+
+  const aclBare = said2(['ip access-group']);
+  ok(aclBare.length === 1 && aclBare[0] === '% Incomplete command: ip access-group <acl> in|out',
+    'a bare `ip access-group` is incomplete: ' + aclBare.join(' / '));
+  const aclNum = said2(['ip access-group 101']);
+  ok(aclNum.length === 1 && aclNum[0] === '% Incomplete command: ip access-group <acl> in|out',
+    'so is a list number with no direction, the same line stopping one slot later: ' + aclNum.join(' / '));
+  ok(!isr.aclBindings || !isr.aclBindings[port], 'and nothing was bound', JSON.stringify(isr.aclBindings));
+
+  const aclWord = said2(['ip access-group 101 sideways']);
+  ok(aclWord.length === 1 && aclWord[0].indexOf('% Usage: ip access-group') === 0,
+    'a word where the direction belongs is a different fault and keeps the usage line: ' + aclWord.join(' / '));
+  const aclTrunc = said2(['ip access-group 101abc in']);
+  ok(aclTrunc.length === 1 && aclTrunc[0] === '% Invalid access list number: 101abc',
+    'a truncated number is still quoted whole: ' + aclTrunc.join(' / '));
+  ok(aclTrunc.join(' ').indexOf('(none)') === -1, 'no refusal in this section invents a value');
+  ok(!isr.aclBindings || !isr.aclBindings[port], 'and still nothing was bound', JSON.stringify(isr.aclBindings));
+
+  const good = said2(['ip access-group 101 in']);
+  ok(good.length === 1 && good[0].indexOf('does not exist') !== -1,
+    'a complete line reaches the list lookup as before: ' + good.join(' / '));
+}
+
+section('6. Whitespace a person produces does not change what a command means');
 {
   const CASES = [
     ['r', 'ip route 10.9.0.0 255.255.255.0 10.0.0.9', ['configure terminal']],
@@ -214,7 +290,7 @@ section('5. Whitespace a person produces does not change what a command means');
     differs.join('; '));
 }
 
-section('6. The leniency that is deliberate stays, and stays written down');
+section('7. The leniency that is deliberate stays, and stays written down');
 {
   // A pasted running-config block is followed by global commands with no `exit` in front of them (#1230). Making
   // that an error would break the paste; what it costs is that the answer does not say where the command landed.

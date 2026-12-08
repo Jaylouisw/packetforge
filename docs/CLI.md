@@ -487,7 +487,10 @@ were bound. A word that is neither a list number nor a direction is quoted back
 nothing was unapplied`), a third word is named the same way, and `no ip access-group 101` on an interface where
 101 is bound in and another list out refuses whole (`% Access list 102 is applied out on Gi0/0/1, not 101`)
 rather than clearing the half that matched first. The positive form reads its number whole as well: `ip
-access-group 101abc in` is `% Invalid access list number: 101abc`, not an application of list 101.
+access-group 101abc in` is `% Invalid access list number: 101abc`, not an application of list 101. A line that stops before either slot is short rather than wrong, which is how a box answers:
+the bare `ip access-group`, and a list number with no direction after it, both answer `% Incomplete command: ip
+access-group <acl> in|out` and bind nothing, while a word where the direction belongs is a different fault and
+keeps `% Usage: ip access-group <acl> in|out`.
 
 The definition reads its number the same way. `access-list 101abc permit ip any any` answers
 `% Invalid access list number: 101abc` and files nothing, where `parseInt` used to stop at the `a`, take the
@@ -881,7 +884,8 @@ and what would settle each of them.
 `secondary` adds a second address rather than replacing the primary - which this model, one address per port,
 cannot honour, so `secondary` is refused by name and every other word is refused with the word quoted |
 | `no ip address [<ip> <mask>]` | remove the IP. The bare line removes what the port holds; the two-word form names the address, and removes it only when it is the one the port holds - a mismatch is answered `% Invalid address:` with the held address printed, and nothing is removed. The mask may be a prefix length (`24`). `secondary` is refused by name (one address per port), a single address with no mask is `% Incomplete command`, and any other word is refused with the word quoted and nothing removed ([research/no-ip-address-named-form.md](../research/no-ip-address-named-form.md)) |
-| `clock rate <bps>` | (serial only) make this end the DCE and clock the line, e.g. `clock rate 64000`. Refused on a non-serial port. The rates are the vendor's menu plus the port's own; a value in the parser's 300-top range that is not on the menu is rounded and reported as `%Clockrate rounded to nearest value that your hardware can support.`, and one below 300 or above the port is refused with the range quoted (`research/serial-clock-menu.md`) |
+| `clock rate <bps>` | (serial only) make this end the DCE and clock the line, e.g. `clock rate 64000`. Refused on a non-serial port. The rates are the vendor's menu plus the port's own; a value in the parser's 300-top range that is not on the menu is rounded and reported as `%Clockrate rounded to nearest value that your hardware can support.`, and one below 300 or above the port is refused with the range quoted (`research/serial-clock-menu.md`); a bare `clock rate` is `% Incomplete command: clock rate <bps> (give bits per second,
+e.g. 64000)`, not an invalid rate, and on a port that cannot clock the capability sentence comes first |
 | `no clock rate` | drop the clock, leaving this end as DTE |
 | `ip address dhcp` | make the port a DHCP client; the address it ends up with is the outcome of the exchange, not part of the configuration |
 | `encapsulation dot1q <vlan> [native]` | subinterface only: tag the subinterface's frames with `<vlan>`, and make the parent port a trunk. `native` makes this subinterface the parent's handler for untagged frames, so the parent's native VLAN becomes `<vlan>` and the frames it routes out leave untagged; one subinterface per parent may hold it. Refused on a physical port, for a VLAN outside 1-4094, for any other encapsulation, and for any other word after the id. The id is a whole number: a word that is not one (`encapsulation dot1q 100abc`, `1e2`, `10.5`) is refused quoting it (`% Invalid VLAN id "100abc": a dot1q VLAN id is a whole number from 1 to 4094`) with the encapsulation unchanged, a bare `encapsulation dot1q` is `% Incomplete command`, and `% VLAN out of range: <id>` is kept for a number above 4094 |
@@ -5354,6 +5358,8 @@ Same shape as `ip route flurbish` in #1495 — the *empty string* was validated 
 | `ip name-server` | `% Invalid name server "": not an IPv4 address` | `% Incomplete command: ip name-server <address> [<address2> ... <address6>]` |
 | `ipv6 address` | `% Invalid IPv6 address ""` | `% Incomplete command: ipv6 address <address>/<prefix> (or `ipv6 address autoconfig`)` |
 | `vrrp 1 ip` | `% Invalid address: (none)` | `% Incomplete command: vrrp <vrid> ip <address>` |
+| `clock rate` (serial) | `% Invalid clock rate: (none) (give bits per second, e.g. 64000)` | `% Incomplete command: clock rate <bps> (give bits per second, e.g. 64000)` |
+| `ip access-group` | `% Invalid access list number: (none)` | `% Incomplete command: ip access-group <acl> in|out` |
 
 A genuinely bad value is still quoted back (`Invalid name server "flurbish"`), so the two problems now read differently.
 
