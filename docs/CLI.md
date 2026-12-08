@@ -2901,6 +2901,19 @@ Interface Gi0/0/1 is now the outside interface for NAT (was inside)
 A port holds one side, not two: setting the second names the side it left. Clearing the side it does not hold says
 which side it does hold. A device without the `nat` capability is refused all of it.
 
+The side is the whole line. `ip nat inside flurbish` used to set the role and drop the word - and a port on the
+inside of the translation has every packet it carries rewritten - so the word is refused now, and so is the undo,
+which used to leave this branch and be answered with the pool/rule usage line (#2032):
+
+```
+R1(config-if)#ip nat inside flurbish
+% ip nat inside takes nothing after it: the word "flurbish" was not used, and nothing was changed
+R1(config-if)#no ip nat inside flurbish
+% no ip nat inside takes nothing after it: the word "flurbish" was not used, and nothing was changed
+```
+
+`no ip nat inside source …` still reaches the rule handler: it is a rule line, not a side.
+
 **A lab that declares no sides keeps the older behaviour** — a rule may translate on any port — because that is what
 every board built before the roles existed does, and quietly changing what a saved lab does would be worse than the
 defect. `show ip nat statistics` says which of the two rules is in force, first line:
@@ -2938,6 +2951,17 @@ apply. The refusals are specific:
 
 `no ip nat inside source` removes the most recent rule and **names the rule it removed**; `no ip nat pool <name>`
 refuses while a rule still uses the pool, and says how many.
+
+A pool is five words - name, first, last, `netmask`, mask - and the fifth ends the line. The handler read those six
+and dropped the rest, so `ip nat pool WAN 203.0.113.1 203.0.113.9 netmask 255.255.255.0 flurbish` created the pool
+the next rule would draw addresses from, and said nothing about the word (#2032). It is a parse error now, so it
+answers before "already exists", while a bad address or a non-contiguous mask still answers first, because those are
+what the line is wrong about:
+
+```
+R1(config)#ip nat pool WAN 203.0.113.1 203.0.113.9 netmask 255.255.255.0 flurbish
+% ip nat pool takes <name> <start> <end> netmask <mask> and nothing after it: the word "flurbish" was not used, and nothing was created
+```
 
 ```
 show ip nat rules            # the rules, printed as the commands that would create them
@@ -4727,6 +4751,15 @@ lease rather than read as a synonym — see
 
 A pool is a named object on the device, not a property of an interface: one server can hold several
 and a client picks by the subnet its own interface sits in.
+
+The name is the whole line. `ip dhcp pool P1 flurbish` used to create P1 **and enter its sub-mode**, so the next
+seven lines an operator typed went into a pool they had not meant to open, with no word on screen about the typo;
+the word is refused now, before the pool exists (#2032):
+
+```
+R1(config)#ip dhcp pool P1 flurbish
+% ip dhcp pool takes the pool name and nothing after it: the word "flurbish" was not used, and nothing was created
+```
 
 `range` is **optional**, as it is on the box: a pool with a `network` and no `range` serves that whole
 subnet, and a `range` narrows it. Every Cisco configuration example here is `ip dhcp pool` + `network`

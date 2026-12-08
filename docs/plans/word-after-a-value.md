@@ -1,7 +1,7 @@
 # Plan: six handlers read their value and eat the word after it, and one of them stores it as the value
 
-Status: forward plan; **steps 2 and 4 have landed** (2026-12-08, the DHCP pool sub-mode and `channel-group` -
-change notes at the end of this file). Measured on `85d9f623`, 2026-12-08, driven through `CliSession` on a
+Status: forward plan; **steps 2, 4 and 6 have landed** (2026-12-08 - the DHCP pool sub-mode, `channel-group`, and
+the three positional config doors; change notes at the end of this file). Measured on `85d9f623`, 2026-12-08, driven through `CliSession` on a
 `Catalyst2960`, an `ISR 4331`, and a `generic-router`/`generic-pc` pair for the DHCP run. Closes **no open
 issue** - the tracker holds one (#1988, `host <ip> <mac>` typed at `(config)#` renaming the box), which is the
 config-mode twin of a command this plan touches but a different fault. Steps 1, 2, 4, 5 and 6 only refuse lines
@@ -188,3 +188,21 @@ receipt, no member, running-config unchanged, an existing group's mode and membe
 keep working (`channel-group 8 mode active`, `mode passive`, `mo active` abbreviation, `mode static`, the top of
 the range); the undo side's own sentence; and the capability sentence on a device that cannot bundle, so the
 check order cannot silently flip.
+
+## Change note - step 6 landed, 2026-12-08
+
+`engine/cli.js`, one check at each of three doors: `ip dhcp pool <name>` (`_configMode`, after the name is
+validated and before the pool exists), `ip nat pool <name> <start> <end> netmask <mask>` (`_natConfig`, after the
+mask is checked and before "already exists"), and `ip nat inside|outside` (the interface branch) with its undo
+(the `no ip nat inside|outside` port branch, whose guard used to require nothing after the side and therefore
+handed `no ip nat inside flurbish` to the pool/rule usage line). Each says which word it did not use and that
+nothing was created or changed.
+
+`test/positional-config-tail.test.js` (36 checks; 24 fail on the pre-fix tree): each refusal quoted and in one
+line; the pool not created and the sub-mode not entered (`network` still answered as a config-mode line); the
+running-config clean; the parse error ahead of "already exists" but behind a bad address and a non-contiguous
+mask; the port's side untouched by `ip nat inside flurbish`, by `ip nat outside flurbish` and by the undo, while
+`no ip nat inside` still clears it and `no ip nat inside source ...` still reaches the rule handler; a switch
+still told it has no `nat` capability; and the whole `config` object byte-identical after the four refusals.
+
+Left for later steps: 1 (the sweep table), 3 (the `pool-invalid` reason, needs Jay), 5, 7.
