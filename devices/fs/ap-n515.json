@@ -3,12 +3,13 @@
   "model": "AP-N515",
   "label": "FS AP-N515",
   "category": "wireless",
-  "description": "Indoor Wi-Fi 6 access point with a single gigabit Ethernet port.",
+  "description": "FS AP-N515 - indoor dual-radio Wi-Fi 6 (802.11ax) access point, 5375 Mbps aggregate: 2.4 GHz 2x2 at 0.575 Gbps and 5 GHz 4x4 at 4.8 Gbps. One 100M/1G/2.5G/5G RJ45 service port that is the 802.3af/at/bt PoE inlet, one 1G RJ45 downlink that is a PoE passthrough for a downstream device (only while the AP is fed by 802.3bt), one 2.5G SFP cage, console and USB. 40 W maximum consumption.",
   "capabilities": [
     "wireless",
     "poe-pd",
     "802.3af",
     "802.3at",
+    "802.3bt",
     "cli",
     "http-server"
   ],
@@ -17,20 +18,58 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeIn": 40
+    },
+    {
+      "name": "eth1",
+      "type": "ethernet",
+      "connector": "rj45",
       "speed": "1G",
-      "poeIn": 12.95
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "poeOut": true
+    },
+    {
+      "name": "sfp0",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "2.5G",
+      "speedCaps": [
+        1000,
+        2500
+      ]
     },
     {
       "name": "wlan0",
       "type": "wireless",
-      "speed": "574M"
+      "speed": "574M",
+      "bands": [
+        "2.4"
+      ]
     },
     {
       "name": "wlan1",
       "type": "wireless",
-      "speed": "1.2G"
+      "speed": "4.8G",
+      "bands": [
+        "5"
+      ]
     }
   ],
-  "sourceUrl": "https://resource.fs.com/mall/doc/202307121051483d3v0p.pdf",
-  "notes": "Vendor figures from the FS datasheet: 1x 10/100/1000 1000Base-T RJ45 port, 802.11ax. The datasheet gives the standard but the per-band maximum-rate row did not extract, so the two radios are modelled at the AX1800 split (574M on 2.4 GHz, 1.2G on 5 GHz) that this class uses - treat those two figures as the product class rather than a quoted row."
+  "sourceUrl": "https://resource.fs.com/mall/doc/20231104110535oqnrgh.pdf",
+  "notes": "Every row here is FS's, from the AP-N515 datasheet. Three revisions of it agree on the numbers that moved - 2023-02-17 (https://resource.fs.com/mall/doc/20230217173108vdnzwl.pdf), 2023-07-12 (https://resource.fs.com/mall/doc/202307121051483d3v0p.pdf) and the current 2023-11-04 (https://resource.fs.com/mall/doc/20231104110535oqnrgh.pdf) - and the product comparison table on https://www.fs.com/products/162394.html repeats the port row. Read 2026-12-08.\n\nPORTS. Technical Specification, row 'Service Port': **1x 100M/1000M/2.5G/5G Ethernet port, 1x 5G SFP, 1x 10/100/1000 1000Base-T RJ45**; 'Console Port' 1; 'USB Port' 1. The comparison table on the product page prints the same three: **1x 100/1000M/2.5G/5G Ethernet, 1x 5G SFP, 1x 10/100/1000M Base-T RJ45**. So this box has two copper data ports and one cage, not the single 1G port this file used to declare: eth0 is the multi-rate uplink and the PoE inlet, eth1 is the 1G downlink, sfp0 the cage. Console and USB are not modelled.\n\nPOWER. Row 'Power Consumption' **40W**; 'Power Supply' **IEE 802.3af/at/bt, DC 54V/1.1A**; 'Power Type' **Power by PoE/PoE+/PoE++ Ethernet (need to meet 802.3af/at/bt standard)**, with two degradation bullets quoted verbatim: **\"If 802.3at is used for power supply, the AP starts normally, but the downlink port and USB port cannot supply power to external devices\"** and **\"If 802.3af is used for power supply, the AP starts normally, and both RF cards can only work in 1-stream mode, and the downlink port and USB port cannot supply power to external devices\"**. 40 W is a Type 3 (802.3bt) load: a 25.5 W Type 2 port and a 15.4 W Type 1 port both leave it short, and the af/at bullets say what the box does instead of running fully - 1-stream radios at af, no downstream power at at. The 12.95 W this file carried was the 802.3af Class 0-3 allotment at the PD, not an FS figure, and it under-billed the AP by 27.05 W.\n\nDOWNLINK POWER. eth1 is a PSE socket only in the bt case the bullets describe; FS publishes no wattage for it, so it carries `poeOut: true` (the schema's 'sources power, wattage unstated') rather than a number this catalogue would then bill as a budget. The box is still not declared `poe-pse`: its one job is to be powered, and the ES-10X lesson is that the capability alone makes the engine promote every copper port to a source.\n\nRADIOS. Feature list: **Radio 1: 2.4G 0.575Gbps, Radio 2: 5G 4.8Gbps**; **maximum throughput per AP 5375Mbps**; **4x4 MIMO**, **up to 6 spatial streams, with up to 2 in 2.4GHz and up to 4 in 5GHz**. The old wlan1 figure of 1.2G was an AX1800 product-class guess the previous notes admitted to; 4.8G is the printed row. Bands are declared rather than inferred so the 5 GHz radio cannot pick up 6 GHz from its rate.\n\nSPEED DISCREPANCY. FS disagrees with itself on the cage. The prose says **'One 2.5G SFP port'** and **'a maximum wired negotiation rate of 2.5G throughout'**; the specification table and the product comparison table both say **5G SFP**, and the table gives the copper uplink **100M/1000M/2.5G/5G**. eth0 keeps the table's 5G because a 5GBASE-T copper port is ordinary. The cage is modelled at 2.5G, which is the prose's twice-stated figure and the highest rate this catalogue's plain `sfp` cage class carries; the table's 5G on an `sfp` cage is the row that would need a second FS document to settle, and a 2.5G cage and a 5G cage take the same fibre either way - the difference only shows on a 5G optic.",
+  "poe": {
+    "passthrough": true,
+    "sourceUrl": "https://resource.fs.com/mall/doc/20231104110535oqnrgh.pdf",
+    "note": "The downlink socket is the box's input passed on, not a supply of its own. Datasheet, Power Type: \"If 802.3at is used for power supply, the AP starts normally, but the downlink port and USB port cannot supply power to external devices\" and \"If 802.3af is used for power supply, the AP starts normally, and both RF cards can only work in 1-stream mode, and the downlink port and USB port cannot supply power to external devices\". Only the 802.3bt feed leaves the downlink able to power anything, and FS prints no wattage for it, so eth1 carries poeOut: true with no number and no budgetW: a figure here would be a guess, and a budgetW would put the AP in the PSE audit as a supply rather than a passthrough, charging the upstream switch twice for one socket."
+  }
 }
