@@ -128,6 +128,20 @@ r1(dhcp-config)#e
 % Ambiguous DHCP pool command "e": excluded-address | exit | end (type more characters)
 ```
 
+The one shortening that does not reach its door is `host` outside a pool. `host` is the pool's static
+reservation as well as the abbreviation of `hostname`, so a reservation line at `(config)#` - a pool block
+pasted without its `ip dhcp pool` header, or onto a device that refused to open one - is refused rather than
+read as a rename:
+
+```
+r1(config)#host 192.168.1.5 aa:bb:cc:dd:ee:ff
+% host 192.168.1.5 aa:bb:cc:dd:ee:ff is a DHCP pool reservation, not a hostname
+  enter "ip dhcp pool <name>" first - the hostname is still "r1"
+```
+
+`host r1` still renames the box: it is the two tokens of a reservation - either order, colon, hyphen or dotted
+MAC (`test/config-host-is-not-a-dhcp-host.test.js`) - that the name handler will not take.
+
 The rule stops where this console has no complete list of the words that could appear, and a *value* is never
 shortened: `sh int Fa` names no port rather than guessing one. The view word after `show ip` is a keyword, and it has
 a list - the whole `show ip ?` of a router image, not just the doors this console prints - so `sh ip int br` is
