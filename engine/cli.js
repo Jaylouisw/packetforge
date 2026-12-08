@@ -3597,6 +3597,29 @@ class CliSession {
       return ['% `shutdown` takes no argument: it closes this port, `no shutdown` opens it' +
         ' (the word "' + tokens.slice(1).join(' ') + '" was not used)'];
     } else if (head === 'shutdown') {
+      // A port already shut, and a port already open, are the two lines that change nothing - and this branch
+      // used to answer both of them in the words of a change (`Fa0/2 administratively down`, again, and `Fa0/2 up`
+      // on a port nobody had shut), the same false receipt #1685 removed from `no speed` and `no duplex`.
+      //
+      // A box prints nothing at the prompt for either line at all, on a change or on a repeat: the only output is
+      // the syslog pair, and that pair is emitted *when the state changes* -
+      //
+      //   R1(config-if)#shutdown
+      //   R1(config-if)#
+      //   *Oct 21 20:07:07.244: %LINK-5-CHANGED: Interface GigabitEthernet0/1, changed state to administratively down
+      //   *Oct 21 20:07:08.244: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to down
+      //   R1(config-if)#no shutdown
+      //   R1(config-if)#
+      //   *Oct 21 20:07:24.312: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up
+      //
+      // (Wendell Odom, CCNA 200-301 Official Cert Guide vol. 2, Example 9-4, "Seeing Severity 3 and 5 Messages at
+      // the Console" - the prompt between the line and the timestamp is empty; the Cisco ISDN-backup document
+      // 12497 shows the same empty prompt over `%LINK-5-CHANGED` / `%LINEPROTO-5-UPDOWN`.) So the repeat is the
+      // case where this console can only be honest by saying the state did not move.
+      // research/shutdown-typed-twice.md carries the captures and the half this does not settle.
+      if (iface.enabled === false) {
+        return [this._nothingChanged(iface.name + ' is already administratively down')];
+      }
       iface.enabled = false;
       // A closed port cannot be the way to an address. A real switch removes the dynamic entries it learned on
       // a port as soon as that port goes down, instead of leaving them until the ageing timer lapses
@@ -3621,6 +3644,11 @@ class CliSession {
       //
       // A shut port takes an overlapping address silently, which is why this is the only place the
       // collision can surface for one: it was not a collision when the address was typed.
+      if (iface.enabled !== false) {
+        // Already open: a box changes nothing here either, and the receipt `Fa0/2 up` was a claim about a line
+        // that moved no state - on a port with no cable, one its own `show interfaces` contradicted.
+        return [this._nothingChanged(iface.name + ' is already open')];
+      }
       if (iface.enabled === false && iface.ip && iface.mask) {
         const clash = this._ipOverlapRefusal(iface, iface.ip, iface.mask, { atLinkUp: true });
         if (clash) return [clash];
