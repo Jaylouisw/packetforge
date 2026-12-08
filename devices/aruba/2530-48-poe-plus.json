@@ -1,0 +1,398 @@
+{
+  "vendor": "aruba",
+  "model": "2530-48-PoE+ (J9778A)",
+  "label": "Aruba 2530-48-PoE+ Switch (J9778A)",
+  "category": "switch",
+  "description": "Aruba 2530-48-PoE+ (J9778A) - 48x 100M RJ45 with 802.3at PoE+ on the Fast Ethernet ports, 382 W budget, plus 2x 1G RJ45 and 2 fixed 1G SFP uplinks. ArubaOS-Switch Layer 2 access switch.",
+  "capabilities": [
+    "l2-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "poe": {
+    "budgetW": 382,
+    "standard": "802.3at",
+    "perPortW": 30,
+    "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
+    "note": "J9778A: 382 W PoE+ budget, the \"PoE power 382 W\" row of the QuickSpecs electrical table."
+  },
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "11",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "12",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "13",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "14",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "15",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "16",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "17",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "18",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "19",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "20",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "21",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "22",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "23",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "24",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "25",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "26",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "27",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "28",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "29",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "30",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "31",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "32",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "33",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "34",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "35",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "36",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "37",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "38",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "39",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "40",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "41",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "42",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "43",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "44",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "45",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "46",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "47",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "48",
+      "type": "ethernet",
+      "speed": "100M",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "49",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "50",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "51",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "52",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "J9778A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
+  "notes": "QuickSpecs c04111414 (rev 28), Technical Specifications p.16: I/O row \"48 RJ-45 autosensing 10/100 PoE+ ports (IEEE 802.3 Type 10BASE-T, IEEE 802.3u Type 100BASE-TX, IEEE 802.3at PoE+) ... 2 autosensing 10/100/1000 ports ... 2 fixed Gigabit Ethernet SFP ports\"; electrical table \"PoE power 382 W\". The PoE+ sockets are the 48 Fast Ethernet ports (1-48); the two 10/100/1000 RJ-45 ports are 49-50 and the two SFP cages 51-52, all four unpowered, which is how the QuickSpecs I/O row separates the three groups. Every SFP cage here is declared speedCaps [1000], because the I/O row calls them \"fixed Gigabit Ethernet SFP ports\".",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/c04111414"
+  ]
+}

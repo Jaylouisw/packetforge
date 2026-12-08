@@ -1,0 +1,238 @@
+{
+  "vendor": "aruba",
+  "model": "2530-24G-PoE+ (J9773A)",
+  "label": "Aruba 2530-24G-PoE+ Switch (J9773A)",
+  "category": "switch",
+  "description": "Aruba 2530-24G-PoE+ (J9773A) - 24x 1G RJ45 with 802.3at PoE+ on every copper port, 195 W PoE budget, and 4 fixed 1G SFP uplinks. ArubaOS-Switch stackable Layer 2 access switch.",
+  "capabilities": [
+    "l2-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "poe": {
+    "budgetW": 195,
+    "standard": "802.3at",
+    "perPortW": 30,
+    "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
+    "note": "J9773A: 195 W PoE+ budget, the \"PoE power 195 W\" row of the QuickSpecs electrical table."
+  },
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "11",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "12",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "13",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "14",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "15",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "16",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "17",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "18",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "19",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "20",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "21",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "22",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "23",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "24",
+      "type": "ethernet",
+      "speed": "1G",
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "25",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "26",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "27",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "28",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "J9773A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04111414",
+  "notes": "QuickSpecs c04111414 (rev 28), Technical Specifications p.13: I/O row \"24 RJ-45 autosensing 10/100/1000 PoE+ ports (IEEE 802.3 Type 10BASE-T, IEEE 802.3u Type 100BASE-TX, IEEE 802.3ab Type 1000BASE-T, IEEE 802.3at PoE+) ... 4 fixed Gigabit Ethernet SFP ports\"; electrical table \"PoE power 195 W\". All 24 RJ-45 ports are the PoE+ ports; the four SFP cages carry no power. The J9773ACM Twin is the same chassis with an Aruba Central licence, not a separate model. Every SFP cage here is declared speedCaps [1000], because the I/O row calls them \"fixed Gigabit Ethernet SFP ports\".",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/c04111414"
+  ]
+}
