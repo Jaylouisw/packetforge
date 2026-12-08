@@ -1881,6 +1881,9 @@ class CliSession {
     // own vocabulary, so a shortening can only reach a door the whole spelling reaches, and a prefix two words
     // share is refused in the same sentence EXEC uses rather than guessed at.
     let head = tokens[0].toLowerCase();
+    // The word as typed, before the unique-prefix rule below turns `host` into `hostname`: the hostname door
+    // is the one that needs it, because `host` is also the first word of a DHCP pool reservation.
+    const typedWord = head;
     // `?` and `help` are the console's index. They answered at `>` and `#`, and in the three modes that
     // print a mode in the prompt they were a syntax error - so the one key pressed when unsure said
     // "Unrecognized config command: ?" and implied the key itself was the mistake (#1503). The index
@@ -1972,6 +1975,20 @@ class CliSession {
       // The same destructive silence, one keypress away: `hostname ?` renamed the box to "?" (#1685).
       const keyed = this._helpKeyRefusal(name, 'hostname <name>', 'the name is unchanged');
       if (keyed) return [keyed];
+      // `host` reaches this handler by the abbreviation rule (docs/CLI.md), and it is also the first word of the
+      // DHCP pool's static reservation. A pool block pasted without its `ip dhcp pool <name>` line - or onto a
+      // device that refused to open one, because it is not a DHCP server - sent its `host 192.168.1.5
+      // aa:bb:cc:dd:ee:ff` line here: the box took the reservation as its name, printed nothing at all, and
+      // every prompt after it read `192.168.1.5 aa:bb:cc:dd:ee:ff(config)#`, which cannot be typed back. The
+      // rest of the block (`network`, `default-router`, `lease`, `dns-server`) already answered `% Unrecognized
+      // config command`; this was the one line that changed the device instead. A literal `hostname <name>`
+      // line is untouched, spaces and all (research/hostname-multi-word.md).
+      const reservation = typedWord === 'hostname' ? null : reservationLine(name);
+      if (reservation) {
+        return ['% ' + reservation + ' is a DHCP pool reservation, not a hostname',
+          '  enter "ip dhcp pool <name>" first - the hostname is still "' +
+            (this.device.config.hostname || this.device.name) + '"'];
+      }
       // A name past 63 characters is refused by the box, in the box's own sentence, and the name it keeps is
       // the one it had (research/hostname-length-limit.md). Asked before the numeric warning: a 64-digit name
       // breaches both rules, and the box answers the one that stops the command rather than the one that
@@ -10531,6 +10548,20 @@ function runCommands(device, topology, simulator, commands) {
     for (const l of res.output) lines.push(l);
   }
   return { output: lines.join('\n'), lines: lines, session: session };
+}
+
+// The two tokens of a DHCP pool reservation, in either order the pool accepts (`host <address> <mac>` and
+// `host <mac> <address>`), read with the pool handler's own shape test: `macSpelling()` for the MAC, `net.isIp()`
+// for the address. Returns the typed line when it is one, and null for anything else - a one-word name, a
+// multi-word name, or a line the pool itself would refuse. The config-mode hostname handler asks this before it
+// renames anything, so a reservation pasted one line too high cannot become the device's name.
+function reservationLine(name) {
+  const t = String(name).trim().split(/\s+/);
+  if (t.length !== 2 || t[0] === '' || t[1] === '') return null;
+  const one = macSpelling(t[0]), two = macSpelling(t[1]);
+  const addr1 = net.isIp(t[0]), addr2 = net.isIp(t[1]);
+  if (!((addr1 && two) || (one && addr2))) return null;
+  return t.join(' ');
 }
 
 // The one hostname rule breach a vendor document shows the *outcome* of: an all-numeric name.
