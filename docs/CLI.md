@@ -4687,6 +4687,23 @@ names the token that is not a number (`lease 1 flurbish`) and refuses a fourth n
 both out and storing the rest of the line. A pool that has already been given a good value keeps it: a refused
 line writes nothing at all.
 
+**An address line checks the address.** `default-router`, both ends of `range`, the network part of `network`
+and `network`'s mask are values with a shape, and each is checked where it is typed. Stored unchecked, a word
+made the pool fail validation, so the server answered no host at all and the run blamed `no-pool` on the
+server's own address:
+
+```
+R1(dhcp-config)#default-router flurbish
+% default-router takes an IPv4 address: "flurbish" is not an IPv4 address (nothing was changed)
+R1(dhcp-config)#network 10.0.0.0 255.0.255.0
+% network takes a contiguous mask or a prefix length: "255.0.255.0" is neither (nothing was changed)
+```
+
+The mask may be dotted or a prefix length (`network 10.0.0.0 24` and `network 10.0.0.0/24` are the same pool),
+and a bare `network 10.0.0.0` is still taken. A pool that is well-formed but wrong — a backwards range, a
+gateway outside the subnet, a range overlapping the network address — is the validator's verdict at `exit`,
+not the keystroke's.
+
 ## VRRP (first-hop redundancy)
 
 A group belongs to an interface, so the commands live inside `interface`:
