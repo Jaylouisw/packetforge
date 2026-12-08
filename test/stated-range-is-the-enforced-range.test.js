@@ -90,10 +90,14 @@ const CASES = [
     probes: [-1, 0, 61440, 61441], states: /0(-| to )61440/
   },
   {
-    name: 'ipv6 nd ra lifetime', range: '0-65535', who: 'r',
+    // 9000, not 65535: the ceiling every Cisco CLI that states one states for this command (Catalyst 1300
+    // CLI guide, CBS 250/350 IPv6 commands, ASA 9.2, Nexus 9000 NX-OS 9.3). 65535 is the width of the
+    // Router Lifetime field an RA carries, which is a different question from what a line accepts -
+    // research/ipv6-nd-ra-lifetime-no-form.md.
+    name: 'ipv6 nd ra lifetime', range: '0-9000', who: 'r',
     setup: function (e) { return ['interface ' + ethPorts(e.r)[1]]; },
     cmd: function (v) { return 'ipv6 nd ra lifetime ' + v; },
-    probes: [0, 65535, 65536], states: /0\.\.65535/, threePoint: true
+    probes: [0, 9000, 9001], states: /0\.\.9000/, threePoint: true
   },
   {
     name: 'ip ospf cost', range: '1-65535', who: 'r',

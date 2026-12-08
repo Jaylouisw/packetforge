@@ -91,11 +91,44 @@ ok(/^% Invalid router lifetime "soon"/.test(last(out)), 'a word in the seconds p
 eq(r1.config.ra.routerLifetime, 600, 'nothing was removed by the refused line');
 
 out = cli(t, r1, ['no ipv6 nd ra lifetime 70000']);
-ok(/^% Router lifetime out of range: 70000/.test(last(out)), 'a value past the 16-bit field is refused');
+ok(/^% Router lifetime out of range: 70000 \(0\.\.9000\)$/.test(last(out)), "a value past the command's ceiling is refused");
 eq(r1.config.ra.routerLifetime, 600, 'still nothing removed');
 
 out = cli(t, r1, ['ipv6 nd ra lifetime 70000']);
 ok(/^% Router lifetime out of range/.test(last(out)), 'the set form refuses the same number in the same words');
+
+console.log('');
+console.log("The ceiling is the command's 9000 s, not the field's 65535:");
+// Every Cisco CLI that states a range for this command stops at 9000 seconds (Catalyst 1300 CLI guide,
+// CBS 250/350 IPv6 commands, ASA 9.2 CLI guide, Nexus 9000 NX-OS 9.3 routing guide); 65535 is the width
+// of the Router Lifetime field an RA carries, which is a different question than what a line accepts.
+out = cli(t, r1, ['ipv6 nd ra lifetime 9000']);
+ok(/router lifetime 9000s$/.test(last(out)), '9000 is the top of the line and is accepted', out.join(' '));
+eq(r1.config.ra.routerLifetime, 9000, 'the device holds 9000');
+
+out = cli(t, r1, ['ipv6 nd ra lifetime 9001']);
+ok(/^% Router lifetime out of range: 9001 \(0\.\.9000\)$/.test(last(out)),
+  'one more than a box takes is refused, naming the ceiling', out.join(' '));
+eq(r1.config.ra.routerLifetime, 9000, 'and the 9000 is untouched');
+
+out = cli(t, r1, ['no ipv6 nd ra lifetime 9001']);
+ok(/^% Router lifetime out of range: 9001/.test(last(out)), 'the no form refuses it in the same sentence');
+
+// A digit-string is a number that missed, not a word that is not a number, so it gets the range
+// sentence rather than the invalid-word one, however many digits it has.
+out = cli(t, r1, ['ipv6 nd ra lifetime 100000']);
+ok(/^% Router lifetime out of range: 100000 \(0\.\.9000\)$/.test(last(out)),
+  'a six-digit number is a range error, not an invalid word', out.join(' '));
+
+out = cli(t, r1, ['ipv6 nd ra lifetime soon']);
+ok(/^% Invalid router lifetime "soon" \(0\.\.9000 seconds\)$/.test(last(out)),
+  'and a word still gets the range spelled out beside it', out.join(' '));
+
+// The wire field is 16 bits and a lab imported from a capture may hold any of them: the encoder must
+// keep writing what it is given rather than clamping at the command's ceiling.
+const wire = ra.encodeRa(ra.normalizeConfig({ routerLifetime: 65535 }), {});
+ok(wire.length > 0 && wire[6] === 0xFF && wire[7] === 0xFF,
+  'a stored 65535 still encodes into the 16-bit field', wire.slice(4, 10).join(','));
 
 console.log('\n0 is a configured value, so the no form removes it:');
 out = cli(t, r1, ['ipv6 nd ra lifetime 0']);

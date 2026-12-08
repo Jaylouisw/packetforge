@@ -18,6 +18,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`ipv6 nd ra lifetime` took a 16-bit field for a range, so 9001 was a line no box would accept.** The
+  validator's ceiling was 65535 - the width of the Router Lifetime field an RA carries (RFC 4861 S4.2), which
+  is a different number from the range of the command. Every Cisco CLI that states one stops at 9000 seconds:
+  "The acceptable range is 0 or from <Maximum RA Interval> to 9000 seconds" (Catalyst 1300 CLI guide; the
+  Catalyst 1200/1300 and CBS 250/350 IPv6 command lists print the same sentence), "Valid values ... range from
+  0 to 9000 seconds" (ASA 9.2 CLI guide), "The range is from 0 to 9000 seconds" (Nexus 9000 NX-OS 9.3). So
+  `ipv6 nd ra lifetime 9001` was accepted, written into `show running-config` and advertised. The command now
+  answers `% Router lifetime out of range: 9001 (0..9000)` in both directions of the line, 9000 is accepted,
+  and a word is still an invalid word rather than a range error - while `encodeRa()` keeps writing the 16-bit
+  field a lab imported from a capture may hold. `research/ipv6-nd-ra-lifetime-no-form.md` settles the range
+  and keeps its "or from <Maximum RA Interval>" floor open (this tree has no `ipv6 nd ra interval`).
+  `test/ipv6-nd-ra-lifetime-no-form.test.js` (42 assertions),
+  `test/stated-range-is-the-enforced-range.test.js`.
 - **`no ipv6 address` reads the name it is given, and the bare line is not `no ipv6 address autoconfig`.**
   The handler read neither the address nor the prefix: on a port holding `2001:db8::1/64`, `no ipv6 address
   2001:db8:99::1/64` deleted the address the port held, cleared a pending autoconfiguration and answered
