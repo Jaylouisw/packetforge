@@ -1367,6 +1367,15 @@ jobs:
           # evidence of anything and gives up at once (which is also what keeps the
           # extracted-step tests fast), while a read that answered "no held run" is the run
           # still being made, and is asked again for up to HOLD_WAIT_SECONDS.
+          # ...and on a run this token made itself, there is nothing to wait for: on #2022
+          # (arm log 12:46:45, run 48063151768) the update answered with head 08297759 and
+          # the branch read followed it, but sixteen reads over the full 90 s listed no run
+          # of that branch at all - GitHub starts no workflow for a push authored by
+          # `GITHUB_TOKEN` - so the fallback dispatch was spent and then refused
+          # (`the base branch policy prohibits the merge`) on a head whose sixteen jobs were
+          # all green. The wait is kept because it is the only thing that finds the held run
+          # when the token *is* a person's, and its 90 s lands only on the path that was
+          # already going to spend a dispatch.
           HOLD_WAIT_SECONDS=90
           HOLD_POLL_SECONDS=6
           approve_held_run() {   # 0 = the run is approved
