@@ -152,23 +152,26 @@ section('6. Bad arguments are refused, and no probe is sent');
 {
   const b = bench();
   const cases = [
-    ['traceroute 10.0.3.9 max', '% Invalid hop limit: "max" needs a number from 1 to 255'],
+    ['traceroute 10.0.3.9 max', '% Incomplete command: traceroute <address|name> [max <1-255>]'],
     ['traceroute 10.0.3.9 max 0', '% Hop limit must be a whole number from 1 to 255 (asked for 0)'],
     ['traceroute 10.0.3.9 max 256', '% Hop limit must be a whole number from 1 to 255 (asked for 256)'],
     ['traceroute 10.0.3.9 max abc', '% Hop limit must be a whole number from 1 to 255 (asked for abc)'],
     ['traceroute 10.0.3.9 max 2.5', '% Hop limit must be a whole number from 1 to 255 (asked for 2.5)'],
     ['traceroute 10.0.3.9 max -1', '% Hop limit must be a whole number from 1 to 255 (asked for -1)'],
     ['traceroute 10.0.3.9 5', '% Unrecognized "5" (traceroute <address|name> [max <1-255>])'],
-    ['traceroute 10.0.3.9 max 2 max 3', '% the hop limit was given twice (max 2, then max 3)']
+    ['traceroute 10.0.3.9 max 2 max 3', '% The hop limit was given twice (max 2, then max 3)'],
+    ['traceroute 10.0.3.9 max 2 max', '% The hop limit was given twice (max 2, then max)']
   ];
   for (const row of cases) {
     const lines = run(b, row[0]);
     eq(lines[lines.length - 1], row[1], '`' + row[0] + '` is refused');
     ok(lines.join('\n').indexOf('Type escape sequence to abort') === -1,
       '  and the walk never starts');
+    // A `max` with nothing after it is a short line, so nothing may quote a value the operator never typed (#2052).
+    ok(lines.join('\n').indexOf('(none)') === -1, '  and the refusal quotes no `(none)`');
   }
   const probes = b.sim.events.filter(function (e) { return e.type === 'traceroute-probe'; });
-  eq(probes.length, 0, 'eight refused lines sent no probe at all');
+  eq(probes.length, 0, 'every refused line sent no probe at all');
 }
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

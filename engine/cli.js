@@ -7276,6 +7276,7 @@ class CliSession {
     let capHops = null;
     let capAsked = null;
     let capProblem = null;
+    let capShort = false;   // the line stopped where the hop limit was due
     let strayToken = null;
     for (let i = 1; i < tokens.length; i++) {
       const tok = String(tokens[i] === undefined || tokens[i] === null ? '' : tokens[i]);
@@ -7284,18 +7285,24 @@ class CliSession {
         continue;
       }
       const value = tokens[i + 1];
+      const valueless = value === undefined || value === null;
       if (capAsked !== null) {
         // Two caps are one question too many, and taking either one would answer a line the box would have
-        // refused at the second keyword.
+        // refused at the second keyword. A second `max` with nothing after it quotes no value at all, so the
+        // sentence names the keyword that was typed and never a `(none)` nobody typed
+        // (research/empty-value-slot-is-incomplete.md, #2052).
         if (!capProblem) {
-          capProblem = 'the hop limit was given twice (max ' + capAsked + ', then max ' +
-            (value === undefined || value === null ? '(none)' : String(value)) + ')';
+          capProblem = 'The hop limit was given twice (max ' + capAsked + ', then max' +
+            (valueless ? ')' : ' ' + String(value) + ')');
         }
         i++;
         continue;
       }
-      if (value === undefined || value === null) {
-        if (!capProblem) capProblem = 'Invalid hop limit: "max" needs a number from 1 to 255';
+      // A line that stops at the value is a short line, not a bad hop limit - the same row #2052 fixed for
+      // `clock rate`, `ip access-group`, `vrrp` and the bare `traceroute`. It answers the sentence a bare
+      // `traceroute` already uses; validating the empty string as a value would quote a number nobody typed.
+      if (valueless) {
+        capShort = true;
         continue;
       }
       const text = String(value);
@@ -7312,6 +7319,7 @@ class CliSession {
     if (strayToken !== null) {
       return ['% Unrecognized "' + strayToken + '" (traceroute <address|name> [max <1-255>])'];
     }
+    if (capShort) return ['% Incomplete command: traceroute <address|name> [max <1-255>]'];
     if (!this.sim) return ['% Simulator not attached'];
     let target = typed;
     let shown = typed;
