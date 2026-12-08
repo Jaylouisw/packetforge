@@ -3,12 +3,11 @@
   "model": "TAP200",
   "label": "Teltonika TAP200",
   "category": "wireless",
-  "description": "A dual-band Wi-Fi 5 access point: one gigabit RJ45 with PoE-in, fast roaming and a hotspot portal. The step up from the TAP100 is the 5 GHz radio and the gigabit port.",
+  "description": "Teltonika TAP200 - indoor dual-band Wi-Fi 5 (802.11ac Wave 2) access point: one 10/100/1000 Mbps RJ45 socket that is the 802.3af PoE Class 1 inlet, drawing under 5.5 W at maximum, with a 2.4 GHz and a 5 GHz radio up to 867 Mbps. No console socket, no second port, no PoE out.",
   "capabilities": [
     "wireless",
     "poe-pd",
     "802.3af",
-    "802.3at",
     "http-server",
     "cli"
   ],
@@ -17,19 +16,31 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeIn": 5.5
     },
     {
       "name": "radio0",
       "type": "wireless",
-      "speed": "300M"
+      "speed": "300M",
+      "bands": [
+        "2.4"
+      ]
     },
     {
       "name": "radio1",
       "type": "wireless",
-      "speed": "867M"
+      "speed": "867M",
+      "bands": [
+        "5"
+      ]
     }
   ],
-  "sourceUrl": "https://teltonika-networks.com/products/access-points/tap200",
-  "notes": "Vendor figures from the TAP200 datasheet: 1 x RJ45 10/100/1000 Mbps with PoE-in; dual-band Wi-Fi 5 (802.11ac). The radios are modelled at the standard 2x2 rates for that standard - 300M on 2.4 GHz and 867M on 5 GHz - because the datasheet names the standard rather than a per-band client rate."
+  "sourceUrl": "https://www.farnell.com/datasheets/4785191.pdf",
+  "notes": "Every row here is Teltonika's, from the TAP200 datasheet. Two revisions agree on all of it - v1.0, 2023 (https://www.mouser.com/pdfDocs/tap200-datasheet-2023-v10.pdf) and v1.23, 2026-05-29 (https://www.farnell.com/datasheets/4785191.pdf) - both read 2026-12-08. Both are distributor mirrors of Teltonika's own PDF; the product page https://teltonika-networks.com/products/access-points/tap200 renders its spec table client-side and printed none of these numbers, and the CDN links the search index still lists for the 2023/2024 revisions now answer 404.\n\nPORTS. 'Ethernet': **1 x RJ45 port, 10/100/1000 Mbps, compliance with IEEE 802.3, IEEE 802.3u, 802.3az standards, supports auto MDI/MDIX crossover**. Nothing else in 'Physical Interfaces' terminates a cable: 'Status LEDs' 1 x Power LED, 'Antennas' 2 x Internal for 2.4 GHz Wi-Fi and 2 x Internal for 5 GHz Wi-Fi, and a 'Reboot/User default reset/Factory reset' button. The TAP200 Interfaces wiki page agrees - 'Ethernet ports: 1 x RJ45 ethernet ports', and its only UART is 'Located on the device PCB for manufacturing purposes', so there is no console socket to model. One port stands; eth0 gains speedCaps [10, 100, 1000] because Teltonika prints all three rates on the one socket rather than the 1G ceiling alone.\n\nPOWER. 'PoE standards' **802.3af PoE Class 1**; 'Power consumption' **Idle: < 4 W / Max: < 5.5 W**; 'Connector' **RJ45 Socket**; 'Input voltage range' **44.0 - 57.0 V**. The file carried no inlet figure at all while claiming both **802.3af** and **802.3at**; Teltonika prints neither an at row nor any reason for one, and Class 1 is the smallest af class there is, so the 802.3at token is gone and eth0 now draws the printed 5.5 W. A 15.4 W af Type 1 PSE port still covers it with 9.9 W spare. The 15 W PoE injector in order code TAP200 00300 is a bundled accessory, not the AP's draw, and is not modelled as a port.\n\nRADIOS. 'Wireless mode' **802.11b/g/n/ac Wave 2 (Wi-Fi 5) with data transmission rates up to 867 Mbps (Dual Band, MU-MIMO)**; 'Wi-Fi users' **Up to 100 simultaneous connections**. 867 Mbps is the 5 GHz 2x2 80 MHz 802.11ac rate and is modelled as-is on radio1; the 2.4 GHz radio has no printed rate, so radio0 stays at the 300 Mbps 2x2 802.11n rate the datasheet's 802.11b/g/n clause implies and the sibling TAP100 already carries - marked here as the one inferred number in the file. Each radio now declares its band, so the 5 GHz radio cannot pick up 6 GHz off an 802.11ac rate.\n\nNOT MODELLED. The 4.9 dBi (2.4 GHz) and 5.02 dBi (5 GHz) antenna rows, IP30, 190 g and the diameter 158 mm x 30 mm casing are physical facts with no port behind them. The wiki lists DHCP 67/udp open and a 'LAN - inbound traffic only' logical interface, which is not enough to claim `dhcp-server` on a box whose datasheet prints no DHCP row - the same lead the TAP400 left."
 }
