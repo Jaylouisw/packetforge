@@ -968,8 +968,30 @@ Interface mode:
 |---------|--------|
 | `ipv6 address <addr>/<len>` | assign a static **global** address; `<len>` is a whole number 0-128 and nothing else (`/64abc` is refused with the word quoted, and a bare `/` is `% Incomplete command`); with no `/<len>` the prefix is 64; a `fe80::/10` address is refused (see below) |
 | `ipv6 address autoconfig` | take an address from a router advertisement (SLAAC) |
-| `no ipv6 address` | remove the static address |
+| `no ipv6 address` | remove the address the port holds - the vendor's "without arguments" form, which is documented to remove them all |
+| `no ipv6 address <addr>/<len>` | remove **that** address; an address the port does not hold is refused by name and nothing changes |
 | `no ipv6 address autoconfig` | stop autoconfiguring and drop the learned address |
+
+**The bare form and the named form are two commands.** The vendor says so once, in the note every IPv6
+guide repeats - "To remove all manually configured IPv6 addresses from an interface, use the `no ipv6
+address` interface configuration command without arguments" - which is a sentence that says the named form
+removes *one*. So `no ipv6 address 2001:db8::1/64` compares the address and the length it was given against
+the one the port holds, by value (an uppercase or fully expanded spelling of the same address is the same
+name), and refuses anything else in the box's own two words, exactly as `no ip address` does beside it:
+
+```
+R1(config-if)#no ipv6 address 2001:db8:99::1/64
+% Invalid address: Gi0/0/0 holds 2001:db8::1/64, not 2001:db8:99::1/64 - nothing was removed
+R1(config-if)#no ipv6 address 2001:db8::1/64
+IPv6 address 2001:db8::1/64 removed from Gi0/0/0
+R1(config-if)#no ipv6 address
+% No IPv6 address on Gi0/0/0
+```
+
+A named removal that cannot be honoured changes nothing at all - it does not even stop a pending
+autoconfiguration, which only `no ipv6 address autoconfig` owns. Removing an address that a router
+advertisement put on the port goes through that command instead, so the receipt says what it was:
+`SLAAC address ... removed from eth0`.
 
 **A link-local is not this command's to take.** `ipv6 address <addr>/<len>` is the
 global form, and `fe80::/10` is not a global prefix (RFC 4291 §2.5.6). IOS keeps a

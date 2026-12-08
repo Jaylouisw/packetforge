@@ -3476,9 +3476,7 @@ class CliSession {
       if (String(tokens[3] || '').toLowerCase() === 'autoconfig') {
         out.push.apply(out, this._noAutoconfig(iface));
       } else {
-        if (this.device.config.ip6) delete this.device.config.ip6[iface.name];
-        iface.autoconfig = false;
-        out.push('IPv6 address removed from ' + iface.name);
+        out.push.apply(out, this._noIpv6Address(tokens.slice(3), iface));
       }
     } else if (head === 'ip' && tokens[1] === 'ospf') {
       out.push.apply(out, this._ipOspf(tokens.slice(2), iface));
@@ -3820,6 +3818,83 @@ class CliSession {
     iface.autoconfig = false;
     this.device.config.ip6[iface.name] = { addr: addr, prefix: len };
     return ['IPv6 address ' + addr + '/' + len + ' on ' + iface.name];
+  }
+
+  // ---------- `no ipv6 address` ----------
+  // The bare form and the named form are two different commands, and the vendor writes the difference down
+  // only once - in the note every IPv6 configuration guide repeats: "To remove all manually configured IPv6
+  // addresses from an interface, use the no ipv6 address interface configuration command without arguments"
+  // (Cisco IOS XE 17.15 IP Routing guide for the Catalyst 9200/9300/9500; Catalyst 2960 12.2(55)SE; the Cisco
+  // IOS IPv6 Command Reference, ipv6-i1.html). A sentence that says the *argument-less* form removes them all
+  // is a sentence that says the named form removes one.
+  //
+  // This handler read neither the address nor the prefix. `no ipv6 address 2001:db8:99::1/64` on a port
+  // holding 2001:db8::1/64 deleted the port's address, cleared a pending autoconfiguration and answered
+  // "IPv6 address removed from <port>" - the shape #1785 fixed one family over (`no ipv6 route` naming one
+  // route and wiping the family), and the shape the IPv4 handler beside it was already taught out of: it reads
+  // both words, refuses a name the port does not hold in the box's own two words (`% Invalid address: ... holds
+  // ..., not ... - nothing was removed`) and says nothing was removed.
+  //
+  // So the two forms now differ here as they do on the box: the bare form removes what the port holds and says
+  // what it took away, and answers `% No IPv6 address on <port>` when there is nothing to remove; the named
+  // form compares the address *and* the length by value (an operator who types the same address in uppercase,
+  // or expanded to eight groups, has named the same address) and refuses anything else without touching the
+  // configuration. A learned (SLAAC) address is not manually configured, so removing it goes through
+  // `_noAutoconfig()`, the command that owns it, which also prints the address it took away.
+  _noIpv6Address(words, iface) {
+    const v6 = require('./ipv6');
+    const dev = this.device;
+    const held = dev.config.ip6 && dev.config.ip6[iface.name];
+    const heldText = (held && held.addr) ? held.addr + '/' + held.prefix : null;
+    const spec = String(words[0] || '').trim();
+
+    if (!spec) {
+      if (!heldText) return ['% No IPv6 address on ' + iface.name];
+      if (held.autoconfig) return this._noAutoconfig(iface);
+      if (dev.config.ip6) delete dev.config.ip6[iface.name];
+      iface.autoconfig = false;
+      return ['IPv6 address ' + heldText + ' removed from ' + iface.name];
+    }
+
+    // One word only. A second word is a form this console does not model: `<addr> link-local` is refused
+    // by the set form too, and a `<addr>/<len> eui-64` removal would name an address nobody typed as text.
+    if (words.length > 1) {
+      return ['% no ipv6 address takes an address and a prefix length, or nothing (the word "' +
+        words.slice(1).join(' ') + '" was not used, and nothing was removed)'];
+    }
+
+    const parts = spec.split('/');
+    const parsed = v6.parseIpv6(parts[0]);
+    if (!parsed.valid) return ['% Invalid IPv6 address "' + parts[0] + '" - nothing was removed'];
+    if (v6.isLinkLocal(parts[0])) {
+      return ["% This console has no manually configured link-local address: it derives one from the " +
+        "port's MAC (" + iface.name + " is " + dev.linkLocal6(iface) + ")."];
+    }
+    const lenWord = parts.length > 1 ? parts.slice(1).join('/') : '64';
+    if (!lenWord) {
+      return ['% Incomplete command: no ipv6 address <address>/<prefix> (a bare `/` gives no prefix ' +
+        'length, and nothing was removed)'];
+    }
+    if (!/^[0-9]+$/.test(lenWord)) return ['% Invalid prefix length "' + lenWord + '" - nothing was removed'];
+    const len = Number(lenWord);
+    if (!(len >= 0 && len <= 128)) return ['% Invalid prefix length "' + lenWord + '" - nothing was removed'];
+
+    const want = v6.formatIpv6(parsed.groups) + '/' + len;
+    if (!heldText) {
+      return ['% Invalid address: ' + iface.name + ' holds no address, not ' + want +
+        ' - nothing was removed'];
+    }
+    const heldParsed = v6.parseIpv6(held.addr);
+    const sameAddress = heldParsed.valid &&
+      heldParsed.groups.every(function (g, i) { return g === parsed.groups[i]; });
+    if (!sameAddress || Number(held.prefix) !== len) {
+      return ['% Invalid address: ' + iface.name + ' holds ' + heldText + ', not ' + want +
+        ' - nothing was removed'];
+    }
+    if (held.autoconfig) return this._noAutoconfig(iface);
+    if (dev.config.ip6) delete dev.config.ip6[iface.name];
+    iface.autoconfig = false;
+    return ['IPv6 address ' + heldText + ' removed from ' + iface.name];
   }
 
   // Withdrawing autoconfiguration has to take the learned address with it.
