@@ -3,7 +3,7 @@
   "model": "C9800-L-F-K9",
   "label": "Catalyst 9800-L-F Controller",
   "category": "wireless",
-  "description": "Cisco Catalyst 9800-L wireless controller (fiber uplinks) - 4x 1/2.5G Multigigabit RJ45 + 2x 1/10G SFP+ data ports, up to 500 APs.",
+  "description": "Cisco Catalyst 9800-L wireless controller (fiber uplinks) - 4x 2.5G/1G Multigigabit RJ45 + 2x 1/10G SFP+ data ports, up to 500 APs. Runs from a single 110 W 12 V AC adapter; it has no PoE inlet, so a switch port must not bid it watts.",
   "capabilities": [
     "l2-forward",
     "wireless",
@@ -13,22 +13,46 @@
     {
       "name": "Gi1/0/1",
       "type": "ethernet",
-      "speed": "2.5G"
+      "speed": "2.5G",
+      "connector": "rj45",
+      "speedCaps": [
+        1000,
+        2500
+      ],
+      "poeIn": false
     },
     {
       "name": "Gi1/0/2",
       "type": "ethernet",
-      "speed": "2.5G"
+      "speed": "2.5G",
+      "connector": "rj45",
+      "speedCaps": [
+        1000,
+        2500
+      ],
+      "poeIn": false
     },
     {
       "name": "Gi1/0/3",
       "type": "ethernet",
-      "speed": "2.5G"
+      "speed": "2.5G",
+      "connector": "rj45",
+      "speedCaps": [
+        1000,
+        2500
+      ],
+      "poeIn": false
     },
     {
       "name": "Gi1/0/4",
       "type": "ethernet",
-      "speed": "2.5G"
+      "speed": "2.5G",
+      "connector": "rj45",
+      "speedCaps": [
+        1000,
+        2500
+      ],
+      "poeIn": false
     },
     {
       "name": "Te1/0/1",
@@ -51,6 +75,6 @@
       ]
     }
   ],
-  "icon": "ap",
-  "color": "#f59e0b"
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9800-series-wireless-controllers/datasheet-c78-742434.html",
+  "notes": "Cisco datasheet (read 2026-12-08): \"Fixed uplinks 2x 10G/Multigigabit copper or 2x 10G/Multigigabit fiber\", \"Power supply 110W, 12V DC, AC/DC adapter\", \"Maximum power consumption 9800-L-C: 86.9W (with 4.5W USB load) 9800-L-F: 84.5W (assumes 2pc 2.5W SFP and with 4.5W USB load)\". Table 3 names the sockets: \"9-12 Quad RJ-45 2.5G/1G Multigigabit Ethernet ports\", \"8 2x 10G/Multigigabit fiber\" on the -F front panel, \"3 Service Port (SP) (RJ-45) for out-of-band management\", \"4 Redundancy port\". Table 4 adds \"The four data ports can operate in either 2.5 Gigabit Ethernet or 1 Gigabit Ethernet mode\" - 10 Mbps is not supported - so the four RJ45 ports carry speedCaps [1000, 2500]. The controller is powered by the C9800-AC-110W adapter shipped by default; it is a mains-fed appliance, so all four copper sockets say poeIn: false where isPoePd() had been reading category \"wireless\" as \"PoE-powered\" and putting a 12.95 W 802.3af guess on each (51.8 W of demand for a box that draws 84.5 W from the wall). The SP and redundancy RJ45 ports are out-of-band links and are not modelled."
 }
