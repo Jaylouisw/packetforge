@@ -653,10 +653,19 @@ pair and stops short of the walk that does the selecting (`dnsServers` at 308, t
 |---|---|---|
 | **Modelled** | Per-port PSE/PD wattage, derived from the spec or inferred (802.3af 15.4 W out / 12.95 W in defaults). The inference reads the port's own name first, then the device's model and label - and a label that denies PoE ("... no PoE") is a denial, not a claim: the three EnGenius non-PoE rows (ECS1528, ECS2512, ECS5512) source nothing, as the vendor's model-comparison table prints "PoE Capable Ports: -" and "Total PoE Budget: -" for each ([EnGenius model comparison](https://www.engeniustech.com/eu/products/network-switches/ecs2512fp/)). | `engine/media.js:1139-1172` `isPoePse()` |
 | **Modelled** | Device-level budget, read from the spec or parsed out of the model string (`"… PoE+ 370W"`). | `engine/device.js:218-230` (spec, research, unknown, then the name), `engine/media.js:1579-1585` `parsePoeBudget()` |
-| **Modelled** | Budget is allocated before the run; a port that cannot be funded marks its peer `poeUnpowered`, and that device then neither transmits nor receives (`poe-deny` events both ways). | `engine/simulator.js:2711-2775` `computePoe()` (the denial is emitted at `2760`), the transmit gate in `_emitFrame()` `engine/simulator.js:3213-3219`, the receive gate in `_processFrame()` `engine/simulator.js:3519-3524` |
+| **Modelled** | Budget is allocated before the run; a port that cannot be funded marks its peer `poeUnpowered`, and that device then neither transmits nor receives (`poe-deny` events both ways). | `engine/simulator.js:3036-3116` `computePoe()` (the denial is emitted at `3100`), the transmit gate in `_emitFrame()` `engine/simulator.js:3554-3559`, the receive gate in `_processFrame()` `engine/simulator.js:3860-3865` |
 | **Modelled** | Cable-time check: `E_POE_BUDGET` refuses a link that would over-subscribe the PSE; `W_POE_DRAW` warns about a powered device on a port that cannot supply power. | `engine/validation.js:823-841`, `engine/validation.js:973-987` |
 | **Modelled** | Allocation order is **port order** - numeric, not string order - so the ports left dark are the highest-numbered ones. That is the one ordering Cisco states (power is granted "in ascending order of the port numbers" and denied "in descending order of the port numbers", [research/poe-allocation-order.md](../research/poe-allocation-order.md)). Budgets are accounted in milliwatts, so a budget exactly equal to the draw of N ports funds all N. | `engine/simulator.js` `computePoe()`, `engine/iface-name.js` `comparePortNames()` |
 | **Absent** | PoE class negotiation and classification, 802.3bt Type 3/4 class levels, power priority/critical ports, per-port current limits, power budgeting over time, inrush. | — |
+
+The three `engine/simulator.js` cells in this table were stale by more than a screenful, and not by one
+amount: `computePoe()` is `3036-3116`, so the old `2711-2775` opened 325 lines early, inside the IPv6
+router-advertisement `_emitFrame()` call, and the denial the row describes is at `3100`, not `2760`. The two
+gates are not on one delta either - the transmit gate in `_emitFrame()` is `3554-3559` and the receive gate
+in `_processFrame()` is `3860-3865`, which are different distances from their old `3213` and `3519` because
+the SCION and LLDP code between them grew on its own. Read each off its symbol
+(`grep -n 'computePoe()' engine/simulator.js`), never off the previous figure plus a delta. The
+`engine/media.js`, `engine/device.js` and `engine/validation.js` cells in the same table held their lines.
 
 ### 6.4 Optical budget and PON splitters
 
