@@ -199,9 +199,7 @@ section('4. A word after a value the command already has');
   //              same table as the refusals on purpose: an exception has to be written down next to the row it
   //              excuses, so the free-text list cannot grow by someone adding a row and not noticing it is exempt.
   //
-  // The rows past `switchport mode` are the doors opened by steps 2, 4 and 6 of docs/plans/word-after-a-value.md.
-  // Step 5 (`spanning-tree priority <p> <word>`) is #2047 and gets its two rows when that PR lands: a row for a
-  // door that is still open would fail this table on main.
+  // The rows past `switchport mode` are the doors opened by steps 2, 4, 5 and 6 of docs/plans/word-after-a-value.md.
   const TAIL = [
     { label: 'speed (switch)', who: 's', setup: ['interface {SP1}'], line: 'speed 100 ' + WORD, class: 'refuse' },
     { label: 'duplex (switch)', who: 's', setup: ['interface {SP1}'], line: 'duplex full ' + WORD, class: 'refuse' },
@@ -214,6 +212,11 @@ section('4. A word after a value the command already has');
     // front, `switchport mode trunk flurbish` made the port a trunk and never mentioned the word.
     { label: 'switchport mode (switch)', who: 's', setup: ['interface {SP1}'], line: 'switchport mode trunk ' + WORD, class: 'refuse' },
     { label: 'no switchport mode (switch)', who: 's', setup: ['interface {SP1}'], line: 'no switchport mode access ' + WORD, class: 'refuse' },
+    // Step 5: the one line here that moves an election. The handler read `tokens[2]` and dropped the rest, so a
+    // typo chose the root; its undo cleared a priority nobody asked to clear. The second row's baseline has the
+    // priority set, which is what makes the old undo's clearing a write against it.
+    { label: 'spanning-tree priority (switch)', who: 's', setup: [], line: 'spanning-tree priority 4096 ' + WORD, class: 'refuse' },
+    { label: 'no spanning-tree priority (switch)', who: 's', setup: ['spanning-tree priority 4096'], line: 'no spanning-tree priority ' + WORD, class: 'refuse' },
     // Step 4: the id, and the mode past its own keyword.
     { label: 'channel-group id (switch)', who: 's', setup: ['interface {SP1}'], line: 'channel-group 5 ' + WORD, class: 'refuse' },
     { label: 'channel-group mode (switch)', who: 's', setup: ['interface {SP1}'], line: 'channel-group 5 mode active ' + WORD, class: 'refuse' },
@@ -263,7 +266,7 @@ section('4. A word after a value the command already has');
     if (text.toLowerCase().indexOf(wanted.toLowerCase()) === -1) silent.push(c.label + ' -> ' + r.refusals[0]);
     if (snapshot(r.dev) !== snapshot(base.dev)) wrote.push(c.label);
   }
-  ok(refuseRows.length === 23, 'every door opened by docs/plans/word-after-a-value.md steps 2, 4 and 6 is handed a value and then a word (' + refuseRows.length + ' rows)');
+  ok(refuseRows.length === 25, 'every door opened by docs/plans/word-after-a-value.md steps 2, 4, 5 and 6 is handed a value and then a word (' + refuseRows.length + ' rows)');
   ok(freeTextRows.length === 3, 'and the free-text positions are rows of this table, not an omission (' + freeTextRows.map(function (c) { return c.label; }).join(', ') + ')');
   ok(silent.length === 0, 'no trailing word is swallowed and none is refused without being named', silent.join('; '));
   ok(wrote.length === 0, 'and no refused line wrote configuration', wrote.join(', '));

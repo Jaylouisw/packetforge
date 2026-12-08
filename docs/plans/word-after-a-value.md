@@ -1,6 +1,6 @@
 # Plan: six handlers read their value and eat the word after it, and one of them stores it as the value
 
-Status: forward plan; **step 1 (part A), steps 2, 4 and 6 have landed** (2026-12-08 - the DHCP pool sub-mode, `channel-group`, and
+Status: forward plan; **step 1 (part A), steps 2, 4, 5 and 6 have landed** (2026-12-08 - the DHCP pool sub-mode, `channel-group`, and
 the three positional config doors; change notes at the end of this file). Measured on `85d9f623`, 2026-12-08, driven through `CliSession` on a
 `Catalyst2960`, an `ISR 4331`, and a `generic-router`/`generic-pc` pair for the DHCP run. Closes **no open
 issue** - the tracker holds one (#1988, `host <ip> <mac>` typed at `(config)#` renaming the box), which is the
@@ -234,3 +234,23 @@ The table is load-bearing, measured rather than assumed: loosening the `ip nat i
 
 Still open on step 1: the plan wanted the roughly forty value positions the console has, and this table proves
 23 of them plus three exceptions. It now grows one door per PR, which is the shape the step asked for.
+
+## Change note - step 5 landed, 2026-12-08
+
+`engine/cli.js`, the `spanning-tree` branch of `_configMode` and its `no` twin in `_ifaceMode`. The setting form
+read `tokens[2]` and dropped the rest, so `spanning-tree priority 4096 flurbish` set the priority; the undo read
+the verb and nothing after it, so `no spanning-tree priority flurbish` cleared a priority nobody asked to clear.
+Both refuse now, quote the whole tail, and name the value that did not move - the priority in force, or the default
+when none is set. `no spanning-tree priority <value>` still clears, because that is `no` in front of the line
+`show running-config` prints and is how an operator pastes one back out; only a word past that value is refused.
+
+`test/stp-priority.test.js` (17 new checks; 14 fail on the pre-fix tree): the refusal quoting the word and the form
+typed; nothing stored and the root unmoved; a longer tail quoted whole; a held priority named in the refusal; the
+router answering in the same words (it has no election to lose, which is why the old silence looked harmless there);
+the undo refused with the priority still in place and the tree unchanged; the printed value still accepted by the
+undo; and the off-ladder table and the range still answering ahead of the word. Two rows join the sweep's
+table in `test/no-command-swallows-a-word.test.js`, in the `{label, who, setup, line, class}` shape #2049 landed:
+`spanning-tree priority 4096 flurbish`, and `no spanning-tree priority flurbish` against a baseline that has the
+priority set - which is what makes the old undo's clearing a write the row can see.
+
+Left for later steps: 3 (the `pool-invalid` reason, needs Jay), 7 (`vlan <id> <word>`, needs Jay).
