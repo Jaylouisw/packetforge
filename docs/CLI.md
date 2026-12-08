@@ -2953,9 +2953,9 @@ A dynamic entry is where a frame was last seen, and when. Silently, for longer t
 table.
 
 ```
-Vlan    Mac Address         Type        Age     Ports
-   1    0200.0000.0100      DYNAMIC     0s      1/1/1
-   1    0200.0000.0200      DYNAMIC     140s    1/1/2
+Vlan    Mac Address       Type        Age     Ports
+   1    0200.0000.0100    DYNAMIC     0s      1/1/1
+   1    0200.0000.0200    DYNAMIC     140s    1/1/2
 ```
 
 The age is **silence, not a lifetime**: a frame from that address resets it, and a busy host never ages out. The
@@ -3942,31 +3942,31 @@ SW1#show mac address-table
           Mac Address Table
 -------------------------------------------
 
-Vlan    Mac Address         Type        Age     Ports
-----    -----------         --------    ---     -----
- All    0100.0ccc.cccc      STATIC      -       CPU
- All    0100.0ccc.cccd      STATIC      -       CPU
- All    0180.c200.0000      STATIC      -       CPU
- All    0180.c200.0001      STATIC      -       CPU
- All    0180.c200.0002      STATIC      -       CPU
- All    0180.c200.0003      STATIC      -       CPU
- All    0180.c200.0004      STATIC      -       CPU
- All    0180.c200.0005      STATIC      -       CPU
- All    0180.c200.0006      STATIC      -       CPU
- All    0180.c200.0007      STATIC      -       CPU
- All    0180.c200.0008      STATIC      -       CPU
- All    0180.c200.0009      STATIC      -       CPU
- All    0180.c200.000a      STATIC      -       CPU
- All    0180.c200.000b      STATIC      -       CPU
- All    0180.c200.000c      STATIC      -       CPU
- All    0180.c200.000d      STATIC      -       CPU
- All    0180.c200.000e      STATIC      -       CPU
- All    0180.c200.000f      STATIC      -       CPU
- All    0180.c200.0010      STATIC      -       CPU
- All    ffff.ffff.ffff      STATIC      -       CPU
-   1    0200.0000.0100      DYNAMIC     0s      Fa0/1
-   1    0200.0000.0200      DYNAMIC     140s    Fa0/2 (down: peer shut down)
-  20    0200.0000.0900      DYNAMIC     -       Fa0/1 (vlan mismatch)
+Vlan    Mac Address       Type        Age     Ports
+----    -----------       --------    ---     -----
+ All    0100.0ccc.cccc    STATIC      -       CPU
+ All    0100.0ccc.cccd    STATIC      -       CPU
+ All    0180.c200.0000    STATIC      -       CPU
+ All    0180.c200.0001    STATIC      -       CPU
+ All    0180.c200.0002    STATIC      -       CPU
+ All    0180.c200.0003    STATIC      -       CPU
+ All    0180.c200.0004    STATIC      -       CPU
+ All    0180.c200.0005    STATIC      -       CPU
+ All    0180.c200.0006    STATIC      -       CPU
+ All    0180.c200.0007    STATIC      -       CPU
+ All    0180.c200.0008    STATIC      -       CPU
+ All    0180.c200.0009    STATIC      -       CPU
+ All    0180.c200.000a    STATIC      -       CPU
+ All    0180.c200.000b    STATIC      -       CPU
+ All    0180.c200.000c    STATIC      -       CPU
+ All    0180.c200.000d    STATIC      -       CPU
+ All    0180.c200.000e    STATIC      -       CPU
+ All    0180.c200.000f    STATIC      -       CPU
+ All    0180.c200.0010    STATIC      -       CPU
+ All    ffff.ffff.ffff    STATIC      -       CPU
+   1    0200.0000.0100    DYNAMIC     0s      Fa0/1
+   1    0200.0000.0200    DYNAMIC     140s    Fa0/2 (down: peer shut down)
+  20    0200.0000.0900    DYNAMIC     -       Fa0/1 (vlan mismatch)
 Total Mac Addresses for this criterion: 23
 ```
 
@@ -3980,8 +3980,12 @@ Total Mac Addresses for this criterion: 23
 * **The table is titled, ruled and counted, the way the device prints it.** `Total Mac Addresses for this
   criterion: N` counts the rows just printed — so under `interface <port>` it is that port's entries, not the
   switch's, and a view that matched nothing reads `…: 0` rather than losing the line. The underline under the
-  headings is the device's own fixed run of dashes (4, 11, 8 and 5 for Vlan, Mac Address, Type and Ports); `Age`
-  is this model's column and is underlined to the length of its own name.
+  headings is the device's own fixed run of dashes (4, 11, 8 and 5 for Vlan, Mac Address, Type and Ports), and
+  the dashes sit inside the device's own field widths — 8, 18, 12 — which their spacing states (4+4, 11+7,
+  8+4), so `STATIC`/`DYNAMIC` begins in column 27 and the port in column 39 exactly as on the box. `Age` is this
+  model's column: it is underlined to the length of its own name and sits after `Type`, which is why the port
+  column is the one field the model's addition moves; `research/mac-table-mac-column-width.md` has the captures
+  and the open question.
 * **The twenty `All … CPU` rows above them are the box's, not anyone's traffic.** A real switch forwards CDP's
   two addresses, the `0180.c200.0000`–`0010` group-address run (spanning tree, LACP and LLDP among them) and the
   all-nodes broadcast to its own CPU, so it
@@ -4010,9 +4014,9 @@ Total Mac Addresses for this criterion: 23
             Mac Address Table
   -------------------------------------------
 
-  Vlan    Mac Address         Type        Age     Ports
-  ----    -----------         --------    ---     -----
-     1    0200.0000.0100      DYNAMIC     0s      Port 1
+  Vlan    Mac Address       Type        Age     Ports
+  ----    -----------       --------    ---     -----
+     1    0200.0000.0100    DYNAMIC     0s      Port 1
   Total Mac Addresses for this criterion: 1
   ```
 
@@ -4031,9 +4035,9 @@ Total Mac Addresses for this criterion: 23
             Mac Address Table
   -------------------------------------------
 
-  Vlan    Mac Address         Type        Age     Ports
-  ----    -----------         --------    ---     -----
-     1    0200.0000.0100      DYNAMIC     0s      Fa0/1
+  Vlan    Mac Address       Type        Age     Ports
+  ----    -----------       --------    ---     -----
+     1    0200.0000.0100    DYNAMIC     0s      Fa0/1
   Total Mac Addresses for this criterion: 1
   ```
 

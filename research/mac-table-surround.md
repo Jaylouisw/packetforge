@@ -95,8 +95,9 @@ Vlan    Mac Address         Type        Age     Ports
 Total Mac Addresses for this criterion: 2
 ```
 
-(The MAC cell is the dotted form every other table here prints, and the Vlan cell is now the device's
-right-aligned field rather than a value in column 0 — both were still in this sample's older shape; see
+(The `Mac Address` field in those rows is 20 wide, which a later run narrowed to the device's 18 - see
+[mac-table-mac-column-width.md](mac-table-mac-column-width.md). The MAC cell is the dotted form every other
+table here prints, and the Vlan cell is now the device's right-aligned field rather than a value in column 0 — both were still in this sample's older shape; see
 [mac-table-vlan-cell.md](mac-table-vlan-cell.md) for the alignment and its captures.)
 
 and filtered, on a port with nothing behind it:

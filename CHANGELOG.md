@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- **`show mac address-table` printed the `Mac Address` field two columns too wide.** The vendor table's three
+  fields before the port are 8 / 18 / 12 (`Vlan`, `Mac Address`, `Type`), and the heading's own underline states
+  them arithmetically - `----    -----------       --------    -----`, i.e. 4+4, 11+7, 8+4. This console used 20
+  for the MAC, so `STATIC`/`DYNAMIC` began in column 29 where a box begins it in column 27 and every row's port
+  cell sat two columns right of the same row pasted from a box. The 20 predates the model's own `Age` column
+  (#1255's diff hardcodes it), so `Age` was not the cause - it had simply been dropped in beside a field that was
+  already too wide. The field is 18 now, the eleven-dash rule is unchanged, and `Age` still follows `Type`
+  instead of paying for itself out of the vendor's spacing. Three captures settle the width (an ntc-templates
+  recorded session, the XE 26.x 9200 page and Cisco doc 224586's C9500 output);
+  `research/mac-table-mac-column-width.md` records them and leaves open whether a model-only column belongs at
+  the end of the row. `test/mac-table-surround.test.js`, `test/mac-table-vlan-cell.test.js`.
+
 ### Removed
 
 - **`scripts/gh-bridge.js` is deleted, and nothing replaces it.** It carried GitHub issues and pull
