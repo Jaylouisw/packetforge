@@ -54,3 +54,16 @@ Named by the same documents, absent from `devices/hikvision/`: `DS-3E0526P-E` (2
 Each has a full vendor row, so any of them is a spec that can be written from a source rather than
 inferred. The three NVRs with PSE ports (`DS-7608NI-K2/8P` 80 W, `DS-7616NI-K2/16P` 200 W, and
 `DS-7616NXI-K2/16P`) are still uncited and are the next queue item on this vendor.
+
+## Per-port ceilings, not just budgets (2026-12-08)
+
+The 1326P-EI's `PoE power supply` block prints three cells in one row, not only the budget:
+`PoE port Ports 1 to 24 | Max. port power 30 W | PoE power budget 370 W`. All seven specs above carried
+`poeOut: true` on their access ports - the schema's "sources power, wattage unstated" bit - which
+`Device.poeDraw()` bills as 1 W and `poePortCeiling()` cannot enforce, so the printed per-port ceiling was
+enforced nowhere. This pass replaced it with `30` on the 1326P-EI's 24 ports, added `poe.standard: 802.3at`
+(30 W at the PSE is Type 2, the standard the same table names), and put `poeOut: false` on its two gigabit
+combos: no PoE row names G1/G2, and a silent port on a PSE device is inferred as a 15.4 W Type-1 socket.
+
+The other six DS-3E specs in this census still say `true`; each needs its own sheet read before the same
+change, and the 1318P-EI's PDF (`OFR011808/M000034940/...20240428.pdf`) did not render on 2026-12-08.
