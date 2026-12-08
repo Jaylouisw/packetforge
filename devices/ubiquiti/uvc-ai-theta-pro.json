@@ -16,10 +16,12 @@
       "name": "eth0",
       "type": "ethernet",
       "connector": "rj45",
-      "speed": "1G"
+      "speed": "1G",
+      "poeIn": 12.5
     }
   ],
   "icon": "camera",
   "color": "#14b8a6",
-  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-ai-theta-pro"
+  "sourceUrl": "https://techspecs.ui.com/unifi/physical-security/uvc-ai-theta-pro",
+  "notes": "UniFi tech specs (https://techspecs.ui.com/unifi/physical-security/uvc-ai-theta-pro, read 2026-12-08): the Hardware block reads \"Max. Power Consumption 12.5W\" beside \"Power Method PoE\" and \"Supported Voltage Range 37—57V DC\"; the Networking Interface row is \"GbE RJ45 port\", one socket and no second inlet. This sheet's description already printed 12.5 W, but eth0 carried no poeIn, so the engine's isPoePd() filled the silence at 12.95 W - the 802.3af Class 3 allotment - for a camera that asks 12.5. The Pro differs from the Theta in lens and resolution, not in power: the same hub, the same 12.5 W, the same single RJ45. Uncabling the rest of the family turns up the same gap eleven times: the guess is a class, never a model."
 }
