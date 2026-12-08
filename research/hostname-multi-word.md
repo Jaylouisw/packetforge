@@ -82,6 +82,23 @@ check on spaces would fire on 2172 of 2352 devices the moment their config was r
 replays all of them and asserts no complaint. That is not an argument for silence - it is evidence that the
 *default naming* is the thing that cannot be reconciled with the rule, and that the parser rule has to wait for it.
 
+## The one space-shaped case that is refused, and why it is not this question
+
+One class of multi-word name stopped being taken, and it does not answer the question above: a pair with an
+IPv4 address in one of the two positions the DHCP pool's `host` line accepts one in. `host 192.168.1.5
+aa:bb:cc:dd:ee` (a hex pair short), `host aa:bb:cc:dd:ee 192.168.1.5`, `host 192.168.1.5 192.168.1.6` and
+`host 192.168.1.5 LAN` are all refused at `(config)#` since #2019, where before each one renamed the box to a
+prompt nobody can type back.
+
+The reason this is not an invented outcome: a real box refuses *any* second word here (the caret error, item 1
+below), so refusing cannot diverge from hardware - and the line is one an operator only types by mistake, since
+no host name holds a dotted quad as a whole word under the published character rule. The console keeps taking
+every other multi-word name, which is still the unresolved part.
+
+Inside a pool the same pairs were already refused, in the pool's own sentence (`A MAC is six hex pairs, as
+aa:bb:cc:00:00:99, aa-bb-cc-00-00-99 or aabb.cc00.0099.`); `(config)#` now repeats that sentence word for word
+(`RESERVATION_MAC_RULE`, `engine/cli.js`), so the two doors cannot word the rule differently.
+
 ## What remains unresolved, and what would settle it
 
 1. **Which outcome a space gets.** **What would settle it:** one console capture of `hostname core switch 1` on
