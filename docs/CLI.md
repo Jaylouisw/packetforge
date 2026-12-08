@@ -3156,9 +3156,12 @@ port), are in `research/show-spanning-tree-port-order.md`.
 
 A topology with **no bridges at all has no root**, and `engine/stp.js` answers `null` for it rather than a root
 object with a default priority and no identity. That object is how `root bridge undefined priority 32768` reached
-the console on the models in the catalogue that are not bridges — 1,026 of the 2,038 when #1399 was fixed,
-1,044 of the 2,358 at this tree (counted by asking each model for `show spanning-tree` and reading the ones that
-answer `No spanning tree instance exists.`) — the report was naming a hole.
+the console on the models in the catalogue that are not bridges — 1,026 of the 2,038 when #1399 was fixed, and
+1,044 of the 2,360 at this tree — the report was naming a hole. The count is taken on a console with no simulator
+behind it, by asking each model for `show spanning-tree` and reading the ones that answer `No spanning tree
+instance exists.`: a bridge that has a simulator and no operational port answers that same sentence since #1971
+(`research/stp-no-instance-wording.md`), so the sentence alone no longer separates a router from an unpatched
+switch.
 
 ### Setting the root
 
