@@ -49,7 +49,12 @@ function lab(model) {
 test('no spanning-tree <other thing> leaves the bridge priority alone', () => {
   const words = ['portfast', 'cost', 'bpduguard', 'flurbish'];
   for (const word of words) {
-    const { run, dev } = lab('generic-switch');
+    const { run, dev, t } = lab('generic-switch');
+    // A bridge with no operational link has no instance to report, so the view that proves the priority
+    // survives needs a cable: one link is enough for the tree to come up
+    // (research/stp-no-instance-wording.md).
+    const peer = t.addDevice(spec('generic-pc'), 'pc1');
+    t.connect('d1', 'Fa0/1', 'pc1', 'eth0');
     run('spanning-tree priority 4096');
     assert.strictEqual(dev.config.stpPriority, 4096, 'setup: the priority must be set');
 

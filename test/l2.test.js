@@ -173,6 +173,10 @@ console.log('\nScenario E: switchport CLI');
 {
   const t = new Topology();
   const sw = t.addDevice(SW());
+  // One cable, because a bridge with no operational link has no instance to report: `show spanning-tree` on an
+  // unconnected switch answers the box's one line instead of a tree (research/stp-no-instance-wording.md).
+  const peer = t.addDevice(PC());
+  t.connect(peer.id, 'eth0', sw.id, 'Fa0/2');
   const sim = new Simulator(t);
 
   const cfg = runCommands(sw, t, sim, [
