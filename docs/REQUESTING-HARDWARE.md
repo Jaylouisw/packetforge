@@ -71,7 +71,7 @@ If you already have the JSON, skip the form and open a PR — see
 
 ## Categories
 
-`router` · `switch` · `l3-switch` · `firewall` · `ap` · `ont` · `host` · `server` ·
+`router` · `switch` · `l3-switch` · `firewall` · `ont` · `host` · `server` ·
 `wireless` · `ptp` · `cloud` · `olt` · `splitter` · `modem` · `powerline` · `nas` ·
 `desktop` · `laptop` · `phone` · `tablet` · `printer` · `camera` · `nvr` · `iot` · `tap`
 
@@ -79,9 +79,9 @@ Anything that is internet-connected and networked is in scope: phones, laptops,
 servers, printers, cameras, recorders, powerline and MoCA adapters, cable modems,
 ONTs and OLTs, transceivers. If it has a port, a radio, or a cable, it belongs.
 
-`splitter` and `tap` count too, although neither holds an address: a passive
-optical split and a network tap are devices the physical layer models, so a
-request for one is worth filing like any other.
+`splitter` and `tap` count too, although neither holds an address: a passive optical split and a
+network tap are devices the physical layer models, so a request for one is worth filing like any
+other. Access points are `wireless`; `ap` is a value the importer does not accept, so it is not here.
 
 ## For maintainers
 
