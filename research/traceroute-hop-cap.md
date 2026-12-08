@@ -36,19 +36,21 @@ work (and its tests exercise `maxHops: 1`, `2`, `3`, `5`); nothing on the consol
 
 ## What changed
 
-* `engine/cli.js`, `_traceroute()`: parses `max <n>` after the target; refuses a missing value, a non-numeric or
-  out-of-range value (`% Hop limit must be a whole number from 1 to 255 (asked for 300)`), a second `max` and any
-  other word after the target (`% Unrecognized "5" (traceroute <address|name> [max <1-255>])`), and passes
-  `{ maxHops: n }` to the walk it was already able to take. A refusal sends no probe.
+* `engine/cli.js`, `_traceroute()`: parses `max <n>` after the target; refuses a non-numeric or out-of-range value
+  (`% Hop limit must be a whole number from 1 to 255 (asked for 300)`), a second `max` and any other word after the
+  target (`% Unrecognized "5" (traceroute <address|name> [max <1-255>])`), and passes `{ maxHops: n }` to the walk
+  it was already able to take. A refusal sends no probe. A `max` with no number after it is a short line rather than
+  a bad value and answers `% Incomplete command: traceroute <address|name> [max <1-255>]` - the rule of #2052, whose
+  sweep had left this one value slot behind, along with the `(none)` a second, valueless `max` used to print.
 * `engine/simulator.js`: `traceroute()`'s `maxHops` clamp was `64`, so a console that accepted `max 255` would have
   been cut at 64 - the accepted value and the used value would have been two different numbers. The clamp is now
   the vendors' 255.
 * The unfinished-walk sentence is singular for one hop (`after 1 hop`), which `max 1` makes the ordinary case.
 * `help` now reads `[max <1-255>]`; `docs/CLI.md` gains "The hop limit" and stops calling the row half-implemented.
-* `test/traceroute-max-hops.test.js`: 34 assertions - the cap stops the walk and the probes (`6` at TTL 1-2, none
+* `test/traceroute-max-hops.test.js`: 45 assertions - the cap stops the walk and the probes (`6` at TTL 1-2, none
   at TTL 3), the summary counts the hops walked, `max 30`/`max 255` print exactly what the bare command prints, the
-  `tracert` alias and `MAX` take the cap, a 255-hop routing loop really walks 255 hops, and eight malformed lines
-  are refused with no probes sent.
+  `tracert` alias and `MAX` take the cap, a 255-hop routing loop really walks 255 hops, and nine malformed lines
+  are refused with no probes sent and no `(none)` quoted.
 
 ## What remains unresolved
 
