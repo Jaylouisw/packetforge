@@ -3,7 +3,7 @@
   "model": "PTP 550",
   "label": "Cambium PTP 550",
   "category": "ptp",
-  "description": "Cambium PTP 550 - 5.17-5.9 GHz 802.11ac Wave 2 point-to-point radio, 1.4 Gbps aggregate over two 80 MHz channels (4x4 MIMO, 2x2:2 per radio); 1x 1G RJ45 for data plus PoE in, and 1x 1G SFP.",
+  "description": "Cambium PTP 550 - 5.17-5.9 GHz 802.11ac Wave 2 point-to-point radio, 1.4 Gbps aggregate over two 80 MHz channels (4x4 MIMO, 2x2:2 per radio); 1x 1G RJ45 for data plus PoE in, and 1x 1G SFP. 30 W maximum consumption (22 W typical), fed on the main RJ45 by Cambium 55 V AC power injector.",
   "capabilities": [
     "l2-forward",
     "wireless",
@@ -15,7 +15,7 @@
       "name": "eth0",
       "type": "ethernet",
       "speed": "1G",
-      "poeIn": 25.5
+      "poeIn": 30
     },
     {
       "name": "sfp1",
@@ -34,5 +34,6 @@
   ],
   "icon": "ptp",
   "color": "#f97316",
-  "sourceUrl": "https://brandcentral.cambiumnetworks.com/m/39ef3ab6dea49ee1/original/PTP_550_Spec_sheet.pdf"
+  "sourceUrl": "https://brandcentral.cambiumnetworks.com/m/39ef3ab6dea49ee1/original/PTP_550_Spec_sheet.pdf",
+  "notes": "Power figures are Cambium's own, from two documents read 2026-12-08. Data sheet (https://brandcentral.cambiumnetworks.com/m/39ef3ab6dea49ee1/original/PTP_550_Spec_sheet.pdf, rev 05082024, and the earlier https://www.cambiumnetworks.com/wp-content/uploads/2017/10/PTP_550_Spec_sheet-1.pdf, which agree): **Power Consumption 30W maximum (22W typical)**; **Power Supply AC power injector: 32° to 104° F (0° to +40° C); 30 W , 56V**; **Flexible I/O 1 Gigabit port: Data + PoE power input / 1 SFP port (single-mode fiber, multi-mode fiber, and copper Gigabit Ethernet options available)**. User guide PTP 550/550E System Release 4.5 (https://www.cambiumnetworks.com/wp-content/uploads/PTP550_550E-User-Guide.pdf): Table 7 ODU rear interfaces gives the **Main Ethernet RJ45 - POE input - 802.3at Power over Ethernet (POE). Management and/or data.**, and the Ethernet ports section repeats that the **Main PSU** port **accepts power from the AC Power Injector to the ODU (802.3at)**, while **the SFP port is a small format pluggable receptacle accepting copper or optical plug-in modules** - no power. Table 11 AC Power Injector specifications: **DC output voltage to the ODU 55V +/- 5%**, efficiency level V.\n\nWhy eth0 was 25.5 and is now 30: 25.5 W is 802.3at Type 2's allotment at the powered device (30 W at the PSE less the channel allowance), not anything Cambium prints. The ODU's printed maximum consumption is 30 W, so the file was billing the radio at the ceiling of the class its port happens to be labelled with, 4.5 W under the vendor number - the same shape of error as a class-4 ceiling standing in for a vendor wattage, except that here the ceiling is the smaller of the two and a lab that trusts it under-provisions the link. Measured 2026-12-08 before the fix: eth0 drew 25.5 W. After it: 30 W, and an 802.3at PSE port declared at 25.5 W (e.g. the NV4108E-HS PoE sockets) still reports the radio powered while billing 4.5 W less than it asks for - the under-supply the model cannot refuse.\n\nWhat a real install should notice: 30 W at the PD is 4.5 W above the 25.5 W a standards-compliant 802.3at Type 2 PD is allowed to draw, so Cambium's **802.3at** label and its **30 W maximum** cannot both be held to the letter by a third-party switch - the 30 W figure is only reachable from the 55 V / 30 W injector Cambium ships in the box (Table 11) or a Type 3 port. A standard Type 2 switch port in the catalogue charges its full 30 W and the radio fits exactly; one that books 25.5 W leaves it short. The engine has no per-PD class check (docs/DEVICE_SCHEMA.md, the 802.3bt 60/90 W rules are deliberately unmodelled), so this sentence is the caveat.\n\nThe SFP cage stays without a poeIn on purpose: only the Main PSU port accepts power (user guide, Ethernet ports), so there is no second inlet here and no silent copper socket for isPoePd() to guess 12.95 W onto. Measured 2026-12-08: eth0 30 W, sfp1 null, radio0 null - 30 W total, down from one guessed allotment to one printed maximum."
 }
