@@ -60,35 +60,44 @@ function show(env, dev) {
   return ((new CliSession(dev, env.t, env.sim).run('show vrrp').output) || []).map(String);
 }
 
-// One group's row as whitespace-separated fields: iface, group, pri, state, master, virtual IPs, MAC.
-// Token-based on purpose: '10.0.0.2' is a substring of '10.0.0.254', which is exactly the kind of
-// assertion that passes while the output is wrong.
-function fieldsFor(lines, vrid) {
-  const row = lines.filter(function (l) {
-    const f = l.trim().split(/\s+/);
-    return f[1] === String(vrid) && /^\d+$/.test(f[2] || '');
-  })[0] || '';
-  return row.trim().split(/\s+/);
+// One group's row, read by column. `show vrrp` puts its nine fields at fixed offsets - 0, 19, 23, 27, 33,
+// 37, 41, 49 and 65, the widths a Catalyst's own table uses (research/show-vrrp-brief-columns.md) - so a
+// cell is read from its column and not from a whitespace split: the two one-character marks (`Own`, `Pre`)
+// are empty on most rows, and a split would slide every field after them one place left.
+const VRRP_FIELD = { iface: [0, 19], grp: [19, 23], pri: [23, 27], time: [27, 33], own: [33, 37],
+  pre: [37, 41], state: [41, 49], master: [49, 65], group: [65, 999] };
+function fld(line, name) {
+  const at = VRRP_FIELD[name];
+  return String(line).slice(at[0], at[1]).trim();
+}
+function rowFor(lines, vrid) {
+  return lines.filter(function (l) { return fld(l, 'grp') === String(vrid); })[0] || '';
 }
 
 console.log('');
 console.log('The highest priority wins, and everyone says so:');
 {
   const env = lab();
-  const f1 = fieldsFor(show(env, env.r1), 42);
-  ok(f1[3] === 'Backup', 'R1 (120) is a backup', f1.join(' '));
-  ok(f1[4] === '10.0.0.3', 'and names R3 as the master', f1.join(' '));
-  ok(f1[4] !== '10.0.0.1', 'not itself - this was the bug', f1.join(' '));
+  const f1 = rowFor(show(env, env.r1), 42);
+  ok(fld(f1, 'state') === 'Backup', 'R1 (120) is a backup', f1);
+  ok(fld(f1, 'master') === '10.0.0.3', 'and names R3 as the master', f1);
+  ok(fld(f1, 'master') !== '10.0.0.1', 'not itself - this was the bug', f1);
 
-  const f2 = fieldsFor(show(env, env.r2), 42);
-  ok(f2[3] === 'Backup', 'R2 (100) is a backup', f2.join(' '));
-  ok(f2[4] === '10.0.0.3', 'and names R3 as well', f2.join(' '));
+  const f2 = rowFor(show(env, env.r2), 42);
+  ok(fld(f2, 'state') === 'Backup', 'R2 (100) is a backup', f2);
+  ok(fld(f2, 'master') === '10.0.0.3', 'and names R3 as well', f2);
 
-  const f3 = fieldsFor(show(env, env.r3), 42);
-  ok(f3[3] === 'Master', 'R3 (250) is the master', f3.join(' '));
-  ok(f3[4] === '10.0.0.3', 'naming its own address', f3.join(' '));
-  // Printed dotted, like every hardware address this console shows: 0000.5e00.012a.
-  ok(f3[6] === net.formatMac(vrrp.virtualMac(42)), 'with the group virtual MAC', f3.join(' '));
+  const f3 = rowFor(show(env, env.r3), 42);
+  ok(fld(f3, 'state') === 'Master', 'R3 (250) is the master', f3);
+  ok(fld(f3, 'master') === '10.0.0.3', 'naming its own address', f3);
+  // The virtual MAC is not a column of this table - a box prints one in the detail block, and the table's
+  // capture has no such field - so the address a master actually answers with is read where a box prints it:
+  // the row for the group address, dotted like every hardware address this console shows
+  // (research/show-vrrp-brief-columns.md).
+  const r3Arp = ((new CliSession(env.r3, env.t, env.sim).run('show arp').output) || []).map(String);
+  ok(r3Arp.some(function (l) {
+    return /^Internet\s+10\.0\.0\.254\s/.test(l) && l.indexOf(net.formatMac(vrrp.virtualMac(42))) !== -1;
+  }), 'with the group virtual MAC on the group address in show arp', r3Arp.join(' | '));
   ok(env.r3.vrrpClaims.length === 1 && env.r1.vrrpClaims.length === 0,
     'and the data plane gave the claim to R3 alone',
     JSON.stringify({ r1: env.r1.vrrpClaims.length, r3: env.r3.vrrpClaims.length }));
@@ -105,14 +114,14 @@ console.log('After failover, both sides tell the truth:');
   const after = env.sim.ping('pc', '10.0.0.254', { count: 2 });
   ok(after.replies.every(function (r) { return r.success; }), 'and after R3 fails, with no help needed');
 
-  const f1 = fieldsFor(show(env, env.r1), 42);
-  ok(f1[3] === 'Master', 'R1 (next highest) is now the master', f1.join(' '));
-  ok(f1[4] === '10.0.0.1', 'naming its own address', f1.join(' '));
+  const f1 = rowFor(show(env, env.r1), 42);
+  ok(fld(f1, 'state') === 'Master', 'R1 (next highest) is now the master', f1);
+  ok(fld(f1, 'master') === '10.0.0.1', 'naming its own address', f1);
 
   const r3Lines = show(env, env.r3);
-  const f3 = fieldsFor(r3Lines, 42);
-  ok(f3[3] === 'Init', 'R3 reads Init - it is not participating at all', f3.join(' '));
-  ok(f3[4] === '-', 'with no invented master', f3.join(' '));
+  const f3 = rowFor(r3Lines, 42);
+  ok(fld(f3, 'state') === 'Init', 'R3 reads Init - it is not participating at all', f3);
+  ok(fld(f3, 'master') === '-', 'with no invented master', f3);
   ok(!r3Lines.some(function (l) { return /no group holds its address yet/.test(l); }),
     'and no stale "run a simulation" note', r3Lines.join(' | '));
   ok(r3Lines.some(function (l) { return /took part in no VRRP election/.test(l); }),
@@ -125,17 +134,16 @@ console.log('Recovery, and no stale election left behind:');
   const env = lab();
   runCommands(env.r3, env.t, env.sim, ['configure terminal', 'interface ' + eth(env.r3)[0].name, 'shutdown', 'end']);
   env.sim.computeVrrp();
-  ok(fieldsFor(show(env, env.r1), 42)[4] === '10.0.0.1', 'R1 holds it while R3 is down');
+  ok(fld(rowFor(show(env, env.r1), 42), 'master') === '10.0.0.1', 'R1 holds it while R3 is down');
 
   runCommands(env.r3, env.t, env.sim, ['configure terminal', 'interface ' + eth(env.r3)[0].name, 'no shutdown', 'end']);
   env.sim.computeVrrp();
-  ok(fieldsFor(show(env, env.r1), 42)[4] === '10.0.0.3', 'when R3 comes back, R1 names it again');
-  ok(fieldsFor(show(env, env.r3), 42)[3] === 'Master', 'and R3 is master again');
+  ok(fld(rowFor(show(env, env.r1), 42), 'master') === '10.0.0.3', 'when R3 comes back, R1 names it again');
+  ok(fld(rowFor(show(env, env.r3), 42), 'state') === 'Master', 'and R3 is master again');
 
   // One election pass = one verdict per candidate port: no accumulated rows, no duplicate records.
   const rows = show(env, env.r1).filter(function (l) {
-    const f = l.trim().split(/\s+/);
-    return f[1] === '42' && /^\d+$/.test(f[2] || '');
+    return fld(l, 'grp') === '42' && /^\d+$/.test(fld(l, 'pri') || '');
   });
   ok(rows.length === 1, 'exactly one row for the group (' + rows.length + ')', rows.join(' | '));
   ok(env.sim.vrrpFor('r1').length === 1, 'and one verdict recorded for R1',
@@ -147,7 +155,7 @@ console.log('The printed master is the box that answers ARP:');
 {
   const env = lab();
   env.sim.ping('pc', '10.0.0.1', { count: 1 });   // touches the gateway, so the host resolves it
-  const named = fieldsFor(show(env, env.r1), 42)[4];
+  const named = fld(rowFor(show(env, env.r1), 42), 'master');
   ok(named === '10.0.0.3', 'the table names R3 as the master', named);
 
   const holder = [env.r1, env.r2, env.r3].filter(function (d) { return eth(d)[0].ip === named; })[0];
