@@ -1,0 +1,146 @@
+{
+  "vendor": "aruba",
+  "model": "3810M 24G 1-slot",
+  "label": "Aruba 3810M 24G 1-slot (JL071A)",
+  "category": "l3-switch",
+  "description": "Aruba 3810M 24G 1-slot (JL071A) - 24x 10/100/1000BASE-T RJ45 copper ports, one empty uplink module slot, no PoE. ArubaOS-Switch stackable L3 access switch.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "11",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "12",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "13",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "14",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "15",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "16",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "17",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "18",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "19",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "20",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "21",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "22",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "23",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "24",
+      "type": "ethernet",
+      "speed": "1G"
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "JL071A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04843019",
+  "notes": "Aruba 3810M Switch Series QuickSpecs (doc id c04843019), Technical Specifications p.20, \"Aruba 3810M 24G 1-slot Switch (JL071A)\": \"Included accessories - 1 Aruba 3810 Switch Fan Tray (JL088A)\"; \"I/O ports and slots - 24 RJ-45 autosensing 10/100/1000 ports (IEEE 802.3 Type 10BASE-T, IEEE 802.3u Type 100BASE-TX, IEEE 802.3ab Type 1000BASE-T) ... Ports 1 - 24 support MACSec ... 1 open module slot ... Supports a maximum of 4 SFP+ ports or 1 40GbE ports, with optional module\". That is the whole panel: 24 copper ports and nothing else. The Installation and Getting Started Guide Table 4 Network Ports counts the same 24 in the \"10/100/1000 non-PoE RJ-45 ports\" column and leaves every other column blank. The slot is modelled as no ports at all rather than four cages nobody can cable, because the module is a separate purchase - Table 10 Switch Module/Support Matrix: \"JL071A Aruba 3810M 24G 1-slot Switch - JL078A 1QSFP+ Yes / JL079A 2QSFP+ No / JL083A 4SFP+ Yes\", and \"The unsupported modules are mechanically prevented from installing into unsupported slots.\" The \"1 40GbE port\" ceiling is therefore that single JL078A - the 2-port JL079A is refused by this chassis. Power: the electrical page (p.21) prints \"PoE Power (Max Possible) N/A\", and the X371 250W JL085A that fits a non-PoE chassis is a 12VDC system supply that \"does not provide any PoE power\", so this spec carries no poe block.",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/c04843019",
+    "https://gzhls.at/blob/ldb/7/5/b/d/a34da532b73dac1371b1b20e1b1db4d5ca21.pdf"
+  ]
+}
