@@ -307,8 +307,8 @@ Two different questions, and the forwarding path has to ask the first one first:
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | ARP request floods the VLAN; only the owner replies, out of the port that asked (or the subinterface that owns the address). | `engine/simulator.js:2003-2029` |
-| **Modelled** | Replies populate the cache, and pending packets for that next hop are flushed in order. | `engine/simulator.js:2027` |
+| **Modelled** | ARP request floods the VLAN; only the owner replies, out of the port that asked (or the subinterface that owns the address). | `engine/simulator.js:4344-4383` (`_handleArp()`; the frame is offered to it at `3981` and flooded by `_forwardL2()` at `3983`) |
+| **Modelled** | Replies populate the cache, and pending packets for that next hop are flushed in order. | `engine/simulator.js:4381` (the `_flushPending()` call; defined at `3513`) |
 | **Modelled** | A request for an address nobody owns is simply unanswered, so the ping times out — the correct symptom, arrived at honestly. | — |
 | **Modelled** | A reply stamps the entry with the instant it was heard. Past `ARP_AGE_MS` (4 h, the IOS default `arp timeout`) the lookup answers nothing, so the frame is ARP'd for instead of being sent to a neighbour that has moved, and the entry is swept from the cache and from the port it was learned on. Using an entry does not reset its age: a cache hit is not hearing from the neighbour. | `engine/device.js` `arpLookup()`, `ageArps()`, `learnArp()` |
 | **Absent** | Gratuitous ARP, proxy ARP (it is *not* one default: on by default on the IOS/IOS XE enterprise families, off on NX-OS and IOS XR, and flipped off on the IE3x00 at 26.2.1 - [research/proxy-arp-default.md](../research/proxy-arp-default.md)), ARP inspection (DAI), static ARP entries, duplicate-address detection. | — |
@@ -317,7 +317,7 @@ Two different questions, and the forwarding path has to ask the first one first:
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Echo request → echo reply, with sequence numbers, per-reply success and a computed round trip. | `engine/simulator.js:2031-2090` |
+| **Modelled** | Echo request → echo reply, with sequence numbers, per-reply success and a computed round trip. | `engine/simulator.js:3415-3452` (`_sendIcmp()`), `engine/simulator.js:4392-4415` (the echo reply in `_handleLocalIp()`), `engine/simulator.js:474` (`_roundTripFor()`) |
 | **Modelled** | TTL starts at 64, decrements per router, and an expiry sends **ICMP type 11 (time exceeded, code 0)** back to the sender from the router's address on the ingress side. | `engine/simulator.js` `_forwardL3`, `_icmpErrorTo` |
 | **Modelled** | A router with no route to the destination sends **ICMP type 3 (destination unreachable, code 0)** instead of dropping silently. | `engine/simulator.js` `_icmpErrorTo` |
 | **Modelled** | An ICMP error is never sent about an ICMP error, and never to a broadcast source — the guard that stops a routing loop becoming a packet storm. | `engine/simulator.js` `_icmpErrorTo` |
@@ -326,12 +326,12 @@ Two different questions, and the forwarding path has to ask the first one first:
 
 ### 3.4 Routing and administrative distance
 
-**Modelled** — `Device.routeTo()` (`engine/device.js:1033`), in this order:
+**Modelled** — `Device.routeTo()` (`engine/device.js:1104`), in this order:
 
 1. Connected subnets (AD 0).
 2. Static routes from `ip route` (AD 1).
-3. BGP-learned routes (eBGP 20, iBGP 200) — the `bgpRoutes` loop, `engine/device.js:1073-1090`.
-4. OSPF-learned routes (AD 110) — the `ospfRoutes` loop, `engine/device.js:1092-1107`.
+3. BGP-learned routes (eBGP 20, iBGP 200) — the `bgpRoutes` loop, `engine/device.js:1144-1161`.
+4. OSPF-learned routes (AD 110) — the `ospfRoutes` loop, `engine/device.js:1163-1178`.
 5. A default route handed out by DHCP to a box that routes (AD 254).
 6. `ip default-gateway` (AD 254) — only when nothing else matched, and only on a box that does not route:
    the command is scoped to "when IP routing is disabled", so its line stays in `show running-config` while
@@ -339,7 +339,7 @@ Two different questions, and the forwarding path has to ask the first one first:
 
 Longest prefix always wins; equal-length prefixes are broken by lower
 administrative distance. That ordering is the documented Cisco one, and it is
-enforced by a single comparator (`better(prefix, ad)` at `engine/device.js:1036`)
+enforced by a single comparator (`better(prefix, ad)` at `engine/device.js:1107`)
 rather than by the order the loops run in — so a `/24` static really does lose to
 a `/25` connected route regardless of list order.
 
@@ -350,7 +350,7 @@ a `/25` connected route regardless of list order.
   only if you configure both a default gateway and a `0.0.0.0/0` static route
   with a higher AD than 254.
 - No route recursion: a next hop must resolve on a directly connected subnet
-  (`Device.egressFor`, `engine/device.js:1207`), so a static route pointing at a
+  (`Device.egressFor`, `engine/device.js:1278`), so a static route pointing at a
   next hop that is itself only reachable via another route will drop.
 - No ECMP. One best route, one egress port.
 
@@ -366,6 +366,15 @@ Both coordinates that name the BGP origination block were re-read off `a976e298`
 `engine/simulator.js:2138` and `// --- originate every connected prefix ---` is `2336`, closing at `2350` - the +34 that
 #1937 added above `computeStp()` runs under this function too, which is why the block sits 198 lines into it. The §9
 "Routes redistribute" row carries both numbers; what the bullet and the row say is unchanged, on the tree as it stands.
+
+The rest of this section's coordinates were older still. §3.2 and §3.3 named `engine/simulator.js:2003-2029` and
+`2031-2090`, which is the OSPF route installation inside `computeOspf()` on this tree: `_handleArp()` is
+`4344-4383`, and the echo half of `_handleLocalIp()` is `4392-4415`, with `_sendIcmp()` at `3415-3452` and
+`_roundTripFor()` at `474`. §3.4 was low by 71 on `engine/device.js` - `routeTo()` `1033` -> `1104`, `better()`
+`1036` -> `1107`, the `bgpRoutes` loop `1073-1090` -> `1144-1161`, the `ospfRoutes` loop `1092-1107` -> `1163-1178`
+and `egressFor()` `1207` -> `1278` - a shift that is not one commit's: `routeTo()` was already `1097` at
+`5cfbb406`, where §5.7 was re-measured. Every symbol named above is the one the row named before, and no
+behaviour described in §3.2-§3.4 changed; only the arithmetic.
 
 ---
 
