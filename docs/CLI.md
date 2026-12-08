@@ -39,7 +39,7 @@ Modes and their prompts:
 | `show ip dns` / `show ip dns zone` | the zones this box answers for, as records in zone-file shape, and the name servers it asks; a zone it would refuse to answer is printed with `NOT answered: <reason>` rather than as if it were live, and a device with no zones says it is not a DNS server |
 | `show interfaces` | per-interface detail incl. MAC, peer, link state and what has crossed the port; a console or aux socket is not an interface and gets no block - naming one answers in a sentence saying what it is |
 | `show power inline [<port>]` | PoE supplied per PSE port, the box's `Available:/Used:/Remaining:` budget line above the table, and why a powered device was denied |
-| `show vrrp` | the group, its state (`Master`/`Backup`/`Init` with the reason), and the master the election chose |
+| `show vrrp` | the box's own table: each group, its priority, its master-down interval, whether this router owns the address and would preempt, its state (`Master`/`Backup`/`Init` with the reason), the master the election chose and the virtual address |
 | `show running-config` | full configuration |
 | `ping <address>` | ICMP echo from this device: an address or a name, a count of 1-50 typed positionally or as `repeat <count>`, and `at <ms>` to ask at an instant after power-on; `ping ip` or `ping ipv6` names the family, and `ping ipv6 <name>` looks the name up with an AAAA query |
 | `traceroute <address\|name>` (`tracert`) | TTL-limited probes, one hop at a time, **three probes per hop**; each router that expires a probe answers with ICMP time exceeded, the destination with an echo reply, and every hop prints its address and a round trip per probe in `msec`; a probe refused with an ICMP destination-unreachable prints the letter for its code in that probe's column (`!N` network, `!H` host, `!P` protocol, `!U` port, `!A` administratively prohibited); a hop stopped by a down cable, a shut port or an ACL says why and ends the walk |
@@ -3296,7 +3296,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5511`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5573`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4078`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -3887,7 +3887,7 @@ shut down.
 A hardware address prints the way an IOS-family device prints one: three dotted quartets, `0200.0000.0300`,
 not the colon-separated form the engine stores, compares and hashes them in. The same rule covers the
 `Mac Address` column of `show mac address-table`, the `MAC` on a `show interfaces <port>` block, and the
-virtual MAC in `show vrrp` (`0000.5e00.010a`).
+virtual MAC a VRRP master puts on the group address's row (`0000.5e00.0101`).
 
 * **Type** is the encapsulation the binding was learned over, and it has three values on a real box:
   `ARPA` (Ethernet), `SNAP` (RFC 1042) and `SAP` (IEEE 802.3). Only `ARPA` is reachable here — the
@@ -4676,7 +4676,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3046`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3139`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3131-3221`:
 
 ```
@@ -4788,8 +4788,8 @@ segment, and each answers only on its own wire.
 
 ```
 R1#show vrrp
-Interface     Group  Pri  State      Master            Virtual IP      Virtual MAC
-Gi0/0         10     150  Master     10.0.0.1          10.0.0.254      0000.5e00.010a   
+Interface          Grp Pri Time  Own Pre State   Master addr     Group addr
+Gi0/0              10  150 3414       Y  Master  10.0.0.1        10.0.0.254
 ```
 
 * **Pri** is the priority the group runs at, which is not always the number that was typed. VRRP
@@ -4800,13 +4800,31 @@ Gi0/0         10     150  Master     10.0.0.1          10.0.0.254      0000.5e00
   router does not have. A router that owns the address and was configured 150 therefore shows `255`
   here and `vrrp 7 priority 150` in `show running-config`, which is the difference between what the
   group votes with and what was asked for.
+* **Time** is the master-down interval — how long a backup waits before declaring itself master — in
+  **milliseconds**, which is the unit the box prints it in. One capture of a single box shows
+  `Master Down interval is 3.609 sec` in its detail view and `3609` here for the same group. The figure is
+  3 x advertisement interval plus the skew term, and it is truncated rather than rounded: priority 200 with
+  a one-second advertisement prints `3218`, priority 150 prints `3414`. The number is the election's own
+  timer (`masterDownInterval()`), so the cell cannot disagree with how long the box actually waits.
+* **Own** is `Y` for the router whose own interface address *is* one of the group's virtual addresses.
+  That router runs at 255 and its own address is the one it answers with, so the column is the same fact
+  as the `Pri` note beside it. Every other router leaves the cell blank.
+* **Pre** is preemption, `Y` when the group would take the address back from a lower-priority master.
+  It is on by default, and `no vrrp <vrid> preempt` empties the cell.
 * **State** is this router's own role: `Master`, `Backup`, or `Init` when it is not taking part at all
   (its group interface is down or has no address — a backup that cannot receive advertisements is not
   standing by, it is out).
-* **Master** is the router the election chose, by the address of the interface that won it. On a backup
-  this names *another* device — which is the whole point of the column — and after a failover it names
-  the box that took over. A master that has been elected but has not finished converging is marked
-  `(pending)`: the winner is decided, the virtual MAC is not answering ARP for it yet.
+* **Master addr** is the address of the interface that won the election. On a backup this names *another*
+  device — which is the whole point of the column — and after a failover it names the box that took over.
+  When this router holds the claim it is its own interface address, never a hostname: the cell is an
+  address, and a name in it is a string no VRRP report quotes. **Group addr** is the virtual address the
+  group answers for.
+* A master that has been elected but has not finished converging is reported in a sentence under the
+  table, not in the table: the winner is decided, the virtual MAC is not answering ARP for it yet, and the
+  box's table has no cell for a group that is still settling.
+* The virtual MAC itself is not a column of this table — a box prints it in its detail block
+  (`Virtual MAC address is 0000.5e00.0101`), which this console has no form of. The address a master really
+  answers with is in `show arp`, on the row for the group address.
 * The verdict is not recomputed here. `Simulator.computeVrrp()` keeps the election result per candidate
   port and the command prints it, so the table cannot disagree with the box that actually answers.
 

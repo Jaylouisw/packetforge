@@ -109,8 +109,11 @@ t('The election runs over the segment, and the highest priority wins');
   const mid = new Simulator(L.topo);
   const r1Show = runCommands(L.r1, L.topo, mid, ['enable', 'show vrrp']).lines.join('\n');
   ok(/Master/.test(r1Show), 'show vrrp reports Master on R1');
-  // Printed dotted, as the device prints it: 0000.5e00.010a for VRID 10.
-  ok(/0000.5e00.010a/.test(r1Show), 'with the group\'s virtual MAC');
+  // The virtual MAC is not a column of that table - the box prints one in its detail block, and the
+  // brief table this console prints has none - so it is read off `show arp`, where the group address's
+  // row carries it, dotted as the device prints a hardware address: 0000.5e00.010a for VRID 10.
+  const r1Arp = runCommands(L.r1, L.topo, mid, ['enable', 'show arp']).lines.join('\n');
+  ok(/10\.0\.0\.254\s+-\s+0000\.5e00\.010a/.test(r1Arp), 'with the group\'s virtual MAC in show arp');
 }
 
 // ---------------------------------------------------------------------------
