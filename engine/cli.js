@@ -6280,6 +6280,26 @@ class CliSession {
         '" was not used, and nothing was changed';
     }
 
+    // A value that has to be an address is checked where it is typed, the rule `dns-server` and
+    // `excluded-address` already follow: a word stored as the gateway, a range end or the network was
+    // answered with nothing, then took the whole pool out of service at `exit`, and every host on the
+    // subnet went unaddressed for a reason that named the server's own address (`no-pool`) rather than
+    // the typo. One sentence per line, and nothing is written when it fires.
+    function notAnAddress(form, what, token) {
+      if (net.isIp(String(token))) return null;
+      return '% ' + form + ' takes ' + what + ': "' + token + '" is not an IPv4 address (nothing was changed)';
+    }
+    function notAMask(token) {
+      const text = String(token).trim();
+      if (/^\d+$/.test(text)) {
+        if (parseInt(text, 10) <= 32) return null;
+      } else if (net.isContiguousMask(text)) {
+        return null;
+      }
+      return '% network takes a contiguous mask or a prefix length: "' + token +
+        '" is neither (nothing was changed)';
+    }
+
     if (head === 'exit') return finish(MODE_CONFIG);
     if (head === 'end') return finish(MODE_ENABLE);
     if (head === 'network') {
@@ -6289,6 +6309,14 @@ class CliSession {
       const pastNet = wordPast('network', 'a network and an optional mask',
         String(tokens[1]).indexOf('/') !== -1 ? 2 : 3);
       if (pastNet) return [pastNet];
+      const slashAt = String(tokens[1]).indexOf('/');
+      const badNetwork = notAnAddress('network', 'a network address and an optional mask',
+        slashAt === -1 ? tokens[1] : String(tokens[1]).slice(0, slashAt));
+      if (badNetwork) return [badNetwork];
+      if (slashAt === -1 && tokens[2] !== undefined) {
+        const badMask = notAMask(tokens[2]);
+        if (badMask) return [badMask];
+      }
       // The usage line has always advertised the `/prefix` spelling, and the parser stored it verbatim: the
       // pool then held network "10.5.0.0/24", which the validator rejects, so a documented form of the
       // command produced a pool that could not serve. Split it here, with the one mask rule, so both
@@ -6314,6 +6342,8 @@ class CliSession {
       if (!tokens[1]) return incomplete('Incomplete command: default-router <address>');
       const pastGw = wordPast('default-router', 'one address', 2);
       if (pastGw) return [pastGw];
+      const badGw = notAnAddress('default-router', 'an IPv4 address', tokens[1]);
+      if (badGw) return [badGw];
       pool.gateway = tokens[1];
     } else if (head === 'dns-server') {
       if (!tokens[1]) return incomplete('Incomplete command: dns-server <address...>');
@@ -6331,6 +6361,9 @@ class CliSession {
       if (!tokens[1] || !tokens[2]) return incomplete('Incomplete command: range <start> <end>');
       const pastRange = wordPast('range', 'a start and an end', 3);
       if (pastRange) return [pastRange];
+      const badRange = notAnAddress('range', 'a start and an end IPv4 address', tokens[1])
+        || notAnAddress('range', 'a start and an end IPv4 address', tokens[2]);
+      if (badRange) return [badRange];
       pool.rangeStart = tokens[1];
       pool.rangeEnd = tokens[2];
     } else if (head === 'excluded-address') {
