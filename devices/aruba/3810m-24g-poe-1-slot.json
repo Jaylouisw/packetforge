@@ -1,0 +1,151 @@
+{
+  "vendor": "aruba",
+  "model": "3810M 24G PoE+ 1-slot",
+  "label": "Aruba 3810M 24G PoE+ 1-slot (JL073A)",
+  "category": "l3-switch",
+  "description": "Aruba 3810M 24G PoE+ 1-slot (JL073A) - 24x 802.3at PoE+ 10/100/1000BASE-T RJ45 ports, one empty uplink module slot. ArubaOS-Switch stackable L3 access switch.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "interfaces": [
+    {
+      "name": "1",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "2",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "3",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "4",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "5",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "6",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "7",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "8",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "9",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "10",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "11",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "12",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "13",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "14",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "15",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "16",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "17",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "18",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "19",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "20",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "21",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "22",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "23",
+      "type": "ethernet",
+      "speed": "1G"
+    },
+    {
+      "name": "24",
+      "type": "ethernet",
+      "speed": "1G"
+    }
+  ],
+  "poe": {
+    "budgetW": 370,
+    "sourceUrl": "https://gzhls.at/blob/ldb/7/5/b/d/a34da532b73dac1371b1b20e1b1db4d5ca21.pdf",
+    "note": "JL073A: two power supply slots, both empty as shipped (\"1 minimum power supply required (ordered separately)\"), and only the X372 54VDC supplies fit a PoE+ chassis - the Installation Guide keys the 250 W JL085A \"so that it will not fit into the power supply slots of 3810M PoE+ switches\". 370 W is one 680 W JL086A, the figure that section prints for it (\"offers up to 370 watts of PoE+ power\"); one 1050 W JL087A gives 740 W. The QuickSpecs electrical page (printed p.25) prints \"PoE Power (Max Possible) 840W\", the two-supply ceiling: a pair of 680 W supplies can only reach 740 W, so 840 W needs two JL087A. Conservative single-PSU figure recorded, the same rule applied to JL074A, JL428A and JL429A."
+  },
+  "icon": "switch",
+  "color": "#f59e0b",
+  "aliases": [
+    "JL073A"
+  ],
+  "sourceUrl": "https://support.hpe.com/hpesc/public/api/document/c04843019",
+  "notes": "QuickSpecs c04843019, Technical Specifications p.24, \"Aruba 3810M 24G PoE+ 1-slot Switch (JL073A)\": \"Included accessories - 1 Aruba 3810 Switch Fan Tray (JL088A)\"; \"I/O ports and slots - 24 RJ-45 autosensing 10/100/1000 PoE+ ports (IEEE 802.3 ... 802.3at PoE+); Duplex: 10BASE-T/100BASE-TX: half or full; 1000BASE-T: full only; Ports 1 - 24 support MACSec ... 1 open module slot ... Supports a maximum of 4 SFP+ ports or 1 40GbE ports, with optional module\". Installation and Getting Started Guide Table 4 puts the same 24 in the \"10/100/1000 PoE/PoE+ RJ-45 ports\" column, and its PoE+ paragraph names this SKU: \"Aruba 3810M 24G PoE+ 1-slot Switch (JL073A) ... are IEEE 802.3at standard compliant and provide up to 30W per port\". The uplink slot ships empty, so it is modelled as no ports; Table 10 Switch Module/Support Matrix: \"JL073A Aruba 3810M 24G PoE+ 1-slot Switch - JL078A 1QSFP+ Yes / JL079A 2QSFP+ No / JL083A 4SFP+ Yes\" - the 2-port JL079A is refused here, so the \"1 40GbE port\" ceiling is one JL078A. Electrical page p.25: Max/Idle 95W/82W, maximum heat dissipation 395.56 BTU, \"PoE Power (Max Possible) 840W\" (read off the rendered page by word coordinates, and confirmed on the page image, not from the flat text stream). The poe block records the single-supply 370 W ceiling, not the 840 W two-supply one.",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/c04843019",
+    "https://gzhls.at/blob/ldb/7/5/b/d/a34da532b73dac1371b1b20e1b1db4d5ca21.pdf"
+  ]
+}

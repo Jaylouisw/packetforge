@@ -3,7 +3,7 @@
   "model": "3810M 48G PoE+ 1-slot",
   "label": "Aruba 3810M 48G PoE+ 1-slot (JL074A)",
   "category": "l3-switch",
-  "description": "Aruba 3810M 48G PoE+ 1-slot - 48x 1G PoE+ RJ45 with a 4-port 10G SFP+ uplink module in slot A. ArubaOS-Switch stackable L3 switch.",
+  "description": "Aruba 3810M 48G PoE+ 1-slot - 48x 802.3at PoE+ 1G RJ45 ports and one empty uplink module slot, as shipped. ArubaOS-Switch stackable L3 switch.",
   "capabilities": [
     "l2-forward",
     "l3-forward",
@@ -250,46 +250,6 @@
       "name": "48",
       "type": "ethernet",
       "speed": "1G"
-    },
-    {
-      "name": "A1",
-      "type": "ethernet",
-      "speed": "10G",
-      "connector": "sfp+",
-      "speedCaps": [
-        1000,
-        10000
-      ]
-    },
-    {
-      "name": "A2",
-      "type": "ethernet",
-      "speed": "10G",
-      "connector": "sfp+",
-      "speedCaps": [
-        1000,
-        10000
-      ]
-    },
-    {
-      "name": "A3",
-      "type": "ethernet",
-      "speed": "10G",
-      "connector": "sfp+",
-      "speedCaps": [
-        1000,
-        10000
-      ]
-    },
-    {
-      "name": "A4",
-      "type": "ethernet",
-      "speed": "10G",
-      "connector": "sfp+",
-      "speedCaps": [
-        1000,
-        10000
-      ]
     }
   ],
   "icon": "switch",
@@ -298,5 +258,10 @@
     "budgetW": 370,
     "sourceUrl": "https://media.bechtle.com/asrc/180712/1c4b3d4ee288fc9434f5175bf56070570/c3/-/01158435a66c46f48541bb5aa2a95391/hpe-aruba-3810m-48g-switch-data-sheet-2",
     "note": "JL074A: chassis has 2 modular PSU slots (supplied separately). 370 W is one 680 W JL086A; one 1050 W JL087A gives 740 W and two give the published 1440 W max. Conservative single-PSU figure recorded."
-  }
+  },
+  "notes": "The bare chassis, corrected: this spec used to carry four extra cages named A1-A4. Nothing ships in the module slot on a JL074A - \"Included accessories - 1 Aruba 3810 Switch Fan Tray (JL088A)\", \"1 open module slot\", \"Supports a maximum of 4 SFP+ ports or 2 40GbE ports, with optional module\" (QuickSpecs c04843019, Technical Specifications p.26) - so those four sockets were a module nobody bought, the same class of error as an empty array that should be non-empty, only in the other direction: a lab could cable A1 on a box with nothing behind it. The chassis that does ship a JL083A in that slot is a different SKU, the 48G PoE+ 4SFP+ 680W/1050W builds (JL428A/JL429A), where the ordering rule on p.14 reads \"std 1 // max 1 ... min 0 / max 0\". Ports 1-48 carry the 10/100/1000BASE-T ladder and install guides Table 4 puts all 48 in the PoE/PoE+ RJ-45 column. What the empty slot takes, from Table 10 Switch Module/Support Matrix: \"JL074A Aruba 3810M 48G PoE+ 1-slot Switch - JL078A 1QSFP+ Yes / JL079A 2QSFP+ Yes / JL083A 4SFP+ Yes\" - that last row is the 4 SFP+ cages a buyer can add and the 40GbE ceiling is that JL079A, one module in one slot. The four SFP+ cages the 4SFP+ builds ship (JL428A, JL429A) are modelled on those SKUs, not here.",
+  "sources": [
+    "https://support.hpe.com/hpesc/public/api/document/c04843019",
+    "https://gzhls.at/blob/ldb/7/5/b/d/a34da532b73dac1371b1b20e1b1db4d5ca21.pdf"
+  ]
 }
