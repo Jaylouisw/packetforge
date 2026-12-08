@@ -8075,6 +8075,29 @@ class CliSession {
     return 'auto';
   }
 
+  // Why a PSE port that has a cable in it supplies nothing, in the far end's own terms.
+  //
+  // "The far end is not a powered device" is a claim about the hardware, and a sheet can make it false: the
+  // MikroTik GPERx6 (CSS606) lists `poe-pd` and 802.3bt among its capabilities and says in its own notes that
+  // Ether1 "is the powered input", while no interface of it carries a `poeIn` figure - eth1 states
+  // `poeOut: false` and nothing states a draw. The engine therefore bills nothing for it, and this column told
+  // the operator the box was not a powered device, which contradicts the sheet the lab was built from and
+  // points at the cable instead of the sheet. Where the far end declares PoE input and no port of it declares
+  // a draw, that is the reason printed, because it is the one the operator can act on. A far end that claims
+  // no PoE at all keeps the old sentence, which is true of it.
+  _poeFarEndReason(dev, link) {
+    const peerId = (link.a.deviceId === dev.id) ? link.b.deviceId : link.a.deviceId;
+    const peer = this.topo && typeof this.topo.getDevice === 'function' ? this.topo.getDevice(peerId) : null;
+    const caps = (peer && peer.capabilities) || [];
+    if (caps.indexOf('poe-pd') !== -1) {
+      const states = Array.from(peer.interfaces.values()).some(function (i) {
+        return typeof i.hardware.poeIn === 'number' && i.hardware.poeIn > 0;
+      });
+      if (!states) return 'the far end declares PoE input, but no port of it declares a draw';
+    }
+    return 'the far end is not a powered device';
+  }
+
   // `show power inline [<port>]` - what the PSE is supplying, and why a powered device got nothing.
   //
   // The engine has computed this since PoE was modelled (`computePoe()`), the inspector has displayed it, and the
@@ -8169,7 +8192,7 @@ class CliSession {
                    (l.b.deviceId === dev.id && l.b.iface === i.name);
           })[0] || null
           : null;
-        why = link ? 'the far end is not a powered device' : 'nothing plugged in';
+        why = link ? this._poeFarEndReason(dev, link) : 'nothing plugged in';
       }
       if (why === 'nothing plugged in' && !wanted) {
         // A wall of "nothing plugged in" is how the one port that matters gets missed. They are still named,
