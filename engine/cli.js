@@ -10438,8 +10438,35 @@ class CliSession {
       }
       for (const p of cfg.prefixes) {
         if (ports.some(function (i) { return holds(i, p); })) continue;
-        out.push('  % ' + p.prefix + '/' + p.prefixLen +
-          ' is configured but no interface has an address inside it, so it is never advertised');
+        // A prefix this console promises to advertise still needs a port to send it from, and the
+        // sentence that says it will not go out has to carry the reason. It used to say `no interface has
+        // an address inside it` as soon as no cabled, up port held one - a claim about the whole box, which
+        // the box makes false the moment the address is typed on a port with no cable, or on one that is
+        // administratively down. Both are ordinary in a lab (address first, cable later), and they want
+        // different words: one is a cable to fit, the other a port to bring back up.
+        const held = [];
+        const map6 = dev.config.ip6 || {};
+        for (const name of Object.keys(map6)) {
+          const e6 = map6[name];
+          if (!e6 || !e6.addr) continue;
+          if (!v6.prefixContains6(p.prefix + '/' + p.prefixLen, e6.addr)) continue;
+          const iface = dev.interfaces.get(name);
+          const port = iface && iface.parent ? dev.interfaces.get(iface.parent) : iface;
+          const why = iface && iface.enabled === false ? 'administratively down'
+            : iface && iface.parent ? 'a subinterface, and advertisements leave physical ports only'
+              : !port || !port.peer ? 'not cabled' : null;
+          // A port that is cabled and up is already in the `Interfaces` row, and saying it here would
+          // contradict the sentence this line ends on, so only the ports that cannot send are listed.
+          if (!why) continue;
+          held.push(name + ' ' + e6.addr + (e6.prefix != null ? '/' + e6.prefix : '') + ', ' + why);
+        }
+        // A cabled, up port is already named in the `Interfaces` row above, so reaching here means every
+        // holder of this prefix is off the wire one way or another - or that nothing holds it at all.
+        out.push('  % ' + p.prefix + '/' + p.prefixLen + ' is configured; ' +
+          (held.length
+            ? held.length + (held.length === 1 ? ' interface holds' : ' interfaces hold') +
+              ' an address inside it (' + held.join('; ') + '), so the prefix is never advertised'
+            : 'no interface has an address inside it, so it is never advertised'));
       }
     }
 
