@@ -1268,6 +1268,16 @@ function stpPriorityStepRefusal() {
     row(8)];
 }
 
+// The bridge priority a refusal says did not move: the value in force, or the default when none is set. Spelled
+// once so the setting form and the `no` form answer an operator the same way.
+function stpPriorityHeld(dev) {
+  const p = dev.config && dev.config.stpPriority;
+  if (p === null || p === undefined) {
+    return 'none is set, so the default ' + require('./stp').STP_DEFAULT_PRIORITY + ' is in force';
+  }
+  return String(p);
+}
+
 // `no` reads only the tokens it needs and ignores the rest, so a `?` typed at the end of a `no` line where the
 // operator expected help was read as *another token to ignore* and the line acted (#1694): `no vlan 42 name ?`
 // removed VLAN 42, `no hostname ?` cleared the name, `no description ?` cleared the port. The key is not a
@@ -1962,6 +1972,16 @@ class CliSession {
       // is replaced by names every value the check accepts, so it cannot recommend one that is then refused.
       // research/stp-priority-step-refusal.md.
       if (p % 4096 !== 0) return stpPriorityStepRefusal();
+      // The value was read from `tokens[2]` and every word after it was dropped, so `spanning-tree priority 4096
+      // flurbish` set the priority and never mentioned the word - and the priority is the one command that moves
+      // an election, which is the thing an operator sets once and then stops looking at. Refused before anything
+      // is written, in the shape `switchport mode trunk <word>` already uses, and the state it did not touch is
+      // named with the value in force so the reader does not have to go and ask.
+      if (tokens.length > 3) {
+        return ['% spanning-tree priority ' + value + ' takes one priority and nothing after it: the word "' +
+          tokens.slice(3).join(' ') + '" was not used, and the bridge priority is unchanged (' +
+          stpPriorityHeld(dev) + ')'];
+      }
       const was = dev.config.stpPriority;
       dev.config.stpPriority = p;
       out.push('Bridge priority set to ' + p + ' (lower wins the root election)' +
@@ -2175,6 +2195,19 @@ class CliSession {
         }
         return ['% Unknown spanning-tree sub-command "' + tokens[2] + '": the only form here is ' +
           '`no spanning-tree` (clears the bridge priority), or `no spanning-tree priority`'];
+      }
+      // The same silence pointing the other way, and this one is destructive: `no spanning-tree priority flurbish`
+      // put the bridge back on the default - undoing an election nobody asked to undo - and said only "Bridge
+      // priority cleared". The value it removes is allowed, because that is what `show running-config` prints and
+      // "no" + that line is how an operator pastes it back; anything past it is refused with nothing cleared.
+      const surplus = tokens.slice(3);
+      if (surplus.length && /^\d+$/.test(surplus[0]) &&
+          Number(surplus[0]) >= 0 && Number(surplus[0]) <= 61440 && Number(surplus[0]) % 4096 === 0) {
+        surplus.shift();
+      }
+      if (surplus.length) {
+        return ['% no spanning-tree priority takes the value it removes and nothing after it: the word "' +
+          surplus.join(' ') + '" was not used, and the bridge priority is unchanged (' + stpPriorityHeld(dev) + ')'];
       }
       if (!dev.config.stpPriority && dev.config.stpPriority !== 0) {
         const stpLib = require('./stp');

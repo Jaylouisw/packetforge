@@ -108,8 +108,9 @@ Each is one PR by one worker.
 4. **S - `channel-group`.** **Landed 2026-12-08** (change note at the end): any word past the id, or past
    `mode <mode>`, is refused in the same shape as the sentence the `no` side already prints (`:5589-5595`), and
    a bare `mode` is an incomplete line rather than `mode active`. Both spellings, both device kinds.
-5. **S - `spanning-tree priority <p> <word>`.** One check before `dev.config.stpPriority = p` (`:1960`), so the
-   election cannot move on a typo.
+5. **S - `spanning-tree priority <p> <word>`.** **Landed 2026-12-08** (change note at the end): one check before
+   `dev.config.stpPriority = p`, so the election cannot move on a typo, and the same check on the undo, which was
+   clearing the priority over it.
 6. **S - the three positional config handlers.** `ip dhcp pool <name>` (`:2383`), `ip nat pool ... netmask <mask>`
    (`:8032`/`:8050`) and `ip nat inside|outside` (`:3334`). One PR: same shape, same sentence, no state written.
 7. **M - `vlan <id> <word>`.** Today any word that is not `name` becomes the VLAN's name
@@ -206,3 +207,23 @@ mask; the port's side untouched by `ip nat inside flurbish`, by `ip nat outside 
 still told it has no `nat` capability; and the whole `config` object byte-identical after the four refusals.
 
 Left for later steps: 1 (the sweep table), 3 (the `pool-invalid` reason, needs Jay), 5, 7.
+
+## Change note - step 5 landed, 2026-12-08
+
+`engine/cli.js`, the `spanning-tree` branch of `_configMode` and its `no` twin in `_ifaceMode`. The setting form
+read `tokens[2]` and dropped the rest, so `spanning-tree priority 4096 flurbish` set the priority; the undo read
+the verb and nothing after it, so `no spanning-tree priority flurbish` cleared a priority nobody asked to clear.
+Both refuse now, quote the whole tail, and name the value that did not move - the priority in force, or the default
+when none is set. `no spanning-tree priority <value>` still clears, because that is `no` in front of the line
+`show running-config` prints and is how an operator pastes one back out; only a word past that value is refused.
+
+`test/stp-priority.test.js` (17 new checks; 14 fail on the pre-fix tree): the refusal quoting the word and the form
+typed; nothing stored and the root unmoved; a longer tail quoted whole; a held priority named in the refusal; the
+router answering in the same words (it has no election to lose, which is why the old silence looked harmless there);
+the undo refused with the priority still in place and the tree unchanged; the printed value still accepted by the
+undo; and the off-ladder table and the range still answering ahead of the word. Two rows join the sweep in
+`test/no-command-swallows-a-word.test.js` (10 rows now), whose `attempt()` gained a `pre` argument so a row can
+declare the state its line needs without that setup counting as a write.
+
+Left for later steps: 1 (the sweep table's own rewrite, partly overtaken by these rows), 3 (the `pool-invalid`
+reason, needs Jay), 7 (`vlan <id> <word>`, needs Jay).

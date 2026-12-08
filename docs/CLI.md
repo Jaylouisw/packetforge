@@ -3240,6 +3240,18 @@ rather than accepted and quietly applied to everything:
 `no spanning-tree priority` returns the bridge to the default `32768` and says what the default is. The value is
 printed by `show running-config` and survives a save, so a reloaded lab elects the same root it did before.
 
+The priority is the line's last word, and it did not have to be: `spanning-tree priority 4096 flurbish` read `4096`,
+dropped the rest and set it. Of every command in this console that is the one to be strict about, because an operator
+sets the root once and then stops looking at it - a priority that moved on a typo is an election nobody re-reads. Both
+doors refuse the surplus word, name the value that did not move, and say which one it is. The undo still takes the
+value, because `no spanning-tree priority 4096` is `no` in front of the line `show running-config` prints, and that is
+how an operator pastes one back out:
+
+```
+% spanning-tree priority 4096 takes one priority and nothing after it: the word "flurbish" was not used, and the bridge priority is unchanged (4096)
+% no spanning-tree priority takes the value it removes and nothing after it: the word "flurbish" was not used, and the bridge priority is unchanged (4096)
+```
+
 A bridge reports a tree only when it has one. A VLAN's spanning-tree instance comes up when at least one of
 that VLAN's ports has a link in an operational state; until then the box answers with the one line a router does,
 and nothing above it:
@@ -4863,8 +4875,8 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3156`) reads the vrid, and then the word after it; its `no vrrp`
-branch is at `:3131-3221`:
+handler (`_ifaceMode()`, `engine/cli.js:3227`) reads the vrid, and then the word after it; its `no vrrp`
+branch is at `:3313-3399`:
 
 ```
 R1(config-if)#vrrp 10 priority 150
