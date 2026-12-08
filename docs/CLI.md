@@ -885,7 +885,7 @@ cannot honour, so `secondary` is refused by name and every other word is refused
 | `no clock rate` | drop the clock, leaving this end as DTE |
 | `ip address dhcp` | make the port a DHCP client; the address it ends up with is the outcome of the exchange, not part of the configuration |
 | `encapsulation dot1q <vlan> [native]` | subinterface only: tag the subinterface's frames with `<vlan>`, and make the parent port a trunk. `native` makes this subinterface the parent's handler for untagged frames, so the parent's native VLAN becomes `<vlan>` and the frames it routes out leave untagged; one subinterface per parent may hold it. Refused on a physical port, for a VLAN outside 1-4094, for any other encapsulation, and for any other word after the id. The id is a whole number: a word that is not one (`encapsulation dot1q 100abc`, `1e2`, `10.5`) is refused quoting it (`% Invalid VLAN id "100abc": a dot1q VLAN id is a whole number from 1 to 4094`) with the encapsulation unchanged, a bare `encapsulation dot1q` is `% Incomplete command`, and `% VLAN out of range: <id>` is kept for a number above 4094 |
-| `shutdown` / `no shutdown` | administratively disable / enable |
+| `shutdown` / `no shutdown` | administratively disable / enable. The receipt names the state the line moved to (`Fa0/2 administratively down`, `Fa0/2 up`, with the learned addresses a close drops); a second `shutdown` on a port already shut answers `Fa0/2 is already administratively down, nothing changed`, and a `no shutdown` on a port nobody shut answers `Fa0/2 is already open, nothing changed` - a box prints nothing at the prompt for either line and emits `%LINK` only when the state actually changes ([research/shutdown-typed-twice.md](../research/shutdown-typed-twice.md)) |
 | `description <text>` | set a description |
 | `exit` | back to config mode |
 
@@ -3197,7 +3197,7 @@ port), are in `research/show-spanning-tree-port-order.md`.
 A topology with **no bridges at all has no root**, and `engine/stp.js` answers `null` for it rather than a root
 object with a default priority and no identity. That object is how `root bridge undefined priority 32768` reached
 the console on the models in the catalogue that are not bridges — 1,026 of the 2,038 when #1399 was fixed, and
-1,044 of the 2,378 at this tree — the report was naming a hole. The count is taken on a console with no simulator
+1,044 of the 2,380 at this tree — the report was naming a hole. The count is taken on a console with no simulator
 behind it, by asking each model for `show spanning-tree` and reading the ones that answer `No spanning tree
 instance exists.`: a bridge that has a simulator and no operational port answers that same sentence since #1971
 (`research/stp-no-instance-wording.md`), so the sentence alone no longer separates a router from an unpatched
@@ -3376,7 +3376,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5765`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5902`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4078`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
