@@ -70,8 +70,25 @@ Device-level PoE budget:
 { "poeBudget": 120 }
 ```
 
-If unset, a port is treated as a PSE when the model name contains `PoE` or the
-device declares the `poe-pse` capability.
+If unset, a port's PoE role is inferred only on a socket that can carry watts - an `rj45` or
+`combo` cage. On a fibre, coaxial or antenna cage the silence is left alone, whatever the box is
+called (the rule that stopped 89 PSE ports appearing on SFP slots, #105). On the two copper cages
+`derivePortHardware()` asks three questions, in this order:
+
+* **the port's own name.** A socket called `poe1`, or any name containing `PoE`, sources 15.4 W -
+  the 802.3af default - unless the name says it is an *inlet* (`poe in`, `poe_in`, `pdin`,
+  `poe-pd`). The port outranks the device: an NVR whose label says "16 PoE ports" keeps its LAN
+  uplink cold.
+* **the device's claim.** A model or label containing `PoE`, or the `poe-pse` capability, sources
+  that 15.4 W on every copper socket of a `switch` or `l3-switch` - and on no socket of anything
+  else, which is why a router that declares `poe-pse` still gets nothing. A label that denies it
+  (`no PoE`, `PoE-free`) is read as a denial, not as a claim.
+* **otherwise, a powered device.** `poe-pd`, a `wireless` / `ptp` / `camera` category, or a known
+  CPE name draws 12.95 W, the 802.3af class-3 allowance.
+
+Those two numbers are the engine's guess, not the hardware's: a sheet that states `poeOut` or
+`poeIn` on the socket wins over all three rules, and `poeIn: false` is a claim rather than a
+silence ([DEVICE_SCHEMA.md](DEVICE_SCHEMA.md) has the field-by-field account).
 
 ### Who gets powered, and who reports it
 
