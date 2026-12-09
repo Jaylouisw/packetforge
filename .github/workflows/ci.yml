@@ -1681,6 +1681,58 @@ jobs:
             fi
             return 1
           }
+          # A merge that is *being made* is not a merge that was refused. `Merge already in
+          # progress` is the forge saying another merge of this pull request is in flight -
+          # this gate's call arriving twice, or another identity asking for the same thing at
+          # the same second - and reading it as a verdict reddened a run and posted "this pull
+          # request was not merged" on a change that merged in that very second. #2058 is the
+          # record (run 48141928419, job 147745999757): at 19:26:36.52 the merge answered
+          # `GraphQL: Merge already in progress (mergePullRequest)`, the gate refused and
+          # `Arm auto-merge` went red, and `gh api pulls/2058` reports `merged_at` 19:26:36,
+          # `merged_by` Jaylouisw, `head.sha` d84772a9 - the head this run had just verified.
+          # Nothing was wrong with the pull request; the red check was the gate's, not the
+          # tree's, and the next run had to discover that for itself.
+          #
+          # The answer to "a merge is in progress" is a read, not a second merge: repeating a
+          # merge is safe (`--match-head-commit` names the tree) but it is not the missing
+          # fact. So this waits, briefly, and reports the merge the forge actually made. The
+          # wait is bounded at 20 s in ten short polls: an in-flight merge is the forge's own
+          # few seconds, this job's bound is 5 min, and a merge that has not landed by then is
+          # absent - which makes the refusal honest rather than early.
+          #
+          # The identity is why the read asks for `merged_by`. A merge made by an Actions
+          # token starts no `push` run, so the merge commit would be the one commit nothing
+          # verified - the gap the dispatch below exists to close - and every merge this gate
+          # makes reports `github-actions[bot]` (#2064, #2068, #2069 all answer that). A merge
+          # made by a push-capable identity (#2058: Jaylouisw) has already started `base`'s own
+          # `push` run: that merge commit eb59e6e6 had a `push` run at 19:26:39 and 17
+          # check-runs on it, so a dispatch would be a second full matrix over a verified
+          # commit.
+          IN_FLIGHT_SECONDS="${IN_FLIGHT_SECONDS:-20}"
+          merging_in_flight() {   # $1 = what the CLI said; 0 = a merge of this pull is in flight
+            case "$1" in
+              *"Merge already in progress"*|*"merge already in progress"*) return 0 ;;
+            esac
+            return 1
+          }
+          wait_for_in_flight() {   # fills MERGE_BY; 0 = landed on HEAD_SHA, 2 = on another head, 1 = did not land
+            waited=0
+            MERGE_BY=""
+            while [ "$waited" -lt "$IN_FLIGHT_SECONDS" ]; do
+              sleep 2
+              waited=$((waited + 2))
+              # Every test below is an `if`, never a bare `[ ... ] &&`: this step's shell
+              # is `bash -e`, and `[ ... ] && return 0` that does not match would take the
+              # whole step down mid-wait instead of asking again.
+              answer=$(gh api "repos/${repo}/pulls/${NUMBER}" --jq '[.merged, .head.sha, (.merged_by.login // "-")] | @tsv' 2>/dev/null || true)
+              if [ -z "$answer" ]; then continue; fi
+              if [ "$(printf '%s' "$answer" | cut -f1)" != "true" ]; then continue; fi
+              MERGE_BY=$(printf '%s' "$answer" | cut -f3)
+              if [ "$(printf '%s' "$answer" | cut -f2)" = "$HEAD_SHA" ]; then return 0; fi
+              return 2
+            done
+            return 1
+          }
           if [ "$draft" = "true" ]; then
             note "#${NUMBER}: not merging - the pull request is a draft"
             exit 0
@@ -1752,6 +1804,30 @@ jobs:
               # seconds, so "clean" can still meet a base that moved. The refusal is read
               # once before it is final.
               settle_behind "$out" || true
+              # A merge of this pull request that is already being made is the outcome this
+              # gate asked for, not a refusal of the change (#2058). Wait for it, report the
+              # merge the forge made, and decide the dispatch from the identity that made it.
+              if merging_in_flight "$out"; then
+                echo "#${NUMBER}: the forge reports a merge of this pull request already in progress - waiting up to ${IN_FLIGHT_SECONDS} s for it to land rather than reading the forge's own merge as a refusal"
+                # `|| in_flight_rc=$?`, not a bare call: `bash -e` would otherwise end the
+                # step on the very answer (it did not land) this block exists to read.
+                in_flight_rc=0
+                wait_for_in_flight || in_flight_rc=$?
+                if [ "$in_flight_rc" -eq 0 ]; then
+                  echo "#${NUMBER}: merged ${HEAD_SHA} - the merge that was already in flight, by ${MERGE_BY:--}, landed on the head this run verified"
+                  if [ "$MERGE_BY" = "github-actions[bot]" ]; then
+                    merged=1
+                  else
+                    echo "#${NUMBER}: ${MERGE_BY:--} merged through a push, so the push run on ${base} verifies this merge commit - no dispatch, no second matrix over a commit already verified"
+                  fi
+                  break
+                elif [ "$in_flight_rc" -eq 2 ]; then
+                  note "#${NUMBER}: not merging - a merge of this pull request landed while this gate waited, but under a head that is not ${HEAD_SHA}, so the verdict this run holds is about a tree that is no longer the head. The pull request's own run for the new head arms it"
+                  exit 0
+                fi
+                note "#${NUMBER}: a merge of this pull request was in flight and had not landed ${IN_FLIGHT_SECONDS} s later - that answer is now a refusal, not a hiccup"
+                refuse merge "$out"
+              fi
               if transient_merge "$out" && [ "$attempt" -lt "$MERGE_ATTEMPTS" ]; then
                 note "#${NUMBER}: the merge of ${HEAD_SHA} answered with a failure that is not a verdict on the change, so it is asked again (${attempt} of ${MERGE_ATTEMPTS}) in ${MERGE_RETRY_SECONDS} s: $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-200)"
                 sleep "$MERGE_RETRY_SECONDS"
