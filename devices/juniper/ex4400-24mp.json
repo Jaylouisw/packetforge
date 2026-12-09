@@ -1,0 +1,79 @@
+{
+  "vendor": "juniper",
+  "model": "EX4400-24MP",
+  "label": "Juniper EX4400-24MP 24-port multigigabit 10GBASE-T PoE++ access switch",
+  "category": "switch",
+  "description": "Juniper EX4400-24MP - 1U multigigabit PoE++ access switch: 24x 100M/1G/2.5G/5G/10GBASE-T RJ-45 (mge-0/0/0-23, 10G by default), every access port an 802.3bt PSE at 90 W each on a 753 W budget as shipped (1776 W with a second 1050 W supply); 2x 100GbE QSFP28 Virtual Chassis ports on the rear panel (et-0/1/0-1) and one covered extension-module slot; 1080 Gbps bidirectional, 803 Mpps; two PSU slots with one JPSU-1050-C-AC-AFO (1050 W AC) fitted, two fan modules, front-to-back airflow, 52.41 dB, 7.07 kg without FRUs.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "mge-0/0/",
+    "start": 0,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500,
+      5000,
+      10000
+    ],
+    "poeOut": 90,
+    "poeOutClass": "PoE++"
+  },
+  "interfaces": [
+    {
+      "name": "et-0/1/0",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/1/1",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "poe": {
+    "budgetW": 753,
+    "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+    "note": "753 W available for PoE from the single 1050 W AC supply that ships, 1776 W with a second (1+1), at 220 V and identically at 110 V. Hardware guide Table 90, EX4400 AC Power Supply Ratings and PoE Budget in Watts: EX4400-24MP 1050 W AC, 753 W/1776 W in both the 220 V and the 110 V columns. Datasheet Table 1 repeats it; the PoE User Guide lists the model with both the 1050 W and the 1600 W supply (1600 W: 753 W/1776 W at 110 V, 1290 W/2160 W at 230 V). 90 W x 24 = 2160 W needs the second supply; 753 W grants 8 fully loaded 90 W ports. Table 90 note: the 24MP is not supported with the 2000 W AC PSU."
+  },
+  "fabric": {
+    "capacityMbps": 1080000,
+    "kind": "packet-switching capacity",
+    "note": "1080 Gbps bidirectional / 540 Gbps unidirectional, 803 Mpps at 64 B: hardware guide Table 30 (EX4400-24MP Switches--Physical Specifications, Ports, Throughput) and the datasheet throughput list, which reads EX4400-24MP 803 Mpps - the same Mpps as the 24X, the other 24-port model with a full 10G ladder."
+  },
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+  "sources": [
+    "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+    "https://www.juniper.net/documentation/us/en/hardware/ex4400/topics/concept/ex4400-models.html",
+    "https://www.juniper.net/gb/en/products/switches/ex-series/ex4400-line-of-ethernet-switches-datasheet.html",
+    "https://cdn.blueally.com/networkscreen/datasheets/ex-series/ex4400-line-of-ethernet-switches-datasheet.pdf",
+    "https://www.juniper.net/documentation/us/en/software/junos/interfaces-ethernet-switches/interfaces-ethernet-switches.pdf"
+  ],
+  "notes": "24 RJ-45 access ports, every one 100M/1G/2.5G/5G/10GBASE-T (hardware guide Table 30, Built-in ports: 100-Mbps/1-Gbps/2.5-Gbps/5-Gbps/10-Gbps ports: 24) and every one a PoE-bt PSE at up to 90 W (Table 30, PoE Ports (PoE-bt): 24--delivers upto 90 W per port). The interfaces guide Table 39 gives 10G as the default speed on these ports, with 5G/2.5G/1G/100M selectable at chassis or interface level, and its Table 41 gives them the mge- prefix. Two console ports (rear RJ-45 CON and front USB-C, Figures 39/40), 1 RJ-45 management port (me0), 1 USB Type A, one covered extension-module slot. Power and cooling: ships one JPSU-1050-C-AC-AFO (1050 W AC) in the first of two 1+1 slots, two fan modules, front-to-back airflow; 7.07 kg without FRUs (Table 30; the spare chassis EX4400-24MP-S is 6.06 kg); first Junos OS 21.1R1 (Table 29). Acoustic: datasheet Table 5, EX4400 power supply ratings and acoustic in dBA, reads 47.39 dBA idle and 52.41 dBA maximum on the shipped 1050 W AC AFO supply - the loudest of the family, which is what 24 copper ports that can each run 10GBASE-T costs. PoE: hardware guide Table 90 (see the poe block); Table 91 adds the EX4400-24MP-S with a 2000 W DC supply at 1680 W/2160 W, which is not a shipping configuration.Measured 2026-12-09; the sibling EX4400-48MXP is deliberately still unmodelled because Juniper publishes no port-numbering table for it (see research/juniper-ex4400-multigig-branch.md). MACsec is supported on all RJ-45 ports (hardware guide Benefits: \"MACsec AES-256 encryption capability is supported on all RJ-45, SFP, and SFP+ network ports\"), which no capability token covers. Numbering follows the interface-naming material for this family: the Interfaces User Guide port-speed tables name PIC 0 as the built-in RJ-45 ports, PIC 1 as \"2x100 GbE QSFP28 ports (Numbered 0 and 1)\" and PIC 2 as the extension-module slot, and its naming-format table gives the RJ-45 ports the mge- prefix (\"100-Mbps, 1-Gbps, 2.5-Gbps, 5-Gbps, and 10-Gbps Interfaces: mge-0/0/0, mge-0/0/1\"), which is why every access port here is mge- and not ge-. The rear QSFP28 cages are Virtual Chassis ports by default and can be converted to network ports with request virtual-chassis mode network-port; the datasheet 100GbE/40GbE column reads 2(3), which is why speedCaps carries 40G as well. The extension-module slot is not modelled: the guide section \"Extension Modules in EX4400 Switches\" says \"Extension modules and transceivers are not part of the shipping configuration. You must order them separately\", and every model ships \"one cover for the empty extension module slot\"."
+}

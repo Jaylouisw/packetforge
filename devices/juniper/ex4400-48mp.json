@@ -1,0 +1,257 @@
+{
+  "vendor": "juniper",
+  "model": "EX4400-48MP",
+  "label": "Juniper EX4400-48MP 48-port multigigabit PoE++ access switch (12x 10G + 36x 2.5G)",
+  "category": "switch",
+  "description": "Juniper EX4400-48MP - 1U multigigabit PoE++ access switch: 36x 100M/1G/2.5GBASE-T RJ-45 (mge-0/0/0-35, 2.5G by default) plus 12x 100M/1G/2.5G/5G/10GBASE-T RJ-45 (mge-0/0/36-47, 10G by default), all 48 access ports 802.3bt PSEs at 90 W each on a 1260 W budget as shipped (2200 W with a second 1600 W supply); 2x 100GbE QSFP28 Virtual Chassis ports on the rear panel (et-0/1/0-1) and one covered extension-module slot; 1020 Gbps bidirectional, 758 Mpps; two PSU slots with one JPSU-1600-C-AC-AFO (1600 W AC) fitted, two fan modules, front-to-back airflow, 49.28 dB, 7.35 kg without FRUs.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "mge-0/0/",
+    "start": 0,
+    "count": 36,
+    "type": "ethernet",
+    "speed": "2.5G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500
+    ],
+    "poeOut": 90,
+    "poeOutClass": "PoE++"
+  },
+  "interfaces": [
+    {
+      "name": "mge-0/0/36",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "mge-0/0/37",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "mge-0/0/38",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "mge-0/0/39",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "mge-0/0/40",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "mge-0/0/41",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "mge-0/0/42",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "mge-0/0/43",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "mge-0/0/44",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "mge-0/0/45",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "mge-0/0/46",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "mge-0/0/47",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "et-0/1/0",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/1/1",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "poe": {
+    "budgetW": 1260,
+    "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+    "note": "1260 W available for PoE from the single 1600 W AC supply that ships, 2200 W with a second (1+1), at 220 V; 723 W/1746 W at 110 V. Hardware guide Table 90: EX4400-48MP 1600 W AC, 1260 W/2200 W at 220 V and 723 W/1746 W at 110 V, the same split the datasheet Table 1 prints. 90 W x 48 = 4320 W needs the second supply; 1260 W grants 14 fully loaded 90 W ports at 220 V, 8 at 110 V. Table 90 note: the 48MP is not supported with the 2000 W AC PSU."
+  },
+  "fabric": {
+    "capacityMbps": 1020000,
+    "kind": "packet-switching capacity",
+    "note": "1020 Gbps bidirectional / 510 Gbps unidirectional, 758 Mpps at 64 B: hardware guide Table 33 and the datasheet throughput list (EX4400-48MXP/48MP 758 Mpps). The 48MP is slower than the 24MP (1080 Gbps / 803 Mpps) because 36 of its ports stop at 2.5G: 12x10G + 36x2.5G is 210 Gbps of access bandwidth against the 24MP's 240."
+  },
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+  "sources": [
+    "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+    "https://www.juniper.net/documentation/us/en/hardware/ex4400/topics/concept/ex4400-models.html",
+    "https://www.juniper.net/gb/en/products/switches/ex-series/ex4400-line-of-ethernet-switches-datasheet.html",
+    "https://cdn.blueally.com/networkscreen/datasheets/ex-series/ex4400-line-of-ethernet-switches-datasheet.pdf",
+    "https://www.juniper.net/documentation/us/en/software/junos/interfaces-ethernet-switches/interfaces-ethernet-switches.pdf"
+  ],
+  "notes": "48 RJ-45 access ports in two speed groups, per hardware guide Table 33 (Built-in ports): 100-Mbps/1-Gbps/2.5-Gbps/5-Gbps/10-Gbps PoE ports: 12 and 100-Mbps/1-Gbps/2.5-Gbps PoE ports: 36, with PoE Ports (PoE-bt): 48--delivers upto 90 W per port. The ordering line spells it 12x100M/1/2.5/5/10GbE + 36x100M/1/2.5GbE ports PoE++, and the datasheet 10GbE Ports (max. with module) column reads 12(16). Which twelve is answered by the interfaces guide Table 40: PIC 0 holds 36 RJ-45 ports numbered 0 through 35 at 2.5G/1G/100M with 2.5G as the default, and 12 ports numbered 36 through 47 at 10G/5G/2.5G/1G/100M with 10G as the default - so the fast group sits at the high end of PIC 0, not the low end. Table 41 then gives all of them the mge- prefix. That Table 40 calls the 36-47 group 12 built-in (SFP+) ports; it is an error copied from the EX4100-48MP table (those models do have a 10G SFP+ group), because the hardware guide, the datasheet, the PoE User Guide note set poe interface mge-x/y/z legacy-pd and the 90 W PoE-bt claim on all 48 ports all describe copper PoE ports here, and an SFP+ cage cannot be a PoE PSE. Two console ports (RJ-45 CON + USB-C), 1 RJ-45 management port, 1 USB Type A, one covered extension-module slot. MACsec is supported on all RJ-45 ports (hardware guide Benefits: \"MACsec AES-256 encryption capability is supported on all RJ-45, SFP, and SFP+ network ports\"), which no capability token covers. Numbering follows the interface-naming material for this family: the Interfaces User Guide port-speed tables name PIC 0 as the built-in RJ-45 ports, PIC 1 as \"2x100 GbE QSFP28 ports (Numbered 0 and 1)\" and PIC 2 as the extension-module slot, and its naming-format table gives the RJ-45 ports the mge- prefix (\"100-Mbps, 1-Gbps, 2.5-Gbps, 5-Gbps, and 10-Gbps Interfaces: mge-0/0/0, mge-0/0/1\"), which is why every access port here is mge- and not ge-. The rear QSFP28 cages are Virtual Chassis ports by default and can be converted to network ports with request virtual-chassis mode network-port; the datasheet 100GbE/40GbE column reads 2(3), which is why speedCaps carries 40G as well. The extension-module slot is not modelled: the guide section \"Extension Modules in EX4400 Switches\" says \"Extension modules and transceivers are not part of the shipping configuration. You must order them separately\", and every model ships \"one cover for the empty extension module slot\". Power and cooling: ships one JPSU-1600-C-AC-AFO (1600 W AC), two fan modules, front-to-back airflow, 7.35 kg without FRUs (spare EX4400-48MP-S: 6.34 kg); first Junos OS 21.1R1 (Table 32). Acoustic: datasheet Table 5, 45.56 dBA idle / 49.28 dBA maximum on the shipped supply. PoE: hardware guide Table 90 (see the poe block). Measured 2026-12-09. The sibling EX4400-48MXP is not modelled yet: same 12+36 port mix, but no Juniper document numbers its ports (see research/juniper-ex4400-multigig-branch.md)."
+}
