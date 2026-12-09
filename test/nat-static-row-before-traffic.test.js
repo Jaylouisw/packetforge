@@ -115,7 +115,7 @@ console.log('The row is the rule: change the rule and the table follows it:');
   const lines = output(env, 'show ip nat translations');
   ok(lines[lines.length - 1] === 'Total number of translations: 1',
     'the table still counts one row after the rule moves', JSON.stringify(lines[lines.length - 1]));
-  ok(!lines.some(function (l) { return /203.0.113.5/.test(l); }),
+  ok(!lines.some(function (l) { return /203.0.113.5\b/.test(l); }),
     'the removed rule row is gone', JSON.stringify(lines));
   ok(lines.some(function (l) { return /203.0.113.6/.test(l); }), 'and the new rule row is there');
   const rows = (env.t.getDevice('r1').natTable.translations || []);
