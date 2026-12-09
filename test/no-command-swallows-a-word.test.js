@@ -16,6 +16,7 @@
 //
 // The rule this test enforces: every one of these answers is in UNQUOTED-or-QUOTED, and nothing is silent. A
 // refusal is also required to leave the configuration exactly as it was.
+const fs = require('fs');
 const path = require('path');
 const { Topology, Simulator, runCommands } = require('../engine');
 const { loadCatalog } = require('../devices/registry');
@@ -272,6 +273,25 @@ section('4. A word after a value the command already has');
   ok(wrote.length === 0, 'and no refused line wrote configuration', wrote.join(', '));
   ok(refusedText.length === 0, 'a free-text position still accepts its text', refusedText.join('; '));
   ok(notStored.length === 0, 'and stores it as typed', notStored.join('; '));
+}
+
+// The page quotes this suite's size - "34 cases ... 28 checks" - and a count written into prose goes stale exactly
+// the way the show-form counts on that page did (#2146). So the quote is read back rather than trusted: the numbers
+// docs/CLI.md claims are compared with the numbers this run has, and the check doing the reading is counted in the
+// number it compares (it is the last check the file runs, so `passed + 1` is the whole tally).
+{
+  const doc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'CLI.md'), 'utf8');
+  const sentence = doc.split(String.fromCharCode(10)).filter(function (l) {
+    return l.indexOf('`test/no-command-swallows-a-word.test.js`') !== -1;
+  })[0] || '';
+  const first = function (re) { const m = sentence.match(re); return m ? Number(m[0].replace(/[^0-9]/g, '')) : NaN; };
+  const claimedCases = first(/[0-9]+ cases/);
+  const claimedChecks = first(/[0-9]+ checks/);
+  const total = passed + 1;
+  ok(claimedCases === CASES.length && claimedChecks === total,
+    'the size this suite quotes in docs/CLI.md is what this run typed (' + claimedCases + ' cases / ' +
+      claimedChecks + ' checks on the page, ' + CASES.length + ' cases / ' + total + ' checks here)',
+    'update the sentence in docs/CLI.md, "No command swallows a word"');
 }
 
 section('');
