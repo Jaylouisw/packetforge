@@ -331,16 +331,21 @@ console.log('\nReal templates expand to the documented port count:');
   // The DMF sibling (7050SX3-48YC8 running DANZ Monitoring Fabric) is the same cage count and a
   // different software load, so it is a spec of its own and stays; what must not come back is a bare
   // family stub standing in for the hardware.
-  const only = catalog.filter(function (s) { return s.vendor === 'arista' && /^7050SX3/.test(s.model) && !/DMF/.test(s.model); });
-  ok(only.length === 1 && only[0].model === '7050SX3-48YC8',
-    'one 7050SX3 hardware spec is left and it is the 48YC8' + (only.length !== 1 ? ' (found ' + only.map(function (s) { return s.model; }).join(', ') + ')' : ''));
-  if (only.length === 1) {
-    const ports = effectiveInterfaces(only[0]);
-    const doc = documentedPorts(only[0].description, [/(\d+)x 25G SFP28/, /(\d+)x 100G QSFP28/]);
+  //
+  // Until 2026-12-09 the 48YC8 was also the only `7050SX3` SKU in the catalogue, and this check could
+  // say so. The other eight members of the series joined that day (7050CX3-32C is a CX3 and out of
+  // this prefix), so the surviving claim is about the stub, not about the count: no spec is called
+  // `7050SX3`, and the box the stub stood in for is here once, with all 56 ports.
+  const yc8 = catalog.filter(function (s) { return s.vendor === 'arista' && s.model === '7050SX3-48YC8'; });
+  ok(yc8.length === 1,
+    'the 48YC8 that replaced the stub is in the catalogue exactly once' + (yc8.length !== 1 ? ' (found ' + yc8.length + ')' : ''));
+  if (yc8.length === 1) {
+    const ports = effectiveInterfaces(yc8[0]);
+    const doc = documentedPorts(yc8[0].description, [/(\d+)x 25G SFP28/, /(\d+)x 100G QSFP28/]);
     ok(doc === 56 && ports.length === 56,
       'and it models all 56 of the ports the datasheet prints (48x SFP25 + 8x QSFP100), not 12 ' +
       '(documented ' + doc + ', modelled ' + ports.length + ')');
-    ok((only[0].aliases || []).indexOf('7050SX3') !== -1,
+    ok((yc8[0].aliases || []).indexOf('7050SX3') !== -1,
       'the family name is still findable as an alias of that spec');
   }
 }
