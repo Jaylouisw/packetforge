@@ -1,13 +1,15 @@
 # Continuous integration and delivery
 
 The gates run on **GitHub Actions**: `.github/workflows/ci.yml`, on
-`github.com/jaylouisw/packetforge`. That file is the pipeline of record. The workflow
+`github.com/jaylouisw/packetforge`. That file is the pipeline of record, and it has one
+companion of its own: `.github/workflows/ci-watch.yml`, which never runs a check and only
+dispatches `ci.yml` on a head that has none (*The workflows*, below). The workflow
 of the same name in `.forgejo/workflows/` is kept as a **read-only archive** — it is
 where the measurements quoted on this page were taken, and it still runs if the
 Forgejo repository is ever un-archived, but it gates nothing today.
 
 This page explains what runs, what a red check means, and what to do when a run does
-not start. It is written from `.github/workflows/ci.yml`, so if the two disagree the
+not start. It is written from the files in `.github/workflows/`, so if they disagree the
 workflow is right and this page is a bug.
 
 Nothing here is about the simulator itself — see [`ARCHITECTURE.md`](ARCHITECTURE.md)
@@ -19,6 +21,7 @@ different failure from a red check: the last section of this page separates the 
 | File | Trigger | What it does |
 |---|---|---|
 | `.github/workflows/ci.yml` | pull request to `main`, push to `main`, manual dispatch | The matrix — the suite on Node 22 and 24, each leg split across six runners and gated by a job of the leg's own name — a `Typecheck` job, a live server smoke test, a Docker build — and, on an open pull request, a final `Arm auto-merge` job that merges it once every other check has reported green — and, for a green head that is behind `main`, updates the branch and gets the new head verified — by approving the run its own push starts, or by dispatching `ci.yml` when that run cannot be approved — before it merges (#1725, #1612, #1679, #1650) |
+| `.github/workflows/ci-watch.yml` | `schedule` every 30 minutes, manual dispatch with an optional pull-request number | Asks, of every open pull request's head, whether CI has ever run on that commit (`actions/runs?head_sha=`), and where the answer is zero dispatches `ci.yml` on the head branch — the one failure `ci.yml` cannot report, since every job in it is started by the run that is missing (#2105, #2102). Drafts, forks and deleted branches are skipped, one sweep runs at a time, and five dispatches is a fire's ceiling; the checks land on the commit branch protection evaluates, and the pull request's own rollup stays short until the author pushes again |
 | `.forgejo/workflows/ci.yml` | *(archive)* | The same four checks, written for the self-hosted Forgejo runner. Kept for its comments; never named by a branch protection rule |
 | `.forgejo/workflows/auto-rebase.yml` | *(archive)* | Rebases open pull requests onto current `main` and re-arms auto-merge only for a head whose reported checks are all green (#1508, #2180). The green half now lives in `ci.yml`'s `Arm auto-merge`, which updates the branch and approves the held run its push starts, dispatching `ci.yml` on the new head only when that approval is refused (#1612, #1679); the half that touched a head whose checks were not green has not come over |
 | `.forgejo/workflows/pr-rebase.yml` | *(archive)* | The rebase that used to run on every push to a pull request. Not ported yet (`CONTRIBUTING.md` says what a contributor does instead) |
@@ -496,6 +499,7 @@ from.
 | Checks say *Queued* or *Waiting* for a long time | The run is waiting for a `concurrency` slot: one run per pull request, and `ci.yml` cancels the superseded one rather than queueing it | Nothing to fix; a new push to the same pull request replaces it |
 | A run says *cancelled* immediately | A newer commit to the same pull request superseded it | Expected. The newest run is the one that counts |
 | A run on `main` says *cancelled* | Should not happen: `cancel-in-progress` is `true` only for `pull_request` (#1076) | Open an issue — this is the bug that fix exists to prevent |
+| A pull request has no CI checks at all — not red, not queued, absent | No run was ever created for its head, so every job in `ci.yml` is missing with the run that would have started it. A push does not fix it: the pipeline, not the commit, is what is broken | `CI watch` dispatches `ci.yml` on that head within the half hour (*The workflows*, above); to do it now, `gh workflow run ci.yml --repo jaylouisw/packetforge --ref <branch>`. The commit then carries the checks, while the pull request's rollup stays short until the author pushes again |
 | A merge went in and there is no run on `main` for it | The merge was made with the run's own `GITHUB_TOKEN`, and GitHub does not start workflows for events authored by that token | Set `PF_AUTOMERGE_TOKEN`, or dispatch `ci.yml` on the merge commit (*Merging*, above) |
 | `Arm auto-merge` is green and the pull request is unmerged | It read the checks before the last of them reported, or the head moved; the log names which | Nothing to fix; the run for the new head arms it. A `::warning::` naming a check means that check is not green |
 | `Arm auto-merge` is red and the pull request is unmerged | The job refused: a check is not green, a test leg has not reported, the head moved, the branch could not be updated, the merge itself was declined, or a merge that was already in flight had not landed 20 s later | The comment on the pull request names which; fix that and the next run decides. It is not a required check, so nothing is blocked — which is why a red here is the only signal that the queue has stopped |
@@ -526,7 +530,8 @@ from.
   does not exist on the default branch renders as `failure` forever — it is not a red
   build, it is a link to a file that is not there, on the page every visitor lands on
   first. The README carried one until #1470 for exactly that reason. `.github/workflows/`
-  holds `ci.yml`; `.forgejo/workflows/` holds the archive.
+  holds `ci.yml` and its dispatch-only companion `ci-watch.yml`; `.forgejo/workflows/`
+  holds the archive.
 
 ## Reporting a problem with CI itself
 
