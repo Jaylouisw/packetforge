@@ -7,7 +7,8 @@ renames it, which ports have a name and which keep their number?
 **Verdict: the name, for every port the platform's named-port list holds; the number for every other port.**
 The list is the RFC 1700-era one IOS ships (34 names on the version read), so 80 prints as `www`, 53 as
 `domain`, 21 as `ftp` - and 22, 443, 3389, 5060 keep their numbers, because this release has no name for them.
-Adopted in `show access-lists`; the `show running-config` half is left as typed and recorded open below.
+Adopted in both printers: `show access-lists` and `show running-config`, which a box regenerates from the same
+parsed entry, so a rule typed `eq 80` is *saved* as `eq www` too (the second half of this note, settled below).
 
 ## The capture that settles it: one lab, both halves, one page
 
@@ -51,6 +52,56 @@ own complaint is the other half of the rule: "the first two applications that I 
 as `eq 443`.
 <https://www.techrepublic.com/article/why-you-need-to-know-cisco-ios-acl-port-numbers/>
 
+## The running-config half: the file says `www` too
+
+The question this note first left open - does `show run` echo the typed number - has a capture on each of two
+releases. IOS regenerates the configuration file from the parsed ACE rather than replaying the keystrokes, and
+the port field is one of the fields that comes back spelled.
+
+**The cleanest pair, one device, one session.** Cisco Networking Academy, *Lab - Troubleshooting ACL
+Configuration and Placement* (4.4.2.11, instructor version; IOS 15.4(3) on a 1941) types the corrected rule and
+then prints the whole file at the end of the lab:
+
+```
+HQ(config)# no access-list 121
+HQ(config)# access-list 121 permit tcp any host 192.168.4.1 eq 80
+...
+Router HQ (Corrected)
+HQ# show run
+Building configuration...
+...
+access-list 121 permit tcp any host 192.168.4.1 eq www
+access-list 121 deny   icmp any host 192.168.4.1
+```
+
+80 goes in, `www` comes out of `show run`. The same file keeps `eq 443` and `eq 22` as numbers (the lab's own
+working config contains `permit tcp host 192.168.2.3 eq 443`), so the rewrite is the same name-driven one
+`show access-lists` performs, not a blanket "spell everything" rule.
+<https://is.muni.cz/el/fi/podzim2018/PV233/um/materialy_acl_extended/4.4.2.11_Lab_-_Troubleshooting_ACL_Configuration_and_Placement_-_ILM.pdf>
+(mirrored, same text: <https://itexamanswers.net/4-4-2-11-lab-troubleshooting-acl-configuration-and-placement-answers.html>)
+
+**A second release, and the giveaway that the file is regenerated.** A 1760 on IOS 12.2, in a Cisco Community
+thread titled *Access list not saving correctly*: the operator types
+
+```
+Router(config-ext-nacl)# deny tcp any 128.121.0.0 255.255.0.0 eq 80
+```
+
+and the box holds
+
+```
+10 deny tcp any 0.0.0.0 255.255.0.0 eq www
+```
+
+The mask has been normalised as well, which is the signature of a line rebuilt from the parse tree - and the
+operator's own complaint is about exactly that: "I don't understand why ... `eq 80` gets changed to ... `eq www`".
+<https://community.cisco.com/t5/other-security-subjects/access-list-not-saving-correctly/td-p/339126>
+
+**What this does not settle.** Whether a box would also rewrite the operand of a `range` (`range 80 443` ->
+`range www 443`). `spellPorts` rewrites only the word after `eq`/`gt`/`lt`, so a `range` line is left exactly as
+typed here; no capture in hand shows a box printing `range www 443`, and inventing the second form is not
+worth a guess.
+
 ## Machine-recorded sessions agree
 
 | Source | Shows |
@@ -89,6 +140,19 @@ Extended IP access list 100
 The second line was already right by accident (443 has no name), the first was the typed word echoed back where
 a box prints `eq www`.
 
+Measured again after the file was fixed, same router, the same rule:
+
+```
+Router-d1(config)#access-list 100 permit tcp any host 10.0.0.5 eq 80
+Router-d1#show running-config
+...
+access-list 100 permit tcp any host 10.0.0.5 eq www
+access-list 100 deny ip any any
+```
+
+and the printed file replays: re-entering those two lines on a box with the list removed gives `eq www` back
+and the flow to port 80 is still permitted (`test/show-access-lists-port-names.test.js`).
+
 ## What changed
 
 * `engine/acl.js`: `PORT_DISPLAY_NAMES` - the 34-name list above minus 514 (see below) - with
@@ -96,11 +160,14 @@ a box prints `eq www`.
   leaves every other character of the line alone (the column padding a standard entry carries is part of the
   text it is handed), and turns a name this console accepts but the platform does not (`http`, `dns`, `ssh`,
   `https`, `rdp`, `mysql`, ...) into the number the platform would hold.
-* `engine/cli.js`: the `show access-lists` line goes through `spellPorts`. The counter key is still the typed
-  text, so a rule's matches do not move when its printed form changes.
-* `test/show-access-lists-port-names.test.js` (35 checks): nine named ports, five that keep their number,
+* `engine/cli.js`: the `show access-lists` line goes through `spellPorts`, and so does the `access-list <n> ...`
+  line `show running-config` writes. The counter key is still the typed text, so a rule's matches do not
+  move when its printed form changes.
+* `test/show-access-lists-port-names.test.js` (40 checks): nine named ports, five that keep their number,
   the alias spellings, `gt`/`lt`, `log` surviving, wildcards and `host` untouched, a standard list untouched, the
-  helper called directly, and a real TCP flow to port 80 whose three packets show as `eq www (3 matches)`.
+  helper called directly, a real TCP flow to port 80 whose three packets show as `eq www (3 matches)`, and the
+  file: the saved line reads `eq www`, the `deny` line is untouched, and the printed config replayed onto a
+  port with the list removed restores the same rule and still permits port 80.
 
 ## Known, inferred, unresolved
 
@@ -113,11 +180,8 @@ adopted here, but no capture shows a box printing `gt ftp`.
 
 **Unresolved.**
 
-* **`show running-config`.** The console still prints the line as it was typed (`eq 80`), because no capture in
-  hand shows a typed numeric port coming back from `show run` as a name. A box regenerates that file from its
-  parser, so the likely answer is that it rewrites there too; "likely" is not a capture, so the two views
-  disagree for now, deliberately. `test/show-access-lists-port-names.test.js` pins the typed form, so the day the
-  evidence arrives the change is one line and one assertion.
+* **`range`.** See above: the operator pair `eq`/`gt`/`lt` is rewritten, a `range` operand is not, and no
+  capture in hand shows a box spelling it.
 * **514.** `cmd` and `syslog` both name it and the `eq ?` list prints them adjacent, but no capture read shows
   which one a box prints. 514 therefore keeps its number rather than a coin-flip.
 * **Names added after 12.4.** `bootps`, `bootpc`, `isakmp`, `ntp`, `snmp` are taken by this console and by later
@@ -130,6 +194,6 @@ adopted here, but no capture shows a box printing `gt ftp`.
 
 ## What would settle the rest
 
-One 15.x or 17.x box: `access-list 100 permit tcp any any eq 80`, then `show running-config | include
-access-list` (does the file say 80 or www?); the same with `eq 514` for the name question; `eq ?` on that release
-for the full list; and `permit tcp any any gt 21` for the operator question.
+`access-list 100 permit tcp any any eq 514`, then `show running-config | include access-list` (does the file say
+514, `cmd` or `syslog`?); `eq ?` on a 15.x/17.x release for the full name list; `permit tcp any any gt 21` for the
+operator question; and `permit tcp any any range 80 443` for the `range` one.
