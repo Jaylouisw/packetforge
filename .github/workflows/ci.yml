@@ -520,8 +520,43 @@ jobs:
             echo "pull #${NUMBER} is ${state:-open} as this run started - running the leg"
           fi
 
+      # The runner image already carries every Node line it publishes, unpacked under
+      # `/opt/hostedtoolcache/node`. `actions/setup-node` spent 0-17 s finding one of them:
+      # mean 1.6 s over the 48 shard jobs of runs 48377018618, 48394382036, 48394492905 and
+      # 48394697868, the 17 s being a toolcache miss that downloaded a tarball on the pole
+      # shard of a 55 s run. What it bought on a hit was its own `Environment details`
+      # block - `node`, `npm`, `yarn` and `npm config get cache` - 2.2 s of four version
+      # prints that nothing in this leg reads.
+      #
+      # So the common case is a PATH entry: the newest build of the major this leg is named
+      # for, taken from that cache. The action stays for the case that matters - an image
+      # whose toolcache lags a release - and it stays the only path that downloads. Nothing
+      # about which runtime the leg runs changes: the next step still refuses a
+      # `node --version` that is not the major this leg is named for, and still asserts the
+      # 22.18 floor against it.
+      #
+      # What that first step is worth was measured, not assumed: taking the cache hit out of
+      # setup-node put the cold-cache first start of node and npm into the step below instead
+      # (run 48398794471: 0.0 s there and 2.1 s there, mean over twelve boxes - the same
+      # seconds in a different column). Removing npm from that step's echo is what makes the
+      # saving real; the assertion itself is untouched.
       - name: Provide the runtime this leg is named for
+        id: runtime
         if: steps.still_open.outputs.closed != 'true'
+        run: |
+          set -eu
+          want="${{ matrix.node }}"
+          dir="$(ls -d /opt/hostedtoolcache/node/${want}.*/x64 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -n "${dir}" ] && [ -x "${dir}/bin/node" ]; then
+            echo "${dir}/bin" >> "$GITHUB_PATH"
+            echo "using this image's own Node ${want} build: ${dir}/bin/node"
+          else
+            echo "this image carries no Node ${want} build - setup-node fetches one"
+            echo "fetch=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fetch the runtime this leg is named for
+        if: steps.still_open.outputs.closed != 'true' && steps.runtime.outputs.fetch == 'yes'
         uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
@@ -532,7 +567,12 @@ jobs:
           set -eu
           want="${{ matrix.node }}"
           got="$(node --version)"
-          echo "wanted Node ${want}, running ${got} ($(npm --version))"
+          # `npm --version` used to be printed here, in a parenthetical nobody read. No part
+          # of this leg runs npm, and its first start against a toolcache nothing had opened
+          # yet was the whole of this step's clock once setup-node stopped warming it (run
+          # 48398794471: 4 s, 3 s, 4 s, 3 s on the four boxes that drew a cold one, against
+          # 1 s on the eight that did not). The runtime this leg is *named* for is node's.
+          echo "wanted Node ${want}, running ${got}"
           # The leg has to be the version it is named for: a leg that silently ran some
           # other runtime would report coverage it never had.
           case "$got" in
