@@ -1,0 +1,140 @@
+{
+  "vendor": "arista",
+  "model": "7050SX3-96YC8",
+  "label": "Arista 7050SX3-96YC8",
+  "aliases": [
+    "DCS-7050SX3-96YC8"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7050SX3-96YC8 - 2RU 25G/100G leaf: 96x SFP28 cages at 1/10/25G (Ethernet1-96), 8x QSFP100 cages at 40/100G (Ethernet97-104), and 2x 1/10G SFP+ ports (Ethernet105-106) of which only one at a time can be active; 3.2 Tbps full duplex (6.4 Tbps bidirectional), 2 Bpps, 800 ns cut-through; 218 W typical / 453 W maximum; 17.3 x 3.46 x 19.8 in, 43 lb (19.5 kg); 8 GB DRAM / 8 GB flash, minimum EOS 4.24.1.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 96,
+    "type": "ethernet",
+    "speed": "25G",
+    "connector": "sfp28",
+    "speedCaps": [
+      1000,
+      10000,
+      25000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet97",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet98",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet99",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet100",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet101",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet102",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet103",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet104",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet105",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Ethernet106",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    }
+  ],
+  "notes": "Port census from the 7050X3 Series datasheet (03-0040-46, read 2026-12-09), Technical Specifications table: the Ports row of the model's column. '96x SFP25 / 8x QSFP100 / 2 SFP+' - the only member of the family with a third line in its Ports cell. Two of the three documents that describe this box agree on the SFP+ pair and one does not, so the disagreement is recorded rather than resolved silently. For: the datasheet's Ports cell prints it; the transceiver footnote reads '100Mb is supported only on 10G SFP+ ports on 7050CX3-32S, 7050CX3-32C and 7050SX3-96YC8'; and the same table's 'Max Total Interfaces' is 129, which is 96 + (8 x 4) + exactly one more, with 'Max 10GbE Ports' 129 too. Against: the Q&A document's port-range table stops at 'Ports 1 - 104'. The numbering 105 and 106, and the rule that one is always active (106) while the other is enabled by giving up another port, is from Arista's community answer on 96YC8 port numbering. Both cages are modelled because both are physical SFP+ cages; a lab that needs both live at once will find the restriction here. The table's 'Max 1GbE Ports 129' cannot be right - 96 SFP28 at 1G is 96 - and is the one number in the column this spec does not use.",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Series-Q%26A.pdf",
+    "https://arista.my.site.com/AristaCommunity/s/question/0D52I00007ERqK1SAL/7050sx396yc8-port-numbering"
+  ]
+}
