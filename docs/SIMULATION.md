@@ -239,23 +239,25 @@ The behaviour each row describes is unchanged.
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | A LAG is one logical port: frames are hashed onto exactly one member, the event log records which. | `engine/simulator.js:4086-4143` (the `Collapse LAG members` pass - `selectMember()` at `4128`), `engine/lag.ts:407` (`selectMember()`) |
+| **Modelled** | A LAG is one logical port: frames are hashed onto exactly one member, the event log records which. | `engine/simulator.js:4103-4160` (the `Collapse LAG members` pass inside `_forwardL2()` - `selectMember()` at `4145`), `engine/lag.ts:407` (`selectMember()`) |
 | **Modelled** | Hash policies `l2`, `l3`, `l3l4`, deterministic FNV-1a — the same frame always lands on the same member. | `engine/lag.ts:235` (`HASH_POLICIES`), `engine/lag.ts:337` (`fnv1a()`), `engine/lag.ts:372` (`hashFrame()`) |
 | **Modelled** | Spanning tree sees one edge per bundle, so it does not block members against each other. | `engine/simulator.js:1004-1024` (`computeStp()` groups members under `_logicalPortName()`, defined at `996`, called at `1021`) |
-| **Modelled** | A frame that arrived on a member never leaves by the same group (no hairpin). | `engine/simulator.js:4179-4184` (`_egressRefusal()` answers `bundle`) |
+| **Modelled** | A frame that arrived on a member never leaves by the same group (no hairpin). | `engine/simulator.js:4196-4201` (`_egressRefusal()` answers `bundle` at `4201`) |
 | **Approximate** | `mode` (`lacp-active`, `lacp-passive`, `static`) is validated and stored and now decides two things — whether the two ends would negotiate at all, and how wide the group may be (16 members for LACP, 8 for `on`) — but no LACPDU crosses the wire: a passive/passive pair and a one-ended group are answered by rule, not by a protocol. | `engine/lag.ts:488` (`negotiationVerdict()`), `engine/lag.ts:521` (`memberSuspension()`), `engine/lag.ts:260` (`maxMembers()`) |
 | **Approximate** | `minLinks` is normalised and validated but never read at runtime: a bundle keeps forwarding at one member, it never shuts down. | `engine/lag.ts:299-301` (`minLinks` normalisation) |
 | **Modelled** | A bundle carries **eight active links**; the rest of a LACP group (up to 16 members) are **hot-standby** — chosen in port order, shown `(H)` in `show etherchannel summary`, never hashed onto, and promoted when an active link goes away. A non-negotiating (`mode on`) group holds eight members and refuses a ninth. | `engine/lag.ts:254` (`MAX_ACTIVE_LINKS`), `engine/lag.ts:427` (`carryingMembers()`), `:443` (`activeMembers()`), `:448` (`standbyMembers()`) |
 | **Absent** | LACPDUs, negotiation, per-member failure detection beyond `iface.enabled`, load-based member selection, L3/L4 hash entropy from anything but the fields present. | — |
 
-Only the `engine/simulator.js` cells of this table move, and they move by two amounts. `engine/lag.ts` has not
-changed since it became TypeScript (#2504), so its five rows need no re-measurement. #1937 - a PoE fix with
-nothing to do with forwarding - put 34 lines above `computeStp()` and 50 above the frame path, which is why the
-three simulator cells are now `1004-1024`, `4086-4143` and `4179-4184`. Read each number off the definition it
-names (`grep -n 'Collapse LAG members' engine/simulator.js`, `grep -n '_egressRefusal(' engine/simulator.js`)
-rather than adding a delta to the last pass's figure: the two regions do not move together, so a number
-certified at one commit - `4134` was right at `0ba1fbed` - is one unrelated PoE commit away from naming a
-capacity comment. Re-read off the tree at `f7639dca`; the tables below §2.3 were not re-measured in this pass.
+Only the `engine/simulator.js` cells of this table move, and they move by more than one amount. `engine/lag.ts`
+has not changed since it became TypeScript (#2504), so its five rows need no re-measurement. The LAG cells were last
+read at `f7639dca`, and two later commits that touch nothing in the LAG path pushed them down by 17 lines between
+them: #1991 - an OSPF neighbour's `Pri` cell - by 5, and #2076 - a port-channel's spanning-tree cost - by 12. So the
+pass is `4103-4160` (`selectMember()` at `4145`, not `4128`) and the `bundle` refusal is `4196-4201`, while
+`computeStp()` above them has not moved at all: it is still `1004-1024`. Read each number off the definition it
+names (`grep -n 'Collapse LAG members' engine/simulator.js`, `grep -n "return 'bundle'" engine/simulator.js`)
+rather than adding a delta to the last pass's figure: the two regions do not move together, so a number certified
+at one commit - `4128` was right at `f7639dca` - is two unrelated commits away from naming the member pool instead of
+the hash. Re-read off the tree at `079c730d`; the tables below §2.3 were not re-measured in this pass.
 
 ### 2.4 Spanning tree (802.1D)
 
