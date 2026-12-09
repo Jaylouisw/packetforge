@@ -216,6 +216,52 @@ console.log('Shutting a PoE port stops the power it was supplying; the mode is u
 }
 
 console.log('');
+console.log('A port shut at the prompt drops its power then, not at the next run:');
+{
+  // The same vendor example as the block above, but the port is shut the way an operator shuts one - from the
+  // prompt, after the budget has already been computed once. `computePoe()` iterates `activeInterfaces()`, so its
+  // answer is right the moment it is asked; what was wrong was when it was asked - only at the start of a run, so
+  // the table kept the last run's answer. Shutting the port then left `show power inline` printing the port as
+  // `on ... 13.0 PDA` and the summary still billing for power nobody drew, until some later command happened to
+  // re-run. A real box removes the power at the instant the port is closed.
+  //   research/poe-power-follows-shutdown.md
+  const env = lab({ budget: 370, cable: [{ port: '1/1/1', pd: 'a' }] });
+  const sim = new Simulator(env.t);
+  sim.computePoe();                       // the budget a run would have worked out
+  const s = cliOf(env, sim);
+  const row = function (out) {
+    return out.filter(function (l) { return l.indexOf('1/1/1 ') === 0; })[0] || '';
+  };
+  const summary = function (out) {
+    return out.filter(function (l) { return /^Available:/.test(l); })[0] || '';
+  };
+  const at = function (cmd) { return s.run(cmd).output; };
+
+  ok(/^1\/1\/1\s+auto\s+on\s+13\.0\s+PDA/.test(row(at('show power inline'))),
+    'the port powers its device before anything is typed', row(at('show power inline')));
+
+  at('configure terminal'); at('interface 1/1/1'); at('shutdown'); at('end');
+
+  const after = at('show power inline');
+  ok(/^1\/1\/1\s+auto\s+off\s+-\s+administratively down/.test(row(after)),
+    'shutting it at the prompt takes the power with it, in the same answer', row(after));
+  ok(/^Available:370\.0\(w\) Used:0\.0\(w\) Remaining:370\.0\(w\)$/.test(summary(after)),
+    'and the device summary stops billing for it', summary(after));
+  const engine = sim.poe[0];
+  ok(engine.used === 0 && !(engine.ports || []).some(function (p) { return p.iface === '1/1/1'; }),
+    'the engine table dropped the allocation, so the panel and the console cannot disagree',
+    JSON.stringify({ used: engine.used, ports: engine.ports }));
+
+  at('configure terminal'); at('interface 1/1/1'); at('no shutdown'); at('end');
+
+  const back = at('show power inline');
+  ok(/^1\/1\/1\s+auto\s+on\s+13\.0\s+PDA/.test(row(back)),
+    'and reopening it powers the device again', row(back));
+  ok(/^Available:370\.0\(w\) Used:13\.0\(w\) Remaining:357\.0\(w\)$/.test(summary(back)),
+    'with the budget charged for it once more', summary(back));
+}
+
+console.log('');
 console.log('A wall of idle ports is summarised, not printed one per line:');
 {
   const env = twoPDs();

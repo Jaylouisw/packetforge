@@ -564,6 +564,16 @@ class Simulator {
     // on the spot, so there is no Max Age wait to carry over. Clearing the record keeps a cable change at
     // the same instant from being read as the reason for it (#1731).
     this._lastLinkChange = null;
+    // ...and the power a port was supplying goes with it, at the same instant. A PSE detects and powers a device
+    // only while the port is in the no-shutdown state (Catalyst 2960-X 15.2(7)E, Configuring Power over Ethernet), and
+    // the vendor's own worked example of a shut PoE port reads `Gi1/0/1 auto off ... 0.0` beside the note
+    // "The Gi1/0/1 port is shutdown, and policing is not configured" (Catalyst 3850 16.9 command reference,
+    // `show power inline`). The allocation walk already answers that: `computePoe()` iterates `activeInterfaces()`,
+    // so a shut port is not in it. But it only ran at the start of a run, so a `shutdown` typed at the console left
+    // `show power inline` printing the allocation of the last run - the shut port still `on` at 13.0 W, and the
+    // device summary still billing for it, until something else happened to re-run. Recomputing here is the list
+    // of effects a cable change has, one entry longer (research/poe-power-follows-shutdown.md).
+    this.computePoe();
     return this.topo.lastChangeAtMs;
   }
 
