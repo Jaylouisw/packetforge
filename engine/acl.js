@@ -215,6 +215,41 @@ function portMatches(spec, pkt) {
 // parsing
 // ---------------------------------------------------------------------------
 
+// The port operands a box takes that this console cannot express, and the sentence each one gets.
+//
+// IOS's extended-entry operator set is five words - "lt (less than), gt (greater than), eq (equal), neq (not
+// equal), and range (inclusive range)" (Cisco `permit` (IP) command reference; the same block is in the IOS XE
+// 3SE Security Command Reference, M-R) - and three of them are parsed here (`PORT_OPS`), matching one
+// **destination** port. Four real lines therefore fail, and each used to fail in a parser's voice: `range 80
+// 443` and `neq 443` answered `% unexpected token "range"`, which reads as a typo in a line the box takes; a
+// source-side operand (`any eq 80 any`) was read as the destination *address* and answered `% invalid IPv4
+// address "eq"`, the sentence a misspelt address gets; and a list of ports after `eq` (`eq 23 45 34`) answered
+// `% unexpected token "45"`. A technician told that goes looking for a typo they did not make.
+//
+// What the box does, in the vendor's words (IOS 15S Security Configuration Guide: ACLs, "Creating an IP Access
+// List to Filter IP Options, TCP Flags, Noncontiguous Ports"):
+//   * "The range operator requires two port numbers." - `range <low> <high>`.
+//   * "You can configure up to 10 ports after the eq and neq operators." - `eq 23 45 34`.
+//   * "If the operator is positioned after the source and source-wildcard arguments, it must match the source
+//     port." - `any eq 80 any`.
+//   * the noncontiguous-port feature "can be used only with named, extended ACLs" - a list this console has no
+//     door for, since it defines numbered lists only.
+//
+// Each refusal says what a box takes, then what this console does, then that nothing changed - the shape the
+// `interface range` and VLAN-list refusals use. research/acl-range-and-neq.md holds the captures.
+const UNMODELLED_PORT_OPS = ['neq', 'range'];
+
+function portOperandRefusal(what, typed) {
+  return err('E_PORT_OP', '`' + typed + '` is not modelled: ' + what +
+    '; this console matches one destination port with eq, gt or lt, and nothing was added');
+}
+
+// The operand as the operator typed it: a range carries two words, every other operator one.
+function operandAsTyped(tokens, i) {
+  const word = String(tokens[i] === undefined ? '' : tokens[i]).toLowerCase();
+  return tokens.slice(i, i + (word === 'range' ? 3 : 2)).join(' ');
+}
+
 // 'permit|deny <source> [log]'
 // 'permit|deny <protocol> <source> <dest> [eq|gt|lt <port>] [log]'
 function parseEntry(line, aclNumber) {
@@ -289,6 +324,17 @@ function parseEntry(line, aclNumber) {
   if (source.error) return source;
   i = source.next;
 
+  // The operand after the source. `access-list 100 permit tcp any eq 80 any` is a line a box takes - "if the
+  // operator is positioned after the source and source-wildcard arguments, it must match the source port" - and
+  // this parser read `eq` as the destination *address*, answering `% invalid IPv4 address "eq"`: the sentence a
+  // misspelt address gets, for a word the vendor's own examples type. Nothing here matches a source port, so a
+  // port operator in this slot is named rather than parsed as an address.
+  const sourceOperand = String(tokens[i] === undefined ? '' : tokens[i]).toLowerCase();
+  if (PORT_OPS.indexOf(sourceOperand) !== -1 || UNMODELLED_PORT_OPS.indexOf(sourceOperand) !== -1) {
+    return portOperandRefusal('a box matches the source port when the operator follows the source and the ' +
+      'destination port when it follows the destination', operandAsTyped(tokens, i));
+  }
+
   const destination = parseAddressSpec(tokens, i);
   if (destination.error) return destination;
   i = destination.next;
@@ -302,9 +348,24 @@ function parseEntry(line, aclNumber) {
       if (port) return err('E_PORT', 'only one port operator is allowed per entry');
       const value = parsePort(tokens[i + 1]);
       if (value === null) return err('E_PORT', 'bad port value "' + (tokens[i + 1] === undefined ? '' : tokens[i + 1]) + '"');
+      // A second port after the value - `eq 23 45 34` - is the noncontiguous-port form, and it is real. It is
+      // `eq`-only, because the vendor grants the list to "the eq and neq operators": `gt 23 45` is a refusal
+      // here and on a box, and it keeps the unexpected-token sentence below.
+      if (t === 'eq' && parsePort(tokens[i + 2]) !== null) {
+        return portOperandRefusal('a box takes up to ten ports after `eq` or `neq`, in a named extended list',
+          tokens.slice(i, i + 3).join(' '));
+      }
       port = { op: t, value: value };
       i++;
       continue;
+    }
+    // The two operators with no arm here. A box takes both; this console has no match rule for either, so the
+    // refusal names the form instead of calling a real operator an unexpected token.
+    if (UNMODELLED_PORT_OPS.indexOf(t) !== -1) {
+      return portOperandRefusal(t === 'range'
+        ? 'a box takes `range <low> <high>`, two ports, each printed by name on its own'
+        : 'a box takes `neq <port>`, and up to ten ports after it in a named extended list',
+        operandAsTyped(tokens, i));
     }
     return err('E_ENTRY', 'unexpected token "' + tokens[i] + '"');
   }
