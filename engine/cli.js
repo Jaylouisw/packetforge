@@ -5310,7 +5310,13 @@ class CliSession {
         return ['% switchport mode ' + mode + ' takes one mode and nothing after it: the word "' +
           tokens.slice(2).join(' ') + '" was not used, and the mode is unchanged'];
       }
-      const next = Object.assign({}, iface.vlan, { mode: mode });
+      // `modeSet` records that the operator chose the mode. A Catalyst's factory mode is dynamic auto, so
+      // `switchport mode access` is a change and appears in `show running-config`; a port that merely has an
+      // access VLAN is still at the default and prints no mode line. The printer could not tell the two apart
+      // because this model folds dynamic auto into access, and it printed the line for any non-default access
+      // VLAN while dropping it for a mode the operator actually typed
+      // (research/running-config-switchport-mode-line.md). The data plane reads `mode` alone.
+      const next = Object.assign({}, iface.vlan, { mode: mode, modeSet: true });
       // A trunk with no explicit allowed list must carry everything, otherwise
       // it would silently carry no VLANs at all.
       if (mode === 'trunk' && next.allowedVlans === undefined) next.allowedVlans = 'all';
@@ -5348,6 +5354,10 @@ class CliSession {
         });
         const changed = [];
         if (cur.mode !== 'access') changed.push('mode ' + cur.mode + ' -> access');
+        // A chosen access mode is a line in the configuration even though the mode already *is* access, so the
+        // whole-port reset has to take it out too - otherwise `no switchport` would answer "already has default
+        // switchport settings" and the `switchport mode access` line would survive the reset.
+        else if (cur.modeSet === true) changed.push('mode access -> the factory mode');
         if (Number(cur.accessVlan) !== 1) changed.push('access VLAN ' + cur.accessVlan + ' -> 1');
         if (Number(cur.nativeVlan) !== 1) changed.push('native VLAN ' + cur.nativeVlan + ' -> 1');
         if (JSON.stringify(cur.allowedVlans) !== JSON.stringify(defaults.allowedVlans)) {
@@ -5450,11 +5460,19 @@ class CliSession {
             tokens.slice(3).join(' ') + '" was not used, and the mode is unchanged'];
         }
         if (cur.mode === 'access') {
+          // The port forwards the same way either way, but a mode the operator chose is a line in the
+          // configuration, and the `no` form is what takes it back out: the port returns to the factory mode
+          // (dynamic auto on a Catalyst, folded into `access` here). A port that never had one has nothing to
+          // undo, which is the honest `already` answer below.
+          if (cur.modeSet) {
+            return written({ mode: 'access', modeSet: false },
+              iface.name + ' back to the default switchport mode (access)');
+          }
           return ['% ' + iface.name + ' is already in access mode'];
         }
         // The parameters are stored independently of the mode, so they stay - which is what makes it
         // possible to go back to a trunk later without retyping them.
-        return written({ mode: 'access' },
+        return written({ mode: 'access', modeSet: false },
           iface.name + ' back to access mode (trunk settings kept: native ' + cur.nativeVlan + ', allowed ' +
           (cur.allowedVlans === 'all' ? 'all'
             : (Array.isArray(cur.allowedVlans) ? vlanLib.formatVlanList(cur.allowedVlans) : 'all')) +
@@ -10618,7 +10636,12 @@ class CliSession {
           if (spAccess !== 1) out.push(IN_SUBMODE + 'switchport access vlan ' + spAccess);
           if (spNative !== 1 && !nativeFromSub) out.push(IN_SUBMODE + 'switchport trunk native vlan ' + spNative);
           if (spAllowedText !== null) out.push(IN_SUBMODE + 'switchport trunk allowed vlan ' + spAllowedText);
-          if (spMode === 'trunk' || spAccess !== 1) out.push(IN_SUBMODE + 'switchport mode ' + spMode);
+          // The mode line is written when the mode is *not the factory one*: always for a trunk, and for access
+          // only when `switchport mode access` was typed. A Catalyst boots at dynamic auto and does not print
+          // it, so an access port that merely carries a VLAN prints the VLAN line alone; this printer used to
+          // do the opposite, inventing `switchport mode access` for any non-default access VLAN and dropping it
+          // when the operator really set it. research/running-config-switchport-mode-line.md has the captures.
+          if (spMode === 'trunk' || i.vlan.modeSet === true) out.push(IN_SUBMODE + 'switchport mode ' + spMode);
           if (spVoice !== null) out.push(IN_SUBMODE + 'switchport voice vlan ' + spVoice);
         }
         // An IPv6 address lives in config.ip6, not on the interface object, so a printer that walked the

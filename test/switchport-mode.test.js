@@ -144,9 +144,12 @@ console.log('Nothing stored is left out of the backup, in either mode:');
   env.say('end');
   const cfg = env.say('show running-config');
   const lines = cfg.filter(function (l) { return /switchport/.test(l); });
-  ok(lines.length === 4, 'all four settings are printed under an access port', JSON.stringify(lines));
-  ok(lines.some(function (l) { return /switchport mode access/.test(l); }), 'including the mode',
-    JSON.stringify(lines));
+  // Three settings, not four: none of these lines chose a mode, and a Catalyst boots at dynamic auto,
+  // which it does not print. The mode line appears only when `switchport mode` was typed
+  // (test/running-config-switchport-mode-line.test.js, research/running-config-switchport-mode-line.md).
+  ok(lines.length === 3, 'the three settings are printed under the port', JSON.stringify(lines));
+  ok(!lines.some(function (l) { return /switchport mode/.test(l); }),
+    'and no mode line, because the port is still at the factory mode', JSON.stringify(lines));
   ok(lines.some(function (l) { return /switchport access vlan 30/.test(l); }), 'the access VLAN',
     JSON.stringify(lines));
   ok(lines.some(function (l) { return /switchport trunk native vlan 20/.test(l); }), 'the native VLAN',
@@ -197,7 +200,8 @@ console.log('The trunk case keeps printing the trunk case:');
   env2.say('switchport access vlan 20');
   env2.say('end');
   const lines2 = env2.say('show running-config').filter(function (l) { return /switchport/.test(l); });
-  ok(lines2.length === 2, 'an access port with a non-default VLAN prints two, as before',
+  ok(lines2.length === 1 && /switchport access vlan 20/.test(lines2[0]),
+    'an access port with a non-default VLAN prints the VLAN line alone',
     JSON.stringify(lines2));
 }
 

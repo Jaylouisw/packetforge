@@ -386,10 +386,19 @@ function allVlansExcept(removed) {
 // ---------------------------------------------------------------------------
 // normalizePortConfig
 // ---------------------------------------------------------------------------
-// Coerces a loosely-specified port config into the canonical six-field shape.
+// Coerces a loosely-specified port config into the canonical shape.
 // Numeric values that are merely wrong (0, 5000, 1003) are preserved so that
 // validatePortConfig() can report them; only missing/absurd types fall back to
 // defaults. Missing allowedVlans on a trunk means "all" (device default).
+//
+// `modeSet` is provenance, not a setting: true when the operator typed
+// `switchport mode <x>` and has not reset it. It exists because the printed
+// configuration has to know whether the administrative mode was *chosen* - a
+// Catalyst's factory mode is dynamic auto, so `switchport mode access` is a
+// change and is printed, while a port that merely has an access VLAN is still
+// at the default and prints no mode line at all
+// (research/running-config-switchport-mode-line.md). The data plane never reads
+// it: `mode` alone decides forwarding.
 
 function normalizePortConfig(cfg) {
   const raw = (cfg && typeof cfg === 'object') ? cfg : {};
@@ -435,6 +444,7 @@ function normalizePortConfig(cfg) {
 
   return {
     mode: mode,
+    modeSet: raw.modeSet === true,
     accessVlan: accessVlan,
     nativeVlan: nativeVlan,
     allowedVlans: allowedVlans,

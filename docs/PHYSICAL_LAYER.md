@@ -36,8 +36,8 @@ Every interface has a derived **hardware descriptor** (`engine/media.js`):
 ### Derivation
 
 Device specs stay terse (`{ "name": "ether1", "type": "ethernet", "speed": "1G" }`).
-`inferCage()` reads the type, then the name, and only then the rate - the full
-order is in [CONNECTORS.md §3](CONNECTORS.md):
+`inferCage()` reads a modem name ahead of the type, then the type, then the name,
+and only then the rate - the full order is in [CONNECTORS.md §3](CONNECTORS.md):
 
 - a non-Ethernet `type` decides outright: `wireless` (and `radio`, `wifi`, `wlan`, `wwan`,
   `cellular`, `lte`, `nr5g`, `satellite`, `microwave`) → `antenna`, `console` → `console`,
