@@ -1,0 +1,66 @@
+{
+  "vendor": "juniper",
+  "model": "EX2300-C-12T",
+  "label": "Juniper EX2300-C-12T compact fanless 12-port 1G access switch",
+  "category": "switch",
+  "aliases": [
+    "EX2300-C-12T-VC",
+    "EX2300-C-12T-TAA"
+  ],
+  "description": "Juniper EX2300-C-12T - compact fanless 1U 12-port 1G access switch: 12x 10/100/1000BASE-T RJ-45 (ge-0/0/0-11), no PoE, 2x 1G/10G SFP/SFP+ uplinks (xe-0/1/0-1, also addressable as ge-0/1/0-1 at 1G), 1x RJ-45 out-of-band management port (vme), RJ-45 serial and mini-USB Type B console, 1x USB Type A, 64 Gbps packet-switching capacity / 32 Gbps unidirectional, 47 Mpps, 20 W maximum power consumed from a 40 W fixed AC supply, 2 GB DRAM, 10.98 in panel width, image 15.1X53-D50 or later.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp"
+  ],
+  "portTemplate": {
+    "prefix": "ge-0/0/",
+    "start": 0,
+    "count": 12,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "xe-0/1/0",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/1/1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "fabric": {
+    "capacityMbps": 64000,
+    "kind": "packet-switching capacity",
+    "note": "64 Gbps bidirectional / 32 Gbps unidirectional and 47 Mpps at 64 B from the HCT Performance (Routing/Switching) rows for EX2300-C; the EX2300 datasheet group for the 12-port models states the same 64 Gbps. The two uplink cages take a 1G SFP or a 10G SFP+, hence speedCaps [1000, 10000] on those ports only - the twelve access ports are 10/100/1000BASE-T."
+  },
+  "sourceUrl": "https://apps.juniper.net/hct/product/EX2300-C/hwspecs",
+  "sources": [
+    "https://apps.juniper.net/hct/product/EX2300-C/hwspecs",
+    "https://www.juniper.net/documentation/us/en/hardware/ex2300/ex2300.pdf",
+    "https://juniper.vn/public/cuploads/files/datasheet-juniper-ex2300.pdf"
+  ],
+  "notes": "The compact fanless branch of the EX2300 family: the datasheet says 'please see the EX2300-C, a compact, fanless version of the EX2300' and the hardware guide's rear-panel section confirms 'EX2300-C switches being fanless models have no exhaust openings'. Port names follow the Junos -C convention: uplink ports on EX2300-C switches are ge-0/1/0 to ge-0/1/1 and xe-0/1/0 to xe-0/1/1 (Configuring Junos OS on the EX2300). Twelve copper ports and two cages only - no 40G, no module slot, and at 27.9 cm wide the chassis is 10.98 in across rather than 19 in. 20 W maximum power consumed per hardware guide Table 14; HCT's power-system row states 40 W, which is the fixed AC supply rating rather than a measured draw, so both are recorded. Static routes and RIP are in the base licence; OSPF, IGMP/PIM, BFD, MLD and VRRP need the enhanced licence. The -VC and -TAA ordering SKUs are the same chassis (Table 1: -VC ships with the Virtual Chassis licence pre-installed, -TAA is the Trade Agreements Act build), so they are aliases rather than separate models."
+}

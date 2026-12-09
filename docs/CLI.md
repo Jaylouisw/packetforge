@@ -3271,7 +3271,7 @@ port), are in `research/show-spanning-tree-port-order.md`.
 A topology with **no bridges at all has no root**, and `engine/stp.js` answers `null` for it rather than a root
 object with a default priority and no identity. That object is how `root bridge undefined priority 32768` reached
 the console on the models in the catalogue that are not bridges — 1,026 of the 2,038 when #1399 was fixed, and
-1,044 of the 2,401 at this tree — the report was naming a hole. The count is taken on a console with no simulator
+1,044 of the 2,410 at this tree — the report was naming a hole. The count is taken on a console with no simulator
 behind it, by asking each model for `show spanning-tree` and reading the ones that answer `No spanning tree
 instance exists.`: a bridge that has a simulator and no operational port answers that same sentence since #1971
 (`research/stp-no-instance-wording.md`), so the sentence alone no longer separates a router from an unpatched
@@ -4588,9 +4588,9 @@ routing shape. On a box with `ip routing` on, the command is retained in `show r
 nothing: a router whose only default is `ip default-gateway 10.0.0.254` still prints `Gateway of last resort is
 not set`, and no `S*` row appears. On a box that does not route, the same command is answered by the
 host/redirect cache shape below instead of a table. Only a lease's router is a route: the row is read from
-`device.dhcpGateway` (`engine/device.js:1446`), which `Simulator.computeDhcp()` fills when the lease carries a
-gateway (`engine/simulator.js:1248`), while the typed `config.defaultGateway` is consulted only when
-`isL3()` is false (`engine/device.js:1185`, and again where the table's `S*` row is built, `:1440`). The
+`device.dhcpGateway` (`engine/device.js:1472`), which `Simulator.computeDhcp()` fills when the lease carries a
+gateway (`engine/simulator.js:1369`), while the typed `config.defaultGateway` is consulted only when
+`isL3()` is false (`engine/device.js:1192`, and again where the table's `S*` row is built, `:1467`). The
 scoping itself, with the vendor sources, is in
 [research/ip-default-gateway-when-routing.md](../research/ip-default-gateway-when-routing.md).
 
