@@ -5085,6 +5085,12 @@ class Simulator {
     // left to age (which it never does). Otherwise the box removed the rule and went on reversing outside
     // packets to a host whose replies left unreaddressed (#2465).
     natLib.pruneStaticTranslations(table);
+    // A static rule's row is configuration and is listed before any packet crosses it, while a dynamic or PAT
+    // row is state and waits for the first packet. This is the other half of the prune above: a rule that is
+    // still in the config holds a row from the moment it is read, so `show ip nat translations` on a box that
+    // has carried no NAT traffic still shows the half translation a box shows (research/
+    // nat-static-row-before-traffic.md, and the Catalyst 9000 guide quoted in `nat.js`).
+    natLib.seedStaticTranslations(table, this._natNowSec());
     // Age the table at the instant being asked about. `natLib.expireTranslations()` has existed since the model
     // was written and nothing ever called it, so a dynamic or PAT translation was in force for the life of the
     // run: a two-address pool stayed exhausted by connections that ended minutes ago, and `show ip nat

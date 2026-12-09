@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A static NAT rule appeared only after its first packet, so an untouched box said nothing had crossed a
+  NAT table it was configured to have.** `ip nat inside source static 192.168.10.50 203.0.113.5` was written
+  into the table by the data path, on the first packet that matched it, so `show ip nat translations` answered
+  `No translations: no packet needing NAT has crossed this device` and `show ip nat statistics` counted
+  `Active translations: 0` on a box holding a rule. A box builds the half translation when the rule is entered -
+  `--- 203.0.113.5 192.168.10.50 --- ---` - and lists it with `Hits: 0`: Cisco's Catalyst 9000 verification
+  labels the row "static NAT translation added as a result of the configuration" and says "It is expected to see
+  half of a translation with static NAT when there is no active flow translated", and the 221481 troubleshooting
+  guide prints the same row under `Total number of translations: 1` before any ping. `natLib.seedStaticTranslations()`
+  now fills the table from the static rules the config holds (after the existing prune of rows whose rule has
+  gone), a rule set with no static rule still waits for its first packet, and traffic still counts its hits on
+  the row the rule already made rather than adding a second. research/nat-static-row-before-traffic.md;
+  test/nat-static-row-before-traffic.test.js (29 checks).
+
 - **A `traceroute ... max` line that stops at the value answered `% Invalid hop limit`, and a second, valueless
   `max` quoted `(none)` - the last value slot #2052's sweep left behind.** `traceroute 10.0.0.1 max` reported a hop
   limit nobody typed as an invalid one; it is a short line, and now answers `% Incomplete command: traceroute
