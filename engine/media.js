@@ -489,8 +489,8 @@ const CAGE_MATE = {
   // an 8G FC optic exactly as it takes a 10GBASE-SR one. What cannot join is the *link* - the
   // media lists have no common member, and canMate() names that as a protocol mismatch rather
   // than shrugging at "no shared medium".
-  'fc-sfp': ['fc-sfp', 'sfp+', 'sfp28', 'fc-sfp28', 'fc-sfpdd'],
-  'fc-sfp28': ['fc-sfp28', 'fc-sfp', 'sfp28', 'sfp+', 'fc-sfpdd'],
+  'fc-sfp': ['fc-sfp', 'sfp', 'sfp+', 'sfp28', 'fc-sfp28', 'fc-sfpdd'],
+  'fc-sfp28': ['fc-sfp28', 'fc-sfp', 'sfp', 'sfp28', 'sfp+', 'fc-sfpdd'],
   'fc-sfpdd': ['fc-sfpdd', 'fc-sfp28', 'fc-sfp', 'sfp28', 'sfp+'],
   'fc-qsfp28': ['fc-qsfp28', 'qsfp28'],
   // SC never mates across polish: APC to APC, UPC to UPC, nothing else.
