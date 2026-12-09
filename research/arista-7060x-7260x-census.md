@@ -126,7 +126,7 @@ each can be checked without the other:
 | 7060CX-32S / 7060CX2-32S | Q&A worked example on 7060CX32; NetBox `DCS-7060CX-32S-{R,F}` and `DCS-7060CX2-32S-{R,F}` (`Ethernet1/1`..`32/1`, pair `33`/`34`, 35 interfaces with Management1) |
 | 7260CX-64 | SONiC Arista platform map: hwsku `Arista-7260CX-64`, asic ports -> `Ethernet1/1`.. |
 | 7060DX5-64S | SONiC map (`Arista-7060DX5-64S`, eight lanes per cage) and NetBox `DCS-7060DX5-64S-{R,F}` |
-| 7260QX-64 | EOS's single-lane rule + the datasheet's no-breakout note (next paragraph); SONiC maps it `Et1`..`Et66`, all flat, pair included |
+| 7260QX-64 | EOS's single-lane rule + the datasheet's no-breakout note (next paragraph); SONiC maps it `Et1`..`Et66`, all flat, pair included; sonic-mgmt's fanout startup config for that hwsku writes `interface Ethernet1`..`Ethernet64` and its cabling record uses the same names |
 
 **The pair is flat because it is not a cage.** An SFP+ port is one lane and has no master, so it prints
 `Ethernet33`, not `Ethernet33/1`; there is no `Ethernet33/1` on the box.
@@ -144,6 +144,15 @@ cages that divide and cages that do not). The flat names stay, now derived rathe
 `show interfaces status` capture from the box would still turn the derivation into a paste, and that is
 the one line issue #2156 asks for.
 
+**Two artefacts for the box name them flat as well.** sonic-mgmt's
+`ansible/roles/fanout/templates/arista_7260_deploy.j2` is the EOS startup config its playbook writes `when
+HwSku == "Arista-7260QX-64"`, and it emits `interface Ethernet1`..`Ethernet64` - where the sibling
+`arista_7260cx3_deploy.j2` in the same role emits `Ethernet1/1`..`Ethernet64/1`; `ansible/files/
+sonic_lab_links.csv` runs all 33 links to `str-7260-10` (that hwsku, per `sonic_lab_devices.csv`) on the flat
+names at 40000. Neither is a `show interfaces status` paste, but they are the config and the link list for
+that box rather than a derivation from the manual, and a startup config that spoke a name EOS does not have
+would not carry those 33 links.
+
 **The NetBox library is a second witness, not a survey.** `DCS-7050QX-32S` in the same library types
 `Ethernet1`-`Ethernet4` and then `Ethernet5/1` - a hybrid no EOS build prints - and there is no
 `DCS-7260QX-64` entry at all. Community entries are typed by hand, so they confirm a vendor sentence and
@@ -153,9 +162,10 @@ cannot replace one.
 `7060CX-32S` notes still read "this file keeps the block name Ethernet1-32 ... so Ethernet3 is the same
 cage as Ethernet3/1", and the `7060CX2-32S` notes called the SFP+ port a cage ("Ethernet33 is the same
 cage as Ethernet33/1") and said it kept the block names. #2161 replaced both. A flattened file can be
-seen in a diff; a sentence that argues with it cannot, so `test/arista-cage-lane-names.test.js` (50
-checks) now pins the four renamed panels, the flat 40G box and the two-source disagreement in its notes,
-and fails on either stale sentence (verified against the pre-#2161 tree: 4 failures).
+seen in a diff; a sentence that argues with it cannot, so `test/arista-cage-lane-names.test.js` (53
+checks) now pins the four renamed panels, the flat 40G box, the EOS single-lane rule that keeps it flat and
+the artefacts that print it, and fails on either stale sentence (verified against the pre-#2161 tree: 4
+failures).
 
 **Still open.**
 
