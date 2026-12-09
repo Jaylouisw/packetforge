@@ -131,11 +131,18 @@ each can be checked without the other:
 **The pair is flat because it is not a cage.** An SFP+ port is one lane and has no master, so it prints
 `Ethernet33`, not `Ethernet33/1`; there is no `Ethernet33/1` on the box.
 
-**Why 7260QX-64 was not swept with the others.** Its cages cannot subdivide (40G only, no 4x10G, no
-2x50G), so there is no second lane to address, and the two readings point opposite ways: the Arista
-community note *Understanding Port Numbering* gives the 40G QSFP example as QSFP1 = `Eth1/1`, while the
-SONiC map types all 66 cages flat. It stays as it is, with both readings in its notes. A
-`show interfaces status` capture from the box would end it; nothing short of that does.
+**Why 7260QX-64 was not swept with the others, and why its flat names now have a reason.** Its cages
+cannot subdivide (40G only, no 4x10G, no 2x50G). The two readings recorded here as pointing opposite ways
+are not a tie after all: EOS names a port by its *type*, and "single-lane (or fixed-lane) ports are always
+modeled as a single interface within EOS ... the physical port can never be broken out into multiple
+lower-speed interfaces", with `Ethernet <port #>` for fixed switches and `Ethernet <port #>/<lane #>` only
+for multi-lane ones. The community note's `Eth1/1` example is a 7050QX-32 - a cage that *can* be four 10G
+ports - so it describes a different kind of cage, not a different answer.
+`research/arista-single-lane-cage-names.md` works this through and reads the SONiC table as a whole (its
+`Arista-7050-QX32` and `-7050QX-32S` rows switch spelling inside one platform, at the boundary between
+cages that divide and cages that do not). The flat names stay, now derived rather than guessed; a
+`show interfaces status` capture from the box would still turn the derivation into a paste, and that is
+the one line issue #2156 asks for.
 
 **The NetBox library is a second witness, not a survey.** `DCS-7050QX-32S` in the same library types
 `Ethernet1`-`Ethernet4` and then `Ethernet5/1` - a hybrid no EOS build prints - and there is no
