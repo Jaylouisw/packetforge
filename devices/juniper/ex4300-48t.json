@@ -1,12 +1,16 @@
 {
   "vendor": "juniper",
   "model": "EX4300-48T",
-  "label": "EX4300-48T Switch",
+  "label": "Juniper EX4300-48T 48-port 1G access switch",
   "category": "switch",
-  "description": "Juniper EX4300-48T - 48x 10/100/1000BASE-T RJ-45 access ports (ge-0/0/0-47), 4x 40GbE QSFP+ built-in uplink ports on the rear panel (et-0/1/0-3), and the optional 4-port 1GbE/10GbE SFP+/SFP uplink module EX-UM-4X4SFP modelled as fitted (xe-0/2/0-3).",
+  "description": "Juniper EX4300-48T - 1U 48-port 1G access switch: 48x 10/100/1000BASE-T RJ-45 (ge-0/0/0-47), 4x 40G QSFP+ on the rear panel (et-0/1/0-3, Virtual Chassis ports by default), and the single-slot 4-port 1G/10G SFP/SFP+ uplink module EX-UM-4X4SFP modelled as fitted (xe-0/2/0-3); 496 Gbps bidirectional, 369 Mpps; one JPSU-350-AC-AFO in the first of two PSU slots; no PoE.",
   "capabilities": [
     "l2-forward",
-    "cli"
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp"
   ],
   "portTemplate": {
     "prefix": "ge-0/0/",
@@ -22,6 +26,42 @@
     ]
   },
   "interfaces": [
+    {
+      "name": "et-0/1/0",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/1/1",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/1/2",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/1/3",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    },
     {
       "name": "xe-0/2/0",
       "type": "ethernet",
@@ -61,44 +101,10 @@
         1000,
         10000
       ]
-    },
-    {
-      "name": "et-0/1/0",
-      "type": "ethernet",
-      "speed": "40G",
-      "connector": "qsfp+",
-      "speedCaps": [
-        40000
-      ]
-    },
-    {
-      "name": "et-0/1/1",
-      "type": "ethernet",
-      "speed": "40G",
-      "connector": "qsfp+",
-      "speedCaps": [
-        40000
-      ]
-    },
-    {
-      "name": "et-0/1/2",
-      "type": "ethernet",
-      "speed": "40G",
-      "connector": "qsfp+",
-      "speedCaps": [
-        40000
-      ]
-    },
-    {
-      "name": "et-0/1/3",
-      "type": "ethernet",
-      "speed": "40G",
-      "connector": "qsfp+",
-      "speedCaps": [
-        40000
-      ]
     }
   ],
   "icon": "switch",
-  "color": "#84cc16"
+  "color": "#84cc16",
+  "sourceUrl": "https://apps.juniper.net/hct/product/EX4300/hwspecs",
+  "notes": "EX4300-48T census: EX4300 Hardware Specifications (HCT), this column: \"RJ-45 Port Count\" 48; \"Other Port Configuration\" - 2 console ports (RJ-45 + Mini USB Type B), 1 RJ-45 management port, 1 USB Type A, no uplink row (the 4-port module is an order option). The four 40G cages sit under \"High Availability\": \"Chassis Cluster/High Availability/Virtual Chassis Port Count\" 4, \"Port Type\" QSFP+, \"Count of Devices in Virtual Chassis\" 10. Performance, same page: \"Packet Switching Bidirectional (64B)\" 496 Gbps, \"L2/L3 Throughput (64B)\" 369 Mpps.\n\nNumbering: PIC 0 built-in network ports, PIC 1 built-in QSFP+ (rear panel), PIC 2 uplink-module ports (EX4300 System Overview, \"CLI Equivalents of Terms\"; Understanding Interfaces, Junos OS: \"On EX4300 switches, the PIC number is 0 for built-in network ports, 1 for built-in QSFP+ ports (located on the rear panel of the switch), and 2 for uplink module ports\"). Hence ge-0/0/0-47, et-0/1/0-3, xe-0/2/0-3.\n\nModule modelled fitted, as on EX4300-48T since #1398: the datasheet's \"10GbE Ports (max. with module)\" cell is \"0 (4)\" - none built in, four with the EX-UM-4X4SFP - and \"GbE Port Density per System\" closes the arithmetic: \"48P/48T: 56 (48 host ports + four 40GbE ports + optional four-port 1/10GbE uplink module)\".\n\nNo PoE: the HCT PoE section is empty for this column and the datasheet table reads \"PoE/PoE+ Ports 0\", \"PoE Budget 0 W\"."
 }
