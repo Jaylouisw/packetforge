@@ -73,12 +73,41 @@ rest are channelisation modes of that port — the treatment `7050cx3-32s`, `706
 
 ## 4. What is still unmodelled
 
-- Chassis: **7508R** (8 slots, 288x 100G, 75 Tbps / 34.5 Bpps, 13RU), **7512R** (12 slots, 432x
-  100G, 115 Tbps / 51 Bpps, 18RU), **7516R** (16 slots, 576x 100G, 150 Tbps / 69 Bpps, 29RU) — the
-  same table above, same 36CQ card, so 8/12/16 x 36 cages. Not added in this run: a second and
-  third name for one frame is a separate decision, and the catalogue already states one build per
-  chassis.
+- Chassis: **7508R**, **7512R**, **7516R** — added to the catalogue in the run after this note
+  was written (see section 5 below, which records the three columns read off the same table).
 - Line cards: `7500R-36Q` (36 QSFP+, 96x 10G, 24x 25G, 6x 100G), `7500R-48S2CQ` (48 SFP+ plus 2
   QSFP100), the R2/R2A/R2AK 36CQ pair and `7500R2AK-48YCQ`. Same table, per-card columns.
 - Interface names: the sheet prints none, so the spec keeps the `Ethernet<slot>/<port>` form it
   arrived with and asserts nothing about lane-level names.
+
+## 5. The other three frames, added
+
+The same "Chassis" table, read column by column in the next run with pdftotext -layout, from
+the "7500R Series | Technical Specifications" page. The ordering table ties each R name to an N
+chassis — "DCS-7508R-BND ... Includes 7508N chassis", "DCS-7512R-BND ... Includes 7512N chassis",
+"DCS-7516R-BND ... Includes 7516N chassis" — so the R frames are the N columns, exactly as the 7504R
+is the 7504N column.
+
+| row | DCS-7508N | DCS-7512N | DCS-7516N |
+|---|---|---|---|
+| Supervisor slots | 2 | 2 | 2 |
+| Linecard slots | 8 | 12 | 16 |
+| Fabric module slots | 6 | 6 | 6 |
+| Power supply slots | 8 | 12 | 20 |
+| Dimensions / RU | 22.75 x 19 x 31.3" (57.8 x 48.3 x 79.5cm) / 13RU | 31.5 x 19 x 33.4" (80.1 x 48.3 x 84.8cm) / 18RU | 50.3 x 19 x 37.1" (128.9 x 48.3 x 94.1cm) / 29RU |
+| Weight chassis / full | 95 lbs (43.1 kg) / 400 lbs (182 kg) | 185 lbs (84 kg) / 661 lbs (300 kg) | 295 lbs (134 kg) / 1025 lbs (465 kg) |
+| Max 10GbE / 25GbE | 1,152 | 1,728 | 2,304 |
+| Max 40GbE / 50GbE / 100GbE | 288 / 576 / 288 | 432 / 864 / 432 | 576 / 1,152 / 576 |
+| Max throughput | 75 Tbps / 34.5 Bpps | 115 Tbps / 51 Bpps | 150 Tbps / 69 Bpps |
+| Max power | 11,000 W | 16,600 W | 22,000 W |
+
+8, 12 and 16 line cards x 36 cages per 36CQ card = 288, 432 and 576, each of which is also that
+column Maximum 100GbE Density — the same arithmetic the 4-slot frame uses. The sheet also states
+that the 4 and 8-slot frames take "any combination of the 7500E line cards or the 7500R line cards",
+while "The 7500 12 slot and 16 slots systems support any combination of the 7500R Series line cards";
+each spec states the 36CQ build and says which of those two sentences governs it.
+
+The line cards still unmodelled are unchanged: 7500R-36Q, 7500R-48S2CQ, the R2/R2A/R2AK 36CQ pair
+and 7500R2AK-48YCQ. Every 36CQ card is marked "E" (end of sale) in the ordering table, including
+the one the 7504R states — the specs name the SKU because it is the card the sheet prints a census
+for, not because it is orderable in 2026.
