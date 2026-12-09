@@ -126,16 +126,21 @@ each can be checked without the other:
 | 7060CX-32S / 7060CX2-32S | Q&A worked example on 7060CX32; NetBox `DCS-7060CX-32S-{R,F}` and `DCS-7060CX2-32S-{R,F}` (`Ethernet1/1`..`32/1`, pair `33`/`34`, 35 interfaces with Management1) |
 | 7260CX-64 | SONiC Arista platform map: hwsku `Arista-7260CX-64`, asic ports -> `Ethernet1/1`.. |
 | 7060DX5-64S | SONiC map (`Arista-7060DX5-64S`, eight lanes per cage) and NetBox `DCS-7060DX5-64S-{R,F}` |
-| 7260QX-64 | none. SONiC maps it `Et1`..`Et66`, all flat, pair included |
+| 7260QX-64 | SONiC maps it `Et1`..`Et66`, all flat, pair included; sonic-mgmt's fanout startup-config template, applied only to hwsku `Arista-7260QX-64`, writes `interface Ethernet1`..`Ethernet64`, and its cabling record runs all 33 links to `str-7260-10` on those flat names |
 
 **The pair is flat because it is not a cage.** An SFP+ port is one lane and has no master, so it prints
 `Ethernet33`, not `Ethernet33/1`; there is no `Ethernet33/1` on the box.
 
-**Why 7260QX-64 was not swept with the others.** Its cages cannot subdivide (40G only, no 4x10G, no
-2x50G), so there is no second lane to address, and the two readings point opposite ways: the Arista
-community note *Understanding Port Numbering* gives the 40G QSFP example as QSFP1 = `Eth1/1`, while the
-SONiC map types all 66 cages flat. It stays as it is, with both readings in its notes. A
-`show interfaces status` capture from the box would end it; nothing short of that does.
+**Why 7260QX-64 was not swept with the others, and why it now stays flat on evidence.** Its cages cannot
+subdivide (40G only, no 4x10G, no 2x50G), so there is no second lane to address, and the two readings
+pointed opposite ways: the Arista community note *Understanding Port Numbering* gives the 40G QSFP example
+as QSFP1 = `Eth1/1`, while the SONiC map types all 66 cages flat. That example is the 7050QX-32, whose
+cages *do* break out to 4x10G - a lane exists there to name, and none exists here. sonic-mgmt supplies the
+per-SKU reading the issue asked for, short of a console capture: `ansible/roles/fanout/templates/
+arista_7260_deploy.j2` is the startup config its playbook writes `when HwSku == "Arista-7260QX-64"`, and it
+emits `interface Ethernet1`..`Ethernet64`, where the sibling `arista_7260cx3_deploy.j2` emits
+`Ethernet1/1`..`Ethernet64/1`; `ansible/files/sonic_lab_links.csv` records all 33 links to `str-7260-10`
+(that hwsku) on the flat names at 40000. Closed under #2156; no name changed.
 
 **The NetBox library is a second witness, not a survey.** `DCS-7050QX-32S` in the same library types
 `Ethernet1`-`Ethernet4` and then `Ethernet5/1` - a hybrid no EOS build prints - and there is no
@@ -146,8 +151,8 @@ cannot replace one.
 `7060CX-32S` notes still read "this file keeps the block name Ethernet1-32 ... so Ethernet3 is the same
 cage as Ethernet3/1", and the `7060CX2-32S` notes called the SFP+ port a cage ("Ethernet33 is the same
 cage as Ethernet33/1") and said it kept the block names. #2161 replaced both. A flattened file can be
-seen in a diff; a sentence that argues with it cannot, so `test/arista-cage-lane-names.test.js` (50
-checks) now pins the four renamed panels, the flat 40G box and the two-source disagreement in its notes,
+seen in a diff; a sentence that argues with it cannot, so `test/arista-cage-lane-names.test.js` (52
+checks) now pins the four renamed panels, the flat 40G box and the evidence its notes now cite,
 and fails on either stale sentence (verified against the pre-#2161 tree: 4 failures).
 
 **Still open.**
@@ -158,4 +163,6 @@ and fails on either stale sentence (verified against the pre-#2161 tree: 4 failu
    rename safe here - a user board would need `Ethernet<n>` -> `Ethernet<n>/1` taught per family.
 2. **Whether EOS accepts the flat spelling** (`interface Ethernet3`) on a multi-lane platform at all.
    No capture either way; nothing here turns on it, since the catalogue now holds the printed name.
-3. **The 40G cage name**, as above: one capture closes it.
+3. **The 40G cage name** - settled 2026-12-09 (#2156) by the fanout startup-config template and the
+   cabling record, which both run on the flat names. A real `show interfaces status` capture would still be
+   welcome, but nothing in the catalogue turns on it now.

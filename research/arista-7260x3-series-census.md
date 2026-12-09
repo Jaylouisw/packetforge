@@ -76,7 +76,9 @@ states the house rule correctly ("the master-lane suffix ... is EOS's own, not a
 file") and applies it to its six uplinks, so the intent is not in doubt - those five just predate the
 evidence. Filed as catalogue issue #2148 rather than swept into this entry, because each needs
 its own confirmation that the platform uses the two-level name (a 7050QX/7250QX 40G cage is the
-counter-case to check first).
+counter-case to check first). [2026-12-09: #2157 renamed the four lane-capable members; `7260qx-64` was the
+counter-case and stayed flat - its cages cannot break out, so EOS has no lane to name - on the sonic-mgmt
+fanout startup config and cabling record for that hwsku. See `arista-7060x-7260x-census.md` and #2156.]
 
 ## 4. The 130-interface ceiling is hardware, and it is per pipe
 

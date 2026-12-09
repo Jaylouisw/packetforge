@@ -89,11 +89,14 @@ section('7260QX-64 stays flat, and says why');
     'no cage carries a lane suffix - this is the member whose cages cannot subdivide');
   ok(dev.interfaces.get('Ethernet1').cage === 'qsfp+' && dev.interfaces.get('Ethernet1').speed === '40G',
     'each flat cage is a 40G QSFP+');
-  // A decision with two contradictory sources behind it has to be visible in the file.
-  ok(/stay flat/i.test(String(s.notes)) && /disagree/i.test(String(s.notes)),
-    'the notes record that the two readings disagree rather than asserting one');
-  ok(/sonic/i.test(String(s.notes)) || /SONiC/.test(String(s.notes)),
-    'and name the source that keeps them flat');
+  // The decision now rests on a reading of the box, not on a structural argument: #2156 closed it
+  // with the EOS startup-config template and the cabling record for that exact HwSku. The Arista 40G
+  // example that reads the other way stays on record, with the reason it does not apply.
+  ok(/stay flat/i.test(String(s.notes)), 'the notes still say the cages stay flat');
+  ok(/arista_7260_deploy/.test(String(s.notes)) && /sonic_lab_links/.test(String(s.notes)),
+    'the notes cite the startup config and the cabling record for this HwSku');
+  ok(!/follow-up issue/.test(String(s.notes)), 'and no longer leave the name open as a follow-up');
+  ok(/disagree/i.test(String(s.notes)), 'while keeping the 40G example that reads the other way');
 }
 
 section('The printed names reach the console');
