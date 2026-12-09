@@ -31,8 +31,8 @@ at the start of each run - called from `refreshNeighbours()` (`:2526`), `_run()`
 | `no lldp run` | `% Unrecognized config command: no lldp run` |
 | `lldp transmit` in `(config-if)#` | `% Unrecognized interface command: lldp transmit` |
 | `no lldp receive` | `% Unrecognized interface command: no lldp receive` |
-| `show lldp traffic` | `% show lldp does not take "traffic": the status view takes no word ...` |
-| `show lldp neighbors detail` | `% show lldp neighbors does not take "detail": every neighbour on every port is listed ...` |
+| `show lldp traffic` | `% show lldp traffic has no such view here: this console prints two views of the protocol ...` |
+| `show lldp neighbors detail` | `% show lldp neighbors detail has no per-neighbour form here: this console prints one neighbour table - the Local Intf column says which port each row is about` |
 
 **The one gate is the receive map.** `if (!dev.lldp) continue;` (`engine/simulator.js:2542`), and `dev.lldp`
 is the neighbour `Map` the constructor always creates (`engine/device.js:214`). It is truthy on every device,
