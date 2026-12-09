@@ -1,21 +1,35 @@
 # Plan: eight doors quote `(none)` back at an operator who typed nothing
 
-Status: forward plan, no code. Measured 2026-12-08 on `36303ed6`, driven through `CliSession` on a `2811`
-(the only model with a serial cage), an `ISR 4331`, and a `Catalyst2960`. Closes **#2052**. Every step only
-changes the sentence for a line the console already refuses - no accepted spelling moves, no configuration
-field appears - so nothing here needs Jay's approval.
+Status: **landed**, 2026-12-09 in `749ab176` (#2053, closing **#2052**). All eight doors below now answer
+`% Incomplete command: <syntax>` instead of quoting `(none)` back, and `test/empty-value-slot-is-incomplete.test.js`
+(38 checks) pins each sentence, that nothing was written, and that a *typed* wrong value keeps its `Invalid`
+sentence. `docs/CLI.md` gained the second was/now table, under "The other half: commands with no default behind
+the value". No accepted spelling moved and no configuration field appeared, as the plan predicted.
+
+Two halves of the plan did **not** land, and both are still true at this tree: **step 5's guard** -
+`test/missing-argument-is-not-a-value.test.js` still lists the same fifteen bare rows and still types
+`clock rate` on an `ISR 4331` ethernet port, so that value slot is still never measured - and **step 4's
+ordering half**: `link down l9 at` still answers `% Incomplete command: link down <linkId> at <ms>`, naming the
+time before the link, and `link down l9 at 500` answers `% E_NO_LINK` rather than naming l9. Step 6's command-table
+rows are unlanded too (`docs/CLI.md`'s `clock rate` row and the `ping`/`traceroute` rows still do not mention the
+short form); only its prose half shipped.
+
+Measured 2026-12-08 on `36303ed6`, driven through `CliSession` on a `2811` (the only model with a serial cage), an
+`ISR 4331`, and a `Catalyst2960` - the tables below are that measurement, the state *before* the fix.
 
 This is the mirror of [`word-after-a-value.md`](word-after-a-value.md): that plan is the word *after* a value,
 this one is the value that never arrives. They meet at the sweep in `test/no-command-swallows-a-word.test.js`.
 
-## What exists today
+## What existed at `36303ed6`
 
 The console has two refusal grammars and both are documented: `% Incomplete command: <syntax>` for a line that
 stops early (52 such sentences in `engine/cli.js`), and a quoted `% Invalid ...` for a value it could not read.
-`docs/CLI.md:5348-5358` calls the distinction "A missing value was reported as an invalid one" and fixes three
-doors (`ip name-server`, `ipv6 address`, `vrrp 1 ip`) in a was/now table. Eight doors were left on the wrong side.
+`docs/CLI.md` calls the distinction "A missing value was reported as an invalid one" and fixed three doors
+(`ip name-server`, `ipv6 address`, `vrrp 1 ip`) in a was/now table. Eight doors were left on the wrong side; the
+page now carries a second was/now table for those eight, under "The other half: commands with no default behind
+the value".
 
-| door | code | what it prints for a bare line |
+| door | code | what it printed for a bare line (all eight now answer `% Incomplete command: …`) |
 |---|---|---|
 | `ping` | `engine/cli.js:6789` | `% Invalid ping target: (none)` |
 | `traceroute` | `:7190` | `% Invalid traceroute target: (none)` |
@@ -33,7 +47,7 @@ word". It has nine call sites; two (`:6129`, `:6181`) are in scope, and the ASN 
 
 `ping ip` and `ping ipv6` already take the honest branch (`:6785-6789`), so the fix is the missing `else`.
 
-## Measured
+## Measured at `36303ed6` (before the fix)
 
 ```
 Router#ping                       % Invalid ping target: (none)
@@ -49,29 +63,59 @@ Router#link down l1 at            % Invalid time: (none)
 `link down l9 at` prints **the same** `% Invalid time: (none)`: the time is parsed at `:7134`, above the cable
 lookup and the `setLinkState()` call at `:7139`, so an unknown id plus a half-typed `at` names the wrong fault.
 
-The sweep cannot see any of this. `test/missing-argument-is-not-a-value.test.js:75-90` lists fifteen bare
+### Now
+
+The same eight lines, typed on a `2811` and an `ISR 4331` at this tree (`vrrp 1 priority` on a group that exists -
+`vrrp 1 ip 10.0.0.254` first, because "give it an address first" is answered ahead of the slot):
+
+```
+Router#ping
+% Incomplete command: ping needs an address or a name (ping <address|name> [<count 1-50> | repeat <count 1-50>] [at <ms>])
+Router#traceroute
+% Incomplete command: traceroute <address|name> [max <1-255>]
+Router#link state
+% Incomplete command: link state <linkId>
+Router#link down l1 at
+% Incomplete command: link down <linkId> at <ms>
+Router(config-if)#ip access-group
+% Incomplete command: ip access-group <acl> in|out
+Router(config-if)#vrrp
+% Incomplete command: vrrp <vrid> ip <address>
+Router(config-if)#vrrp 1 priority
+% Incomplete command: vrrp <vrid> priority <1-254>
+Router(config-if)#clock rate
+% Incomplete command: clock rate <bps> (give bits per second, e.g. 64000)
+```
+
+The sweep still cannot see any of this. `test/missing-argument-is-not-a-value.test.js:75-90` lists fifteen bare
 commands, but its `clock rate` row runs on `e.rp[1]`, an ethernet port of the ISR 4331 (that model has no serial
 cage - the probe prints `serial: []`), so the row is answered by "clock rate is only configurable on a serial
 interface" and the `(none)` branch is never reached. Section 4 (`:146-180`) pins the three doors the docs fixed,
 not these eight.
 
-## What is missing, ranked
+## What was missing, ranked
 
 1. **Eight sentences blame a value nobody typed**, and each sends the operator to correct a value instead of
-   finishing a line. The worst is `ip access-group`: `(none)` is not a list number, and the console's own
+   finishing a line. **Resolved** - all eight answer `% Incomplete command: <syntax>`. The worst is `ip access-group`: `(none)` is not a list number, and the console's own
    neighbouring sentence names the real slot (`% Usage: ip access-group <acl> in|out`, `:6105`).
 2. **`link down <unknown> at` names the time before the link**, hiding the `E_NO_LINK` the same line gives when
-   `at` is complete.
-3. **The sweep proves three doors, not the class.** A new handler can reintroduce `(none)` and no test notices;
+   `at` is complete. **Still open** - the ordering half of step 4 did not ship.
+3. **The sweep proves three doors, not the class.** A new handler can reintroduce `(none)` and no test notices.
+   **Half resolved**: the eight sentences now have their own suite, so this tree cannot regress them silently, but
+   the class guard is step 5 and it is still not there.
    `ping` and `traceroute` are additionally pinned *to* the wrong sentence (`test/traceroute-name.test.js:123` is
    an exact `eq`, `test/ping-ipv6.test.js:155` a regex on `Invalid ping target: \(none\)`), so a fix without
    those two edits is a red suite.
-4. **`docs/CLI.md:5348` reads as if the class is closed** - a three-row table for a project with 52 incomplete
-   sentences - and `:884`'s `clock rate` row does not mention the short form.
+4. **`docs/CLI.md` read as if the class is closed** - a three-row table for a project with 52 incomplete
+   sentences - and the `clock rate` row does not mention the short form. **Half resolved**: the page now has the
+   second table; the table row is still bare.
 
 ## Ordered steps
 
 Each is one PR by one worker. Steps 1-4 are independent and can land in any order.
+
+**What shipped:** steps 1-3, step 4's `link state <linkId>` sentence and step 6's prose half, as one PR
+(`749ab176`, #2053). **What did not:** step 4's ordering half, step 5's guard, step 6's command-table rows.
 
 1. **S - the two probes.** `_ping` (`:6789`) and `_traceroute` (`:7190`): a bare line prints
    `% Incomplete command: ping needs an address or a name (<USAGE>)` (USAGE is the local constant at `:6709`)
