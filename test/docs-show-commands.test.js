@@ -8,7 +8,10 @@
 // `% Invalid show command`, which is exactly the moment the docs stop being trustworthy.
 //
 // So this file reads docs/CLI.md itself, splits the alternatives (`show vlan [brief] | spanning-tree | …`),
-// fills the placeholders with real values from a real lab, and types each form — 62 forms, 124 commands today.
+// fills the placeholders with real values from a real lab, and types each form at a router and a switch — every
+// form the page names, so the score is the page’s and not this comment’s. The three counts the page quotes are read
+// back at the end of the run and compared with the ones measured here (#2146).
+//
 // The test fails on the three answers that mean "the docs and the parser disagree": an invalid command, an
 // unrecognised command, or a throw. A legitimate refusal is fine and is not a failure — a switch really does not
 // have `show ip ospf`, and it says so in a sentence rather than pretending the word is wrong.
@@ -124,6 +127,32 @@ console.log('And a view a device does not have says so in a sentence:');
   ok(refusals.every(function (r) { return r.split('->')[1].trim().length > 12; }),
     'every refusal carries a reason', refusals.slice(0, 3).join(' | '));
   console.log('    (' + refusals.length + ' refusals, all about the device rather than the syntax)');
+}
+
+console.log('');
+console.log('The numbers the page quotes are the numbers this guard just read:');
+{
+  // The page says its counts are "a reading of it rather than a memory of it". They were a memory: 102 forms / 204
+  // commands / 124 refusals was written when the page had them, and it stayed there while `show lldp flurbish`
+  // became the 103rd form (#2099): one more form is two more commands, refused on both devices, so 206 and 126.
+  // Reading the sentence back is the only thing that keeps "a reading" true, so the three numbers it quotes are
+  // compared here with the three this run measured.
+  const counts = doc.match(/([0-9]+) forms, ([0-9]+) commands/);
+  const refused = doc.match(/([0-9]+) of the ([0-9]+) answers are refusals/);
+  ok(!!counts, 'the page still quotes its form and command counts', String(counts && counts[0]));
+  ok(!!refused, 'and the refusals as a part of that command total', String(refused && refused[0]));
+  if (counts) {
+    ok(Number(counts[1]) === forms.length, 'the form count on the page is the one enumerated here',
+      counts[1] + ' on the page, ' + forms.length + ' enumerated');
+    ok(Number(counts[2]) === typed, 'the command count on the page is the one typed here',
+      counts[2] + ' on the page, ' + typed + ' typed');
+  }
+  if (refused) {
+    ok(Number(refused[1]) === refusals.length, 'the refusal count on the page is the one this run saw',
+      refused[1] + ' on the page, ' + refusals.length + ' seen');
+    ok(Number(refused[2]) === typed, 'and it is counted against the same command total',
+      refused[2] + ' on the page, ' + typed + ' typed');
+  }
 }
 
 console.log('');
