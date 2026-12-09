@@ -97,10 +97,12 @@ The mask has been normalised as well, which is the signature of a line rebuilt f
 operator's own complaint is about exactly that: "I don't understand why ... `eq 80` gets changed to ... `eq www`".
 <https://community.cisco.com/t5/other-security-subjects/access-list-not-saving-correctly/td-p/339126>
 
-**What this does not settle.** Whether a box would also rewrite the operand of a `range` (`range 80 443` ->
-`range www 443`). `spellPorts` rewrites only the word after `eq`/`gt`/`lt`, so a `range` line is left exactly as
-typed here; no capture in hand shows a box printing `range www 443`, and inventing the second form is not
-worth a guess.
+**The `range` operand: both ends are spelled, and settled since.** Three captures agree - `range domain 123`
+(a name beside a number, Cisco's IOS 12.4(22)T ACL 185), `range www domain` (both named, ntc-templates) and
+`range 12 15` / `range 137 445` (neither named) - so each end of a range goes through the same table on its own.
+Nothing here applies that rule, because this console refuses `range` at the prompt: the operator is not in
+`PORT_OPS`, so the line never reaches a printer. `research/acl-range-and-neq.md` holds the captures and what
+adding the operator would take.
 
 ## Machine-recorded sessions agree
 
@@ -180,8 +182,9 @@ adopted here, but no capture shows a box printing `gt ftp`.
 
 **Unresolved.**
 
-* **`range`.** See above: the operator pair `eq`/`gt`/`lt` is rewritten, a `range` operand is not, and no
-  capture in hand shows a box spelling it.
+* **`range` and `neq` as operators.** The printing is settled (see above) and unimplemented: neither word is in
+  this console's grammar, so a range line is refused at entry rather than printed unspelled
+  (`research/acl-range-and-neq.md`).
 * **514.** `cmd` and `syslog` both name it and the `eq ?` list prints them adjacent, but no capture read shows
   which one a box prints. 514 therefore keeps its number rather than a coin-flip.
 * **Names added after 12.4.** `bootps`, `bootpc`, `isakmp`, `ntp`, `snmp` are taken by this console and by later
@@ -195,5 +198,6 @@ adopted here, but no capture shows a box printing `gt ftp`.
 ## What would settle the rest
 
 `access-list 100 permit tcp any any eq 514`, then `show running-config | include access-list` (does the file say
-514, `cmd` or `syslog`?); `eq ?` on a 15.x/17.x release for the full name list; `permit tcp any any gt 21` for the
-operator question; and `permit tcp any any range 80 443` for the `range` one.
+514, `cmd` or `syslog`?); `eq ?` on a 15.x/17.x release for the full name list; and `permit tcp any any gt 21` for
+the operator question. A `neq` line is the one operator the captures here never print -
+`research/acl-range-and-neq.md`.

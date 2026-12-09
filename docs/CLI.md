@@ -5895,3 +5895,9 @@ IOS 15.4 types `access-list 121 permit tcp any host 192.168.4.1 eq 80` and its o
 and a 12.2 1760 thread shows the same rewrite beside a wildcard mask the box also normalised. What the file
 prints is therefore what the table prints, and the printed file replays —
 research/show-access-lists-port-names.md.
+
+A rule takes **`eq`, `gt` or `lt`** and no other operator. IOS also takes `neq 443` and `range 80 443`, which this
+console does not model: both are refused at entry (`% unexpected token "range"`), and since no such line is ever
+stored there is nothing for a printer to spell. How a box prints them is settled - each end of a range goes
+through the same name table on its own, `range domain 123` beside `range www domain` - and the operator itself is
+left for a scope decision, not for a fidelity fix (research/acl-range-and-neq.md).
