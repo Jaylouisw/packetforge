@@ -1,0 +1,91 @@
+{
+  "vendor": "juniper",
+  "model": "EX4300-32F",
+  "label": "Juniper EX4300-32F 32-port fibre access/aggregation switch",
+  "category": "switch",
+  "description": "Juniper EX4300-32F - 1U fibre access/aggregation switch: 32x 100/1000BASE-X SFP host ports (ge-0/0/0-31), 4x 10G SFP+ (xe-0/0/32-35) on PIC 0, 2x 40G QSFP+ on the rear panel (et-0/1/0-1, Virtual Chassis ports by default); 464 Gbps bidirectional, 345 Mpps; one JPSU-350-AC-AFO in the first of two PSU slots; no PoE. Its two uplink-module slots take either the 8-port 1/10G SFP+ module EX-UM-8X8SFP or the 2-port 40G QSFP+ module EX-UM-2QSFP and are modelled empty.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp"
+  ],
+  "portTemplate": {
+    "prefix": "ge-0/0/",
+    "start": 0,
+    "count": 32,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "sfp",
+    "speedCaps": [
+      100,
+      1000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "xe-0/0/32",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/33",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/34",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/35",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "et-0/1/0",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/1/1",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://apps.juniper.net/hct/product/EX4300/hwspecs",
+  "notes": "EX4300-32F census: HCT, this column: \"SFP Port Count\" 32 and no RJ-45 access ports; \"Other Port Configuration\": \"Uplink Port Count\" 4, \"Uplink Port Type\" SFP+, 2 console ports, 1 RJ-45 management port, 1 USB Type A. \"High Availability\": \"Virtual Chassis Port Count\" 2, \"Port Type\" QSFP+. System Overview: \"The 32-port EX4300 switches - EX4300-32F and EX4300-32F-DC - provide ... ports that can house SFP transceivers, four built-in 10-Gigabit Ethernet ...\", model row \"32 SFP ports, four SFP+ ports, and two QSFP+ ports\". Performance, HCT: \"Packet Switching Bidirectional (64B)\" 464 Gbps, \"L2/L3 Throughput (64B)\" 345 Mpps.\n\nNumbering: Junos Fusion Provider Edge User Guide port map - \"EX4300-32F (4 ports on PIC 0, 2 ports on PIC 1 and 8 ports on PIC 2) | 0/32 through 0/35 | 1/0 through 1/1 | 2/0 through 2/7\" - so the four 10G ports are the top of PIC 0 (xe-0/0/32-35), not a PIC of their own, and the two 40G cages are PIC 1 (et-0/1/0-1). The 32 host cages are 100/1000BASE-X: datasheet \"EX4300-32F | 32-port 100/1000BASE-X\", and \"GbE Port Density per System: 32F: 46 (32 host ports + four 10GbE ports + two 40GbE ports + optional eight-port 1/10GbE uplink module or two-port 40GbE uplink module)\".\n\nUplink module NOT modelled: unlike the copper chassis, which has exactly one module option (EX-UM-4X4SFP), the 32F offers two mutually exclusive ones - EX-UM-8X8SFP (8x 1/10G, PIC 2 ports 0-7) and EX-UM-2QSFP (2x 40G, PIC 2 ports 0-1) - so there is no single fitted state to model; xe-0/2/0-7 belong to the module, not the box.\n\nNo PoE: Hardware Guide, \"32-port EX4300 switches does not support Power over Ethernet (PoE)\"; datasheet row reads \"PoE/PoE+ Ports 0\", \"PoE Budget 0 W\"."
+}

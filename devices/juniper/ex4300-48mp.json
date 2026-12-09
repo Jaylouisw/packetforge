@@ -1,0 +1,416 @@
+{
+  "vendor": "juniper",
+  "model": "EX4300-48MP",
+  "label": "Juniper EX4300-48MP multigigabit PoE++ 48-port access switch",
+  "category": "switch",
+  "description": "Juniper EX4300-48MP - 1U multigigabit PoE++ access switch: 24x 10/100/1000BASE-T RJ-45 (ge-0/0/0-23) plus 24x 100M/1G/2.5G/5G/10GBASE-T RJ-45 (mge-0/0/24-47), all 48 access ports PSE - 30 W two-pair 802.3at, 60 W four-pair, 90 W 802.3bt - on a 1030 W budget as shipped with the 1400 W supply (1700 W with two); 4x 40G QSFP+ on the rear panel (et-0/1/0-3, Virtual Chassis ports by default); the uplink-module slot takes EX-UM-4SFPP-MR (4x 1/10G) or EX-UM-2QSFP-MR (2x 40/100G) and is modelled empty; IEEE 802.1AE MACsec on all access and uplink ports.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "ge-0/0/",
+    "start": 0,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": 90
+  },
+  "interfaces": [
+    {
+      "name": "mge-0/0/24",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/25",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/26",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/27",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/28",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/29",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/30",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/31",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/32",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/33",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/34",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/35",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/36",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/37",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/38",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/39",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/40",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/41",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/42",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/43",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/44",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/45",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/46",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "mge-0/0/47",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "et-0/1/0",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/1/1",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/1/2",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "et-0/1/3",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://apps.juniper.net/hct/product/EX4300/hwspecs",
+  "notes": "EX4300-48MP census: Hardware Guide / System Overview - \"The 48-port EX4300 switches with multigigabit ports - EX4300-48MP and EX4300-48MP-S - provide 24 built-in 10/100/1000BASE-T Ethernet network ports, 24 built-in 100/1000/2500/5000/10000BASE-T Ethernet network ports, and four built-in Virtual Chassis Ports (VCPs) that house 40-Gbps QSFP+ transceivers\". HCT publishes no hardware-specification page for this model (EX4300-48MP/hwspecs answers \"Hardware Specifications not available\"), so the datasheet and the guide carry the census; datasheet Table 1 row: \"24-port 10/100/1000BASE-T, 24-port 100/1000/2500/5000/10000BASE-T | 48 | 1100 | 24 (28) | 4* (2)\".\n\nNumbering: Gigabit Ethernet Interfaces (Junos OS), \"Autonegotiation and Half-Duplex Support for EX4300-48MP Switches\", Table 3 - \"PIC 0 PORTS 0-23 | ge | 1 G/100 Mbps/10 Mbps\", \"PIC 0 PORTS 24-47 | mge | 10 Gbps/5 Gbps/2.5 Gbps/1 G/100 Mbps\", \"PIC 2 PORT 0-3 (Uplink ports) | xe\". The four 40G cages are PIC 1 (System Overview PIC table: \"For EX4300-48MP and EX4300-48MP-S switches: 4x40G QSFP+ | PIC 1 | Built-in QSFP+ ports\"), hence et-0/1/0-3; the same Table 3 fixes the module's 4x10G at PIC 2 ports 0-3.\n\nUplink module not modelled: EX-UM-4SFPP-MR (4x 1G/10G) and EX-UM-2QSFP-MR (2x 40G, and 2x 100G from 19.3R1) are alternatives, so there is no single fitted state - and the guide notes that two 100G module ports disable the four built-in QSFP+, a coupling the port list should not pre-decide.\n\nPoE: PoE User Guide, Table 18 - 1030 W with one 1400 W supply, 1700 W with two, and the warning that the 1400 W PSU \"behaves as a 1100 W PSU at low line input voltage (90-110V AC input)\". Per-port table: \"30 W in two-pair mode, 60 W in four-pair mode (high power), 90 W in four-pair mode (ultra-high power) | 25.5 W / 51 W / 71 W guaranteed\"; PoE Version Support: \"PoE+ (IEEE 802.3at), PoE+ in four-pair mode (PoE-4P), and PoE-bt (IEEE 802.3bt)\". The datasheet says \"up to 95 watts\"; 90 W is the 802.3bt Type 4 ceiling the PoE guide states, so poeOut is 90.",
+  "poe": {
+    "budgetW": 1030,
+    "sourceUrl": "https://networkingdocs.hpe.com/documentation/us/en/software/junos/poe/topics/concept/poe-overview.html",
+    "note": "PoE User Guide, Table 18: 1030 W with one 1400 W PSU installed, 1700 W with two; the 1400 W PSU derates to 1100 W below 110 V AC. One PSU ships, so budgetW is the single-supply figure. The datasheet says \"provides up to 1100 W PoE++ power\"; the PoE guide's documented budget is followed."
+  }
+}
