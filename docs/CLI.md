@@ -32,7 +32,7 @@ Modes and their prompts:
 | `show etherchannel summary` | the device's own summary: the nine-line flag key, both counts, `Po<N>(SU)` per group, LAG members `(P)` bundled, `(I)` stand-alone or `(D)` unbundled, with the reason; a channel-group number in front of the keyword keeps that group's row only, and leaves both counts as the box's totals |
 | `show lldp` | the protocol's status block: `Global LLDP Information:` with `Status: ACTIVE`, the 30 s advertisement interval, the 120 s hold time it advertises and the 2 s reinitialisation delay - the four lines a Catalyst prints, so "running with nothing heard" is distinguishable from "off", which only `show lldp neighbors` used to look like |
 | `show lldp neighbors` | LLDP neighbours, with the local port marked when it can no longer carry, and each row listed only for as long as the hold time its neighbour advertised |
-| `show access-lists` | ACL rules, bindings, and how many packets each rule has matched |
+| `show access-lists` | ACL rules, bindings, and how many packets each rule has matched; a port operand is printed by the platform's name for it (`eq 80` reads back `eq www`) and keeps its number where the platform has no name (`eq 443`) |
 | `show ip bgp` / `show ip bgp summary` | BGP neighbours with their state (or the prefixes they sent) and reason, and the prefixes installed |
 | `show ip ospf` / `show ip ospf neighbour` / `show ip ospf interface` | the process this box runs (`Areas`, `Interfaces`, `Neighbours`, `Routes installed from OSPF`), each adjacency's `Pri`, `State` and `Dead Time` - the Router Dead Interval counting down from that neighbour's last Hello - and what each port costs; a box with no OSPF says so and names the command that would turn it on |
 | `show ip dhcp` / `show ip dhcp binding` / `show ip dhcp pool` | the allocation table under the box's own `Bindings from all pools not associated with VRF:` title: which MAC holds which address, from which pool, and how long is left on the lease - and, per pool, its utilisation mark, its totals and the address it would hand out next; a box with no pools says it is not a DHCP server |
@@ -5844,3 +5844,15 @@ written down, four catalogue-style names staying silent (the round-trip guard,
 `test/config-roundtrip.test.js`, replays every catalogue model with an Ethernet port to seed a config on -
 2,216 at this tree, and the guard prints the count it ran - and asserts no complaint), six legal names
 printing nothing, and `no hostname` restoring the default without a warning.
+
+A rule's **port operand is printed by the platform's name for that port**, not as the word that was typed:
+`access-list 100 permit tcp any any eq 80` prints back as `20 permit tcp any any eq www (111 matches)`, while
+`eq 22` typed in the same list stays `eq 22` — that pair is one page of a Cisco Networking Academy lab, and a
+TechRepublic walk-through of the same prompt shows the same rewrite. The name list is the RFC 1700-era one the
+`eq ?` prompt offers (34 names: `www` 80, `domain` 53, `ftp` 21, `telnet` 23, `exec` 512, `whois` 43, …), so
+ports it has no name for keep their number — 443, 3389 and 5060 print as numbers, which is why an HTTPS rule and
+a web rule look different in the same table. A name this console accepts but the platform does not (`http`,
+`dns`, `ssh`, `https`, `rdp`, …) prints as the number the platform would hold, and 514 prints as a number because
+`cmd` and `syslog` both name it and no capture says which one a box prints. `show running-config` still echoes
+the typed line, because no capture in hand shows a box rewriting the operand there — the open half is recorded in
+research/show-access-lists-port-names.md.

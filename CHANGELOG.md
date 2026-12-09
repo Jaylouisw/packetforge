@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`show access-lists` echoed a numeric port where a box prints the platform's name for it.** A rule typed
+  `access-list 100 permit tcp any any eq 80` printed back as `10 permit tcp any any eq 80`; a box prints
+  `eq www`. One Cisco Networking Academy lab types `eq 80` and `eq 22` in the same list and reads back
+  `20 permit tcp any any eq www (111 matches)` beside `10 ... eq 22 (22 matches)`: the rewrite happens, and it
+  is name-driven - 22 has no name on this platform, so it stays a number, and so do 443, 3389 and 5060. The
+  table is the RFC 1700-era named-port list the `eq ?` prompt offers (34 names: `www` 80, `domain` 53, `ftp`
+  21, `telnet` 23, `exec` 512, `whois` 43, ...), minus 514, where `cmd` and `syslog` both name the port and no
+  capture says which one prints. `aclLib.spellPorts()` rewrites the operand after `eq`/`gt`/`lt` and nothing
+  else in the line, so a standard entry's column padding and an extended entry's `log` flag survive, and the
+  counters - keyed by the typed text - stay on the rule they belong to: a TCP flow to port 80 through a rule
+  typed `eq 80` reads `eq www (3 matches)`. `show running-config` still echoes the typed line, because no
+  capture in hand shows a box rewriting the operand in the file; that half is recorded as open rather than
+  guessed. research/show-access-lists-port-names.md; test/show-access-lists-port-names.test.js (35 checks);
+  docs/CLI.md.
+
 - **`show ip nat statistics` printed the translation count in its own words, with no split by kind and no
   extended count.** The report ended at `Active translations: 1` - one number, so a portless static rule and a
   PAT flow read exactly alike, which is the first comparison a reader makes when a rule is not doing what they

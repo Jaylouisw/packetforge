@@ -9489,7 +9489,14 @@ class CliSession {
           // renderer and returns null for the lines it does not speak for, which keep their typed text.
           // research/show-access-lists-standard-address-form.md.
           const body = aclLib.displayBody(e);
-          const ruleText = body !== null ? body : String(key).replace(/^\d+\s+(?=(?:permit|deny)\b)/i, '');
+          // The port operand is the box's name for that port, not the word that was typed: one Cisco
+          // Networking Academy lab types `eq 80` and `eq 22` in the same list and reads back `eq www` beside
+          // `eq 22`, because this platform's named-port list stops at the RFC 1700 services (443, 22 and 3389
+          // have no name and print as numbers). `spellPorts` rewrites only the operand after eq/gt/lt; the rest
+          // of the line stays the text that was typed, which is the key the counters above are held under
+          // (research/show-access-lists-port-names.md).
+          const ruleText = aclLib.spellPorts(body !== null ? body
+            : String(key).replace(/^\d+\s+(?=(?:permit|deny)\b)/i, ''));
           const count = tally && tally.entries[key] ? tally.entries[key] : 0;
           out.push('    ' + slot.seq + ' ' + ruleText +
             (count ? ' (' + count + (count === 1 ? ' match' : ' matches') + ')' : ''));
