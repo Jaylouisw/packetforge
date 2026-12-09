@@ -1,0 +1,5210 @@
+{
+  "vendor": "arista",
+  "model": "7812R3",
+  "label": "7812R3 (12x 36D)",
+  "aliases": [
+    "DCS-7812R3",
+    "DCS-7812R3-BND",
+    "DCS-7812"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7812R3 - 32RU 12-line-card modular data-center chassis (7800R3 series, 345 Tbps / 72 Bpps). Stated build: 12 x DCS-7800R3-36D-LC, 36 QSFP-DD cages each, so 432x 400G QSFP-DD as Ethernet1/1-12/36; every cage also runs 200G/100G/40G and breaks out to 4x 100G or 8x 50G/25G/10G, which is where the chassis maxima of 1,728x 100G and 3,456x 50G come from.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "interfaces": [
+    {
+      "name": "Ethernet1/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet1/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet2/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet3/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet4/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet5/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet6/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet7/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet8/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet9/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet10/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet11/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/1",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/2",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/3",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/4",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/5",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/6",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/7",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/8",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/9",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/10",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/11",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/12",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/13",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/14",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/15",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/16",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/17",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/18",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/19",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/20",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/21",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/22",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/23",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/24",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/25",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/26",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/27",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/28",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/29",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/30",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/31",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/32",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet12/36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7800R3-Data-Sheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7800R3-Data-Sheet.pdf"
+  ],
+  "notes": "Port census is a stated build, not a fixed chassis figure. Every column below is transcribed from the Arista 7800R3 Series data sheet (\"7800R3 Series Data Center Switch Router\", Data Sheet, https://www.arista.com/assets/data/pdf/Datasheets/7800R3-Data-Sheet.pdf), 26 pages, fetched 2026-12-09 and read with pdftotext -layout, then re-read page by page with pdfplumber.\n\nThe frame: the sheet's \"7800R3 Series | Technical Specifications\" table prints five chassis columns - DCS-7816L, DCS-7816, DCS-7812 on the first half of the table, DCS-7808 and DCS-7804 in the continuation on the same page. The DCS-7812 column reads: Supervisor slots 2, Line card slots 12, Fabric Module slots 6, Power Supply Slots 18 (54 KW) (Max Power Budget); Physical Dimensions (H x W x D) 39.9 x 17.4 x 37\" (101.3 x 44.1 x 94 cm); Rack Units 32; Weight (Chassis Only) 355 lbs (161 kg), Weight (Full System) 1,082 lbs (490 kg); Maximum 50G Density 3,456, Maximum 100G Density 1,728, Maximum 400G Density 432; Maximum Throughput/PPS 345 Tbps / 72 Bpps; Max Power Consumption 27,984 W. The System Overview on page 4 states the frame in words: \"7812R a 12-slot 23RU chassis that supports up to 12 line cards with both AC or DC power options\". The ordering table lists this model as a system bundle (\"DCS-7812R3-BND\"), and the fabric module spares list for the same frame reads \"DCS-7812R3-FM  7800R3 Series Fabric Module for 7812 Chassis, required for fabric slots 1-6\", which is the slot count this spec states. One figure disagrees between the two tables and this spec follows the technical-specification table: page 4 calls the 7812R chassis \"23RU\" while the DCS-7812 column prints Rack Units 32. The rack figure is recorded here, not used: no port count in this spec depends on it.\n\nThe card: the \"7800R3 Series | Line Card Technical\" table, 7800R3-36D column (page 13) - Ports \"36x QSFP-DD\"; Max 10G 288; Max 25G 288; Max 40G (using QSFP+) 36; Max 50G 288; Max 100G 144; Max 400G 36; Max Total Interfaces 288; Throughput (FDX) 14.4 Tbps (28.8 Tbps); Port Buffer 24 GB; Weight 22 lbs (10 kg); Typical (Max) Power 825 W (1136 W); \"Chassis Support  DCS-7816L, DCS-7816, DCS-7812, DCS-7808, DCS-7804\" - this frame is named in the card's own support row, so the card fits it. The ordering table names the part: \"DCS-7800R3-36D-LC  7800R3 Series 36 port 400GbE QSFP-DD wire speed line card\".\n\nThe arithmetic that fixes the build: 12 slots x 36 cages = 432 cages, which is also the column's Maximum 400G Density (432). Four 100G channels per cage = 1728 (the sheet prints 1,728, its Maximum 100G Density); eight 50G channels = 3456 (printed 3,456, Maximum 50G Density). So this one card reproduces every density row in the column, and the A-card does not: 7800R3A-36D stops at 232 for 25G/50G where this column says 288 per card, which is why the build is the 7800R3-36D and not its 36D A-variant.\n\nSpeeds: each cage is a QSFP-DD socket that takes one module, so it runs 400G, 200G, 100G or 40G - \"100G, 200G and 400G modes, 800G Ready\" in the Product Highlights, and \"Max 40G (using QSFP+) 36\" is one 40G per cage, not two. The larger 10G/25G/50G figures are channel counts: the card's own description is \"Up to 36 400G ports per line card or 144 100G ports ... Flexible 10G, 25G, 50G and 100G with optics or cables\". They therefore stay out of speedCaps and no breakout interfaces are modelled, the same treatment devices/arista/7504r.json gives its 36CQ cages and devices/arista/7280cr3-36s.json gives its QSFP-DD pair.\n\nNames: the data sheet prints no interface names, so this spec keeps the Ethernet<slot>/<cage> form the 7500R chassis in this catalogue use (slot 1-12, cage 1-36 within a card), which follows the line-card slot order. Lane-level naming (Ethernet1/1/1 and so on) is not asserted because no citation in hand prints it.\n\nLabel: the complement sits in label (\"12x 36D\") as docs/DEVICE_SCHEMA.md's \"A port list may be a stated build\" requires, and model stays the bare ordering name 7812R3. The 7800R3 frames are their own chassis SKUs (DCS-7804, DCS-7808, DCS-7812, DCS-7816, DCS-7816L), not the 7500R's DCS-7504N family, so this is a new frame rather than a second entry for one already catalogued."
+}
