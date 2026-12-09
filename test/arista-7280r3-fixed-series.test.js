@@ -11,9 +11,11 @@
 //   7280TR3-40C6    40 x 10GBASE-T RJ45 (36 rate-agile 1G/10G, 4 at 10G only) + 6 x QSFP100
 //   7280SR3-48YC8   48 x SFP 1/10/25G + 8 x QSFP100
 //   7280SR3-40YC6   40 x SFP 1/10/25G + 6 x QSFP100, Max 1G 36 of the 40
-// Three members are deliberately absent and asserted absent below: 7280PR3-24 and 7280CR3-32P4 need
-// an OSFP cage the engine has no name for, and 7280CR3-36S's port list contradicts its own ordering
-// line. research/arista-7280r3-series-census.md sections 5 and 6 record both blockers.
+// 7280CR3-36S is settled from Arista's "7280R3 Platform Architecture" white paper, pages 26-27, whose
+// port-group tables give 24 QSFP28 + 8 QSFP56 + 4 QSFP-DD and reconcile the page-11 maxima exactly
+// (Max 1G 24 is the 1-24 group alone; Max 100G 40 is 24+8+2x4). The two members still absent are
+// 7280PR3-24 and 7280CR3-32P4, which need an OSFP cage the engine has no name for.
+// research/arista-7280r3-series-census.md sections 5 and 6 record the settlement and the blocker.
 const path = require('path');
 const { Topology } = require('../engine');
 const { loadCatalog } = require('../devices/registry');
@@ -125,9 +127,40 @@ section('7280SR3-40YC6: every cage names its connector, and the four SFP ports w
   }
 }
 
-section('the three members left out are left out for a recorded reason, not an oversight');
+section('7280CR3-36S: the port-group tables give 24/8/4, and 400G on the odd QSFP-DD ports only');
 {
-  for (const model of ['7280PR3-24', '7280CR3-32P4', '7280CR3-36S']) {
+  const spec = sheetOf('7280CR3-36S');
+  ok(!!spec, '7280CR3-36S is in the catalogue');
+  if (spec) {
+    const ports = portsOf(spec);
+    const n = function (p) { return Number(String(p.name).replace('Ethernet', '')); };
+    ok(ports.length === 36, '36 cages', String(ports.length));
+    ok(ports.filter(function (p) { return p.hardware.cage === 'qsfp28'; }).length === 24,
+      '24 QSFP28 cages, Ethernet1-24');
+    ok(ports.filter(function (p) { return p.hardware.cage === 'qsfp56'; }).length === 8,
+      '8 QSFP56 cages, Ethernet25-32');
+    const qdd = ports.filter(function (p) { return p.hardware.cage === 'qsfpdd'; });
+    ok(qdd.length === 4, '4 QSFP-DD cages, Ethernet33-36');
+    ok(qdd.every(function (p) { return n(p) % 2 === 1 ? p.hardware.speedCaps.indexOf(400000) !== -1 : p.hardware.speedCaps.indexOf(400000) === -1; }),
+      '400G only on the odd QSFP-DD ports: the toggle disables the even port');
+    ok(qdd.every(function (p) { return p.hardware.speedCaps.indexOf(200000) !== -1; }),
+      'both odd and even QSFP-DD ports take the 200G QSFP56 module the toggle mode calls for');
+    const q56 = ports.filter(function (p) { return p.hardware.cage === 'qsfp56'; });
+    ok(q56.every(function (p) { return n(p) % 2 === 1 ? p.hardware.speedCaps.indexOf(200000) !== -1 : p.hardware.speedCaps.indexOf(200000) === -1; }),
+      '200G only on the odd QSFP56 ports');
+    ok(ports.every(function (p) { return p.hardware.speedCaps.indexOf(1000) === -1; }),
+      'no cage claims 1G: Max 1G 24 needs a QSFP-SFP adapter and is the 1-24 group alone');
+    ok((spec.sources || []).indexOf('https://www.arista.com/assets/data/pdf/Whitepapers/7280R3-Platform-Architecture-WP.pdf') !== -1,
+      'the platform white paper is a recorded source');
+    ok((spec.sources || []).indexOf('https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf') !== -1,
+      'and so is the data sheet the maxima come from');
+    ok((spec.aliases || []).indexOf('7280CR3K-36S') !== -1, 'the K model is an alias');
+  }
+}
+
+section('the two OSFP models are left out for a recorded reason, not an oversight');
+{
+  for (const model of ['7280PR3-24', '7280CR3-32P4']) {
     ok(!sheetOf(model), model + ' is not modelled');
   }
   const fs = require('fs');
@@ -135,7 +168,8 @@ section('the three members left out are left out for a recorded reason, not an o
   ok(/OSFP/.test(note), 'the research note records the OSFP blocker');
   ok(/CAGES/.test(note), 'it names where the cage would have to be added');
   ok(/28 x QSFP100, 6 x QSFP200, 2 x QSFP-DD/.test(note), 'it records the 36S conflict verbatim');
-  ok(/36x100GbE QSFP\/2x400G/.test(note), 'and the ordering line it contradicts');
+  ok(/36x100GbE QSFP\/2x400G/.test(note), 'and the ordering line it contradicted');
+  ok(/24 x QSFP28 \+ 8 x QSFP56 \+ 4 x QSFP-DD/.test(note), 'and how the conflict was settled');
 }
 
 if (failed) { console.error('\n' + failed + ' failed, ' + passed + ' passed'); process.exit(1); }
