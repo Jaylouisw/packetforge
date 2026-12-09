@@ -102,3 +102,60 @@ last. If a lab reports 25G failing to come up on a CX-32S, that note is where to
 - The `-F` / `-R` airflow and `#` configurable-PSU order codes are not separate SKUs in the catalogue:
   they are the same box with a different fan tray part number (FAN-7000 / FAN-7000H / FAN-7002 /
   FAN-7002H), and the datasheet's ordering table gives ports only per model, not per airflow variant.
+## 6. Cage names: `<port>/<lane>`, and the one member that stays flat
+
+Written 2026-12-09, after #2157 renamed four specs and left a fifth alone. The rule is EOS's, stated
+twice in vendor text:
+
+> "For 100GbE the master lane is x/1, for 50GbE x/1 and x/3, and for 25GbE and 10GbE x/1, x/2, x/3
+>  and x/4"
+> `7060CX32(config)#interface ethernet 3/1`
+> `7060CX32(config-if-Et3/1)#speed forced 40gfull`
+> -- 7060X/7260X Q&A, "What optics and cabling are supported"
+
+The prompt is the load-bearing line: `config-if-Et3/1` is EOS printing back the interface the command
+is running on. The EOS user manual's *Ethernet Ports* chapter generalises it - "Multi-lane (or flexible
+lane) ports use the following naming scheme: `Ethernet <port #>/<lane #>`" - and its breakout transcript
+prints `Et45/1` .. `Et45/4` for a single QSFP.
+
+**Which names, per box.** Three independent lists agree, and they are worth keeping separately because
+each can be checked without the other:
+
+| model | source that names it |
+|---|---|
+| 7060CX-32S / 7060CX2-32S | Q&A worked example on 7060CX32; NetBox `DCS-7060CX-32S-{R,F}` and `DCS-7060CX2-32S-{R,F}` (`Ethernet1/1`..`32/1`, pair `33`/`34`, 35 interfaces with Management1) |
+| 7260CX-64 | SONiC Arista platform map: hwsku `Arista-7260CX-64`, asic ports -> `Ethernet1/1`.. |
+| 7060DX5-64S | SONiC map (`Arista-7060DX5-64S`, eight lanes per cage) and NetBox `DCS-7060DX5-64S-{R,F}` |
+| 7260QX-64 | none. SONiC maps it `Et1`..`Et66`, all flat, pair included |
+
+**The pair is flat because it is not a cage.** An SFP+ port is one lane and has no master, so it prints
+`Ethernet33`, not `Ethernet33/1`; there is no `Ethernet33/1` on the box.
+
+**Why 7260QX-64 was not swept with the others.** Its cages cannot subdivide (40G only, no 4x10G, no
+2x50G), so there is no second lane to address, and the two readings point opposite ways: the Arista
+community note *Understanding Port Numbering* gives the 40G QSFP example as QSFP1 = `Eth1/1`, while the
+SONiC map types all 66 cages flat. It stays as it is, with both readings in its notes. A
+`show interfaces status` capture from the box would end it; nothing short of that does.
+
+**The NetBox library is a second witness, not a survey.** `DCS-7050QX-32S` in the same library types
+`Ethernet1`-`Ethernet4` and then `Ethernet5/1` - a hybrid no EOS build prints - and there is no
+`DCS-7260QX-64` entry at all. Community entries are typed by hand, so they confirm a vendor sentence and
+cannot replace one.
+
+**The prose the rename left behind.** Two files kept sentences their new port lists contradict: the
+`7060CX-32S` notes still read "this file keeps the block name Ethernet1-32 ... so Ethernet3 is the same
+cage as Ethernet3/1", and the `7060CX2-32S` notes called the SFP+ port a cage ("Ethernet33 is the same
+cage as Ethernet33/1") and said it kept the block names. #2161 replaced both. A flattened file can be
+seen in a diff; a sentence that argues with it cannot, so `test/arista-cage-lane-names.test.js` (50
+checks) now pins the four renamed panels, the flat 40G box and the two-source disagreement in its notes,
+and fails on either stale sentence (verified against the pre-#2161 tree: 4 failures).
+
+**Still open.**
+
+1. **Saved boards.** A board saved before the rename that cabled `Ethernet3` on one of these boxes names
+   a port that no longer exists; no alias was added (the MikroTik rename, issue #39, added one to the
+   name table). No lab, example or test in this repository used the old names, which is what made the
+   rename safe here - a user board would need `Ethernet<n>` -> `Ethernet<n>/1` taught per family.
+2. **Whether EOS accepts the flat spelling** (`interface Ethernet3`) on a multi-lane platform at all.
+   No capture either way; nothing here turns on it, since the catalogue now holds the printed name.
+3. **The 40G cage name**, as above: one capture closes it.
