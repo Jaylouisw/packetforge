@@ -262,6 +262,73 @@ console.log('A port shut at the prompt drops its power then, not at the next run
 }
 
 console.log('');
+console.log('A cable taken down takes its power with it, and putting it back brings it back:');
+{
+  // PoE rides the pairs the patch cable uses. A PSE holds a port powered only while the powered device keeps
+  // presenting its maintain power signature, and the vendor names the link as one of the ways that signature is
+  // lost: "If Cisco detection is used, a Cisco PoE switch generally removes PoE from a port if the switch port
+  // detects loss of Ethernet link" ... and PoE is "typically removed within 500 milliseconds after the switch no
+  // longer detects a power signature" (Cisco, Troubleshooting Power over Ethernet, Catalyst 3750). `link down`
+  // pulls a cable without deleting it, so the socket kept `on 13.0` and the summary kept billing for a device
+  // that had nothing plugged into it - the allocation is a function of the link states and only `computePoe()`
+  // knows that, and it ran at the start of a run.
+  //   research/poe-link-down.md
+  const env = lab({ budget: 370, cable: [{ port: '1/1/1', pd: 'a' }] });
+  const sim = new Simulator(env.t);
+  sim.computePoe();
+  const link = env.t.linksFor(env.sw.id)[0];
+  const s = cliOf(env, sim);
+  const row = function (out) {
+    return out.filter(function (l) { return l.indexOf('1/1/1 ') === 0; })[0] || '';
+  };
+  const summary = function (out) {
+    return out.filter(function (l) { return /^Available:/.test(l); })[0] || '';
+  };
+
+  ok(/^1\/1\/1\s+auto\s+on\s+13\.0\s+PDA/.test(row(s.run('show power inline').output)),
+    'the socket powers its device while the cable carries', row(s.run('show power inline').output));
+
+  sim.setLinkState(link.id, 'down');
+  const pulled = s.run('show power inline').output;
+  ok(/^1\/1\/1\s+auto\s+off\s+-\s+link down/.test(row(pulled)),
+    'pulling the cable takes the power then, not at the next run', row(pulled));
+  ok(/^Available:370\.0\(w\) Used:0\.0\(w\) Remaining:370\.0\(w\)$/.test(summary(pulled)),
+    'and the device summary stops billing for it', summary(pulled));
+  const engine = sim.poe[0];
+  ok(engine.used === 0 && !(engine.ports || []).some(function (p) { return p.iface === '1/1/1'; }),
+    'the engine table dropped the allocation, so the panel and the console cannot disagree',
+    JSON.stringify({ used: engine.used, ports: engine.ports }));
+
+  sim.setLinkState(link.id, 'up');
+  const back = s.run('show power inline').output;
+  ok(/^1\/1\/1\s+auto\s+on\s+13\.0\s+PDA/.test(row(back)),
+    'and patching it back powers the device again', row(back));
+  ok(/^Available:370\.0\(w\) Used:13\.0\(w\) Remaining:357\.0\(w\)$/.test(summary(back)),
+    'charging the budget for it once more', summary(back));
+}
+
+console.log('');
+console.log("The far end's own port being shut does not take the power: the pairs are not the data pairs:");
+{
+  // The rule is the *link's* state, not the far end's. A powered device whose own port is administratively
+  // closed still draws, because the current loop does not run through the data path: Cisco states that "power
+  // to a device can continue when an MPS signal is present, even if the Ethernet link is down" (Troubleshooting
+  // Power over Ethernet, Catalyst 3750), and research/poe-link-down.md records the two rules side by side.
+  // A future refactor that reached for `ifaceStatus()` here - where a shut far end reads `peer shut down` -
+  // would take the watts away and be wrong.
+  const env = lab({ budget: 370, cable: [{ port: '1/1/1', pd: 'a' }] });
+  env.hosts.a.dev.interfaces.get('eth1').enabled = false;
+  const sim = new Simulator(env.t);
+  const engine = sim.computePoe()[0];
+  const out = cliOf(env, sim).run('show power inline').output;
+  const row = out.filter(function (l) { return l.indexOf('1/1/1 ') === 0; })[0] || '';
+  ok(/^1\/1\/1\s+auto\s+on\s+13\.0\s+PDA/.test(row),
+    'a shut powered device on a live cable still draws, and the socket still says so', row);
+  ok(Math.abs(engine.used - 12.95) < 1e-9, 'and the budget is charged for it, at the PD own 12.95 W',
+    JSON.stringify({ used: engine.used }));
+}
+
+console.log('');
 console.log('A wall of idle ports is summarised, not printed one per line:');
 {
   const env = twoPDs();

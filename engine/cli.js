@@ -8750,7 +8750,7 @@ class CliSession {
         if (p.powered) supplied += p.draw || 0;
         continue;
       }
-      // Not in the engine's table: the port supplies nothing, and the reason is one of three, in the same words
+      // Not in the engine's table: the port supplies nothing, and the reason is one of four, in the same words
       // `show interfaces` uses for a port that cannot carry a frame.
       let why;
       if (!i.enabled) why = 'administratively down';
@@ -8763,7 +8763,14 @@ class CliSession {
                    (l.b.deviceId === dev.id && l.b.iface === i.name);
           })[0] || null
           : null;
-        why = link ? this._poeFarEndReason(dev, link) : 'nothing plugged in';
+        // A cable can be patched and still be down - `link down` pulls it without deleting it - and PoE rides the
+        // pairs that cable uses, so the socket supplies nothing and the reason is the same two words `show
+        // interfaces` prints for it. The engine dropped the port from its allocation for the same fact (see
+        // `computePoe()`); a field capture of a pulled cable reads `Gi0/27 auto off 0.0 n/a n/a 15.4` with
+        // `%ILPOWER-5-IEEE_DISCONNECT: Interface Gi0/27: PD removed` (research/poe-link-down.md).
+        why = !link ? 'nothing plugged in'
+          : (link.state === 'down') ? 'link down'
+          : this._poeFarEndReason(dev, link);
       }
       if (why === 'nothing plugged in' && !wanted) {
         // A wall of "nothing plugged in" is how the one port that matters gets missed. They are still named,

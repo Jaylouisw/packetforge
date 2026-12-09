@@ -3459,7 +3459,7 @@ the column that already carries its fact — the `Protocol` cell of the summary 
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
 to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6033`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
-(`engine/simulator.js:4155`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
+(`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
 `research/etherchannel-summary-layout.md` has the syntax table, the `protocol` sample and what is still open.
 

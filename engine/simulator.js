@@ -646,6 +646,15 @@ class Simulator {
     this._stpDirty = true;
     this.recomputeStp();
 
+    // ...and the power the cable was carrying goes and comes back with it, in the same answer. The allocation is
+    // a function of the link states - `computePoe()` is the one place that rule lives - so a pulled cable left
+    // `show power inline` printing `auto on 13.0 PDA` for a socket that had nothing on it, and the device summary
+    // still billing for those watts, until some later command happened to re-run the budget. A real PSE removes
+    // PoE within 500 ms of losing the power signature the link carries (Cisco, *Troubleshooting Power over
+    // Ethernet*, Catalyst 3750 - research/poe-link-down.md); this model has no clock finer than the instant the
+    // operator is standing at, so the answer moves now.
+    this.computePoe();
+
     // How long until this change has finished being absorbed: the schedule's own answer, not the factory's.
     // A tree whose root runs a 4 s forward delay is forwarding again 8 s after the cable moved, and a reply of
     // +30 s here would contradict both the schedule and the header that prints the root's timers (#1722). A
@@ -3087,6 +3096,21 @@ class Simulator {
       for (const name of names) {
         const link = this._linkOnPort(dev.id, name);
         if (!link) continue;
+        // A cable that is down carries no current loop, so the socket supplies nothing and books nothing. A PSE
+        // holds a port powered only while the powered device keeps presenting its maintain power signature, and
+        // the vendor names the link itself as one of the ways that signature is lost: "If Cisco detection is
+        // used, a Cisco PoE switch generally removes PoE from a port if the switch port detects loss of Ethernet
+        // link", and a port whose DC current sits under the threshold for "300 to 400 milliseconds" has its
+        // power removed, PoE being "typically removed within 500 milliseconds after the switch no longer detects
+        // a power signature" (Cisco, *Troubleshooting Power over Ethernet*, Catalyst 3750). A field capture of a
+        // pulled cable reads `Gi0/27 auto off 0.0 n/a n/a 15.4` beside `%ILPOWER-5-IEEE_DISCONNECT: ... PD
+        // removed` (research/poe-link-down.md).
+        //
+        // The *link's* state, not the far end's: `_linkOnPort()` hands back the cable whether or not it carries
+        // anything, and a powered device whose own port is administratively closed still draws, because the power
+        // pairs are not the data pairs. Only the two words `link down` reach this test - a link that never stated
+        // a state is a cable that is there, and it keeps the watts it always had.
+        if (link.state === 'down') continue;
         const other = (link.a.deviceId === dev.id)
           ? { id: link.b.deviceId, iface: link.b.iface }
           : { id: link.a.deviceId, iface: link.a.iface };
