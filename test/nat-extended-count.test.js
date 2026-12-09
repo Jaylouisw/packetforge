@@ -184,13 +184,16 @@ console.log('Ageing takes the extended count down with the row:');
 }
 
 console.log('');
-console.log('One line, once, where the report ends:');
+console.log('One line, once, where the counts sit:');
 {
   const env = lab([STATIC]);
   const lines = output(env, 'show ip nat statistics');
   ok(totals(env).length === 1, 'printed exactly once', JSON.stringify(totals(env)));
-  ok(lines[lines.length - 1] === 'Total active translations: 1 (1 static, 0 dynamic; 0 extended)',
-    'and it is the line the report ends on', JSON.stringify(lines[lines.length - 1]));
+  // The `Hits:` / `Misses:` pair a box prints under its interface lines follows the counts and closes the
+  // report (research/nat-hits-misses.md), so the counts are the last line before it.
+  ok(lines[lines.length - 2] === 'Total active translations: 1 (1 static, 0 dynamic; 0 extended)',
+    'and it is the line the report reaches last but for the hit and miss pair',
+    JSON.stringify(lines.slice(-2)));
   ok(!/\bundefined\b|\bNaN\b/.test(lines.join('\n')), 'no placeholders in the block', lines.join(' | '));
 }
 

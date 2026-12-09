@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`show ip nat statistics` said nothing about hits and misses.** A box prints one line of two counters under
+  its interface lists - `Hits: 4  Misses: 1`, two spaces between them - and both count *packets* on the
+  inside-to-outside path: a hit is a lookup that found a translation already in the table, a miss is a packet
+  that matched a rule, found nothing and had to try to build one. So the first packet of a dynamic or PAT flow
+  is a miss and the rest hit, while a static rule (whose row is configuration) only ever hits. 12.4T defines the
+  pair in those words - "the number of times the software does a translations table lookup and finds an entry" /
+  "fails to find an entry, and must try to create one" - and Cisco's 221481 capture shows the creating packet is
+  the miss: five echoes through one dynamic rule read `Hits: 4  Misses: 1`, and a second, answered ping of five
+  reads `Hits: 9  Misses: 1` even though ten packets crossed, which is why this model counts the outbound path
+  only. This console now prints the pair under `Total active translations: ...`, on a box with no table as well,
+  and keeps the counters on the table so an entry ageing out does not take its counts with it. The return
+  direction is an inference from that arithmetic, marked as one in research/nat-hits-misses.md;
+  test/nat-hits-misses.test.js (26 checks); docs/CLI.md.
+
 - **`show ip nat statistics` printed the translation count in its own words, with no split by kind and no
   extended count.** The report ended at `Active translations: 1` - one number, so a portless static rule and a
   PAT flow read exactly alike, which is the first comparison a reader makes when a rule is not doing what they

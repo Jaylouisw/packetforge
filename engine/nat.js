@@ -378,7 +378,11 @@ function validateRule(rule) {
 // ---------------------------------------------------------------------------
 
 function createNatTable() {
-  return { rules: [], translations: [], nextPort: FIRST_PORT };
+  // `counters` is the `Hits:` / `Misses:` pair of `show ip nat statistics`. It lives on the table rather than
+  // being summed from the rows because a row that has aged out takes its own `hits` with it, and a box keeps
+  // the pair since boot (`clear ip nat statistics` is the only thing that resets it, and this console has no
+  // such command). research/nat-hits-misses.md.
+  return { rules: [], translations: [], nextPort: FIRST_PORT, counters: { hits: 0, misses: 0 } };
 }
 
 function ensureTable(table) {
@@ -387,7 +391,68 @@ function ensureTable(table) {
   if (!Array.isArray(t.translations)) t.translations = [];
   const p = numOrNull(t.nextPort);
   if (p === null || p < FIRST_PORT || p > LAST_PORT) t.nextPort = FIRST_PORT;
+  if (!isObject(t.counters)) t.counters = { hits: 0, misses: 0 };
+  if (numOrNull(t.counters.hits) === null) t.counters.hits = 0;
+  if (numOrNull(t.counters.misses) === null) t.counters.misses = 0;
   return t;
+}
+
+// ---------------------------------------------------------------------------
+// `Hits:` / `Misses:`, the pair a box prints under its two interface lines
+// ---------------------------------------------------------------------------
+//
+// Two counters, one line - `Hits: 0  Misses: 0`, two spaces between them, which is how every intact capture
+// prints it (12.4T, IOS XE 16/17, the Cat8000 note, Cisco's 221481) and how this console now prints it.
+//
+//  * A hit is a packet on the inside-to-outside path whose lookup found a translation already in the table.
+//  * A miss is a packet on that path that matched a rule and found no entry, so the box had to try to create
+//    one - whether or not it managed to.
+//
+// The words are the 12.4T field list's own: "the number of times the software does a translations table lookup
+// and finds an entry" and "the number of times the software does a translations table lookup, fails to find an
+// entry, and must try to create one" (Monitoring and Maintaining NAT, IOS 12.4T). The Cat8000 note restates
+// them for the datapath - "Hits: the number of packets that matched an existing NAT translation entry",
+// "Misses: the number of packets that did not match an existing NAT translation entry at lookup time. In
+// dynamic NAT/PAT, this commonly occurs on the first packet of a new flow before the translation is created" -
+// so the unit is the packet, not the rule and not the flow.
+//
+// That the creating packet is a miss rather than a hit is what makes the pair explain a ping, and it is read
+// off the one capture whose arithmetic can be checked end to end. Cisco's troubleshooting note pings five
+// times through one dynamic rule and reads `Hits: 4  Misses: 1` - four echoes found the entry the first one
+// created - and after a second, answered ping of five it reads `Hits: 9  Misses: 1`
+// (https://www.cisco.com/c/en/us/support/docs/ip/network-address-translation-nat/221481-8605-13.html). Five
+// echoes per ping, five more hits, one miss in all.
+//
+// Two consequences of that capture this model follows, and they are inferences, not statements a field list
+// makes:
+//
+//  * The return direction is not counted. Those two pings are ten echoes and, once Router 7 can answer, five
+//    replies - fifteen translated packets - and the counter moved from 4 to 9: five. Counting the lookup a
+//    returning packet makes would read 14. `translateInbound()` therefore touches entries for ageing but
+//    counts nothing, and a box here whose only traffic is an outside-initiated session to a static port
+//    forward reads `Hits: 0`. No capture was found either way on that shape; the note marks it open.
+//  * A static row never misses. A static row is configuration, so the first packet through a static rule
+//    finds it - both verification guides capture `Hits: 0  Misses: 0` on a box holding one static rule and no
+//    traffic, where a dynamic rule in the same state reads the same pair but has no row at all.
+
+// Count one hit or one miss on the table's cumulative pair. Called from the data path only - the views read
+// these numbers, they never move them.
+function bumpCounter(table, which) {
+  const t = ensureTable(table);
+  const c = t.counters;
+  c[which] = (numOrNull(c[which]) || 0) + 1;
+  return c[which];
+}
+
+function statisticsCounters(table) {
+  const t = ensureTable(table);
+  return { hits: numOrNull(t.counters.hits) || 0, misses: numOrNull(t.counters.misses) || 0 };
+}
+
+// The line itself, beside the rule that decides the numbers - the same shape `formatStatisticsTotal()` keeps.
+function formatStatisticsCounters(table) {
+  const c = statisticsCounters(table);
+  return 'Hits: ' + c.hits + '  Misses: ' + c.misses;
 }
 
 function ruleShape(raw) {
@@ -657,9 +722,14 @@ function translatePat(table, rule, p, proto, now) {
     p.srcIp = existing.insideGlobal;
     p.srcPort = existing.globalPort;
     touch(existing, now);
+    bumpCounter(table, 'hits');
     return { action: 'translate', pkt: p, entry: existing };
   }
 
+  // No row for this flow: the lookup missed, and the box goes on to try to build one. The attempt is what the
+  // miss counts, so a flow that cannot get a port is still a miss - 12.4T's "fails to find an entry, and must
+  // try to create one", and the Cat8000 note's "matches a rule but we are unable to create the translation".
+  bumpCounter(table, 'misses');
   const port = allocPort(table, rule.insideGlobal, proto);
   if (port === null) {
     return {
@@ -717,7 +787,10 @@ function translateDynamic(table, rule, p, proto, now) {
   const pool = poolGlobals(rule.insideGlobal);
   let entry = findDynamicByLocal(table, str(p.srcIp), pool);
 
+  if (entry) bumpCounter(table, 'hits');
   if (!entry) {
+    // The lookup missed and an address is about to be asked for; a pool with none left is still a miss.
+    bumpCounter(table, 'misses');
     let global = null;
     for (const g of pool) {
       if (globalClaimed(table, g)) continue;
@@ -764,7 +837,9 @@ function translateOutbound(table, pkt, step) {
 
   const srule = findStaticOutbound(tbl.rules, p, proto);
   if (srule) {
+    // The row is configuration and was there before this packet, so the lookup found it: a hit, never a miss.
     const entry = recordStatic(tbl, srule, now);
+    bumpCounter(tbl, 'hits');
     if (srule.port !== null) p.srcPort = srule.port;
     p.srcIp = srule.insideGlobal;
     return { action: 'translate', pkt: p, entry: entry };
@@ -1017,5 +1092,9 @@ module.exports = {
   // The count a box prints first in `show ip nat statistics`, and the three buckets it splits into
   // (research/extended-translations-count.md).
   translationCounts,
-  formatStatisticsTotal
+  formatStatisticsTotal,
+  // The pair a box prints under those counts - `Hits: 0  Misses: 0` - with the counters that feed it
+  // (research/nat-hits-misses.md).
+  statisticsCounters,
+  formatStatisticsCounters
 };

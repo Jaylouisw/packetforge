@@ -3125,10 +3125,36 @@ zero on a box that holds rules:
 Total active translations: 0 (0 static, 0 dynamic; 0 extended) - nothing has needed translating yet
 ```
 
-One thing a box prints first that this console does not model is the rest of the block below that line
-(`Outside interfaces:` / `Inside interfaces:` / `Hits:` / `Misses:` / `Expired translations:` / `Dynamic
-mappings:`); this console's own first line stays the `Ports:` sentence that says which side translates, and the
-counts close the report. research/extended-translations-count.md has the captures and what is still inferred.
+The counts and the pair a box prints under its two interface lines close the report:
+
+```
+Total active translations: 1 (0 static, 1 dynamic; 1 extended)
+Hits: 4  Misses: 1
+```
+
+### What `Hits:` and `Misses:` count
+
+Both count **packets on the inside-to-outside path**, and the pair is cumulative since boot. A **hit** is a
+packet whose lookup found a translation already in the table; a **miss** is a packet that matched a rule, found
+nothing, and had to try to build one. So the first packet of a dynamic or PAT flow is a miss and the ones after
+it are hits, while a static rule - whose row is configuration and is there before the first packet - only ever
+hits. 12.4T defines the pair in exactly those terms ("the number of times the software does a translations table
+lookup and finds an entry" / "fails to find an entry, and must try to create one"), and Cisco's troubleshooting
+note puts the same rule in packets: a miss is where a lookup "did not match an existing NAT translation entry at
+lookup time. In dynamic NAT/PAT, this commonly occurs on the first packet of a new flow".
+
+Five echoes through one PAT rule therefore read `Hits: 4  Misses: 1` here, which is what Cisco's 221481 captures
+word for word; a second, answered ping of five takes it to `Hits: 9  Misses: 1`, because the **return direction
+is not counted** - ten packets were translated in that ping and the counter moved by five. A static box before
+any traffic reads `Hits: 0  Misses: 0`, as both verification guides capture. The return direction is the one
+inference in the pair: a box whose only traffic is an outside-initiated session to a static port forward would
+read `Hits: 0` here, and no capture was found either way. `research/nat-hits-misses.md` has the arithmetic, the
+pages that disagree and the shape that would settle it.
+
+Two things a box prints that this console still does not model sit in the same block: the `Outside interfaces:`
+/ `Inside interfaces:` lists above the pair, and `Expired translations:` / `Dynamic mappings:` below it. This
+console's own first lines stay the `Ports:` sentence and the rule and pool counts, which say why a rule is not
+firing. research/extended-translations-count.md and research/nat-hits-misses.md have the captures.
 
 ### Reading `show spanning-tree`
 

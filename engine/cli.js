@@ -8985,6 +8985,13 @@ class CliSession {
         const statsTable = this._natTableAt();
         out.push(natLib.formatStatisticsTotal(statsTable) +
           (statsTable ? '' : ' - nothing has needed translating yet'));
+        // The pair a box prints under its `Outside interfaces:` / `Inside interfaces:` lines and above
+        // `Expired translations:` - `Hits: 4  Misses: 1`, two spaces between them. It follows the counts here
+        // because this report's own lines come first and the counts close it; the two cannot be separated
+        // without moving the whole block into the vendor's order, which is a larger change than the pair
+        // (research/nat-hits-misses.md). A box with no table prints `Hits: 0  Misses: 0` too: the counters are
+        // since boot, not a property of a table that exists.
+        out.push(natLib.formatStatisticsCounters(statsTable));
       } else {
         out.push('% Usage: show ip nat (rules | translations | statistics)');
       }
