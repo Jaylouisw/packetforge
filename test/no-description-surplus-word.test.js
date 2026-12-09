@@ -116,5 +116,16 @@ section('a router port is the same branch');
   ok(env.port().description === 'uplink', 'and the router port keeps its description');
 }
 
+section('the refusal leaves every surface that prints the description agreeing');
+{
+  const env = lab();
+  env.run('description lab');
+  env.run('no description flurbish');
+  ok(env.run('show interfaces ' + PORT).indexOf('desc: lab') !== -1,
+    '`show interfaces` still prints the description the refusal kept');
+  ok(env.run('show running-config').indexOf('description lab') !== -1,
+    'and `show running-config` still carries the line');
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

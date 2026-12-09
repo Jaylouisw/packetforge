@@ -904,7 +904,7 @@ cannot honour, so `secondary` is refused by name and every other word is refused
 | `ip address dhcp` | make the port a DHCP client; the address it ends up with is the outcome of the exchange, not part of the configuration |
 | `encapsulation dot1q <vlan> [native]` | subinterface only: tag the subinterface's frames with `<vlan>`, and make the parent port a trunk. `native` makes this subinterface the parent's handler for untagged frames, so the parent's native VLAN becomes `<vlan>` and the frames it routes out leave untagged; one subinterface per parent may hold it. Refused on a physical port, for a VLAN outside 1-4094, for any other encapsulation, and for any other word after the id. The id is a whole number: a word that is not one (`encapsulation dot1q 100abc`, `1e2`, `10.5`) is refused quoting it (`% Invalid VLAN id "100abc": a dot1q VLAN id is a whole number from 1 to 4094`) with the encapsulation unchanged, a bare `encapsulation dot1q` is `% Incomplete command`, and `% VLAN out of range: <id>` is kept for a number above 4094 |
 | `shutdown` / `no shutdown` | administratively disable / enable. The receipt names the state the line moved to (`Fa0/2 administratively down`, `Fa0/2 up`, with the learned addresses a close drops); a second `shutdown` on a port already shut answers `Fa0/2 is already administratively down, nothing changed`, and a `no shutdown` on a port nobody shut answers `Fa0/2 is already open, nothing changed` - a box prints nothing at the prompt for either line and emits `%LINK` only when the state actually changes ([research/shutdown-typed-twice.md](../research/shutdown-typed-twice.md)) |
-| `description <text>` | set a description |
+| `description <text>` | set a description. The `no` form takes no argument: it clears the description and names what it removed (`Description removed: uplink to core`, or `Gi0/0/0 had no description`), and a word after `no description` is refused with the word quoted and the description untouched ([research/no-description-surplus-word.md](../research/no-description-surplus-word.md)) |
 | `exit` | back to config mode |
 
 **The number names the subinterface; `encapsulation dot1q` names the VLAN.** On IOS the number after the dot
@@ -5377,6 +5377,18 @@ and the port does not move:
 
 ```
 % `no shutdown` takes no argument: it opens this port, `shutdown` closes it (the word "flurbish" was not used, and the port was not opened)
+```
+
+One branch over, `no description` had the same hole: it tested no length, so `no description flurbish` cleared the
+description, printed the ordinary `Description removed: lab` receipt, and never mentioned the word. On a port with
+nothing to remove it answered `had no description` — true, and still no witness that half the line went nowhere
+(#2128). The vendor's syntax is the bare `no description`, so the word is a parse error on a box
+(`% Invalid input detected at '^' marker.`), not a suffix of the text being removed
+([research/no-description-surplus-word.md](../research/no-description-surplus-word.md)). The guard now sits before
+the state check, so both states answer the same way and nothing is cleared:
+
+```
+% `no description` takes no argument: it clears the description, `description <text>` sets one (the word "flurbish" was not used, and the description was not removed)
 ```
 
 The third was misleading rather than silent — `ip route flurbish` answered `% Incomplete command: ip route <dest> <mask> <gateway|interface>`, sending the reader to add a mask to something that is not an address. The shape of the destination is now checked before the rest of the line:
