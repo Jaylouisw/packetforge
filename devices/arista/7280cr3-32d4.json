@@ -1,0 +1,83 @@
+{
+  "vendor": "arista",
+  "model": "7280CR3-32D4",
+  "label": "Arista 7280CR3-32D4",
+  "aliases": [
+    "DCS-7280CR3-32D4",
+    "7280CR3K-32D4",
+    "7280CR3K-32D4A",
+    "DCS-7280CR3K-32D4"
+  ],
+  "category": "router",
+  "description": "Arista 7280CR3-32D4 - 1RU 32x 100G QSFP plus 4x 400G QSFP-DD deep-buffer switch router (7280R3 series, 4.8/9.6 Tbps): Ethernet1-32 are QSFP28 cages at 100G or 40G, Ethernet33-36 are QSFP-DD cages at 400G, 100G or 40G.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 32,
+    "type": "ethernet",
+    "connector": "qsfp28",
+    "speed": "100G",
+    "speedCaps": [
+      100000,
+      40000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet33",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet34",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet35",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet36",
+      "type": "ethernet",
+      "connector": "qsfpdd",
+      "speed": "400G",
+      "speedCaps": [
+        400000,
+        100000,
+        40000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf"
+  ],
+  "notes": "Port census read 2026-12-09 from the \"7280R3 Series | Technical Specifications\" Model Comparison table, 7280CR3-32D4 column (page 10): Ports \"32 x QSFP100, 4 x QSFP-DD\"; Max 400G Ports 4; Max 100G Ports 48; Max 50G Ports 96; Max 40G Ports (using QSFP+) 36; Max 25/10G Ports 96; Max Total Interfaces 96. The 48 is 32 QSFP100 plus 4x100G per QSFP-DD cage and the 36 is 32 plus one 40G per QSFP-DD cage, which is what makes [400000, 100000, 40000] the four 400G cages speedCaps: each of the three is printed as a per-cage maximum. The 25G/10G total is a breakout channel count and is not modelled, as on devices/arista/7504r.json.\n\nRest of the column: 4.8 (9.6) Tbps; 2 Bpps; from 3.8 us; Quad-Core x86; 8 GB memory (64 GB optional); 8 GB packet buffer; 8 GB flash; 1 mgmt; 1 RJ-45 console; 2 supplies (1+1) PWR-1011; 3 fans (N+1) FAN-7011H; front-to-rear and rear-to-front airflow; 1RU 17.3 x 1.72 x 22.0 in (43.99 x 4.37 x 55.83 cm); 535 W / 851 W; 27 lbs (12.27 kg); licence Group 3; minimum EOS 4.22.1.\n\nOrdering information: \"DCS-7280CR3-32D4-F Arista 7280R3, 32x100GbE QSFP and 4x400GbE QSFP-DD switch router, front to rear air, 2 x AC\", with -R (rear to front) and # (configurable fans and psu) siblings. The 7280CR3K-32D4 and 7280CR3K-32D4A columns print the identical port list and differ only in 64 GB memory, \"large routes\" and an Eight-Core x86 CPU (minimum EOS 4.27.2), so both are aliases here. The 7280CR3-32P4 is the same frame with four OSFP cages in place of the four QSFP-DD and is not modelled - see research/arista-7280r3-series-census.md section 6."
+}

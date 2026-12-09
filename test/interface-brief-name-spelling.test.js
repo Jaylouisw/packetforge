@@ -99,7 +99,7 @@ console.log('Only IOS-style abbreviations are expanded. A spelling a vendor prin
   const ec = session('ECS4120-28Fv2', 'sw1');
   ok(ec.say('show ip interface brief').some(function (l) { return /^Eth1\/1\s/.test(l); }),
     'Edgecore `Eth1/1` stays `Eth1/1`');
-  const ar = session('7280R3-48YC8', 'sw1');
+  const ar = session('7280SR3-48YC8', 'sw1');
   ok(ar.say('show ip interface brief').some(function (l) { return /^Ethernet1\s/.test(l); }),
     'EOS `Ethernet1` is already long and is unchanged');
   const hw = session('S5735-L24T4S', 'sw1');
