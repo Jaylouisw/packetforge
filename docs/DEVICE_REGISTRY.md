@@ -267,9 +267,9 @@ added. The largest vendors and categories by model count, in descending order:
 | Ubiquiti | 367 | | switch | 446 |
 | MikroTik | 362 | | router | 382 |
 | Huawei | 103 | | L3 switch | 282 |
-| Cisco | 89 | | wireless | 216 |
-| Teltonika | 88 | | point-to-point | 216 |
-| Aruba | 100 | | IoT | 125 |
+| Aruba | 100 | | wireless | 216 |
+| Cisco | 89 | | point-to-point | 216 |
+| Teltonika | 88 | | IoT | 125 |
 | Peplink | 59 | | ONT | 120 |
 | TP-Link | 57 | | | |
 | NETGEAR | 52 | | | |
