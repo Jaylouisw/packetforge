@@ -1,0 +1,59 @@
+{
+  "vendor": "arista",
+  "model": "7050CX3M-32S",
+  "label": "Arista 7050CX3M-32S",
+  "aliases": [
+    "DCS-7050CX3M-32S"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7050CX3M-32S - 1RU 100G leaf or collapsed spine with wire-speed MACsec: 32x QSFP100 cages at 40G/100G (Ethernet1-32), each also breaking out to 4x 25G/10G or 2x 50G, plus 2x 1/10G SFP+ ports (Ethernet33-34, of which 34 shares two lanes of QSFP 32); IEEE 802.1AE encryption at line rate on all QSFP ports, 6.4 Tbps bidirectional, 2 Bpps, 800 ns cut-through, 32MB shared buffer; 398 W typical / 751 W maximum from 1+1 hot-swap supplies; 19 x 1.75 x 22 in, 26.45 lb (12 kg); minimum EOS 4.23.0, and MACsec needs the LIC-FIX-4-MACSEC license.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 32,
+    "type": "ethernet",
+    "speed": "100G",
+    "connector": "qsfp28",
+    "speedCaps": [
+      40000,
+      100000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet33",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Ethernet34",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    }
+  ],
+  "notes": "Port census from the 7050X3 MACsec datasheet (dedicated to this one model), Technical Specifications table, read from word coordinates because pdftotext -layout hands the value column's rows to the wrong labels (it prints 'Max 100GbE Ports 64', 'Max 50GbE 32', 'Max 40GbE 128', 'Max 25GbE 129', 'Max 10GbE 2', 'Max 1GbE 129' - every label carrying the row below it, so 100GbE reads 64 and 50GbE reads 32). By x-position the value cell at x=196-226 reads: Ports 32x QSFP100 / 2x SFP+; Max 100GbE 32; Max 50GbE 64; Max 40GbE 32; Max 25GbE 128; Max 10GbE 129; Max 1GbE 2; Max Total Interfaces 129. The model overview prints '32x 100G QSFP100 ports, 2 SFP+ ports' and 'Two additional SFP+ ports provide 1/10G support'. Numbering: the Q&A speed-mode table row for this model reads 'Ports 1 - 34 | 1 - 32 | 1 - 32 | 1 - 32' (10G / 25G / 40G / 100G modes), and the 7050X3 architecture whitepaper states it in words: 'Two 1/10G SFP+ ports (33, 34) are provided for alternative connectivity options'. SHARING RULE (whitepaper, same three bullets for this model and the CX3-32S): 'SFP+ port 34 is shared with two lanes of QSFP port 32 (32/2 and 32/4)'; 'By default ports 32/1, 32/3 and 34 are active providing two 10/25 breakouts and one SFP port. (32/2 and 32/4 are disabled)'; 'Disabling port 34 allows QSFP 32/1-4 to be activated to provide four 10/25 breakouts.' That is why the interfaces ceiling is 129 = 32x4 lanes + port 33, with port 34 traded against lanes 32/2 and 32/4 rather than added to them - a lab that cables 34 and 32/2 together gets one of them. The 2 SFP+ take 100Mb: the SFP+ transceiver table's footnote reads '100Mb is supported on 10G SFP+ ports only', and Max 1GbE Ports is 2. This document's footnote is generic because the document covers one model; the 7050X3 family datasheet's equivalent footnote enumerates models and cannot name this one, because that datasheet's Technical Specifications spread does not cover the M at all - the M appears there only in the ordering list and a 'also available with MACsec' asterisk. MACsec is a licensed feature: LIC-FIX-4-MACSEC (25-64 MACsec capable ports), with LIC-FIX-2-V2 for VMTracer/VXLAN. Ports are faceplate-identical to the 7050CX3-32S; the differences are encryption, 3 fans in 2+1 against 4 in N+1, 26.45 lb against 20 lb, 22 in depth against 16, 398 W / 751 W against 168 W / 343 W, and minimum EOS 4.23.0 against 4.20.5. See devices/arista/7050cx3-32s.json for the twin's census.",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-macsec-Datasheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-macsec-Datasheet.pdf",
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Series-Q&A.pdf",
+    "https://www.arista.com/assets/data/pdf/Whitepapers/7050X3_Architecture_WP.pdf"
+  ]
+}

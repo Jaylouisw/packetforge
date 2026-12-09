@@ -106,11 +106,53 @@ so rather than propagating it.
   port are listed in the same table for every model; the family's existing two specs do not model
   them, and neither do these.
 
-## 5. Left open
+## 5. The MACsec member, and how it stopped being a guess
 
-`7050CX3M-32S` — "1RU WITH MACSEC ENABLED 32 PORT 100GBE QSFP AND 2 SFP+" — is named by the Q&A
-document and appears in the Q&A's speed-mode table, but it is **not** in the datasheet's ordering
-information or its Technical Specifications spread, which is the document this census is built on.
-Nothing is modelled for it: a MACsec part whose port list is only ever printed by a Q&A table is one
-datasheet away from being a guess. Unblocking it needs either an Arista 7050X3M datasheet or the
-7050CX3M-32S product page printing a Ports row.
+`7050CX3M-32S` was left open in the first pass for one reason: the 7050X3 datasheet names it only in the
+ordering list and in a "7050CX3M-32S model also available with MACsec encryption support" asterisk, and its
+Technical Specifications spread has no column for it. The Q&A printed a port range, but a port list known only
+from a Q&A table is one document short of a census.
+
+It is not one document short. Arista publishes a datasheet for this model alone:
+
+- 7050X3 MACsec Data Center Switches: <https://www.arista.com/assets/data/pdf/Datasheets/7050X3-macsec-Datasheet.pdf>
+
+Its Technical Specifications table has a single model column, so there is no spread to misread — but the text
+layer still interleaves it, and `pdftotext -layout` reports `Max 100GbE Ports 64`, `Max 50GbE 32`,
+`Max 40GbE 128`, `Max 25GbE 129`, `Max 10GbE 2`, `Max 1GbE 129`: each value two or three rows away from its
+label. By word coordinates (value cell x=196-226, page 7) the column reads Ports `32x QSFP100` / `2x SFP+`,
+100GbE 32, 50GbE 64, 40GbE 32, 25GbE 128, 10GbE 129, 1GbE 2, Total Interfaces 129 — the twin `7050CX3-32S`
+numbers exactly. Same lesson as section 2, in a table that looks too small to need the treatment.
+
+Two corroborations, both by coordinates rather than layout: the Q&A speed-mode table's row for this model reads
+`Ports 1 - 34 | 1 - 32 | 1 - 32 | 1 - 32` (10G / 25G / 40G / 100G modes), and the architecture whitepaper says
+it in words: "Two 1/10G SFP+ ports (33, 34)".
+
+### The lane-sharing rule the twin's spec was missing
+
+The whitepaper's 7050CX3M-32S section and its 7050CX3-32S section carry the identical three bullets:
+
+> SFP+ port 34 is shared with two lanes of QSFP port 32 (32/2 and 32/4)
+> By default ports 32/1, 32/3 and 34 are active providing two 10/25 breakouts and one SFP port. (32/2 and 32/4 are disabled)
+> Disabling port 34 allows QSFP 32/1-4 to be activated to provide four 10/25 breakouts.
+
+That closes the arithmetic section 3 left implicit. `Max Total Interfaces 129` is 32 QSFP x 4 lanes **+ port 33**;
+port 34 does not add a 130th interface, it is traded against lanes 32/2 and 32/4. Both cages are physical and both
+go in the catalogue, but a lab that cables 34 and 32/2 together gets one of them, so the rule belongs in the spec's
+notes. The `7050CX3-32S` note did not carry it until this run; the `7050CX3-32C` still does not, because the
+whitepaper prints the paragraph only for the 32S and the M, and a shared faceplate is not a published claim.
+
+### 100Mb on the M's SFP+ pair
+
+The M datasheet's SFP+ transceiver table ends with `* 100Mb is supported on 10G SFP+ ports only` and its
+`Max 1GbE Ports` is 2, so both SFP+ take 100Mb. This does not contradict the family datasheet's footnote
+("100Mb is supported only on 10G SFP+ ports on 7050CX3-32S, 7050CX3-32C and 7050SX3-96YC8") — that footnote
+enumerates models the document covers, and the family spread does not cover the M. Silence, not disagreement;
+the model-specific document governs.
+
+### A citation defect worth recording
+
+Every spec in this family cited the Q&A as `.../7050X3-Series-Q%26A.pdf`. That URL returns **3038 bytes of HTML**
+with a 200 status, not the 163 KB PDF. The `%26` was a host-side encoding of `&` that the static host does not
+decode. All nine files now cite `.../7050X3-Series-Q&A.pdf`, which returns the PDF (`%PDF-1.3`, 163406 bytes).
+The wrong form is indistinguishable from the right one by status code, which is how it survived a run.
