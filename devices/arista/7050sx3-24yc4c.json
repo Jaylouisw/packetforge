@@ -1,0 +1,77 @@
+{
+  "vendor": "arista",
+  "model": "7050SX3-24YC4C",
+  "label": "Arista 7050SX3-24YC4C",
+  "aliases": [
+    "DCS-7050SX3-24YC4C-S"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7050SX3-24YC4C - 1RU 25G/100G leaf: 24x SFP28 cages at 1/10/25G (Ethernet1-24) and 4x QSFP100 cages at 40/100G (Ethernet25-28); 1 Tbps full duplex (2 Tbps bidirectional, the datasheet's '1 (2) Tbps'), 1 Bpps, 800 ns cut-through; 88 W typical / 178 W maximum; 16 GB DRAM / 32 GB flash, minimum EOS 4.33.1.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "25G",
+    "connector": "sfp28",
+    "speedCaps": [
+      1000,
+      10000,
+      25000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet25",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet26",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet27",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet28",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "notes": "Port census from the 7050X3 Series datasheet (03-0040-46, read 2026-12-09), Technical Specifications table: the Ports row of the model's column. '24x SFP25 / 4x QSFP100'. The ordering table lists its builds as DCS-7050SX3-24YC4C-S-F, -S-R and -S#, so the alias carries the -S stem. The datasheet's weight row prints three values across five columns (43 lb, 20.3 lb and 21 lb) and does not say which of the remaining two models the third belongs to, so no weight is claimed here: an absent number is a question, a guessed one is a lab that cannot rack the box. Max interfaces: 40x 25G/10G, 24x 1G, 8x 50G, 4x 40G/100G.",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Series-Q&A.pdf"
+  ]
+}

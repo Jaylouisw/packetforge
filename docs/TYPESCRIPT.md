@@ -89,7 +89,7 @@ today and is the same debt one link further out.
 Two packages, and neither is a runtime dependency:
 
 ```json
-"devDependencies": { "@types/node": "^26.6.6", "typescript": "7.0.2" }
+"devDependencies": { "@types/node": "^26.6.11", "typescript": "7.0.2" }
 ```
 
 - `dependencies` stays empty. The app is zero-dependency, the image has no `node_modules` in it,
@@ -162,7 +162,7 @@ npm run check:no-any     # just the scan for `any`
 | `strict`, `noImplicitAny`, `strictNullChecks` | The point. `strictNullChecks` is where most of the real bugs are: a `Buffer \| undefined` from an index is a crash the type system was told to ignore |
 | `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns` | A dead binding in a converted file is usually a line the conversion did not update |
 | `noEmit: true` | There is no output. `node` is the build |
-| `allowJs: false` | 500-odd `.js` files predate the rule. A checker that went red on all of them would be switched off within a week. A file enters the typecheck when it is converted |
+| `allowJs: false` | The 741 `.js` files under `engine/`, `server/`, `devices/`, `web/`, `scripts/`, `examples/` and `test/` predate the rule. A checker that went red on all of them would be switched off within a week. A file enters the typecheck when it is converted |
 | `module: commonjs`, `moduleResolution` defaulted | `package.json` is `"type": "commonjs"`, so a `.ts` file is loaded as CommonJS. The compiler is told the same thing the loader does, which is why `require()` is the right call and `import ... from` is not |
 | `types: ["node"]` | Only `@types/node` may declare globals implicitly: a stray ambient `@types` package is how a typecheck starts passing on types that do not exist |
 | `erasableSyntaxOnly: true` | The runtime erases; it does not transform. `enum`, `namespace` and parameter properties have no erasure and refuse to load (TS1294 at the typecheck instead). This flag is the reason that failure happens on the author's machine rather than on somebody's first run |
@@ -329,4 +329,4 @@ These are not hypothetical. Each one was hit while this toolchain was built.
 | `npm test` → `scripts/run-tests.js` | `.test.ts` suites, discovered beside the `.js` ones |
 | `node scripts/syntax-check.js` | a `.js` or `.ts` file that does not parse — `.ts` is type-stripped and parsed the way the loader will, so a file `tsc --noEmit` cannot see is still covered (its types are still `tsc`'s job) |
 | `node scripts/check-node-surface.js` | an API newer than Node 18, which is stricter than the 22.18 floor — in every `.js`, `.mjs`, `.cjs` and `.ts` file, because `node` runs all four |
-| `Typecheck` in CI | `tsc`, `check:no-any` and `check:module-paths` — three steps, three `::error` titles — on every push and pull request |
+| `Typecheck` in CI | The three type gates (`tsc`, `npm run check:no-any`, `npm run check:module-paths`) plus the work that moved out of the test legs into this job, because each reads the whole tree once rather than once per shard (#1716): `scripts/check-node-floor.js`; the `node --check` sweep over every `.js` file on the Node 22 parser with `check-node-surface.js`, `check-canonical-urls.js` and `check-ci-disk-hygiene.js` beside it; the three tree-wide audits (`audit-port-types.js`, `audit-devices.js`, `check-control-bytes.ts`); and the example-lab build with `missing-devices.js examples`. Ten steps, seven of them gates, twelve distinct `::error` titles, on every push and pull request |

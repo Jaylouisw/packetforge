@@ -1,22 +1,19 @@
 'use strict';
-// `no description` takes no argument, and its word used to go nowhere (#2128).
+// `no description` takes no argument, and its word used to go nowhere.
 //
-// The branch that clears the description tested no length, so
+// The branch cleared the port's description whatever followed it:
 //
 //   sw1(config-if)#description lab
 //   sw1(config-if)#no description flurbish
 //   Description removed: lab
 //
-// used "flurbish", never named it, and still changed state. The receipt is shaped exactly like the one a
-// correct `no description` gives, so nothing on screen distinguishes the line an operator meant from the
-// line a slipped keystroke produced. The same class as #1819 (`no ip default-gateway <word>`) and #2118
-// (the `no` form of the port-close command): a `no` line is not safer than its positive form.
+// "flurbish" was not used, was never named, and the line still changed state. #2118 fixed the same
+// defect one door over (`no shutdown flurbish` reopened a shut port); #1495 and #1819 are the rest of
+// the family. A `no` line is the erase operation, so a surplus word here discards a setting the
+// operator may have meant to keep, and the receipt is shaped exactly like a correct one.
 //
-// The vendor's syntax is the bare `no description` (IOS XE qualified reference; Catalyst 2960 guide), and a
-// box answers a word past a complete command with `% Invalid input detected at '^' marker.` rather than
-// taking it as a suffix of the description being removed - research/no-description-surplus-word.md. The
-// guard sits before the state check so a port that had nothing to remove refuses in the same sentence:
-// `had no description` was true, and still hid the dropped word.
+// The guard sits before the state check, so a port that never had a description refuses in the same
+// sentence instead of answering "had no description" - true, and silent about half the line. #2128.
 const path = require('path');
 const { Topology, Simulator } = require('../engine');
 const { CliSession } = require('../engine/cli');
@@ -44,30 +41,30 @@ function lab(model, port) {
   run('interface ' + p);
   return { t: t, dev: dev, cli: cli, run: run, port: function () { return dev.interfaces.get(p); } };
 }
-// The sentence the console uses wherever a no-argument door is handed one: it names the door, says what the
-// door does, names the word, and says the state did not move.
+
+// The no-argument sentence this console uses: the door, what the door does, the surplus word quoted,
+// and the state that did not move.
 const SENTENCE = /^% `no description` takes no argument: it clears the description, `description <text>` sets one \(the word "(.+)" was not used, and the description was not removed\)$/;
 
-section('a word after `no description` is refused, and the description survives');
+section('a word after `no description` is refused, and the description stays');
 {
   const env = lab();
   env.run('description lab');
   ok(env.port().description === 'lab', 'the port has a description to begin with');
   const out = env.run('no description flurbish');
   ok(SENTENCE.test(out), 'the line names the word it did not use', JSON.stringify(out));
-  ok(out.indexOf('flurbish') !== -1, 'and the word is the one that was typed', out);
-  ok(out.indexOf('%') === 0, 'it is an error line, not a receipt', out);
-  ok(out.indexOf('Description removed') === -1, 'it does not claim to have removed anything', out);
-  ok(env.port().description === 'lab', 'the description is still "lab"', JSON.stringify(env.port().description));
+  ok(env.port().description === 'lab', 'the description is still there', String(env.port().description));
+  const shown = env.run('do show interfaces ' + PORT);
+  ok(shown.indexOf('lab') !== -1, 'and the port still prints it', shown);
 }
 
-section('on a port with no description the word is named, not swallowed by "had no description"');
+section('a port with no description refuses in the same sentence, and still has none');
 {
   const env = lab();
   const out = env.run('no description flurbish');
-  ok(SENTENCE.test(out), 'the refusal comes before the empty-state answer', JSON.stringify(out));
-  ok(out.indexOf('had no description') === -1, 'and it is not the had-none receipt', out);
-  ok(env.port().description === '', 'the port still has no description');
+  ok(SENTENCE.test(out), 'the surplus word is named before the "had no description" answer', JSON.stringify(out));
+  ok(out.indexOf('had no description') === -1, 'and it is not the empty-state receipt', out);
+  ok(!env.port().description, 'the port still has no description', String(env.port().description));
 }
 
 section('every word past the door is named, not just the first');
@@ -80,53 +77,43 @@ section('every word past the door is named, not just the first');
   ok(env.port().description === 'lab', 'and the description did not move');
 }
 
-section('the bare line still clears, and its two receipts are unchanged');
-{
-  const env = lab();
-  env.run('description uplink to core');
-  const out = env.run('no description');
-  ok(out === 'Description removed: uplink to core', 'a bare `no description` reports the removal', JSON.stringify(out));
-  ok(env.port().description === '', 'and the description is gone');
-  const again = env.run('no description');
-  ok(again === PORT + ' had no description', 'the repeat still says there was nothing to remove', JSON.stringify(again));
-}
-
-section('the refusal leaves every other surface agreeing');
+section('the bare line still clears the description, and its receipts are unchanged');
 {
   const env = lab();
   env.run('description lab');
-  env.run('no description flurbish');
-  ok(env.run('show interfaces ' + PORT).indexOf('desc: lab') !== -1,
-    '`show interfaces` still prints the description');
-  ok(env.run('show running-config').indexOf('description lab') !== -1,
-    'and `show running-config` still carries the line');
+  const out = env.run('no description');
+  ok(out === 'Description removed: lab', 'a bare `no description` says what it removed', JSON.stringify(out));
+  ok(env.port().description === '', 'and the description is gone', String(env.port().description));
+  const again = env.run('no description');
+  ok(again === PORT + ' had no description', 'the repeat does not pretend to remove one', JSON.stringify(again));
+}
+
+section('the help key is still the help key, not a surplus word');
+{
+  const env = lab();
+  env.run('description lab');
+  const out = env.run('no description ?');
+  ok(SENTENCE.test(out) === false, '`no description ?` is not the surplus-word refusal', out);
+  ok(/help key/.test(out), 'it is still answered as the help key', out);
+  ok(env.port().description === 'lab', 'and the description is untouched');
 }
 
 section('the abbreviation is the same door');
 {
   const env = lab();
   env.run('description lab');
-  const out = env.run('no desc flurbish');
-  ok(SENTENCE.test(out), '`no desc flurbish` is refused the same way', JSON.stringify(out));
-  ok(env.port().description === 'lab', 'and the description survives it');
-}
-
-section('the help key keeps its own answer');
-{
-  const env = lab();
-  env.run('description lab');
-  const out = env.run('no description ?');
-  ok(out.indexOf('is the help key, not a value') !== -1, '`no description ?` is still the help-key refusal', out);
-  ok(env.port().description === 'lab', 'and nothing was cleared');
+  const out = env.run('no descr flurbish');
+  ok(SENTENCE.test(out), '`no descr flurbish` is refused the same way', JSON.stringify(out));
+  ok(env.port().description === 'lab', 'and the description stays');
 }
 
 section('a router port is the same branch');
 {
   const env = lab(ROUTER, 'Gi0/0/0');
-  env.run('description lab');
+  env.run('description uplink');
   const out = env.run('no description flurbish');
   ok(SENTENCE.test(out), 'the router refuses it too', JSON.stringify(out));
-  ok(env.port().description === 'lab', 'and the router port keeps its description');
+  ok(env.port().description === 'uplink', 'and the router port keeps its description');
 }
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

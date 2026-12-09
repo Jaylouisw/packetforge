@@ -91,9 +91,14 @@ console.log('Against the real catalogue:');
   // Arista/7050SX3: the seed stub that carried this name was deleted as a duplicate of the
   // 7050SX3-48YC8 (it modelled 12 of the box's 56 ports). The family name survives as an alias, so a
   // search for the old name still lands on the hardware rather than on nothing.
-  const sx3 = filterDevices('7050SX3', specs, {});
-  ok(sx3.length >= 1 && sx3[0].model === '7050SX3-48YC8',
-    '7050SX3 finds the 48YC8 that replaced the stub', sx3[0] && sx3[0].model);
+  //
+  // Until 2026-12-09 that made "7050SX3" a name for exactly one box, and this check said the first
+  // hit had to be the 48YC8. The other eight SKUs joined the catalogue that day, so the family name
+  // is now a prefix of nine models and whichever sorts first wins - the assertion that survives the
+  // catalogue growing is that the search still reaches the 48YC8, named rather than counted.
+  const sx3 = filterDevices('7050SX3', specs, {}).map(function (h) { return h.model; });
+  ok(sx3.length >= 2 && sx3.indexOf('7050SX3-48YC8') >= 0,
+    '7050SX3 finds the 48YC8 that replaced the stub, among the family it now names', sx3.join(', '));
 
   const m1d = filterDevices('M1D-B', specs, { vendor: 'huawei' });
   ok(m1d[0] && /M1D-B/.test(m1d[0].model), 'M1D-B finds the NetEngine', m1d[0] && m1d[0].model);

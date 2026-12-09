@@ -3855,26 +3855,16 @@ class CliSession {
       iface.description = tokens.slice(1).join(' ');
       out.push('Description set: ' + iface.description);
     } else if (head === 'no' && tokens[1] === 'description') {
-      // A word after `no description` was dropped and the description was cleared anyway (#2128): the line
-      // changed state and never named the half it ignored, which is the silence #1495 lost on the positive
-      // form of `shutdown` and #2118 on its negation. The vendor's syntax is the bare `no description` -
-      // the IOS XE qualified reference prints `description string | no description`, with no argument on
-      // the `no` line
-      // (https://www.cisco.com/c/en/us/td/docs/routers/sdwan/command/iosxe/qualified-cli-command-reference-guide/m-interface-commands.pdf),
-      // and the Catalyst 2960 guide says only "use the no description interface configuration command to
-      // delete the description"
-      // (https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960/software/release/15-2_1_e/configuration/guide/2960_scg/swint.pdf)
-      // - so the surplus word is a parse error on a box (`% Invalid input detected at '^' marker.`), not a
-      // suffix to the description being removed. research/no-description-surplus-word.md carries the two
-      // figures and the one platform that documents an optional argument on the `no` line.
-      //
-      // The guard sits before the state check, so both states refuse in the same sentence: on a port with no
-      // description the old `had no description` was true and still gave no witness that the word was
-      // dropped, and on a port with one the receipt was shaped exactly like a correct removal.
+      // A word after `no description` was dropped and the description was cleared anyway - the same
+      // defect `shutdown <word>` lost in #1495 and `no shutdown <word>` lost in #2118, on the one line whose
+      // whole job is to erase. `no description flurbish` answered "Description removed: lab": a receipt
+      // shaped exactly like the correct one, over a setting the operator may have meant to keep, for a
+      // line half of which was ignored. The guard sits before the state check, so a port that never had
+      // a description refuses in the same sentence instead of answering "had no description" - true,
+      // and silent about the word.
       if (tokens.length > 2) {
-        return ['% `no description` takes no argument: it clears the description,' +
-          ' `description <text>` sets one (the word "' + tokens.slice(2).join(' ') +
-          '" was not used, and the description was not removed)'];
+        return ['% `no description` takes no argument: it clears the description, `description <text>` sets one' +
+          ' (the word "' + tokens.slice(2).join(' ') + '" was not used, and the description was not removed)'];
       }
       // The same rule from the other side: a removal says what it removed, and does not pretend to have removed
       // something that was not there.
