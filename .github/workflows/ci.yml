@@ -1159,31 +1159,43 @@ jobs:
             echo "this dispatch is for #${NUMBER} (${head_ref})"
           fi
 
-          read_retry gh api "repos/${repo}/pulls/${NUMBER}" --jq .state || give_up "the pull request"
-          state="$READ"
+          # One snapshot, four facts. This used to be three reads of the same endpoint -
+          # `state`, then `head.sha`, then `draft`/`mergeable_state` - which is three
+          # observations of a pull request that can move between them, and three `gh` starts
+          # on the tail of every run (measured on the arm of run 48212971833: the step body
+          # opened at 02:26:17.28, the state read answered at 02:26:18.13, and the third read
+          # plus the rollup had not answered at 02:26:21.11 - about 0.9 s a call). Read once,
+          # they describe one instant: the head this gate is about to merge is the head it
+          # compared, and the draft flag and mergeable state that pick the refuse and
+          # update-branch paths are facts about that same head. No field can contain a comma
+          # (a sha, `open`/`closed`, `true`/`false`, and mergeable states like `clean`,
+          # `behind`, `blocked`), so `join(",")` is safe to split; a field GitHub has not
+          # computed yet arrives empty, which is what `null` was to the two tests below.
+          read_retry gh api "repos/${repo}/pulls/${NUMBER}" \
+            --jq '[.state // "", .head.sha // "", (.draft // false), (.mergeable_state // "")] | join(",")' \
+            || give_up "the pull request's state, head, draft flag and mergeable state"
+          pr="$READ"
+          state=$(printf '%s' "$pr" | cut -d, -f1)
+          head_now=$(printf '%s' "$pr" | cut -d, -f2)
+          draft=$(printf '%s' "$pr" | cut -d, -f3)
+          merge_state=$(printf '%s' "$pr" | cut -d, -f4)
           case "${state:-}" in
             closed) echo "#${NUMBER}: closed or merged - there is nothing left to arm"; exit 0 ;;
             open)   echo "#${NUMBER}: open - reading its checks" ;;
-            *)      echo "::error title=Auto-merge::#${NUMBER}: the pull request answered state=${state}, which is neither open nor closed, so this gate cannot decide"; exit 1 ;;
+            *)      echo "::error title=Auto-merge::#${NUMBER}: the pull request answered state=${state:-<none>}, which is neither open nor closed, so this gate cannot decide"; exit 1 ;;
           esac
 
           # The arm names the commit it verified. A head that moved since this run started
           # is a tree this run never tested, and its own run will arm it.
-          read_retry gh api "repos/${repo}/pulls/${NUMBER}" --jq .head.sha || give_up "the head of the pull request"
-          head_now="$READ"
           if [ "${head_now:-}" != "$HEAD_SHA" ]; then
             note "#${NUMBER}: not merging - the head moved from ${HEAD_SHA} to ${head_now:-<unreadable>} while this run was in flight"
             exit 0
           fi
 
           # `strict` is on, so a head that is behind `base` is BLOCKED however green it is,
-          # and no number of green checks makes it mergeable. Read that with the draft flag
-          # so it is a decision instead of a refusal met after the fact (#1610). Neither
-          # value can contain a comma, so `join(",")` is safe to split.
-          read_retry gh api "repos/${repo}/pulls/${NUMBER}" --jq '[.draft, .mergeable_state] | join(",")' || give_up "the draft and mergeable state of the pull request"
-          pr="$READ"
-          draft=$(printf '%s' "$pr" | cut -d, -f1)
-          merge_state=$(printf '%s' "$pr" | cut -d, -f2)
+          # and no number of green checks makes it mergeable: the snapshot above carries the
+          # mergeable state with the head it belongs to, so a head that is behind is answered
+          # by an update rather than by a merge call refused after the fact (#1610).
 
           # The rollup is the read this gate decides on, and it is asked until it answers
           # something to decide on. It cannot use `read_retry` above: `gh pr checks` exits
@@ -1769,12 +1781,12 @@ jobs:
           if [ "$direct" = "1" ]; then
             # The merge names the commit this run verified, the way `update-branch` above
             # already names the head it read (`expected_head_sha`). Without it the line
-            # below is a claim rather than a fact: this step reads the head, then spends two
-            # more API calls on the draft/mergeable read and the checks rollup before it
-            # calls merge, and a push landing in that window would be merged under a
-            # verdict about the tree it replaced - `merged ${HEAD_SHA}` printed for a head
-            # that is no longer the head. `--match-head-commit` is the merge API's own
-            # `sha`, so the call is refused instead, at no cost on the green path.
+            # below is a claim rather than a fact: this step reads the head, then spends a
+            # rollup read before it calls merge, and a push landing in that window would
+            # be merged under a verdict about the tree it replaced - `merged ${HEAD_SHA}`
+            # printed for a head that is no longer the head. `--match-head-commit` is
+            # the merge API's own `sha`, so the call is refused instead, at no cost on the
+            # green path.
             # The call is repeated only when its answer was not one: a forge 5xx, a timeout,
             # or the generic protection sentence a lagging mergeability produces. Every other
             # answer - a conflict, a head that moved, a branch that cannot be updated - is a
