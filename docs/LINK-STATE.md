@@ -125,15 +125,19 @@ the root role and start Listening and Learning (#1731):
 | Failure | What the bridge waits | cable moved at 10 s → ready at |
 |---|---|---|
 | **direct** — its own port went down | 2 × forward delay | 40 s |
-| **indirect** — ports up, root no longer heard | what is left of Max Age, then 2 × forward delay | 49–60 s |
+| **indirect** — ports up, root no longer heard | what is left of Max Age, then 2 × forward delay | 59 s two hops out, 58 s three |
 
 The Max Age it waits is the one that was *in force*, i.e. the old root's, and the transition after it
 runs on the bridge's own forward delay, because by then it is the root. What is left of it is not all of
 it: the age timer starts at the Message Age in the cached BPDU, and every bridge adds 1 s before forwarding
-it, so a bridge one hop from the root ages out after 20 s and gets there at 60 s, one two hops out after 19 s
-and gets there at 59 s, one three hops out at 58 s (`research/stp-message-age.md`). `converge` names the
-arithmetic in the `Basis` column rather than leaving the extra seconds to be guessed: `the old root's BPDU
-aged out (19 s = 20 s Max Age less message age 1), then listening + learning (15 s forward-delay each)`.
+it, so a bridge two hops from the root ages out after 19 s and gets there at 59 s, one three hops out after
+18 s and gets there at 58 s, a second less for each hop further out (`research/stp-message-age.md`). Measured
+on a four-switch chain with a cable cut at 10 s: the two ends are ready at `40000 ms`, the next bridge at
+`59000 ms`, the one beyond it at `58000 ms`. The 20 s rung - the bridge one hop out - is the **direct** row
+above: the cable that moved is that bridge's own root port, so the console answers it in 40 s and never
+prints 60 s. `converge` names the arithmetic in the `Basis` column rather than leaving the extra seconds to
+be guessed: `the old root's BPDU aged out (19 s = 20 s Max Age less message age 1), then listening + learning
+(15 s forward-delay each)`.
 
 ## Persistence
 
@@ -159,11 +163,11 @@ test would fail on it, which is how that was caught.
 - **No interface-level failure distinct from the cable.** `shutdown` on an interface and pulling the
   cable are modelled differently and both work, but a port that fails its own self-test does not
   exist. A `shutdown` also records no Max Age hold: a bridge downstream of a shut port is still
-  charged the 30 s of a direct failure where a cut cable would charge it 50 s, because only
+  charged the 30 s of a direct failure where a cut cable would charge it 49 s, because only
   `link down` records the election from before the change.
 - **STP only.** RSTP's fast convergence (sub-second proposal/agreement) is not modelled;
   re-convergence is 802.1D's arithmetic rather than a flat 30 s — 30 s when a box watched its own
-  port go down, 50 s with the defaults when it only stopped hearing the root and owes the old root's
+  port go down, 49 s with the defaults when it only stopped hearing the root and owes the old root's
   Max Age first (above). The timer model is 802.1D on purpose, and that is the largest single
   inaccuracy in this area.
 - **One change at a time.** Two links down at the same instant share one change timestamp, which is
