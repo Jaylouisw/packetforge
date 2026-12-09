@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An IOS port operand this console cannot model was refused as a syntax error.** `access-list 100 permit tcp
+  any any range 80 443` answered `% unexpected token "range"`, `neq 443` the same, and `any eq 80 any` - the
+  ordinary way to filter a *source* port - answered `% invalid IPv4 address "eq"`, the sentence a misspelt
+  address gets. Three of the four read as a typo in a line a box takes, and the third sent a technician looking
+  for a spelling mistake in the vendor's own example. Each is now named: the operand as typed, what a box does
+  with it (`range` takes two ports, `neq` one, a list goes after `eq`/`neq` in a named extended list only, and
+  an operator after the source matches the source port), what this console does instead (one destination port,
+  `eq`/`gt`/`lt`), and that nothing was added - the shape the `interface range` and VLAN-list refusals already
+  use. The operators themselves are still not modelled: that is a scope decision, not a fidelity fix.
+  research/acl-range-and-neq.md; test/acl-port-operand-refusal.test.js (62 checks); docs/CLI.md,
+  docs/SIMULATION.md.
+
 - **`show power inline` kept the power budget of the last run after a port was closed.** Closing a PSE port
   that was powering a device left the row reading `auto on 13.0 PDA` and the device summary still charging
   `Used:13.0(w)` - while `show interfaces` on the same port said `administratively down`, one command away. A

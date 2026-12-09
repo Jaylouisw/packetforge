@@ -9,7 +9,9 @@ IOS extended-ACL operator list beside `lt`/`gt`/`eq`. And a box prints a range's
 name table it uses for `eq` - each operand independently, so a named one prints as a name even next to a number.
 This console has neither operator: both are refused at the prompt, so there is no printed line to spell. The
 printing rule is known; the capability is missing, and adding it is a new grammar, not a fidelity fix to a path
-that exists - so it is recorded here and left for a scope decision.
+that exists - so it is recorded here and left for a scope decision. What the console *says* when a rule uses
+one is not that question: a valid IOS line answered `% unexpected token "range"` reads as a typo, so each
+unmodelled operand is now named, which is the change made here.
 
 ## A box takes both (input side, settled)
 
@@ -45,25 +47,87 @@ already applies to `eq`, applied twice. Note that 123 is `ntp` in this console's
 `PORT_DISPLAY_NAMES`, so `range domain 123` is exactly what the existing table would print: none of these five
 lines needs a new name.
 
+## The other two shapes: a source-side operand and a port list (settled, and named)
+
+The 15S guide's task block is the capture that settles both, and it is a *printed* result rather than a syntax
+line - the only one in hand that shows a box storing and echoing a list of ports:
+
+```
+Device(config-ext-nacl)# permit tcp any eq telnet ftp any eq 450 679
+...
+Device# show access-lists abc
+Extended IP access list abc
+10 permit tcp any eq telnet ftp any eq 450 679
+```
+
+and, from the same page's first example, `permit tcp any eq telnet ftp any eq 23 45 34` printing back unchanged.
+Three rules follow, all of them read off the vendor's own output rather than inferred from its syntax:
+
+* **A port list prints space-separated after the operator**, each port spelled through the same name table as the
+  single form - `telnet` and `ftp` are names, `23 45 34` are numbers, exactly the mix an `eq` line already shows.
+* **The list is `eq`/`neq`-only and named-extended-only**: "You can configure up to 10 ports after the **eq** and
+  **neq** operators", "All other operators require one port number", and the feature "can be used only with
+  named, extended ACLs". So a numbered list - the only kind this console defines - cannot hold one at all.
+* **Nothing is merged automatically.** The `abc` capture starts as four one-port entries (10/20/30/40) differing
+  only in port, and they stay four entries until the operator deletes them and retypes the list. A box does not
+  collapse equivalent rules on its own, so the four-line form is not a printing of one stored list.
+
+The same page fixes the placement rule for the source operand: "If the operator is positioned after the source
+and source-wildcard arguments, it must match the source port." Its examples exercise both slots in one line
+(`any eq telnet ... any eq 450 679`), so a source list and a destination list coexist on one entry.
+
+Source: <https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/sec_data_acl/configuration/15-s/sec-data-acl-15-s-book/sec-create-ip-al-filter.html>
+(the "Configuring an Access Control Entry with Noncontiguous Ports" task, its Step 6 example, and the two
+"Configuration Examples" sections).
+
 ## What this console does today
 
-Measured on `0f706438`, one `generic-router`, nothing cabled:
+`PORT_OPS` is `['eq', 'gt', 'lt']` (`engine/acl.js:16`); the extended-entry loop takes a token as a port operator
+only if it is in that list (`engine/acl.js:344-370`), so none of the forms above is stored, counted or printed.
+`portMatches` (`engine/acl.js:202`) has arms for those three only, `spellPorts` (`engine/acl.js:187`) rewrites
+only the word after them, and there is no `?` completion on the operand (`eq ?` is read as a port value and
+refused, `% bad port value "?"`), so the words a box would offer are not suggested either.
+
+What was wrong was the **sentence**, and that is now fixed. Measured before, on `0f706438`, one `generic-router`,
+nothing cabled:
 
 ```
 Router(config)# access-list 100 permit tcp any any range 80 443
 % unexpected token "range"
-Router(config)# access-list 100 permit tcp any any range www 443
-% unexpected token "range"
 Router(config)# access-list 100 permit tcp any any neq 443
 % unexpected token "neq"
+Router(config)# access-list 100 permit tcp any eq 80 any
+% invalid IPv4 address "eq"
+Router(config)# access-list 100 permit tcp any any eq 80 443
+% unexpected token "443"
 ```
 
-`PORT_OPS` is `['eq', 'gt', 'lt']` (`engine/acl.js:16`); the extended-entry loop takes a token as a port operator
-only if it is in that list and otherwise fails the line (`engine/acl.js:301-307`), so the entry is never stored,
-counted or printed. `portMatches` (`engine/acl.js:202`) has arms for `eq`/`gt`/`lt` only, and `spellPorts`
-(`engine/acl.js:187`) rewrites only the word after those three. There is no `?` completion on the operand here
-(`eq ?` is read as a port value and refused, `% bad port value "?"`), so the words a box would offer are not
-suggested either.
+Three of the four read as a typo in a line the box takes, and the third is worse than that: `any eq 80` is the
+ordinary way to filter a *source* port, and the console answered it with the sentence a misspelt address gets -
+so a technician went looking for a spelling mistake in the vendor's own example. Measured after
+(2026-12-09, same device):
+
+```
+Router(config)# access-list 100 permit tcp any any range 80 443
+% `range 80 443` is not modelled: a box takes `range <low> <high>`, two ports, each printed by name on its
+  own; this console matches one destination port with eq, gt or lt, and nothing was added
+Router(config)# access-list 100 permit tcp any any neq 443
+% `neq 443` is not modelled: a box takes `neq <port>`, and up to ten ports after it in a named extended list;
+  this console matches one destination port with eq, gt or lt, and nothing was added
+Router(config)# access-list 100 permit tcp any eq 80 any
+% `eq 80` is not modelled: a box matches the source port when the operator follows the source and the
+  destination port when it follows the destination; this console matches one destination port with eq, gt or
+  lt, and nothing was added
+Router(config)# access-list 100 permit tcp any any eq 80 443
+% `eq 80 443` is not modelled: a box takes up to ten ports after `eq` or `neq`, in a named extended list; this
+  console matches one destination port with eq, gt or lt, and nothing was added
+```
+
+(The lines are one physical line each on the console; they are wrapped here.) The words are the shape
+`interface range` and the VLAN-list refusal already use - what a box takes, what this console does instead, and
+that nothing changed - and the operand is echoed as typed (`RANGE 80 443` comes back in capitals). A bare
+`range` names the operator rather than the two missing operands, because the operator is the part this console
+cannot express.
 
 ## What implementing it would take (not done here)
 
@@ -77,22 +141,41 @@ suggested either.
 
 That is a new operator in an existing grammar, a new match arm, and two new words on a printed table: a feature
 by this repository's definition, and this job's rules exclude features. It is also the only way to reproduce
-three of the five lines quoted above.
+three of the five lines quoted above. The other two shapes cost more again:
+
+5. a source-side operand needs a second port slot (`{ side: 'source' | 'destination', op, value }`) and a
+   match arm reading the packet's source port, plus `spellPorts` rewriting the operator's operand on
+   whichever side it sits.
+6. a port list turns every operator's value into a list, adds a membership arm to `portMatches`, and makes
+   the printers join the values with single spaces - and a numbered list would still refuse it, because
+   the vendor's feature is named-extended-only and this console has no named door to put it in.
 
 ## Unresolved, and what would settle it
 
-* **A `neq` operand that has a name.** No capture in hand prints a `neq` line. The rule above predicts `neq www`;
-  that is inference from the operator sharing the operand field with `eq`, not a capture.
+* **A `neq` operand that has a name.** No capture in hand prints a `neq` line. The rule above predicts `neq www`,
+  and the port-list capture spells its operands by name in the same field (`eq telnet ftp`) - but that is
+  inference from a sibling operator, not a capture of a `neq` line.
 * **The saved config.** Whether `show running-config` keeps `range 80 443` numeric or writes `range www 443`
   (the question `docs/plans/acl-running-config-port-operand.md` answers for `eq`) - no `show run` capture of a
-  range line has been read.
-* **Multi-port `eq`/`neq`** (`eq 23 45 34 43`, "up to ten ports" per the 15SY guide): how a box prints it, and
-  whether a numbered list takes it as well as a named one. Neither the grammar nor the printer has a place for a
-  list of values.
+  range line, or of a port list, has been read.
 * **A descending range** (`range 443 80`): rejected, or stored and never matched? No capture.
+* **Whether a port list is printed from the parsed entry in the saved file.** Every 15S example is a `show
+  access-lists`; none shows `show running-config` for a list.
 
 One device session settles all four: type `range 80 443`, `range 443 80`, `neq 80` and `eq 23 45 34 43` into one
-numbered list, then `show access-lists` and `show running-config | include access-list`.
+named extended list, then `show access-lists` and `show running-config | include access-list`.
+
+## What the model does now
+
+`engine/acl.js` gains `portOperandRefusal()`: the four shapes above are refused with the operand as typed, what a
+box takes, what this console does instead, and that nothing was added. The operator set, the two match arms and
+the printers are untouched - `eq`/`gt`/`lt` behave exactly as they did, and a word that is not an operator keeps
+the parser's sentence (`% unexpected token "junk"`). `test/acl-port-operand-refusal.test.js` - 62 checks: the
+four measured lines and their two-word spellings, capitals echoed back, `show running-config` byte-identical with
+no list created, an existing rule left alone, and the modelled operators still taken and still printed by name
+(`eq 80` prints `eq www`).
+
+Code citations in this note are the file as it stands after that change.
 
 ## What this changes in the notes beside it
 

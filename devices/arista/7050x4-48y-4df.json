@@ -1,0 +1,88 @@
+{
+  "vendor": "arista",
+  "model": "7050X4-48Y-4DF",
+  "label": "Arista 7050X4-48Y-4DF",
+  "aliases": [
+    "DCS-7050X4-48Y-4DF"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7050X4 series 1RU 25G top-of-rack leaf: 48x 25G SFP28 cages (Ethernet1-48, which Arista calls SFP25) plus 4x 400G QSFP-DD uplinks (Ethernet49/1-52/1), 2.8 Tbps. The access cages run 25G/10G/1G; the uplinks run 400G/200G/100G/40G.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "25G",
+    "connector": "sfp28",
+    "speedCaps": [
+      1000,
+      10000,
+      25000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet49/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet50/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet51/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet52/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000,
+        40000
+      ]
+    }
+  ],
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7050X4-Datasheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X4-Datasheet.pdf",
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X4-Series-Quick-Look.pdf",
+    "https://www.arista.com/en/um-eos/eos-ethernet-ports",
+    "https://www.arista.com/en/qsg-7050x4-series/7050x4-series-overview",
+    "https://www.arista.com/en/products/7050x4-series"
+  ],
+  "notes": "48 SFP28 access cages as flat Ethernet1-48 and 4 QSFP-DD uplinks as Ethernet49/1-52/1. The flat access block is the EOS single-lane rule: a 25G SFP28 cage cannot be broken out, and a single-lane port is named Ethernet <port #> with no lane suffix. The datasheet calls the cage \"SFP25\" (Ports cell, p.9); the product page prints the same 48 ports as \"25G SFP28\", so the connector is sfp28 at 25G with 10G/1G optics accepted (Model Overview, p.3: \"25GbE, 10GbE and 1GbE modes\"). This member has no SFP+ pair - both 48-port 100G siblings print one, this one does not - and its 400G group is four cages rather than eight, continuing at 49-52 in panel order. 120 W / 223 W, 1RU."
+}

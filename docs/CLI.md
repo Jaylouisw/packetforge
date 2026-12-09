@@ -3309,7 +3309,7 @@ port), are in `research/show-spanning-tree-port-order.md`.
 A topology with **no bridges at all has no root**, and `engine/stp.js` answers `null` for it rather than a root
 object with a default priority and no identity. That object is how `root bridge undefined priority 32768` reached
 the console on the models in the catalogue that are not bridges — 1,026 of the 2,038 when #1399 was fixed, and
-1,044 of the 2,456 at this tree — the report was naming a hole. The count is taken on a console with no simulator
+1,044 of the 2,466 at this tree — the report was naming a hole. The count is taken on a console with no simulator
 behind it, by asking each model for `show spanning-tree` and reading the ones that answer `No spanning tree
 instance exists.`: a bridge that has a simulator and no operational port answers that same sentence since #1971
 (`research/stp-no-instance-wording.md`), so the sentence alone no longer separates a router from an unpatched
@@ -5906,8 +5906,15 @@ and a 12.2 1760 thread shows the same rewrite beside a wildcard mask the box als
 prints is therefore what the table prints, and the printed file replays —
 research/show-access-lists-port-names.md.
 
-A rule takes **`eq`, `gt` or `lt`** and no other operator. IOS also takes `neq 443` and `range 80 443`, which this
-console does not model: both are refused at entry (`% unexpected token "range"`), and since no such line is ever
-stored there is nothing for a printer to spell. How a box prints them is settled - each end of a range goes
-through the same name table on its own, `range domain 123` beside `range www domain` - and the operator itself is
-left for a scope decision, not for a fidelity fix (research/acl-range-and-neq.md).
+A rule takes **`eq`, `gt` or `lt`**, one operand, after the destination. IOS takes more than that, and every
+form this console cannot express is now refused by name rather than as a syntax error: `neq 443` and
+`range 80 443` (the other two words in the vendor's five), a *source*-side operand (`any eq 80 any`, which a box
+matches against the source port and this console used to read as the destination address), and the
+noncontiguous-port list (`eq 23 45 34`, up to ten ports, and only in a named extended list - a door this console
+does not have). Each answers ``% `<operand>` is not modelled: `` plus what a box does, what this console does
+instead, and that nothing changed - so no such line is stored, and neither the table nor the saved file has
+anything to print for it.
+How a box prints them is settled: each end of a range goes through the same name table on its own
+(`range domain 123` beside `range www domain`), and a port list prints space-separated with each port spelled the
+same way - the operator itself is left for a scope decision, not for a fidelity fix
+(research/acl-range-and-neq.md).
