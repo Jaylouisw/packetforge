@@ -21,6 +21,17 @@ name: CI watch
 # for a dispatched head). The commit - which is what branch protection evaluates - carries
 # the verdict; the rollup listing stays short until the author pushes again.
 #
+# The question is asked of `ci.yml`, and of checks rather than of runs. `total_count`
+# counted every workflow on the commit, so a head that only a scan had looked at answered
+# "1 run" and was skipped: on #2102's head 1f08b936 a `Code scanning AI findings` run was
+# created at 06:08:08, six seconds after the pull request opened, and CI's first run on
+# that commit was the 06:37 repair dispatch - so the sweep as it stood would have stood
+# down on the one pull request it was written for. A run that is executing, or that
+# reported a conclusion other than `action_required`, `startup_failure` or `stale`, is the
+# answer. A `queued` run older than the half-hour grace is not (47899488163 has been
+# `queued` with zero jobs since 2026-12-07T19:11:49Z), and a head that already carries a
+# `workflow_dispatch` run is never dispatched again.
+#
 # Loop safety is the run this job is looking for. After a dispatch, `actions/runs?head_sha=`
 # answers with that run, so the next sweep finds it and stands down: a head is dispatched at
 # most once, whatever the dispatch then reports.
@@ -55,7 +66,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Every open pull request's head, and whether CI has ever run on it
+      - name: Every open pull request's head, and whether a run on it ever produced a check
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -114,25 +125,92 @@ jobs:
               continue
             fi
             runs_rc=0
-            runs=$(read_bound gh api "repos/${REPO}/actions/runs?head_sha=${sha}&per_page=1" \
-                     --jq '.total_count' 2>"$dir/runs.err") || runs_rc=$?
-            case "${runs:-}" in
-              ''|*[!0-9]*)
-                echo "::warning title=CI watch::#${number}: how many runs ${sha} has could not be read (exit ${runs_rc}) - this sweep cannot tell whether it needs one: $(tr '\n' ' ' < "$dir/runs.err" 2>/dev/null | cut -c1-200)"
-                continue ;;
-              0) ;;   # the one state this job exists for
-              *) echo "#${number}: ${sha} has ${runs} run(s) - nothing to do"; continue ;;
-            esac
+            # `ci.yml` only, not every workflow on this commit: a scan or another
+            # sweep that reported on the head is not a run of this pipeline, and counting
+            # one would make a head look verified while not one of the five CI checks
+            # existed. The per-workflow endpoint does that filter in the read itself.
+            runs=$(read_bound gh api "repos/${REPO}/actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=30" \
+                     --jq '[.workflow_runs[] | [.event, .status, (.conclusion // "-"), .created_at] | @tsv] | .[]' \
+                     2>"$dir/runs.err") || runs_rc=$?
+            if [ "$runs_rc" -ne 0 ]; then
+              echo "::warning title=CI watch::#${number}: the runs ${sha} has could not be read (exit ${runs_rc}) - this sweep cannot tell whether it needs one: $(tr '\n' ' ' < "$dir/runs.err" 2>/dev/null | cut -c1-200)"
+              continue
+            fi
+            # A run is not the answer; a run that *produced a check* is. The state this job
+            # exists for and a run that was created but never started look the same from
+            # `total_count` - one run, zero jobs, no check on the commit - and this repository
+            # carries six of the second kind right now (measured 2026-12-09 10:38 GMT:
+            # 47899488163 is `CI` on `pull_request` for `rev/1207-1843`, `queued` since
+            # 2026-12-07T19:11:49Z, `jobs` answering 0; five more from that same hour, every
+            # one with `updated_at` equal to `created_at`, so nothing is queued behind
+            # anything). A head in that state is a pull request held on required checks that
+            # will never arrive, which is exactly what this sweep is for.
+            now=$(date -u +%s)
+            # A queue on this repository is about 4 s (the twelve shard jobs of run
+            # 48281030194 started 4 s after the run was created), so half an hour of
+            # `queued` is not a slow start, it is a run that will never start. The grace also
+            # keeps this from dispatching a second matrix over a queue that is merely busy: a
+            # run younger than this counts as in flight and is left alone.
+            QUEUE_GRACE="${QUEUE_GRACE:-1800}"
+            total=0
+            verified=""       # a run that is executing now, or one that reported a verdict
+            was_dispatched=0  # this head already had a dispatch of its own
+            dead=""
+            while IFS=$'\t' read -r event status conclusion created; do
+              [ -n "${event:-}" ] || continue
+              total=$((total + 1))
+              [ "$event" = "workflow_dispatch" ] && was_dispatched=1
+              case "$status" in
+                completed)
+                  case "$conclusion" in
+                    # A run that never produced a job: held for an approval nobody gives, or
+                    # a definition that failed to start. Neither puts a check on the commit,
+                    # so neither is a run this sweep can stand down on.
+                    action_required|startup_failure|stale)
+                      dead="${dead}${event}:${conclusion} " ;;
+                    *)
+                      verified="a run that reported ${conclusion}" ;;
+                  esac ;;
+                queued|requested|pending|waiting|in_progress)
+                  started=$(date -u -d "${created:-1970-01-01T00:00:00Z}" +%s 2>/dev/null || echo "$now")
+                  age=$((now - started))
+                  if [ "$age" -le "$QUEUE_GRACE" ]; then
+                    verified="a run that is ${status}, ${age}s in"
+                  else
+                    dead="${dead}${event}:${status}/${age}s "
+                  fi ;;
+                *)
+                  verified="a run that is ${status}" ;;
+              esac
+            done <<< "$runs"
+
+            if [ -n "$verified" ]; then
+              echo "#${number}: ${sha} has ${verified} - nothing to do"
+              continue
+            fi
+            # One dispatch per head, whatever it then reports: the run a dispatch creates is
+            # in this same list on the next fire, so a head is never asked twice. That is also
+            # what keeps a definition that is not starting from costing a matrix every half
+            # hour.
+            if [ "$was_dispatched" -eq 1 ]; then
+              echo "::warning title=CI watch::#${number}: ${sha} has ${total} ci.yml run(s) and not one of them ever produced a check (${dead% }), and a dispatch for this head is already in its history - asking again would repeat a definition that is not starting, so this is left for a person"
+              continue
+            fi
+            if [ -z "$dead" ]; then
+              why="it has no CI run at all"
+            else
+              why="its ${total} ci.yml run(s) never produced a check (${dead% })"
+            fi
             if [ "$dispatched" -ge "$max_dispatches" ]; then
-              echo "::warning title=CI watch::#${number}: ${sha} has no CI run at all, and the ${max_dispatches} dispatches this sweep may spend are spent - it is looked at again on the next fire"
+              echo "::warning title=CI watch::#${number}: ${sha} has no run that ever produced a check, and the ${max_dispatches} dispatches this sweep may spend are spent - it is looked at again on the next fire"
               continue
             fi
             if timeout --signal=TERM --kill-after=5 30 gh workflow run ci.yml --repo "$REPO" --ref "$branch" 2>"$dir/dispatch.err"; then
               dispatched=$((dispatched + 1))
-              echo "::notice title=CI watch::#${number}: head ${sha} had no CI run at all - dispatched ci.yml on ${branch}, which puts the same jobs, with the same names, on that commit"
+              echo "::notice title=CI watch::#${number}: head ${sha} had no run that produced a check - ${why} - so ci.yml was dispatched on ${branch}, which puts the same jobs, with the same names, on that commit"
             else
               fail=1
-              echo "::error title=CI watch::#${number}: head ${sha} has no CI run at all and the dispatch on ${branch} failed, so this pull request is still untested: $(tr '\n' ' ' < "$dir/dispatch.err" 2>/dev/null | cut -c1-240)"
+              echo "::error title=CI watch::#${number}: ${sha} has no run that produced a check - ${why} - and the dispatch on ${branch} failed, so this pull request is still untested: $(tr '\n' ' ' < "$dir/dispatch.err" 2>/dev/null | cut -c1-240)"
             fi
           done <<< "$list"
 
