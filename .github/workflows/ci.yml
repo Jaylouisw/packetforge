@@ -1136,12 +1136,58 @@ jobs:
           # minutes this job has, and a read the bound kills takes the `give_up` path - a
           # named red - never a silent stand-down.
           READ_BOUND="${READ_BOUND:-20}"
+
+          # Every bound in this step is spent in sequence inside one 5-minute job, so what
+          # they are worth is a share of one deadline rather than a maximum each. That
+          # arithmetic was done for one read (89 s of the five minutes, #2095) and never for
+          # the step: three reads answering in 19 s (under the 20 s read bound, so nothing is
+          # "stalled" and no loop gives up early), a rollup that stays pending for its eight
+          # polls at 19 s a try, and then a merge bounded three times at 30 s add up past
+          # 300 s - and a job killed there writes no not-merging line, no reason and no
+          # comment, which is the failure every bound in this step exists to prevent.
+          #
+          # 180 s is where this step stops starting new work. The whole normal path is 2-27 s
+          # (measured over 36 runs of this job: 12 s median, 27 s worst), so this is not a
+          # bound on a slow forge - it is a bound on a forge that answers *each* call slowly
+          # enough that no individual bound ever fires, which is the one shape none of them
+          # can see.
+          STEP_ALLOWANCE="${STEP_ALLOWANCE:-180}"
+          STEP_STARTED=$SECONDS
+          spent() { [ $(( SECONDS - STEP_STARTED )) -ge "$STEP_ALLOWANCE" ]; }
+          allowance_for() {   # $1 = the bound a caller wants -> min(asked, what is left)
+            left=$(( STEP_ALLOWANCE - (SECONDS - STEP_STARTED) ))
+            if [ "$left" -lt "$1" ]; then printf '%s' "$(( left > 0 ? left : 1 ))"; else printf '%s' "$1"; fi
+          }
+
+          # The same bound for the calls that *write*: a merge, a dispatch, a comment, an
+          # update of the branch. They had none, and the retry around the merge reads "three
+          # attempts three seconds apart cost at most six seconds" - true only if the call
+          # answers. A merge that stops answering is the 300 s kill the paragraph above
+          # describes, one call later than the reads: measured on the extracted step
+          # (test/ci-merge-gate.test.js's harness) with a gh that answers every read green
+          # and never answers the merge, still on that merge at 300 s, job killed, no
+          # not-merging line and no comment on the pull request - the one verdict this step
+          # exists to produce.
+          #
+          # 30 s, not 20: a merge is a mutation, and the forge is slower under load, while a
+          # connection that has stopped answers nothing at any bound. A merge the bound stops
+          # is not a refusal of the change - the call may have landed - so it takes the retry
+          # path (transient_merge), and the repeat asks the forge whether the merge it may
+          # have made is already there (already_merged).
+          WRITE_BOUND="${WRITE_BOUND:-30}"
+          write_bound() { timeout --signal=TERM --kill-after=5 "$WRITE_BOUND" "$@"; }
           read_retry() {   # the rest of the arguments are the read; fills READ, else READ_ERROR
             READ=""
             READ_ERROR=""
             local attempt=0
             local read_rc=0
             while [ "$attempt" -lt "$READ_ATTEMPTS" ]; do
+              # The step's deadline is spent: this read would be one more 20 s on top of a
+              # job that has five minutes, so it is named here rather than left to the kill.
+              if spent; then
+                READ_ERROR="the ${STEP_ALLOWANCE} s this step may spend waiting ran out before this read answered - the forge was answering, just not fast enough"
+                return 1
+              fi
               attempt=$((attempt + 1))
               read_rc=0
               READ=$(timeout --signal=TERM --kill-after=5 "$READ_BOUND" "$@" 2>"${RUNNER_TEMP:-/tmp}/read-error.txt") || read_rc=$?
@@ -1402,7 +1448,7 @@ jobs:
           CHECK_POLL_SECONDS="${CHECK_POLL_SECONDS:-1}"
           waited=0
           poll_stalls=0
-          while pending_verdict "$verdict" && [ "$waited" -lt "${CHECK_WAIT_ATTEMPTS}" ]; do
+          while pending_verdict "$verdict" && [ "$waited" -lt "${CHECK_WAIT_ATTEMPTS}" ] && ! spent; do
             waited=$((waited + 1))
             sleep "${CHECK_POLL_SECONDS}"
             poll_rc=0
@@ -1440,7 +1486,7 @@ jobs:
           # posted is a warning; the exit status below is what carries the verdict.
           post_note() {
             [ -s "${RUNNER_TEMP:-/tmp}/arm-note.txt" ] || return 0
-            gh pr comment "$NUMBER" --repo "$repo" --body-file "${RUNNER_TEMP:-/tmp}/arm-note.txt" 2>/dev/null \
+            write_bound gh pr comment "$NUMBER" --repo "$repo" --body-file "${RUNNER_TEMP:-/tmp}/arm-note.txt" 2>/dev/null \
               || echo "#${NUMBER}: could not post the reason as a comment"
           }
           refuse() {   # $1 = "arm", "merge" or "gate"; $2 = what the API or the CLI said
@@ -1464,7 +1510,7 @@ jobs:
             exit 1
           }
           update_branch() {
-            if out=$(gh api -X PUT "repos/${repo}/pulls/${NUMBER}/update-branch" \
+            if out=$(write_bound gh api -X PUT "repos/${repo}/pulls/${NUMBER}/update-branch" \
                        -f expected_head_sha="$HEAD_SHA" 2>&1); then
               return 0
             fi
@@ -1519,7 +1565,7 @@ jobs:
           # all green. The wait is kept because it is the only thing that finds the held run
           # when the token *is* a person's, and its 90 s lands only on the path that was
           # already going to spend a dispatch.
-          HOLD_WAIT_SECONDS=90
+          HOLD_WAIT_SECONDS=$(allowance_for 90)
           HOLD_POLL_SECONDS=6
           approve_held_run() {   # 0 = the run is approved
             local attempt=0 id="" want="" filter="" waited=0
@@ -1551,12 +1597,12 @@ jobs:
             # nothing is approved. A read that *failed* is still a failure and still gives up
             # at once: a token that cannot read the branch will not read it three seconds
             # later, and the extracted-step tests rely on that.
-            head_wait="${HEAD_WAIT_SECONDS:-30}"
+            head_wait=$(allowance_for "${HEAD_WAIT_SECONDS:-30}")
             head_step="${HEAD_POLL_SECONDS:-3}"
             head_waited=0
             want=""
             while : ; do
-              want=$(gh api "repos/${repo}/branches/${head_ref}" --jq .commit.sha 2>/dev/null || true)
+              want=$(timeout --signal=TERM --kill-after=5 "$READ_BOUND" gh api "repos/${repo}/branches/${head_ref}" --jq .commit.sha 2>/dev/null || true)
               case "${want:-}" in
                 ''|*[!0-9a-f]*)
                   echo "the head of ${head_ref} could not be read after the update, so a held run from the head it replaced could be approved in its place - approving nothing"
@@ -1590,7 +1636,7 @@ jobs:
             filter='[.workflow_runs[] | select(.event == "pull_request" and .head_sha == "'"$want"'")] | (.[0].id // "none") | tostring'
             while : ; do
               attempt=$((attempt + 1))
-              if ! id=$(gh api "repos/${repo}/actions/runs?branch=${head_ref}&event=pull_request&per_page=20" --jq "$filter" 2>/dev/null); then
+              if ! id=$(timeout --signal=TERM --kill-after=5 "$READ_BOUND" gh api "repos/${repo}/actions/runs?branch=${head_ref}&event=pull_request&per_page=20" --jq "$filter" 2>/dev/null); then
                 echo "the runs of ${head_ref} could not be read, so the held run stays for a person"
                 return 1
               fi
@@ -1605,7 +1651,7 @@ jobs:
               sleep "$HOLD_POLL_SECONDS"
               waited=$((waited + HOLD_POLL_SECONDS))
             done
-            jobs=$(gh api "repos/${repo}/actions/runs/${id}/jobs?per_page=1" --jq .total_count 2>/dev/null || true)
+            jobs=$(timeout --signal=TERM --kill-after=5 "$READ_BOUND" gh api "repos/${repo}/actions/runs/${id}/jobs?per_page=1" --jq .total_count 2>/dev/null || true)
             case "${jobs:-}" in
               0) ;;
               ''|*[!0-9]*)
@@ -1615,7 +1661,7 @@ jobs:
                 echo "the run ${id} of ${head_ref} on ${want} already has ${jobs} job(s): it is the run doing this work itself, not one held for approval, so nothing is approved"
                 return 1 ;;
             esac
-            if gh api -X POST "repos/${repo}/actions/runs/${id}/approve" >/dev/null 2>&1; then
+            if write_bound gh api -X POST "repos/${repo}/actions/runs/${id}/approve" >/dev/null 2>&1; then
               echo "approved the held run ${id} of ${head_ref} after ${waited} s: its own pull request checks report there, which is the set branch protection reads"
               return 0
             fi
@@ -1668,7 +1714,7 @@ jobs:
                 exit 0
               fi
               notice "#${NUMBER}: every check on ${HEAD_SHA} is green and the branch was behind ${base} - updated it (update ${next} of ${MAX_UPDATES:-2}), no held run could be approved (approved=${approved}), so ci.yml was dispatched on ${head_ref} instead"
-              if gh workflow run ci.yml --repo "$repo" --ref "$head_ref" -f updates="$next" >/dev/null 2>&1; then
+              if write_bound gh workflow run ci.yml --repo "$repo" --ref "$head_ref" -f updates="$next" >/dev/null 2>&1; then
                 exit 0
               fi
               refuse gate "the branch was updated onto ${base} but the run that would verify the new head could not be dispatched, and the run the update itself starts is held for a manual approval that nothing will give"
@@ -1729,6 +1775,8 @@ jobs:
           transient_merge() {   # $1 = what the CLI said; returns 0 when it is a hiccup, not a refusal
             case "$1" in
               *"Something went wrong while executing your query"*|*"HTTP 500"*|*"HTTP 502"*|*"HTTP 503"*|*"HTTP 504"*|*"Server Error"*|*"We couldn't respond to your request in time"*) return 0 ;;
+              # A write this step own bound stopped: not an answer, and the call may have landed.
+              *"still running after ${WRITE_BOUND} s and was stopped"*) return 0 ;;
             esac
             # `the base branch policy prohibits the merge` is what GitHub answers while its
             # mergeability is still being computed - the same pull request answers `clean`
@@ -1780,13 +1828,13 @@ jobs:
           wait_for_in_flight() {   # fills MERGE_BY; 0 = landed on HEAD_SHA, 2 = on another head, 1 = did not land
             waited=0
             MERGE_BY=""
-            while [ "$waited" -lt "$IN_FLIGHT_SECONDS" ]; do
+            while [ "$waited" -lt "$IN_FLIGHT_SECONDS" ] && ! spent; do
               sleep 2
               waited=$((waited + 2))
               # Every test below is an `if`, never a bare `[ ... ] &&`: this step's shell
               # is `bash -e`, and `[ ... ] && return 0` that does not match would take the
               # whole step down mid-wait instead of asking again.
-              answer=$(gh api "repos/${repo}/pulls/${NUMBER}" --jq '[.merged, .head.sha, (.merged_by.login // "-")] | @tsv' 2>/dev/null || true)
+              answer=$(timeout --signal=TERM --kill-after=5 "$READ_BOUND" gh api "repos/${repo}/pulls/${NUMBER}" --jq '[.merged, .head.sha, (.merged_by.login // "-")] | @tsv' 2>/dev/null || true)
               if [ -z "$answer" ]; then continue; fi
               if [ "$(printf '%s' "$answer" | cut -f1)" != "true" ]; then continue; fi
               MERGE_BY=$(printf '%s' "$answer" | cut -f3)
@@ -1815,11 +1863,15 @@ jobs:
           merged=0
           direct=1
           if [ "${HAVE_PAT:-false}" = "true" ]; then
-            if out=$(gh pr merge "$NUMBER" --repo "$repo" --squash --auto 2>&1); then
+            if out=$(write_bound gh pr merge "$NUMBER" --repo "$repo" --squash --auto 2>&1); then
               echo "#${NUMBER}: armed for a squash merge of ${HEAD_SHA} - every check on it is green"
               exit 0
             fi
             case "$out" in
+              # A write this step own bound stopped answered nothing - that is not a verdict
+              # on the identity either, so the direct merge below makes the same decision with an
+              # answer instead of reading the silence as a refusal.
+              *"still running after ${WRITE_BOUND} s and was stopped"*) echo "arming answered nothing inside ${WRITE_BOUND} s - merging now instead" ;;
               *"Auto-merge is not allowed"*|*"auto-merge is not enabled"*|*AutoMerge*| *"not accessible by integration"*|*"Resource not accessible"*)
                 echo "this identity cannot arm auto-merge - merging now instead, because every check on ${HEAD_SHA} is green" ;;
               *)
@@ -1845,10 +1897,16 @@ jobs:
             attempt=0
             while :; do
               attempt=$((attempt + 1))
-              if out=$(gh pr merge "$NUMBER" --repo "$repo" --match-head-commit "$HEAD_SHA" --squash 2>&1); then
+              if out=$(write_bound gh pr merge "$NUMBER" --repo "$repo" --match-head-commit "$HEAD_SHA" --squash 2>&1); then
                 echo "#${NUMBER}: merged ${HEAD_SHA} - every check on it was green"
                 merged=1
                 break
+              fi
+              # A merge the bound stopped answered nothing at all: the call may have landed,
+              # so it is retried rather than read as a refusal (transient_merge), and the
+              # repeat asks whether the merge is already there (already_merged).
+              if [ -z "$out" ]; then
+                out="the merge call was still running after ${WRITE_BOUND} s and was stopped"
               fi
               if head_moved "$out"; then
                 note "#${NUMBER}: not merging - the head moved off ${HEAD_SHA} between the read that named it and the merge call, so the verdict above was about a tree that is no longer the head. The pull request's own run for the new head arms it"
@@ -1890,7 +1948,7 @@ jobs:
                 note "#${NUMBER}: a merge of this pull request was in flight and had not landed ${IN_FLIGHT_SECONDS} s later - that answer is now a refusal, not a hiccup"
                 refuse merge "$out"
               fi
-              if transient_merge "$out" && [ "$attempt" -lt "$MERGE_ATTEMPTS" ]; then
+              if transient_merge "$out" && [ "$attempt" -lt "$MERGE_ATTEMPTS" ] && ! spent; then
                 note "#${NUMBER}: the merge of ${HEAD_SHA} answered with a failure that is not a verdict on the change, so it is asked again (${attempt} of ${MERGE_ATTEMPTS}) in ${MERGE_RETRY_SECONDS} s: $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-200)"
                 sleep "$MERGE_RETRY_SECONDS"
                 continue
@@ -1906,7 +1964,7 @@ jobs:
           # on this workflow for exactly this reason, and the concurrency group is per
           # commit, so this run and that one cannot cancel each other.
           if [ "$merged" = "1" ] && [ "${HAVE_PAT:-false}" != "true" ]; then
-            if gh workflow run ci.yml --repo "$repo" --ref "$base" >/dev/null 2>&1; then
+            if write_bound gh workflow run ci.yml --repo "$repo" --ref "$base" >/dev/null 2>&1; then
               echo "#${NUMBER}: merged with the run's token, so ci.yml was dispatched on ${base} to verify the merge commit"
             else
               note "#${NUMBER}: merged with the run's token and the ci.yml dispatch failed - ${base} is unverified until someone dispatches it; set PF_AUTOMERGE_TOKEN to remove the need"
