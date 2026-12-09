@@ -1,7 +1,7 @@
 {
   "vendor": "juniper",
   "model": "EX4400-48P",
-  "label": "Juniper EX4400-48P 48-port PoE access switch",
+  "label": "Juniper EX4400-48P 48-port 1G access switch with 802.3bt PoE",
   "category": "switch",
   "description": "Juniper EX4400-48P - 1U 48-port PoE access switch: 48x 10/100/1000BASE-T RJ-45 (ge-0/0/0-47), every access port a PSE at 802.3bt up to 90 W each on a 1310 W budget as shipped (2200 W with a second 1600 W supply); 2x 100GbE QSFP28 Virtual Chassis ports on the rear panel (et-0/1/0-1) and one covered extension-module slot; 696 Gbps bidirectional, 517 Mpps; two PSU slots with one JPSU-1600-C-AC-AFO (1600 W AC) fitted, two fan modules, front-to-back airflow, 44.68 dB, 7.22 kg without FRUs.",
   "capabilities": [
