@@ -22,7 +22,7 @@ instant it exposes); `docs/plans/counter-reset.md` owns the `clear` word, so `cl
 | the instant a cable moved is already known and printed | `link state` -> `changed at 1200 ms` `engine/cli.js:7302-7306`; `topo.markChange(atMs)` `engine/topology.js:217` |
 | the device has five runtime maps, and each says why it is not saved | `engine/device.js:239-253` (`macTable`, `arp`, `arpPorts`, `lldp`, `lldpSeenAt`), and `bootedAtMs` `:266-270` - "it describes one run, not the saved lab, so `serialize()` does not write it" |
 | none of them is a log, and `serialize()` would not carry one | measured: no `logs` property on the device; `serialize()` mentions no `log` |
-| there is no view: `show logging` is an invalid command | `SHOW_VIEW_WORDS` `engine/cli.js:222-237` (14 doors), the `show ?` list built from it `:1286`, `_help()` `:10975`; measured `% Invalid show command: logging` |
+| there is no view: `show logging` is an invalid command | `SHOW_VIEW_WORDS` `engine/cli.js:222-237` (14 doors), the `show ?` list built from it `:1286`, `_help()` `:10982`; measured `% Invalid show command: logging` |
 | no config door either | measured: `logging buffered 8192`, `logging console`, `logging host 10.0.0.9` each `% Unrecognized config command` |
 | the docs do not mention it once | `grep -c logging docs/CLI.md` -> `0`; `docs/SIMULATION.md:538` records "No logging" as an ACL property, not as a gap with a plan |
 | the research note already isolates the missing piece | `research/shutdown-typed-twice.md:28` (the sentence is a *change report*), `:61` (`logging console` is on by default, which is why the lines are visible at all), `:93` (the prompt is not syslog - the message is) |
@@ -66,7 +66,7 @@ Each is one PR by one worker. Sizes are S/M.
    the proof this did not become a receipt.
 3. **S - `show logging`.** `{ word: 'logging', spellings: ['logging'] }` in `SHOW_VIEW_WORDS`
    (`engine/cli.js:222`) - `show ?` (`:1286`) and `show logging ?` then answer themselves - a dispatch arm beside
-   `what === 'lldp'` (`:9357`), one line in `_help()` (`:10975`), one row in `docs/CLI.md` beside `show lldp`
+   `what === 'lldp'` (`:9364`), one line in `_help()` (`:10982`), one row in `docs/CLI.md` beside `show lldp`
    (`:33`). Header plus one line per record, `*00:00:00.000: %LINK-5-CHANGED: Interface Gi1/0/2, changed state to
    administratively down`, stamped from `atMs` as **uptime** - this model has no calendar, so the date half of the
    vendor's stamp is a departure the doc must state, not a default it can copy. An empty buffer prints the header
