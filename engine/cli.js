@@ -8045,7 +8045,14 @@ class CliSession {
             ports.push({ name: i.name, reason: cannotCarry(i.name) || ((rec && rec.passive) ? 'passive' : null) });
           }
           const stuck = ports.filter(function (p) { return p.reason; });
-          if (!stuck.length) {
+          if (!ports.length) {
+            // No addressed port at all: OSPF is enabled and no port has an address, which is a router as it
+            // comes out of the box, before anyone has typed `ip address`. There is no interface in the
+            // process, so no Hello has left this box and no far end has been asked anything - the far-end
+            // sentence describes a Hello that went unanswered and cannot be true here (#2196).
+            out.push('% no adjacencies: no interface is in the OSPF process' +
+              ' (an OSPF interface is an addressed port)');
+          } else if (!stuck.length) {
             out.push('% no adjacencies: nothing on the other end of an OSPF interface is running OSPF');
           } else {
             out.push('% no adjacencies: no OSPF interface has a neighbour');

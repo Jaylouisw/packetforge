@@ -2649,6 +2649,16 @@ The port form says the same about one port - `% no neighbour on Gi0/0: the port 
 no Hello leaves it` - and a port kept out of the process is told apart by the reason rather than by a list
 of three guesses: `administratively down`, `nothing is plugged into the port`, or `it has no address`.
 
+A box with no addressed port *at all* - OSPF enabled on a router as it comes out of the box, before
+anyone has typed the first `ip address` - has no interface in the process, so it has none to list. It says
+so rather than keeping a sentence about a Hello nobody answered: no Hello has left a box with no OSPF
+interface, and the far end has not been asked anything.
+
+```
+r1>show ip ospf neighbor
+% no adjacencies: no interface is in the OSPF process (an OSPF interface is an addressed port)
+```
+
 A box whose *only* OSPF port is closed is still an evaluated box: it gets that port list rather than
 `(no OSPF state has been evaluated yet - run a simulation)`, which is the answer for a lab nobody has
 simulated (`dev.ospfEvaluated`, set by `computeOspf()`).

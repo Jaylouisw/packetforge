@@ -504,5 +504,30 @@ console.log('A port that cannot carry a Hello is not "nothing on the other end r
 }
 
 console.log('');
+console.log('A box with no OSPF interface at all has no far end to blame');
+{
+  // OSPF enabled and no port with an address - a router as it comes out of the box, before anyone has typed
+  // the first `ip address`. There is no interface in the process, so nothing on this box can form an
+  // adjacency, and no Hello has left it for another router to answer. The empty table blamed the far end
+  // anyway, which is the lie the pulled cable was told in the state #2196 fixed, at the one point where this
+  // box can have heard from nobody.
+  const t = lab();
+  const bare = t.getDevice('r1');
+  for (const i of bare.interfaces.values()) { i.ip = null; i.mask = null; }
+  configure(t, 'r1', ['ospf router-id 1.1.1.1']);
+  const sim = new Simulator(t);
+  sim.computeOspf();
+  const noAddr = show(t, sim, 'r1', 'show ip ospf neighbor');
+  ok(!/nothing on the other end/.test(noAddr),
+    'the empty table does not blame a far end this box has not addressed a port to', noAddr);
+  ok(/no interface is in the OSPF process/.test(noAddr),
+    'it says there is no interface in the process instead', noAddr);
+  ok(/an OSPF interface is an addressed port/.test(noAddr),
+    'and names what an OSPF interface needs', noAddr);
+  ok(!/no OSPF interface has a neighbour/.test(noAddr),
+    'no header about interfaces is printed over a box with none', noAddr);
+}
+
+console.log('');
 console.log(passed + ' passed, ' + failed + ' failed');
 if (failed) process.exit(1);
