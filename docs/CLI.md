@@ -3457,7 +3457,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5947`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5957`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4078`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5368,6 +5368,15 @@ The extra word was ignored and the port went down. A typo that costs a link had 
 ```
 % Invalid channel group id "flurbish": a channel group is identified by a number, 1-4096 (e.g. `channel-group 1 mode active`)
 % `shutdown` takes no argument: it closes this port, `no shutdown` opens it (the word "flurbish" was not used)
+```
+
+Its `no` form was the same hole one branch lower: `no shutdown flurbish` reopened a shut port and never named the
+word, and on a port already open it answered `nothing changed` - true, and still no witness that half the line went
+nowhere (#2118). Both states now refuse before the state check, in the sentence above with its two halves swapped,
+and the port does not move:
+
+```
+% `no shutdown` takes no argument: it opens this port, `shutdown` closes it (the word "flurbish" was not used, and the port was not opened)
 ```
 
 The third was misleading rather than silent — `ip route flurbish` answered `% Incomplete command: ip route <dest> <mask> <gateway|interface>`, sending the reader to add a mask to something that is not an address. The shape of the destination is now checked before the rest of the line:
