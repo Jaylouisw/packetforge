@@ -642,14 +642,20 @@ The console said so plainly:
 
 ```
 s1> show spanning-tree
-Interface           Role Sts Cost      Type
-------------------- ---- --- --------- -------
-Fa0/1               Root FWD 4         P2p
-Fa0/2               Altn BLK 4         P2p
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- -------
+Fa0/1               Root FWD 4         128.1    P2p
+Fa0/2               Altn BLK 4         128.2    P2p
 ```
 
 (The table prints the device's cells; at the time of the bug it spelled them out as
 `alternate  blocking  (traffic dropped)`, and that sentence is still the payload's tooltip wording.)
+
+`Prio.Nbr` is `128.<n>`, the port's place in the chassis port table rather than a number derived from the
+name — so `Fa0/2` is `128.2` here — in the nine-wide field the machine-recorded capture gives it
+(`research/stp-port-table-prio-nbr-column.md`). This excerpt used to carry a four-cell header from before that
+column landed, running `Cost` straight into `Type`; the console has printed five cells since, so the
+five-cell header above is the shape `show spanning-tree` answers with on a current build.
 
 The board drew `Fa0/2` exactly like `Fa0/1`: green, patched, healthy. The one rule all
 three views ask — `portState()` in `web/faceplate.js` — knew about a shut port, an unplugged

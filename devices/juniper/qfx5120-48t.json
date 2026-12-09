@@ -1,0 +1,90 @@
+{
+  "vendor": "juniper",
+  "model": "QFX5120-48T",
+  "label": "Juniper QFX5120-48T",
+  "category": "l3-switch",
+  "description": "Juniper QFX5120-48T - 1U 10GbE data-centre leaf: 48 dual-speed 1G/10G RJ-45 copper ports (et-0/0/0-47) plus 6 QSFP28/QSFP+ cages numbered 48-53 that run 100G or 40G each. 2.16 Tbps bidirectional, 1 Bpps, no PoE. All six cages channelize 100G to 2x50G or 4x25G; only cages 50 and 51 also take 4x10G.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "et-0/0/",
+    "start": 0,
+    "count": 48,
+    "type": "ethernet",
+    "connector": "rj45",
+    "speed": "10G",
+    "speedCaps": [
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "et-0/0/48",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/49",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/50",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/51",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/52",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/53",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://apps.juniper.net/hct/product/QFX5120-48T/hwspecs",
+  "notes": "Census and every rate below come from Juniper's own tables, not from the model name.\n\nBuilt-in ports: QFX5120-48T Hardware Specifications (HCT), \"Built-in Network Ports\" - \"RJ-45 Port Count | 48\" in all four SKU columns (AFI, AFO, DC-AFI, DC-AFO); \"Other Port Configuration\" gives \"Uplink Port Count | 6\", \"Uplink Port Type | QSFP28\", 1 console RJ-45, 1 management RJ-45, 1 USB Type A, plus a 10 MHz port and a PPS port (the platform is PTP-capable). Console, management, USB and the PTP pair are recorded here rather than as interfaces (docs/DEVICE_SCHEMA.md, \"Serial consoles, USB, FXS\").\n\nRates and numbering: Port Speed on QFX Series Switches, Table 4 \"Port Speed on QFX5120-48T Switches\" - \"PIC 0 | 0-47 (RJ-45 ports) | 1 Gbps 10 Gbps ... RJ-45 ports does not support channelization | 48-53 (QSFP28 ports) | 40 Gbps 100 Gbps | Channelization support: All the six QSFP28 ports support channelization of 100 Gbps into 2x50 Gbps or 4x25 Gbps interfaces. Only ports 50 and 51 support 4x10 Gbps channelization in addition to 4x25 Gbps.\" So the copper bank is 1G/10G with no 100M, hence speedCaps [1000, 10000], and the cages are 40G/100G. Breakout rates stay out of speedCaps for the reason devices/juniper/qfx10002-36q.json records: a 4x25G split is four sub-channels, not a rate the cage takes as one interface. 50G appears only as a channelized mode of a 100G cage, so it is left out of speedCaps too.\n\nWhere the uplink block starts: QFX5120 System Overview, Table 3 \"Virtual Chassis Support in QFX5120 Switches\" - \"QFX5120-48T | Junos OS Release 20.2R1 | 2 | 6 QSFP28 ports (48 through 53)\"; Table 2 of the same page repeats \"QFX5120-48T | 48 through 53 | 100 Gbps | Two 50GbE interfaces\". Six cages starting at 48 therefore fix the copper bank at 0-47, which is the same numbering Table 4 states explicitly. Interface names use the et- prefix because the platform names its 1G/10G/25G ports et- (Table 4's channelization examples write \"To channelize et-0/0/48\").\n\nRates against the datasheet: HPE a00150810enw Rev. 3 (the Juniper QFX5120 datasheet URL now 301s into this same PDF, which covers 'QFX5120-48T & QFX5120-48T ORv3') gives \"48 dual-speed 1GbE/10GbE RJ-45 copper downlink ports\" and \"40GbE QSFP+: 6\" / \"100GbE QSFP28: 6 (ports 50 and 51 can be configured as a 4 x 25GbE interface or as 100 Gbps interfaces)\", which matches Table 4 exactly. Throughput 2.16 Tbps bidirectional / 1 Bpps and 100-GB SSD are the System Overview table and HCT Performance.\n\nA TABLE ON THE SAME PAGE DESCRIBES ANOTHER SWITCH, AND WAS NOT USED: Port Speed Table 8/9 (\"Port Speed for QFX5130-48C\") sits in the same document and lists 48 SFP-DD ports 0-47, QSFP-DD 48-55 and SFP+ 56-57 at 400G. That is the QFX5130-48C, not this model: the 48T has copper BASE-T downlinks and six QSFP28 cages, as its own Table 4, the Hardware Guide and both datasheets say. No structured field here rests on the 5130 table.\n\nNo PoE: HCT lists no PoE row and the platform has none, so the spec declares no poe key and no poeOut. Max power 251 W AC / 227 W DC (HCT, Power System).\n\nSources, all read 2026-12-09: https://apps.juniper.net/hct/product/QFX5120-48T/hwspecs ; https://www.juniper.net/documentation/us/en/hardware/qfx5120/topics/topic-map/qfx5120-system-overview.html ; https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-ethernet-switches/topics/topic-map/port-speed-qfx-switches.html (the juniper.net copy of this page now serves from networkingdocs.hpe.com after the HPE re-brand) ; https://www.hpe.com/psnow/downloadDoc/HPE%20Juniper%20Networking%20QFX5120%20Switch%20Series-a00150810enw.pdf?id=a00150810enw. Quotes, tables and the 5130-table note: research/juniper-qfx5120-48t-ports.md.\n\nWHY THIS FILE EXISTS: the QFX5120 line was half-modelled - 48Y and 32C carried their full port lists while 48T, the copper member of the same 1U family and the one a campus closet would actually order, had no file at all."
+}
