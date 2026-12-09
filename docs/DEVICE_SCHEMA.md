@@ -108,7 +108,7 @@ Kept, because the spec is a record of the hardware and a token the datasheet dec
 engine will not honour it and the run must not call that clean. `802.3af`, `802.3at`, `802.3bt`,
 `poe-injector` and `passive-poe` are in this class today: real power facts with no behaviour
 behind them. `midspan` is not one of them: the boxes that call themselves one carry the word in
-a `role` array, which this check never reads. `vlan`, `lacp` and `stp` joined them (#1526): 213
+a `role` array, which this check never reads. `vlan`, `lacp` and `stp` joined them (#1526): 255
 specs state 802.1Q, LACP or STP today because their datasheets do, but the engine runs VLANs,
 LAGs and spanning tree on any `l2-forward` box, so the token is a hardware fact rather than
 behaviour — gating the features on it would have switched VLANs off for almost the whole catalogue. If one of these
