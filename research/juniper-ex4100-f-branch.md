@@ -70,7 +70,7 @@ The F branch drops the two things that make the non-F EX4100 interesting:
   spec asserts it.
 
 The two populations also sit in different places. On the 24- and 48-port models
-both banks are on the front panel (Figure 18: item 7 "10 GE SFP+ Uplink ports",
+both banks are on the front panel (Figures 14, 18, 22 and 26: item 7 "10 GE SFP+ Uplink ports",
 item 8 "1/10 GE SFP+ Virtual Chassis ports"), so 8 cages in a row and 24/48
 copper ports beside them. On the 12-port models the four VC cages are on the
 front and the **two uplinks are on the rear**, and they are copper:
