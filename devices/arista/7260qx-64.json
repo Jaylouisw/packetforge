@@ -1,0 +1,58 @@
+{
+  "vendor": "arista",
+  "model": "7260QX-64",
+  "label": "Arista 7260QX-64",
+  "aliases": [
+    "DCS-7260QX-64"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7260X series 2RU 40G spine: 64x 40G QSFP+ cages (Ethernet1-64) at 40G only - no 4x10G breakout - plus 2x 1/10G SFP+ (Ethernet65-66); 5.12 Tbps, 3.3 Bpps, 550 ns, 16 MB dynamic buffer, 4 GB DRAM; 315 W typical / 800 W maximum.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 64,
+    "type": "ethernet",
+    "speed": "40G",
+    "connector": "qsfp+",
+    "speedCaps": [
+      40000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet65",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Ethernet66",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    }
+  ],
+  "notes": "Census read 2026-12-09 from the 7060X and 7260X datasheet and Q&A. Ports cell: \"64x QSFP+\" over \"2x SFP+\"; Q&A port-mode table: \"Ports 65 - 66\" (1/10G) and \"Ports 1 - 64\" (40G). The interesting column is \"Max 10GbE Ports\", which prints 2 - the SFP+ pair and nothing else - against 258 for the 100G 7260CX-64 beside it. Three statements agree that the QSFP+ cages do not break out to 4x10G: the Q&A says \"Each QSFP+ interface supports dedicated 40GbE mode\", and it explains the 7260QX-64 against the 7250QX-64 it replaces with \"The 7250QX-64 offers the capability for 4x10GbE mode on all ports\" - the 7260 does not - while the Quick Look gives \"Maximum 10G Ports 2\" and no 25G column at all. So speedCaps on the 64 cages is 40G alone, and that is why the box is 5.12 Tbps: 64 x 40G x 2 (full duplex), not 64 lanes of 10G. Getting this wrong is the failure mode that matters here - a lab that models 4x10G on these cages would cable 256 links the switch cannot bring up.",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7060X_7260X_DS.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7060X_7260X_DS.pdf",
+    "https://www.arista.com/assets/data/pdf/7060X_7260X_QA.pdf",
+    "https://www.arista.com/assets/data/pdf/7060X_7260X_QL.pdf"
+  ]
+}
