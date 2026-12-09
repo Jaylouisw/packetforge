@@ -1,0 +1,556 @@
+{
+  "vendor": "juniper",
+  "model": "EX4100-48MP",
+  "label": "Juniper EX4100-48MP 48-port multigigabit PoE++ access switch",
+  "category": "switch",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "mge-0/0/",
+    "start": 0,
+    "count": 16,
+    "type": "ethernet",
+    "speed": "2.5G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500
+    ],
+    "poeOut": 90,
+    "poeOutClass": "PoE++"
+  },
+  "interfaces": [
+    {
+      "name": "ge-0/0/16",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/17",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/18",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/19",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/20",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/21",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/22",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/23",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/24",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/25",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/26",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/27",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/28",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/29",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/30",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/31",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/32",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/33",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/34",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/35",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/36",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/37",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/38",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/39",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/40",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/41",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/42",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/43",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/44",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/45",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/46",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "ge-0/0/47",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "et-0/1/0",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "et-0/1/1",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "et-0/1/2",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "et-0/1/3",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "xe-0/2/0",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/2",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/3",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4100/ex4100.pdf",
+  "sources": [
+    "https://www.juniper.net/documentation/us/en/hardware/ex4100/ex4100.pdf",
+    "https://cdn.blueally.com/networkscreen/datasheets/ex-series/ex4100-line-of-ethernet-switches-datasheet.pdf",
+    "https://www.juniper.net/documentation/us/en/quick-start/ex4100/ex4100.pdf",
+    "https://www.juniper.net/documentation/us/en/software/junos/interfaces-ethernet-switches/interfaces-ethernet-switches.pdf",
+    "https://www.juniper.net/documentation/us/en/software/junos/interfaces-ethernet-switches/topics/topic-map/port-speed-ex-switches.html",
+    "https://www.juniper.net/documentation/us/en/software/junos/poe/poe.pdf"
+  ],
+  "description": "Juniper EX4100-48MP - 1U 48-port multigigabit PoE++ access switch: 16x 100M/1G/2.5GBASE-T MACsec RJ-45 (mge-0/0/0-15) and 32x 10M/100M/1GBASE-T RJ-45 (ge-0/0/16-47), every access port a PSE at 802.3af/802.3at/802.3bt up to 90 W each on a 740 W budget as shipped (1620 W with a second 920 W supply); 4x 10G/25G SFP28 Virtual Chassis ports (et-0/1/0-3) and 4x 1G/10G SFP+ MACsec uplinks (xe-0/2/0-3); 424 Gbps bidirectional, 315 Mpps; one JPSU-920-AC-AFO fitted beside an empty PSU slot, two fan modules, 33.0 dB, 4.72 kg (10.41 lb) with supply and fan.",
+  "poe": {
+    "budgetW": 740,
+    "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4100/ex4100.pdf",
+    "note": "740 W available for PoE from the single 920 W supply that ships; 1620 W with two supplies (1+1). Hardware guide Table 33, PoE Budget Planning Details of EX4100-24MP and EX4100-48MP Switch Models: system budget 140 W, PoE budget 740 W with one PSU and 1620 W with two, total PSU power 920 W / 1840 W. The datasheet Table 1 prints the same pair (740W/1620 W) and the PoE User Guide for EX Series repeats it as Maximum PoE Power Budget. The as-shipped single-supply figure is recorded, the same rule as EX4300-48P (925 W of 1440 W) and EX4100-48P (740 W of 1440 W). PoE++ is 802.3bt Type 4 at 90 W per port on every access port: hardware guide Table 16/18 lists PoE Ports 48 PoE++ (90 W), and the datasheet says standards-based 802.3af/at/bt, up to 90 watts on any access port. 90 W x 48 = 4320 W needs both supplies and still exceeds 1620 W; 740 W grants 8 fully loaded 90 W ports, and 48 ports at 30 W needs 1440 W so the second supply."
+  },
+  "fabric": {
+    "capacityMbps": 424000,
+    "kind": "packet-switching capacity",
+    "note": "424 Gbps bidirectional / 212 Gbps unidirectional and 315 Mpps at 64 B, datasheet Packet Switching Capacities (Maximum with 64 Byte Packets) and Layer 2/Layer 3 Throughput (Mpps). The datasheet is the only Juniper source for these two models: HCT (Pathfinder) EX4100/hwspecs publishes seven columns and none is an -MP model, and the hardware guide per-model tables (16 and 18) stop at dimensions, ports and PoE. The figures are not a typo: 8x10G + 16x1G + 4x25G + 4x10G = 236 Gbps unidirectional, 16x2.5G + 32x1G + 4x25G + 4x10G = 212, so the first eight 10G-capable ports outrun the 48MP 2.5G ceiling, which is also why the 24MP prints the higher Mpps."
+  },
+  "notes": "Port numbering: hardware guide Table 64 (CLI Equivalents of Terms Used in the Documentation for EX4100 Switches) - PIC 0 is the built-in network ports, numbered 0 through 47; PIC 1 the 4x SFP28 dedicated Virtual Chassis ports; PIC 2 the 4x SFP+ uplink ports. The mge- prefix on these models is stated by the PoE User Guide for EX Series, which scopes the command set poe interface mge-x/y/z to EX4000-12MP/24MP/48MP, EX4100-24MP/48MP, EX4400-24MP, EX4400-48MP, EX4400-48MXP and EX5200-24MP/48MP models. Juniper prints no interface-naming table for the EX4100 MP pair: the Interfaces User Guide Table 49 (Interface Naming Formats for EX4100 Switches) lists only ge-0/0/x, et-0/1/x and xe-0/2/x, and the mge rows in Table 51 belong to the hardened EX4100-H-12MP. The split mge-0/0/0-15 (ports 0-15) and ge-0/0/16-47 (ports 16-47) follows from Table 44/45 (Port Speed) in the same guide, which defines ports 0-15 as the multi-rate ports and ports 16-47 as GigE, plus the family convention Juniper does print for EX4100-H-24MP (mge-0/0/0-7, ge-0/0/8-23), EX4100-H-12MP (mge-0/0/0-3, ge-0/0/4-11) and EX4000-12MP/24MP/48MP (mge first, ge continuing the same index). Recorded as an inference from those three published tables, not as a quoted table. Front panel: 16x 1/2.5GBASE-T MACsec-enabled access ports, 32x 1GBASE-T access ports, 4x 1/10G SFP+ MACsec uplinks, 4x 10/25G SFP28 VC ports (hardware guide Figure 25). Rear panel: 1x RJ-45 management (MGMT, me0), 1x RJ-45 console (CON), 1x USB 2.0 Type-A, two fan modules, one 920 W AC AFO supply and one empty PSU slot (Figure 26); the RS232 USB Type-C console port is on the front. MACsec is on the sixteen multigigabit access ports and the four SFP+ uplinks, not on the thirty-two 1G ports. 424 Gbps is 2x the 212 Gbps unidirectional figure; the datasheet prints both. Noise 33.0 dB from the datasheet cooling row. No per-model power-consumption figure is published outside Table 33 system budget (140 W), so none is claimed."
+}
