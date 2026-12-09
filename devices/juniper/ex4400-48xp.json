@@ -1,0 +1,77 @@
+{
+  "vendor": "juniper",
+  "model": "EX4400-48XP",
+  "label": "Juniper EX4400-48XP 48-port PoE access switch",
+  "category": "switch",
+  "description": "Juniper EX4400-48XP - 1U 48-port PoE access switch: 48x 10/100/1000BASE-T RJ-45 (ge-0/0/0-47), every access port a PSE at 802.3bt up to 90 W each on a 1650 W budget as shipped (3600 W with a second 2000 W supply); 2x 100GbE QSFP28 Virtual Chassis ports on the rear panel (et-0/1/0-1) and one covered extension-module slot; 696 Gbps bidirectional, 517 Mpps; two PSU slots with one JPSU-2000-C-AC-AFO (2000 W AC) fitted, two fan modules, front-to-back airflow, 42.32 dB, 5.97 kg without FRUs.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "ge-0/0/",
+    "start": 0,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": 90,
+    "poeOutClass": "PoE++"
+  },
+  "interfaces": [
+    {
+      "name": "et-0/1/0",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/1/1",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "poe": {
+    "budgetW": 1650,
+    "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+    "note": "1650 W available for PoE from the single 2000 W AC supply that ships, 3600 W with a second (1+1), at 220 V. Hardware guide Table 90: EX4400-48XP 2000 W AC, \"1650 W/ 3600 W\" at 220 V, \"724 W/ 1748 W\" at 110 V. HCT carries the two-supply ceiling as \"Maximum PoE Budget\" 3600 W beside \"Power per Port\" 90 W and \"Power Standard\" 802.3bt. 90 W x 48 = 4320 W needs the second supply; 1650 W grants 18 fully loaded 90 W ports."
+  },
+  "fabric": {
+    "capacityMbps": 696000,
+    "kind": "packet-switching capacity",
+    "note": "696 Gbps bidirectional / 348 Gbps unidirectional and 517 Mpps at 64 B: datasheet \"Performance\" for the EX4400-48XP/48T models."
+  },
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://apps.juniper.net/hct/product/EX4400/hwspecs",
+  "sources": [
+    "https://apps.juniper.net/hct/product/EX4400/hwspecs",
+    "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+    "https://www.juniper.net/documentation/us/en/hardware/ex4400/topics/concept/ex4400-models.html",
+    "https://www.juniper.net/gb/en/products/switches/ex-series/ex4400-line-of-ethernet-switches-datasheet.html",
+    "https://cdn.blueally.com/networkscreen/datasheets/ex-series/ex4400-line-of-ethernet-switches-datasheet.pdf"
+  ],
+  "notes": "48 RJ-45 access ports (10/100/1000BASE-T, every one a PoE-bt PSE at 90 W), 2x 100GbE QSFP28 Virtual Chassis ports on the rear panel, 2 console ports (RJ-45 + USB Type C), 1 RJ-45 management port, 1 USB Type A, one covered extension-module slot. MACsec is supported on all RJ-45 ports (HCT \"RJ-45 Port - MACsec Support?\" Y; guide Benefits, \"MACsec AES-256 encryption capability is supported on all RJ-45, SFP, and SFP+ network ports\"), which no capability token covers. HCT EX4400-48XP column: \"RJ-45 Port Count\" 48, \"RJ-45 Port - MACsec Support?\" Y, \"Chassis Cluster/High Availability/Virtual Chassis Port Count\" 2 / \"Port Type\" QSFP28 / \"Count of Devices in Virtual Chassis\" 10, \"PSU Count\" 2 / \"PSU Redundancy\" 1+1, \"AC PSU Model Number\" JPSU-2000-C-AC-AFO, \"AFO/AFI?\" AFO, \"Acoustic Noise Level (Max)\" 42.32 dB, \"Power per Port\" 90 W / \"PoE Supported Port Count\" 48 / \"Power Standard\" 802.3bt / \"Maximum PoE Budget\" 3600 W (two 2000 W AC supplies). Numbering follows hardware guide Table 114, \"CLI Equivalents of Terms Used in the Documentation for EX4400 Switches\": PIC 0 is the built-in network ports (ge-0/0/0-47), PIC 1 is \"QSFP28 ports numbered 0 and 1\", PIC 2 is the extension-module slot. The guide's Default Configuration prints the PIC 0 and PIC 2 names but never a PIC 1 name; et-0/1/0-1 follows from the Table 114 count and the et- prefix the same guide uses for the 100G extension module (et-0/2/0). The two cages are Virtual Chassis ports by default and can be reconfigured as 100G/40G uplinks (datasheet \"100GbE/40GbE Ports (max with module) 2(3)\"), which is why speedCaps carries 40G as well as 100G. The extension-module slot is not modelled: the guide's \"Extension Modules in EX4400 Switches\" says \"Extension modules and transceivers are not part of the shipping configuration. You must order them separately\", and every model ships \"one cover for the empty extension module slot\". The three modules (EX4400-EM-4S 4x1/10G SFP+, EX4400-EM-4Y 4x10/25G SFP28, EX4400-EM-1C 1x100G QSFP28) would be PIC 2 ports (xe-0/2/0-3 / et-0/2/0, both printed in the default configuration) if one were fitted. Power and cooling: ships one JPSU-2000-C-AC-AFO (2000 W AC) in the first of two 1+1 slots, two fan modules, front-to-back airflow; 5.97 kg without FRUs; first Junos OS 24.2R1-S1 (hardware guide shipped-components table for this model). PoE: hardware guide Table 90, \"EX4400 AC Power Supply Ratings and PoE Budget in Watts\": EX4400-48XP on the shipped 2000 W AC supply gives 1650 W on one PSU and 3600 W on two, at 220 V; at 110 V the same supply gives 724 W / 1748 W. The as-shipped single-supply figure is recorded, the rule used for EX4300-48P and EX4100-48P. Juniper calls the ports \"PoE++ Ports\" and the standard 802.3bt (PoE-bt); 90 W per port is 802.3bt Type 4. Measured on 2026-12-09; the rest of the EX4400 line (24X, 48F, 24MP, 48MP, 48MXP) is a separate increment, see research/juniper-ex4400-1g-branch.md."
+}
