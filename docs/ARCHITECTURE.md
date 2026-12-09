@@ -797,7 +797,7 @@ the `Simulator` constructor — fails 12. Neighbours green: `lldp` 27,
 `show-lldp` 24, `lldp-across-trunk` 32, `flows-survive-save-load` 16, `spec-survives-load` 32,
 `dhcp-leases-survive-save` 32, `state-payload-complete` 16, `examples-generated` 21, `counters-agreement` 32,
 `interface-counters`, `link-state` 69, `stp-port-state` 32, `counter-payload`, `poe` 21, `poe-agreement`,
-`poe-inference`, `config-roundtrip` 60, `pon-splitter` 33.
+`poe-inference`, `config-roundtrip` 47, `pon-splitter` 33.
 
 ### A saved lab forgot who was holding which address
 
@@ -835,7 +835,7 @@ Now:
   lease was granted`. With a clock the same rows read `60s` and `lapsed (address free)` again, exactly as before.
 
 `test/dhcp-leases-survive-save.test.js` pins it, 32 checks; reverting `engine/` fails 12. Neighbours green: `dhcp` 134,
-`dhcp-bindings` 67, `dhcp-pool-undo` 51, `state-payload-complete` 16, `flows-survive-save-load` 16,
+`dhcp-bindings` 67, `dhcp-pool-undo` 53, `state-payload-complete` 16, `flows-survive-save-load` 16,
 `spec-survives-load` 32, `examples-generated` 21.
 
 ### A config that claimed lines nobody typed
@@ -877,8 +877,8 @@ The rule is one sentence: **the config reports what was configured; the views re
   learned gateway as configuration.
 
 `test/ipv6-provenance.test.js` pins it, 33 checks; reverting `engine/` fails 16. Neighbours green: `ipv6` 235,
-`ipv6-slaac` 165, `ipv6-wire` 33, `ping-ipv6` 41, `config-roundtrip` 60, `config-completeness` 59,
-`state-payload-complete` 16, `examples-generated` 21, `flows-survive-save-load` 16, `show-interfaces-port` 40,
+`ipv6-slaac` 165, `ipv6-wire` 33, `ping-ipv6` 41, `config-roundtrip` 47, `config-completeness` 59,
+`state-payload-complete` 16, `examples-generated` 21, `flows-survive-save-load` 16, `show-interfaces-port` 47,
 `show-interfaces-view-keywords` 97, `spec-survives-load` 32.
 
 ### The address that was read as a name
