@@ -3090,6 +3090,46 @@ crossed this device`) from *traffic crossed and nothing needed translating* — 
 `show interfaces` makes for its counters. The rules survive a save and are printed by `show running-config`,
 pools first, so a restored lab translates the same packets it did before.
 
+### What the three numbers of `show ip nat statistics` count
+
+A box opens the report with one line of three numbers:
+
+```
+Total active translations: 3 (1 static, 2 dynamic; 2 extended)
+```
+
+All three count **rows in the table**, not rules. The first is the table size - "the total number of
+translations active in the system ... incremented each time a translation is created and decremented each time a
+translation is cleared or times out" - and the second is that size split by kind. A PAT row is counted as
+**dynamic**, not as a third bucket: the Catalyst 9000 guide's overload capture reads `1 (0 static, 1 dynamic; 1
+extended)` for a single shared flow, and the Cat8000 troubleshooting note reads `736 static, 28741 dynamic` beside
+`28741 extended` on a box whose dynamic rules are all PAT.
+
+A row is **extended** when it carries Layer 4 - a protocol and a port - which the Cat8000 note spells out ("they
+include Layer 4 information such as protocol and port numbers. This is typical for PAT traffic") and its own
+table proves: three `--- 203.0.113.x 192.0.2.y --- ---` rows beside three `icmp ...:0 ...:0` rows read `6 (0
+static, 6 dynamic; 3 extended)`, so the three address-only rows are the ones not counted. In this model the test
+is the port: a translation that rewrites a port is extended, an address-only one is not.
+
+| state of the box | line |
+|---|---|
+| one portless static rule, no traffic | `Total active translations: 1 (1 static, 0 dynamic; 0 extended)` |
+| one PAT flow | `Total active translations: 1 (0 static, 1 dynamic; 1 extended)` |
+| one dynamic address handed out, no port rewrite | `Total active translations: 1 (0 static, 1 dynamic; 0 extended)` |
+| a static rule and a PAT flow | `Total active translations: 2 (1 static, 1 dynamic; 1 extended)` |
+
+The sentence about nothing having crossed survives after the counts, because the counts alone cannot explain a
+zero on a box that holds rules:
+
+```
+Total active translations: 0 (0 static, 0 dynamic; 0 extended) - nothing has needed translating yet
+```
+
+One thing a box prints first that this console does not model is the rest of the block below that line
+(`Outside interfaces:` / `Inside interfaces:` / `Hits:` / `Misses:` / `Expired translations:` / `Dynamic
+mappings:`); this console's own first line stays the `Ports:` sentence that says which side translates, and the
+counts close the report. research/extended-translations-count.md has the captures and what is still inferred.
+
 ### Reading `show spanning-tree`
 
 ```
@@ -3213,7 +3253,7 @@ port), are in `research/show-spanning-tree-port-order.md`.
 A topology with **no bridges at all has no root**, and `engine/stp.js` answers `null` for it rather than a root
 object with a default priority and no identity. That object is how `root bridge undefined priority 32768` reached
 the console on the models in the catalogue that are not bridges — 1,026 of the 2,038 when #1399 was fixed, and
-1,044 of the 2,392 at this tree — the report was naming a hole. The count is taken on a console with no simulator
+1,044 of the 2,396 at this tree — the report was naming a hole. The count is taken on a console with no simulator
 behind it, by asking each model for `show spanning-tree` and reading the ones that answer `No spanning tree
 instance exists.`: a bridge that has a simulator and no operational port answers that same sentence since #1971
 (`research/stp-no-instance-wording.md`), so the sentence alone no longer separates a router from an unpatched

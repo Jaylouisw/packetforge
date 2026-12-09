@@ -8976,9 +8976,15 @@ class CliSession {
           ', dns ' + natLib.timeoutFor(timeouts, 'udp', natLib.DNS_ALG_PORT) +
           ', tcp ' + natLib.timeoutFor(timeouts, 'tcp') +
           ', other ' + natLib.timeoutFor(timeouts, 'other'));
-        const table = this._natTableAt();
-        const live = table && Array.isArray(table.translations) ? table.translations.length : 0;
-        out.push('Active translations: ' + live + (table ? '' : ' (nothing has needed translating yet)'));
+        // The box's own first line, with its three buckets: `Total active translations: N (S static,
+        // D dynamic; E extended)`. This console printed `Active translations: N` in its own words, which
+        // said nothing about kind and had no place for the extended count - a row's L4 flag - so a portless
+        // static rule and a PAT flow read alike on it (research/extended-translations-count.md). The
+        // sentence about nothing having crossed stays, after the counts: on a box holding only dynamic
+        // rules it is the answer to why the first number is zero.
+        const statsTable = this._natTableAt();
+        out.push(natLib.formatStatisticsTotal(statsTable) +
+          (statsTable ? '' : ' - nothing has needed translating yet'));
       } else {
         out.push('% Usage: show ip nat (rules | translations | statistics)');
       }

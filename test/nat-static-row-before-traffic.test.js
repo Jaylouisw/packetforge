@@ -80,8 +80,9 @@ console.log('`show ip nat statistics` counts it as active, and says nothing has 
 {
   const env = lab([STATIC]);
   const stats = output(env, 'show ip nat statistics');
-  const active = stats.filter(function (l) { return /^Active translations:/.test(l); })[0] || '';
-  ok(active === 'Active translations: 1', 'the count is the row a box counts', JSON.stringify(active));
+  const active = stats.filter(function (l) { return /^Total active translations:/.test(l); })[0] || '';
+  ok(active === 'Total active translations: 1 (1 static, 0 dynamic; 0 extended)',
+    'the count is the row a box counts, and it is a static row and no extended one', JSON.stringify(active));
   ok(!/nothing has needed translating yet/.test(stats.join('\n')),
     'the no-traffic note is gone: the table exists', active);
 }
