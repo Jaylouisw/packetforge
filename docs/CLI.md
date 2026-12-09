@@ -3113,12 +3113,17 @@ Fa0/2               Altn BLK 4         128.2    P2p
 
 The `Role` and `Sts` cells are the device's table cells, not its detail view: a box prints `Root`, `Desg`,
 `Altn` and `FWD`, `BLK` (plus `LTN`/`LRN` while the tree is still converging), and keeps `designated forwarding`
-for a detail view this console does not model. The word is refused rather than answered, and the refusal points
-at the table that does report the tree:
+for a detail view this console does not model. The word is refused rather than answered, but as a *view*: a box
+does take `detail`, as it takes `active`, `bridge`, `vlan <id>`, `interface <port>` and `mst <n>`, so the answer
+says this console keeps no form of that view and names the command that does print the tree:
 
 ```
-[sw] show spanning-tree detail -> % show spanning-tree does not take "detail": this device's tree is reported - the Interface column names the port each row is about
+[sw] show spanning-tree detail -> % show spanning-tree detail has no detail form here: this console keeps one view of the tree, and `show spanning-tree` prints it - the tree this device has, or the line saying it has none
 ```
+
+A word no box takes keeps the plainer sentence with the same command beside it — `show spanning-tree flurbish`
+answers `does not take "flurbish"` and still names `show spanning-tree` — and on a device that runs no tree the
+named command answers with the box's own `No spanning tree instance exists.`
 
 The header, the rule under it and the column positions are a machine-recorded Catalyst capture's, not this
 console's own layout: `Interface` in a 20-character field, `Role` 5, `Sts` 4, `Cost` 10, then `Type`
@@ -4915,7 +4920,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3227`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3275`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3313-3399`:
 
 ```

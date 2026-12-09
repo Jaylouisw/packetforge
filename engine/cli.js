@@ -948,6 +948,35 @@ function showNoTail(cmd, tail, whole, instead) {
     (instead ? ' - ' + instead : '')];
 }
 
+// The words a Catalyst takes after `show spanning-tree` are views of one tree, and this console keeps one view.
+// Every one of them used to draw the same sentence - `show spanning-tree does not take "detail": this device's
+// tree is reported - the Interface column names the port each row is about` - which is wrong twice over. A box
+// does take `detail` (the per-port sentences, `Port 14 (GigabitEthernet0/0/7) of VLAN0001 is alternate blocking`,
+// research/show-spanning-tree-aging-time.md), `active` and `bridge` (the 2960-X 15.2(6)E Layer 2 command
+// reference, the same note), `vlan <id>` (the 4500 and 2960-X transcripts in research/stp-mode-default.md and
+// stp-port-table-cost-column.md), `interface <port>` (research/port-channel-path-cost.md) and `mst <n>` (the MST
+// question research/show-spanning-tree-aging-time.md leaves open), so telling an operator the command lacks the
+// word teaches them something false about their box. And the sentence named no command at all, in a console where
+// every answer has to be typeable back into the session that printed it. Each view is now refused as a view, and
+// the one view that remains is named. A word no box takes keeps `does not take`, with the command beside it.
+const STP_TAIL_VIEWS = ['detail', 'active', 'bridge', 'root', 'summary'];
+// The words whose view is named after the axis it splits on rather than after itself: a box's `vlan 10` is a
+// per-VLAN view of one tree, and this device runs one tree, so there is nothing to split.
+const STP_TAIL_NOUN = { interface: 'per-port', vlan: 'per-VLAN', mst: 'MST' };
+
+function stpTailRefusal(tail) {
+  const typed = 'show spanning-tree ' + tail.join(' ');
+  // The plain command answers on both kinds of device: a bridge prints its tree, and a router prints the box's own
+  // `No spanning tree instance exists.` (research/stp-no-instance-wording.md). So the named command is safe to type
+  // wherever the refusal is read, and its answer is never a `%` line.
+  const one = 'this console keeps one view of the tree, and `show spanning-tree` prints it - the tree this device' +
+    ' has, or the line saying it has none';
+  const word = String(tail[0] || '').toLowerCase();
+  const noun = STP_TAIL_NOUN[word] || (STP_TAIL_VIEWS.indexOf(word) !== -1 ? word : null);
+  if (noun) return ['% ' + typed + ' has no ' + noun + ' form here: ' + one];
+  return ['% show spanning-tree does not take "' + tail.join(' ') + '": ' + one];
+}
+
 // A pipe after a show command starts an *output modifier*; it is not a word of the name being asked about.
 //
 // The vendor grammar is `command | {begin | include | exclude} regular-expression`, where the pipe follows the show
@@ -9553,8 +9582,7 @@ class CliSession {
       }
     } else if (what === 'spanning-tree') {
       if (tokens.length > 1) {
-        return showNoTail('show spanning-tree', tokens.slice(1), 'this device\'s tree is reported',
-          'the Interface column names the port each row is about');
+        return stpTailRefusal(tokens.slice(1));
       }
       // `dev.stp` is written by whichever Simulator computed it last, and every HTTP request builds its own - so a
       // console asked at instant 25000 could print the tree from an earlier pass at Infinity and call a port that is
