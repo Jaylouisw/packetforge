@@ -120,7 +120,7 @@ console.log('A packet that needs translating gets translated:');
   const stats = run(env, 'r1', ['enable', 'show ip nat statistics']);
   ok(/Inside source rules: 1/.test(stats), 'statistics counts the rules', stats.split('\n')[0]);
   ok(/0 static, 0 dynamic, 1 PAT overload/.test(stats), 'by type', stats.split('\n')[0]);
-  ok(/Active translations: [1-9]/.test(stats), 'and the live translations', stats.split('\n')[1]);
+  ok(/Total active translations: [1-9]/.test(stats), 'and the live translations', stats.split('\n')[1]);
 }
 
 console.log('');
@@ -224,7 +224,7 @@ console.log('A NAT view takes no word, and says so rather than answering the que
     '`show ip nat rules` refuses a word as well', junkRules.split('\n')[0]);
 
   const junkStats = run(env, 'r1', ['enable', 'show ip nat statistics flurbish']);
-  ok(/does not take "flurbish"/.test(junkStats) && !/Active translations:/.test(junkStats),
+  ok(/does not take "flurbish"/.test(junkStats) && !/Total active translations:/.test(junkStats),
     'and `show ip nat statistics` refuses one', junkStats.split('\n')[0]);
 
   // A device with no NAT at all must refuse the word rather than report "nothing has crossed" - the answer to the

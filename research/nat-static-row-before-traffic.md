@@ -65,8 +65,9 @@ box prints `1 (1 static, 0 dynamic; 0 extended)`).
 
 * **`extended` is untouched.** Every capture above shows the third number counting port-translating entries
   (`0` for a lone static rule, `1` beside `1 dynamic` once a flow has a port). This model still prints its own
-  `Active translations: N` line rather than the vendor's parenthetical; the *number* now agrees, the wording is
-  the adjacent open question recorded in `research/show-ip-nat-translations-total.md`.
+  `Active translations: N` line rather than the vendor's parenthetical. The *number* agreed then; the wording
+  was settled afterwards in `research/extended-translations-count.md`, which reads `extended` as the rows that
+  carry a port.
 * **A static PAT rule** (`ip nat inside source static tcp ... 80 ... 80`, the port-forward form a box lists as
   `tcp 203.0.113.5:80 192.168.10.50:80 --- ---` before traffic) cannot be configured through this console at
   all - it refuses the `tcp` word as a bad address - so nothing was seeded for it and no capture of that form was
@@ -77,8 +78,10 @@ box prints `1 (1 static, 0 dynamic; 0 extended)`).
 
 ## What remains unresolved
 
-1. The vendor's first line of `show ip nat statistics` (`Total active translations: N (N static, N dynamic; N
-   extended)`) and the rule behind its third number, recorded in `research/show-ip-nat-translations-total.md`.
+1. ~~The vendor's first line of `show ip nat statistics` ... and the rule behind its third number.~~ Settled:
+   `research/extended-translations-count.md` reads `extended` as the rows that carry a port, and the console now
+   prints `Total active translations: N (S static, D dynamic; E extended)` instead of its own `Active
+   translations: N`. A lone static rule reads `1 (1 static, 0 dynamic; 0 extended)`, which is the capture above.
 2. Whether a static row's `create` clock starts when the rule is entered or when the row is first read - the
    model stamps it at the instant the table is built, and the verbose form (`create 00:09:47`) is the only place
    a box shows it.
