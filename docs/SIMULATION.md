@@ -727,7 +727,7 @@ printed that range backwards, `6665-6634`), and the
 | **Modelled** | `W_SPEED_DOWNGRADE` warns when the link runs below **either** port's maximum — both ends (two 10G cages with a 1G module), or one end against a slower peer (10G RJ45 into 1G RJ45 negotiates 1000). A link running at an installed module's own rate is exempt, because the part was chosen. | `engine/validation.js:904-949` |
 | **Modelled** | `E_NO_COMMON_SPEED` blocks a pair with no shared rate. | `engine/media.js:1509-1515` `canMate()` (the `if (speed === null)` refusal) |
 | **Approximate** | A radio association deliberately does **not** require an exact match: the client takes the best rate both sides and the band can sustain. | `engine/media.js:1315-1331` `negotiateSpeed()` |
-| **Modelled** | A port's rate and duplex are pinnable from the console — `speed auto\|<mbps>` (`speed 100`, `speed 1G`; a rate the catalogue ladder has not got is refused, naming what the port does support) and `duplex auto\|full\|half` — and the write goes back through the same mating rule, so a forced rate no peer shares takes the link down instead of being ignored. `W_DUPLEX_MISMATCH` becomes reachable once one end is forced to half. | `engine/cli.js:3585-3613` (the dispatch branches), `engine/cli.js:4861-4948` `_speed()`, `engine/cli.js:4968-5007` `_duplex()`; the link is re-judged by `engine/topology.js:427-460` `renegotiate()` |
+| **Modelled** | A port's rate and duplex are pinnable from the console — `speed auto\|<mbps>` (`speed 100`, `speed 1G`; a rate the catalogue ladder has not got is refused, naming what the port does support) and `duplex auto\|full\|half` — and the write goes back through the same mating rule, so a forced rate no peer shares takes the link down instead of being ignored. `W_DUPLEX_MISMATCH` becomes reachable once one end is forced to half. | `engine/cli.js:3810-3835` (the dispatch branches), `engine/cli.js:5096-5183` `_speed()`, `engine/cli.js:5203-5242` `_duplex()`; the link is re-judged by `engine/topology.js:427-460` `renegotiate()` |
 | **Absent** | Autonegotiation as a process (no FLP bursts, no parallel detection), half-duplex collisions, duplex mismatch as anything but a warning. | `engine/validation.js:891-902` |
 
 The three `engine/cli.js` cells in the rate/duplex row had failed in two different ways. The dispatch cell,
@@ -735,7 +735,12 @@ The three `engine/cli.js` cells in the rate/duplex row had failed in two differe
 tree `4586` is `no ip ospf cost`'s "is this cost mine, or the one OSPF derived?" comment and `4693` is the area-id
 check below it, both inside `_ipOspf()` (from 4571), so a reader following them learned how an OSPF interface is
 configured instead of how a rate is forced. At `4d4cf59f` the branches are `3585-3613`, `_speed()` is `4851-4938`
-and `_duplex()` is `4958-4997`; the symbols are the ones the row named before and no behaviour changed.
+and `_duplex()` is `4958-4997`; the symbols are the ones the row named before and no behaviour changed. Those were
+right at that tree and are not any more: 23 `engine/cli.js` fixes have landed since, the last of them #2131, and each
+pushed the cells down - the branches to `3810-3835`, `_speed()` to `5096`, `_duplex()` to `5203`. The row above
+carries the numbers read off `origin/main` today, and `test/doc-citation-pairs.test.js` now pins them: the two
+backtick-paired cells are judged by `scripts/check-doc-citations.js` on every run, and the console branch is
+required to hold the `speed`/`duplex` dispatch lines themselves.
 
 ### 6.3 PoE
 
