@@ -250,6 +250,24 @@ sw1#show running-config interface Gi1/0/1
 % show running-config does not take "interface Gi1/0/1": the whole configuration is printed - use `show interfaces Gi1/0/1` for one port's state
 ```
 
+A **view** a box has and this console does not print is refused as a view, never as a word the command lacks,
+and the views it does print are named - the distinction `show spanning-tree` keeps for `detail`, `vlan <id>` and
+`mst <n>`. `show lldp` is five views on a 2960-X 15.2(6)E image (`entry`, `errors`, `interface`, `neighbors`,
+`traffic`), and this console prints two of them, so the other three are missing views rather than bad words:
+
+```
+sw1#show lldp traffic
+% show lldp traffic has no such view here: this console prints two views of the protocol - `show lldp` the status block, and `show lldp neighbors` the neighbour table
+
+sw1#show lldp neighbors detail
+% show lldp neighbors detail has no per-neighbour form here: this console prints one neighbour table, and `show lldp neighbors` prints it - the Local Intf column says which port each row is about
+
+sw1#show lldp neighbors Gi0/1
+% show lldp neighbors Gi0/1 has no per-port form here: this console prints one neighbour table, and `show lldp neighbors` prints it - the Local Intf column says which port each row is about
+```
+
+A word no box takes - `show lldp flurbish` - keeps `does not take`, with the same two commands beside it.
+
 Two kinds of answer are **not** refusals even though they begin with `%`, and the difference matters: a
 device-level fact that holds whatever was typed. `show access-lists` on a device with no lists says
 `% No access lists configured`; `show power inline` on a box that cannot supply power says so about the device, and
@@ -3432,7 +3450,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5902`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:5947`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4078`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -4960,8 +4978,8 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3275`) reads the vrid, and then the word after it; its `no vrrp`
-branch is at `:3313-3399`:
+handler (`_ifaceMode()`, `engine/cli.js:3320`) reads the vrid, and then the word after it; its `no vrrp`
+branch is at `:3358-3444`:
 
 ```
 R1(config-if)#vrrp 10 priority 150

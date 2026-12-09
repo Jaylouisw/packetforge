@@ -99,7 +99,10 @@ const REFUSALS = [
 for (const c of REFUSALS) {
   const out = show(c[0], c[1]);
   ok(isRefusal(out), 'refused: ' + c[1], out.split('\n').slice(0, 2).join(' | '));
-  ok(out.indexOf('"' + c[3] + '"') !== -1, 'quoting the words typed: "' + c[3] + '"', out);
+  // The words are named, either in quotes (`does not take "Fa0/1"`) or by repeating the command as it was typed
+  // (`show lldp neighbors Fa0/1 has no per-port form here` - the shape a view refusal keeps, #2088). Either way
+  // the reader can see which words were not used.
+  ok(out.indexOf('"' + c[3] + '"') !== -1 || out.indexOf(c[1]) !== -1, 'naming the words typed: ' + c[1], out);
   ok(out.indexOf(c[2]) !== -1, 'naming the command: ' + c[2], out);
 }
 // The refusal must not be a table with a sentence on top: it is one line, and it does not print the rows.
