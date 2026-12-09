@@ -5401,7 +5401,7 @@ Router(config)#ip route 10.9.0.0
 % Incomplete command: ip route <dest> <mask> <gateway|interface>
 ```
 
-`test/no-command-swallows-a-word.test.js` runs the whole sweep as a guard — 34 cases, three classes, and a rule for what an unquoted refusal is allowed to be — so the next command that accepts a word it does not know is caught by measurement rather than by someone noticing. 24 checks; it shipped with 21, of which the old handler passed 12 and failed 9.
+`test/no-command-swallows-a-word.test.js` runs the whole sweep as a guard — 34 cases, three classes, and a rule for what an unquoted refusal is allowed to be — so the next command that accepts a word it does not know is caught by measurement rather than by someone noticing. 28 checks, and the two numbers are a reading rather than a memory: the suite reads this sentence back at the end of its run and fails when the page and the run disagree, so a case or a check added to the sweep is a red suite until the page is updated. It shipped with 21, of which the old handler passed 12 and failed 9.
 The DHCP pool sub-mode sat outside that sweep: its seven value lines took the word after their last
 value, and `dns-server` / `excluded-address` stored it as a value the pool could not serve. They are
 covered now by the paragraph in the DHCP server section and by
