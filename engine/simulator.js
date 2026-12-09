@@ -1031,14 +1031,26 @@ class Simulator {
         const link = this._linkAt(dev.id, first.name);
         let cost = stpLib.costForSpeedMbps(link ? link.speedMbps : null);
         // Members are counted only while their own link is up, which is what the vendor means by the sum of
-        // the *active* member interfaces. The number itself is this model's inference, not a published one:
-        // the rule Cisco documents is that a bundle's cost comes from the port-channel bandwidth (the sum of
-        // its members), and dividing a member's cost is not that rule - it is what happens to agree with the
-        // one measured pair (2 x 1 Gb = half of 1 Gb) and then falls to the table floor of 1 at three members,
-        // which no vendor table could print for a 3 Gb/s bundle. The short-method arithmetic is unresolved and
-        // no source gives a number to adopt, so it is left as it is and pinned as an inference rather than a
-        // fact (research/port-channel-path-cost.md).
-        if (members.length > 1) cost = Math.round(cost / members.length);
+        // the *active* member interfaces (a member whose port is shut, or whose far end is shut, is not
+        // contributing bandwidth).
+        //
+        // The number is the vendor's own row for the member count, read off the short-method GEC table:
+        //
+        //   members of 1 Gb   1    2    3    4    5    6    7    8
+        //   short Cost        4    3    2    2    2    2    2    1
+        //   long Cost     20000 10000 6666 5000 4000 3333 2857 2500
+        //
+        // Two sources give it. The table itself is the one Cisco's community answer prints for
+        // `N x 1 Gbps` (community.cisco.com/t5/switching/etherchannel-and-stp/m-p/1543217, whose long column
+        // matches the 10,000 a 9600 prints for a two-member bundle in doc 221588), and a live capture on IOS XE
+        // 17.18.2 prints `Po1 ... FWD 3` for two 1 Gb members and 1 for eight (pinglabz.com/etherchannel-
+        // spanning-tree). So two members cost one less than a single member (4 -> 3), not half: this line used
+        // to divide by the member count, printing 2 for a two-member bundle and 1 for three - numbers no box
+        // prints - because the division was the only arithmetic in hand. The divisor that reproduces every row
+        // above is sqrt(members); it is a fit to the eight published rows, not a vendor formula, so the figure
+        // it produces for a bundle of faster members is derived rather than quoted. research/port-channel-
+        // path-cost.md carries the table, both captures and what is still open.
+        if (members.length > 1) cost = Math.round(cost / Math.sqrt(members.length));
         ports.push({
           name: key,
           cost: cost,

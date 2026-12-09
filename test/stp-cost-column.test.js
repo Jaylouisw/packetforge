@@ -135,7 +135,7 @@ console.log('\nA bundle is one row, and its cost is the number the election char
   const rows = view(t, sim, 's1').rows;
   const po = rows.filter(function (r) { return r.indexOf('Po1 ') === 0; })[0] || '';
   ok(!!po, 'the table names the bundle `Po1`', JSON.stringify(rows));
-  ok(/\s2\s+-\s+P2p$/.test(po), 'two 1 Gb members read 2 - the pair the vendor capture measures', po);
+  ok(/\s3\s+-\s+P2p$/.test(po), "two 1 Gb members read 3 - the vendor two-port GEC row", po);
   ok(Number(po.trim().split(/\s+/)[3]) === t.getDevice('s1').stp.costs['lag-1'],
     'and it is the bundle cost the election charged, not a member\'s');
 }
