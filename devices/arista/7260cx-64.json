@@ -6,29 +6,846 @@
     "DCS-7260CX-64"
   ],
   "category": "l3-switch",
-  "description": "Arista 7260X series 2RU 100G spine: 64x 100G QSFP28 cages (Ethernet1-64) that also run 40G, 2x 50G, 4x 25G or 4x 10G, plus 2x 1/10G SFP+ (Ethernet65-66); 12.8 Tbps, 9.52 Bpps, 550-1500 ns, 64 MB buffer (16 MB per port group), 8 GB DRAM; 1672 W typical / 2090 W maximum.",
+  "description": "Arista 7260X series 2RU 100G spine: 64x 100G QSFP28 cages (Ethernet1/1-64/1) that also run 40G, 2x 50G, 4x 25G or 4x 10G, plus 2x 1/10G SFP+ (Ethernet65-66); 12.8 Tbps, 9.52 Bpps, 550-1500 ns, 64 MB buffer (16 MB per port group), 8 GB DRAM; 1672 W typical / 2090 W maximum.",
   "capabilities": [
     "l2-forward",
     "l3-forward",
     "cli",
     "http-server"
   ],
-  "portTemplate": {
-    "prefix": "Ethernet",
-    "start": 1,
-    "count": 64,
-    "type": "ethernet",
-    "speed": "100G",
-    "connector": "qsfp28",
-    "speedCaps": [
-      10000,
-      25000,
-      40000,
-      50000,
-      100000
-    ]
-  },
   "interfaces": [
+    {
+      "name": "Ethernet1/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet2/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet3/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet4/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet5/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet6/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet7/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet8/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet9/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet10/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet11/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet12/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet13/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet14/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet15/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet16/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet17/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet18/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet19/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet20/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet21/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet22/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet23/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet24/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet25/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet26/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet27/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet28/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet29/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet30/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet31/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet32/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet33/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet34/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet35/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet36/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet37/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet38/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet39/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet40/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet41/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet42/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet43/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet44/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet45/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet46/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet47/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet48/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet49/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet50/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet51/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet52/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet53/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet54/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet55/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet56/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet57/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet58/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet59/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet60/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet61/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet62/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet63/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet64/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
     {
       "name": "Ethernet65",
       "type": "ethernet",
@@ -52,11 +869,13 @@
       ]
     }
   ],
-  "notes": "Census read 2026-12-09 from the 7060X and 7260X datasheet (technical specifications, page 7) and its Q&A. Ports cell: \"64x QSFP100\" over \"2x SFP+\"; the Q&A port-mode table prints \"Ports 65 - 66\" for the 1/10G pair and \"Ports 1 - 64\" for the 100G cages, and the Quick Look describes the box as \"64-Port QSFP100 and 2 SFP+\". The breakout arithmetic is the datasheet's own: 64 cages x 4 lanes = 256x 25G and 258x 10G counting the SFP+ pair, which is why the two SFP+ ports are modelled as separate cages rather than as lanes 65-66 of anything. One asterisk has to be carried: the Quick Look prints the 25G and 10G maxima as \"128* (256)\" and \"130* (258)\" with the footnote \"Not currently supported in EOS\", so 256/258 is a later-EOS capability the datasheet already assumes - both are inside the cage's speedCaps here, because the cage has the lanes either way. Latency is a range, not a number: this is the only multi-chip member of the family (Q&A), 550-1500 ns against 450 ns for the single-chip CX2/CX-32S/QX-64, and the Q&A quotes 500 ns as the floor where the datasheet prints 550. The datasheet figure is used. Do not confuse with the 7260CX3-64, a separate 100G box with a 42 MB buffer that is not in this catalogue.",
+  "notes": "Census read 2026-12-09 from the 7060X and 7260X datasheet (technical specifications, page 7) and its Q&A. Ports cell: \"64x QSFP100\" over \"2x SFP+\"; the Q&A port-mode table prints \"Ports 65 - 66\" for the 1/10G pair and \"Ports 1 - 64\" for the 100G cages, and the Quick Look describes the box as \"64-Port QSFP100 and 2 SFP+\". The breakout arithmetic is the datasheet's own: 64 cages x 4 lanes = 256x 25G and 258x 10G counting the SFP+ pair, which is why the two SFP+ ports are modelled as separate cages rather than as lanes 65-66 of anything. One asterisk has to be carried: the Quick Look prints the 25G and 10G maxima as \"128* (256)\" and \"130* (258)\" with the footnote \"Not currently supported in EOS\", so 256/258 is a later-EOS capability the datasheet already assumes - both are inside the cage's speedCaps here, because the cage has the lanes either way. Latency is a range, not a number: this is the only multi-chip member of the family (Q&A), 550-1500 ns against 450 ns for the single-chip CX2/CX-32S/QX-64, and the Q&A quotes 500 ns as the floor where the datasheet prints 550. The datasheet figure is used. Do not confuse with the 7260CX3-64, a separate 100G box with a 42 MB buffer, added to the catalogue on 2026-12-09 as its own pair of files. Cages carry the name EOS gives a 100G cage - \"For 100GbE the master lane is x/1\" - so Ethernet1/1 to Ethernet64/1, with the SFP+ pair flat at Ethernet65 and Ethernet66 because a single-lane port gets a bare number. The identical 64-cage QSFP100 front panel is written Et1/1-Et64/1 in the Arista community note on DCS-7260CX3-64 logical ports, which is the closest Arista port-for-port documentation of that layout.",
   "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7060X_7260X_DS.pdf",
   "sources": [
     "https://www.arista.com/assets/data/pdf/Datasheets/7060X_7260X_DS.pdf",
     "https://www.arista.com/assets/data/pdf/7060X_7260X_QA.pdf",
-    "https://www.arista.com/assets/data/pdf/7060X_7260X_QL.pdf"
+    "https://www.arista.com/assets/data/pdf/7060X_7260X_QL.pdf",
+    "https://www.arista.com/en/um-eos/eos-ethernet-ports",
+    "https://arista.my.site.com/AristaCommunity/s/article/Consistent-logical-port-assignment-on-DCS-7260CX3-64"
   ]
 }
