@@ -1,0 +1,65 @@
+{
+  "vendor": "juniper",
+  "category": "switch",
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+  "sources": [
+    "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+    "https://www.juniper.net/documentation/us/en/hardware/ex4400/topics/concept/ex4400-models.html",
+    "https://www.juniper.net/gb/en/products/switches/ex-series/ex4400-line-of-ethernet-switches-datasheet.html",
+    "https://cdn.blueally.com/networkscreen/datasheets/ex-series/ex4400-line-of-ethernet-switches-datasheet.pdf",
+    "https://www.juniper.net/documentation/us/en/software/junos/interfaces-ethernet-switches/interfaces-ethernet-switches.pdf"
+  ],
+  "model": "EX4400-24X",
+  "label": "Juniper EX4400-24X 24-port 1/10G SFP+ fiber access switch",
+  "description": "Juniper EX4400-24X - 1U fiber access/distribution switch, no PoE: 24x 1G/10G SFP/SFP+ (xe-0/0/0-23, 10G by default) plus 2x 100GbE QSFP28 cages that sit on the FRONT panel here (et-0/1/0-1, network ports - the only EX4400 that does not enable them as Virtual Chassis ports by default); one covered extension-module slot; 1080 Gbps bidirectional, 803 Mpps; two PSU slots with one JPSU-550-C-AC-AFO (550 W AC) fitted, two fan modules, front-to-back airflow, 42.71 dB(A), 6.7 kg without FRUs.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp"
+  ],
+  "portTemplate": {
+    "prefix": "xe-0/0/",
+    "start": 0,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "sfp+",
+    "speedCaps": [
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "et-0/1/0",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/1/1",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "fabric": {
+    "capacityMbps": 1080000,
+    "kind": "packet-switching capacity",
+    "note": "1080 Gbps bidirectional / 540 Gbps unidirectional (hardware guide Table 15, Throughput) and 803 Mpps at 64 B (datasheet performance list, EX4400-24X 803 Mpps). The same 1080 Gbps / 803 Mpps pair as the EX4400-24MP: the two are the same 24-port ASIC population with optics instead of copper."
+  },
+  "notes": "Ports: 24x SFP/SFP+ cages numbered 0-23 on PIC 0 (hardware guide Table 15, Built-in ports: \"1/10GbE ports: 24\"; Figure 16 item 3 \"24 SFP/SFP+ ports\"), each supporting 1G and 10G with 10G as the default (interfaces guide Table 38: \"PIC 0 24 (0-23) fixed ports - 1 GbE, 10 GbE; default 10 GbE\"). Interfaces guide Table 28 gives 10G interfaces the xe- prefix (\"10-Gigabit Ethernet Interfaces - Prefix is xe-\"), so the block is xe-0/0/0-23. No PoE anywhere on this model: datasheet Table 1 lists PoE++ Ports 0 and PoE++ budgets N/A for EX4400-24X, and hardware guide Table 114 describes its built-in ports only as \"24x 1G/10G SFP/SFP+\". No poe block and no poe-pse capability, the same treatment as the EX4400-24T. The two 100GbE QSFP28 cages are on the FRONT panel on this model and on the rear panel on every other EX4400 (datasheet, Virtual Chassis technology: \"These ports are located on the front-panel for EX4400-24X and on the rear-panel for the remaining EX4400 switches\"). They are still PIC 1 in the CLI (hardware guide Table 114: \"PIC 1 - One of the following: 2x100G QSFP28 VCP, 2x100G QSFP28 (EX4400-24X)\"), so the front cages are et-0/1/0-1, not et-0/0/24-25. Unlike its siblings these cages are NOT Virtual Chassis ports as shipped: the same datasheet passage says the ports \"are configured as Virtual Chassis ports by default (except for EX4400-24X)\", and the 24X forms a virtual chassis only over HGoE (\"you can configure the QSFP28 ports as VCPs by using the request virtual-chassis mode hgoe CLI command\"; \"the EX4400-24X supports only HGoE protocol\"). They are modelled as ordinary 100G/40G network ports, which is what they are out of the box. Channelization into 4x25G / 4x10G is supported but not modelled, as on the rest of the family. Power and cooling: ships one JPSU-550-C-AC-AFO (550 W AC) in the first of two power-supply slots, two fan modules, front-to-back airflow (hardware guide Table 16). The -AFI, -DC and -DC-AFI variants are the same chassis with airflow or supply swapped and are not modelled separately; the -S spare chassis ships without PSUs or fans. 6.7 kg without FRUs (Table 15). Acoustic: hardware guide Table 115, Typical Acoustic Noise for EX4400 Switches - \"EX4400-24X, One 550-W AC power supply with front-to-back airflow: 42.71\" dB(A), 42.24 with two. Quoted from Table 115 rather than the datasheet, whose Table 5 text layer loses its row labels (defect recorded in research/juniper-ex4400-multigig-branch.md section 5); Table 115 states the noise per PSU configuration directly. First Junos OS 21.1R1 (hardware guide Table 14, AC AFO row). Two console ports (front RJ-45 CON and front USB-C console), 1 RJ-45 management port (MGMT, me0), 1 front USB-A, one covered extension-module slot. MACsec AES-256 is supported on the native front-panel ports (datasheet: \"EX4400-24X supports MACsec AES256 on the native front-panel\"), which no capability token covers. The extension-module slot is not modelled: \"Extension modules and transceivers are not part of the shipping configuration. You must order them separately\", and the switch ships with \"one cover for the empty extension module slot\". Measured 2026-12-09 from the sources listed; see research/juniper-ex4400-fiber-branch.md."
+}
