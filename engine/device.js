@@ -106,6 +106,10 @@ class Interface {
     // L2 configuration (802.1Q)
     this.vlan = {
       mode: 'access',         // 'access' | 'trunk'
+      // Whether `mode` was chosen with `switchport mode` or is the factory mode. The printer writes
+      // `switchport mode access` only for a chosen one; the data plane ignores it
+      // (research/running-config-switchport-mode-line.md).
+      modeSet: false,
       accessVlan: 1,
       nativeVlan: 1,
       allowedVlans: 'all'     // 'all' | array of VLAN ids
@@ -1714,6 +1718,10 @@ class Device {
               nativeVlan: i.vlan.nativeVlan,
               allowedVlans: i.vlan.allowedVlans
             };
+            // Written only when the operator chose the mode, for the same optional-field reason as the voice
+            // VLAN below: a lab must come back with the same running-config, and a port at the factory mode
+            // must not grow a line in the document that would print one.
+            if (i.vlan.modeSet === true) out.modeSet = true;
             if (i.vlan.voiceVlan !== null && i.vlan.voiceVlan !== undefined) {
               out.voiceVlan = i.vlan.voiceVlan;
             }
@@ -1903,6 +1911,8 @@ class Device {
           if (is.vlan && typeof is.vlan === 'object') {
             iface.vlan = {
               mode: is.vlan.mode === 'trunk' ? 'trunk' : 'access',
+              // Restored, not re-derived: a mode the operator chose has to go on being printed after a reload.
+              modeSet: is.vlan.modeSet === true,
               accessVlan: Number(is.vlan.accessVlan) || 1,
               nativeVlan: Number(is.vlan.nativeVlan) || 1,
               allowedVlans: is.vlan.allowedVlans === undefined ? 'all' : is.vlan.allowedVlans
