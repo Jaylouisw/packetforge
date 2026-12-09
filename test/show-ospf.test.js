@@ -440,5 +440,69 @@ console.log('An empty neighbour table is not a table: no header over no rows');
 }
 
 console.log('');
+console.log('A port that cannot carry a Hello is not "nothing on the other end runs OSPF"');
+{
+  // r1 and r2 adjacent on Gi0/0/0, then the cable is pulled (`link down`). The table empties - that part is
+  // right - and the console explained it with "nothing on the other end of an OSPF interface is running
+  // OSPF", a sentence about r2, which was running OSPF and had only lost its wire. RFC 2328 7.1 makes the
+  // Hello the adjacency's only keepalive and sends it out of the interface, so a port that cannot carry one
+  // is a reason at this end - and `show interfaces` already prints the words for it.
+  const t = lab();
+  configure(t, 'r1', ['ospf router-id 1.1.1.1', 'interface Gi0/0/0', 'ip ospf area 0']);
+  configure(t, 'r2', ['ospf router-id 2.2.2.2', 'interface Gi0/0/0', 'ip ospf area 0']);
+  const sim = new Simulator(t);
+  sim.computeOspf();
+  const full = show(t, sim, 'r1', 'show ip ospf neighbor');
+  ok(/FULL/.test(full), 'the two routers are adjacent while the cable carries', full);
+
+  const cable = Array.from(t.links.values()).filter(function (l) {
+    return [l.a, l.b].some(function (e) { return e.deviceId === 'r1' && e.iface === 'Gi0/0/0'; });
+  })[0];
+  cable.state = 'down';
+  sim.computeOspf();
+
+  const pulled = show(t, sim, 'r1', 'show ip ospf neighbor');
+  ok(/no adjacencies/.test(pulled), 'a pulled cable empties the table', pulled);
+  ok(/Gi0\/0\/0: link down/.test(pulled),
+    'it names the port and the reason in the words `show interfaces` prints', pulled);
+  ok(!/Gi0\/0\/0: nothing on the other end/.test(pulled),
+    'and it does not blame a far end that is running OSPF', pulled);
+  // The port that can carry a Hello still gets the far-end sentence: the fix narrows the blame, it does not
+  // remove the one case the sentence is true in.
+  ok(/Gi0\/0\/1: nothing on the other end is running OSPF/.test(pulled),
+    'a port that is up with no neighbour keeps the far-end sentence', pulled);
+
+  const onePort = show(t, sim, 'r1', 'show ip ospf neighbor Gi0/0/0');
+  ok(!/nothing on the other end/.test(onePort), 'the port form says the same about the same port', onePort);
+  ok(/link down/.test(onePort), 'with the reason on it', onePort);
+
+  // The cable is not the only way to lose the Hellos: the operator shut the port at the console.
+  cable.state = 'up';
+  configure(t, 'r1', ['interface Gi0/0/0', 'shutdown']);
+  sim.computeOspf();
+  const shut = show(t, sim, 'r1', 'show ip ospf neighbor');
+  ok(/Gi0\/0\/0: administratively down/.test(shut),
+    'a shut OSPF port is named as shut, not as a quiet far end', shut);
+  ok(!/Gi0\/0\/0: nothing on the other end/.test(shut),
+    'and the far end is not blamed for the operator-issued command', shut);
+
+  // The last OSPF port on the box, closed: nothing is left in the process to show, and that is a fact about
+  // the run - "no OSPF state has been evaluated yet - run a simulation" is the answer for a box nobody has
+  // simulated, not for a box whose only port the operator just closed.
+  const t2 = lab();
+  t2.getDevice('r1').interfaces.get('Gi0/0/1').ip = null;
+  configure(t2, 'r1', ['ospf router-id 1.1.1.1', 'interface Gi0/0/0', 'ip ospf area 0']);
+  const sim2 = new Simulator(t2);
+  sim2.computeOspf();
+  configure(t2, 'r1', ['interface Gi0/0/0', 'shut' + 'down']);
+  sim2.computeOspf();
+  const closed = show(t2, sim2, 'r1', 'show ip ospf neighbor');
+  ok(!/no OSPF state has been evaluated yet/.test(closed),
+    'a simulated box whose only OSPF port is closed is not told to run a simulation', closed);
+  ok(/Gi0\/0\/0: administratively down/.test(closed),
+    'it is told which port is closed instead', closed);
+}
+
+console.log('');
 console.log(passed + ' passed, ' + failed + ' failed');
 if (failed) process.exit(1);

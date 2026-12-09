@@ -1601,7 +1601,7 @@ class Simulator {
       // field that disagreed. Without this the console could only say "nothing on the other end runs
       // OSPF" about a box that does - the engine knew the link was refused and threw the reason away.
       dev.ospfRejected = [];
-      dev.ospfConverged = false;
+      dev.ospfConverged = false; dev.ospfEvaluated = true;   // the process ran here (#2196)
       const cfg = dev.config && dev.config.ospf;
       if (!cfg || !cfg.routerId) continue;
 
