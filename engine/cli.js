@@ -3855,6 +3855,17 @@ class CliSession {
       iface.description = tokens.slice(1).join(' ');
       out.push('Description set: ' + iface.description);
     } else if (head === 'no' && tokens[1] === 'description') {
+      // A word after `no description` was dropped and the description was cleared anyway - the same
+      // defect `shutdown <word>` lost in #1495 and `no shutdown <word>` lost in #2118, on the one line whose
+      // whole job is to erase. `no description flurbish` answered "Description removed: lab": a receipt
+      // shaped exactly like the correct one, over a setting the operator may have meant to keep, for a
+      // line half of which was ignored. The guard sits before the state check, so a port that never had
+      // a description refuses in the same sentence instead of answering "had no description" - true,
+      // and silent about the word.
+      if (tokens.length > 2) {
+        return ['% `no description` takes no argument: it clears the description, `description <text>` sets one' +
+          ' (the word "' + tokens.slice(2).join(' ') + '" was not used, and the description was not removed)'];
+      }
       // The same rule from the other side: a removal says what it removed, and does not pretend to have removed
       // something that was not there.
       const hadDescription = iface.description;
