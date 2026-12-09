@@ -156,10 +156,12 @@ forwarding walks it through Listening and Learning just as it does at boot. That
 on that port was invalidated on the spot and the two forward delays start at the change. A bridge
 elsewhere in the lab that merely *stopped hearing* the root - its own ports still up - is not told
 that early. It keeps the old root's configuration BPDU until Max Age runs out and only then claims the
-root role and runs its own two forward delays: 20 s + 30 s with the defaults for a bridge one hop out of
-the root, so a change at 10 s settles at 60 s, not 40 s. A bridge further out has less left to wait - the
-age timer starts at the Message Age in the cached BPDU, which grows by 1 s per bridge, so two hops out it is
-19 + 30 s and the `Basis` column reads `19 s = 20 s Max Age less message age 1`. `converge` says which
+root role and runs its own two forward delays: 19 s + 30 s with the defaults for a bridge two hops out of
+the root, so a change at 10 s settles at 59 s, not 40 s. A bridge further out has less left to wait - the
+age timer starts at the Message Age in the cached BPDU, which grows by 1 s per bridge, so three hops out it
+is 18 + 30 s, and the `Basis` column reads `19 s = 20 s Max Age less message age 1` two hops out and one
+second less for each hop beyond it. The 20 s rung - a bridge one hop out - is the direct case above: the
+cable that moved is its own root port, so it is answered in 40 s, not 60 s. `converge` says which
 arithmetic produced the instant there, not just how long; [LINK-STATE.md](LINK-STATE.md) has both rows.
 
 A port's own state is counted from the same instant, not from the absolute clock. Each schedule entry carries
@@ -186,5 +188,5 @@ The change instant lives on the topology (`lastChangeAtMs`) rather than on a `Si
 reloaded from disk still knows when its cable was cut and still reports the correct window.
 
 Only 802.1D timers are modelled: RSTP's sub-second proposal/agreement is not, so a simulated
-re-convergence costs what 802.1D charges - 30 s when a box watched its own port go down, 50 s when it
+re-convergence costs what 802.1D charges - 30 s when a box watched its own port go down, 49 s when it
 only stopped hearing the root and owes the old root's Max Age first. See [LINK-STATE.md](LINK-STATE.md).
