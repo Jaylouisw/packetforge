@@ -977,6 +977,51 @@ function stpTailRefusal(tail) {
   return ['% show spanning-tree does not take "' + tail.join(' ') + '": ' + one];
 }
 
+// The words a Catalyst takes after `show lldp` are views of the protocol, and this console prints two of them.
+//
+// The 2960-X 15.2(6)E Layer 2 command reference lists five under `show lldp` - `entry`, `errors`, `interface`,
+// `neighbors`, `traffic` - and two after `neighbors`: `detail`, the per-neighbour block (`Chassis id`, `Port id`,
+// `Time remaining`, research/lldp-hold-time-column.md), and a port, the filtered form
+// (research/lldp-total-entries.md). Every one of them used to draw the same generic sentence - `show lldp does not
+// take "traffic": the status view takes no word` or `show lldp neighbors does not take "detail": every neighbour on
+// every port is listed` - which is wrong twice over. A box does take the word, so the answer teaches an operator
+// their switch lacks a command it has, the same defect #2082 fixed for `show spanning-tree` (#2088). And the
+// `detail` and port refusals named no command at all, in a console where every answer has to be typeable back into
+// the session that printed it.
+//
+// Each view is now refused as a view, and the two views that do print are named. A word no box takes keeps
+// `does not take`, with a command beside it.
+const LLDP_SIBLING_VIEWS = ['entry', 'errors', 'interface', 'traffic'];
+// The words whose view is named after the axis it splits on: `detail` is the per-neighbour block, and `interface
+// <port>` (or a bare port) is the table narrowed to one port.
+const LLDP_TAIL_NOUN = { detail: 'per-neighbour', interface: 'per-port' };
+
+// A port name is the one tail that is a view without a keyword: it carries a type and a number (`Gi0/1`, `eth0`,
+// `Te1/1/1`). The shape is enough to tell it from junk, so `show lldp neighbors zzz` keeps `does not take` while
+// `show lldp neighbors Gi0/1` is refused as the per-port form, even for a port this box does not have.
+function lldpTailIsPort(word) {
+  return /^[A-Za-z][A-Za-z-]*[0-9]/.test(String(word || '').trim());
+}
+
+function lldpTailRefusal(cmd, tail) {
+  const typed = (cmd + ' ' + tail.join(' ')).trim();
+  // Both named commands answer wherever this refusal is read: `show lldp` prints the status block and `show lldp
+  // neighbors` the table, on every device that has an LLDP block at all.
+  const two = 'this console prints two views of the protocol - `show lldp` the status block, and `show lldp' +
+    ' neighbors` the neighbour table';
+  const word = String(tail[0] || '').toLowerCase();
+  if (cmd === 'show lldp') {
+    if (LLDP_SIBLING_VIEWS.indexOf(word) !== -1) return ['% ' + typed + ' has no such view here: ' + two];
+    return ['% show lldp does not take "' + tail.join(' ') + '": ' + two];
+  }
+  const one = 'this console prints one neighbour table, and `show lldp neighbors` prints it - the Local Intf' +
+    ' column says which port each row is about';
+  const noun = LLDP_TAIL_NOUN[word] || (lldpTailIsPort(tail[0]) ? 'per-port' : null);
+  if (noun) return ['% ' + typed + ' has no ' + noun + ' form here: ' + one];
+  return ['% show lldp neighbors does not take "' + tail.join(' ') + '": every neighbour on every port is' +
+    ' listed - `show lldp neighbors` prints it, and the Local Intf column says which port each one is on'];
+}
+
 // A pipe after a show command starts an *output modifier*; it is not a word of the name being asked about.
 //
 // The vendor grammar is `command | {begin | include | exclude} regular-expression`, where the pipe follows the show
@@ -9306,11 +9351,9 @@ class CliSession {
         // change exists to remove, only upside down.
         return out;
       } else if (lldpSub !== 'neighbors' && lldpSub !== 'neighbours') {
-        return showNoTail('show lldp', tokens.slice(1), 'the status view takes no word',
-          'neighbours are `show lldp neighbors`');
+        return lldpTailRefusal('show lldp', tokens.slice(1));
       } else if (tokens.length > 2) {
-        return showNoTail('show lldp neighbors', tokens.slice(2), 'every neighbour on every port is listed',
-          'the Local Intf column says which port each one is on');
+        return lldpTailRefusal('show lldp neighbors', tokens.slice(2));
       }
       // The table that answers "what is plugged into this port" - and it is honest,
       // because it is filled from LLDPDUs that actually crossed the link rather than
