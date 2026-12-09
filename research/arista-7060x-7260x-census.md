@@ -102,3 +102,72 @@ last. If a lab reports 25G failing to come up on a CX-32S, that note is where to
 - The `-F` / `-R` airflow and `#` configurable-PSU order codes are not separate SKUs in the catalogue:
   they are the same box with a different fan tray part number (FAN-7000 / FAN-7000H / FAN-7002 /
   FAN-7002H), and the datasheet's ordering table gives ports only per model, not per airflow variant.
+
+## 6. The cage names: `Ethernet3/1`, not `Ethernet3`
+
+Read 2026-12-09, from issue #2148. The catalogue carried the 32 QSFP cages of `7060CX-32S` and
+`7060CX2-32S` as `Ethernet1`..`Ethernet32`. Those are the *port numbers* this family's port-mode table
+prints ("Ports 1 - 32"), not names any box answers to.
+
+The vendor text says so twice over, in a section that is specifically about addressing a cage:
+
+> "To migrate the links to a different speed, use the 'speed forced' command on the master interface.
+>  For 100GbE the master lane is x/1, for 50GbE x/1 and x/3, and for 25GbE and 10GbE x/1, x/2, x/3 and x/4."
+> `7060CX32(config)#interface ethernet 3/1`
+> `7060CX32(config-if-Et3/1)#speed forced 40gfull`
+> -- 7060X/7260X Q&A, "What optics and cabling are supported"
+
+The prompt is the load-bearing part: `config-if-Et3/1` is EOS's own printed abbreviation of the interface
+this command is running on. The same three sentences, and the same `interface ethernet <n>/1` example,
+appear in the 7050X3 Q&A (`7050X3(config)#interface ethernet 1/1`) and the 7160 Q&A
+(`7160(config)#interface ethernet 3/1`), so this is the family's addressing rule rather than one page's
+typo. Caveat on the fetch: the 7060X Q&A PDF answers `web_extract` with a client challenge today; the
+quoted lines were read from the search index of that exact URL, and the identical sentences were read
+directly in the two sibling Q&As.
+
+Second witness, and the one that names the SFP+ pair: the NetBox community device-type library files
+all four builds under test with exactly the names adopted here -- 32 × `Ethernet1/1`..`Ethernet32/1` as
+`100gbase-x-qsfp28`, then `Ethernet33` and `Ethernet34` as `10gbase-x-sfpp`:
+
+- `https://netboxlabs.com/ndx/arista/arista-dcs-7060cx-32s-r/` (35 interfaces: the 34 above + Management1)
+- `device-types/Arista/DCS-7060CX-32S-F.yaml`, `DCS-7060CX2-32S-R.yaml`, `DCS-7060CX2-32S-F.yaml`
+  in `netbox-community/devicetype-library`
+
+### Why the pair is flat, and why `Ethernet33` is not a cage
+
+A 100G QSFP is addressed by its master lane, so the cage is `3/1` and its breakout lanes are `3/1`..`3/4`.
+An SFP+ port is one lane and has no master: it prints `Ethernet33`. The `7060CX2-32S` file used to argue
+the opposite in its own notes ("Ethernet33 is the same cage as Ethernet33/1"), which was wrong twice --
+Ethernet33 is the SFP+ port, and there is no `Ethernet33/1` on the box.
+
+### What the library is not good enough for
+
+`DCS-7050QX-32S` in the same library types `Ethernet1`, `Ethernet2`, `Ethernet3`, `Ethernet4` and then
+`Ethernet5/1` -- a hybrid no EOS build prints. Community entries are typed by hand, so the library is a
+second witness where the vendor text already speaks and not a substitute for it. That is why this was a
+two-file increment and not a sweep of the five files #2148 lists.
+
+### Changed
+
+`devices/arista/7060cx-32s.json` and `devices/arista/7060cx2-32s.json`: the `portTemplate` (which can only
+generate `<prefix><number>` names) is replaced by an explicit 34-port list, the idiom `7260cx3-64.json`,
+`7280r3-48yc8.json` and `7050sx3-48yc8.json` already use for their slashed names. Connectors, speed
+ladders and PoE-less cages are unchanged; `test/arista-7060cx-cage-names.test.js` pins the names, the
+order and the round trip through `addDevice()`.
+
+### Still open
+
+1. **`7260QX-64` (40G QSFP+).** Its cages are numbers 1-64 in the same port-mode table, and nothing read
+   prints a name for them; the library has no `DCS-7260QX-64` entry at all. Arista's older QX platforms do
+   use master lanes, but that is inference from a sibling, not a reading. Settle with a
+   `show interfaces status` capture from a 7260QX-64.
+2. **`7060DX5-64S`.** The library *does* name its cages `Ethernet1/1`.. (both `-R` and `-F`), which is one
+   witness; the 7060X5 datasheet and quickstart were not re-read for an interface spelling. A vendor
+   sentence naming an `Et<n>/1` on that box would close it.
+3. **Whether EOS accepts the flat spelling** (`interface Ethernet3`) on these two models. No capture
+   either way; nothing here turns on it, because the catalogue now holds only the printed name.
+4. **Saved boards.** A board saved before this change that cabled `Ethernet3` on a 7060CX-32S or
+   7060CX2-32S names a port that no longer exists, and no alias was added (the MikroTik rename, issue #39,
+   added one to the name table). No lab, example or test in this repository used those names, which is what
+   made the rename safe here; a user board would need the alias table taught `Ethernet<n>` -> `Ethernet<n>/1`
+   for this family.
