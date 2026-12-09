@@ -10657,7 +10657,15 @@ class CliSession {
       for (const id of Object.keys(allAcls).sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); })) {
         for (const slot of aclOrder.numberedEntries(allAcls[id])) {
           const e = slot.entry;
-          out.push('access-list ' + id + ' ' + (e.line || e.action));
+          // The port operand is spelled the way the platform spells it, here as well as in
+          // `show access-lists`: the file is regenerated from the parsed entry on a box, not echoed from the
+          // keyboard, so a rule typed `eq 80` is saved as `eq www`. One Cisco Networking Academy lab types the
+          // line and prints the file: `HQ(config)# access-list 121 permit tcp any host 192.168.4.1 eq 80`, then
+          // `HQ# show run` -> `access-list 121 permit tcp any host 192.168.4.1 eq www` (IOS 15.4 on a 1941,
+          // instructor version, Part 3 + "Router HQ (Corrected)"), and a 12.2 1760 thread shows the same
+          // rewrite beside a wildcard mask the box also normalised. `eq 22` and `eq 443` stay numbers on both
+          // boxes, which is the same list `show access-lists` uses. research/show-access-lists-port-names.md.
+          out.push('access-list ' + id + ' ' + aclOrder.spellPorts(e.line || e.action));
         }
       }
       for (const i of dev.interfaces.values()) {

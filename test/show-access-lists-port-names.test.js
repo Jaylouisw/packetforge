@@ -165,13 +165,30 @@ console.log('The counters still land on the line they belong to, and read back w
   const denyRow = out.filter(function (l) { return /deny ip/.test(l); })[0] || '';
   ok(/\bdeny ip any any\s*$/.test(denyRow), 'the deny line is untouched by the rewrite', denyRow);
 
+  // The file is regenerated from the parsed entry on a box, so the saved line carries the name too. Two
+  // captures: a CCNA lab that types `access-list 121 permit tcp any host 192.168.4.1 eq 80` and prints
+  // `access-list 121 permit tcp any host 192.168.4.1 eq www` back from `show run` on IOS 15.4, and a 12.2
+  // 1760 thread where a typed `eq 80` comes back `eq www` (beside a wildcard mask the box also normalised).
   const run = cli.run('show running-config').output;
-  const typed = run.filter(function (l) {
-    return l === 'access-list 110 permit tcp any host 10.0.2.80 eq 80';
-  });
-  ok(typed.length === 1,
-    '`show running-config` still echoes the line as it was typed - the half no capture settles',
-    run.filter(function (l) { return /access-list/.test(l); }).join(' | '));
+  const saved = run.filter(function (l) { return /^access-list 110 /.test(l); });
+  ok(saved.length === 2, 'the config carries both lines of ACL 110', saved.join(' | '));
+  ok(saved[0] === 'access-list 110 permit tcp any host 10.0.2.80 eq www',
+    'a rule typed `eq 80` is saved as `eq www`', saved[0]);
+  ok(saved[1] === 'access-list 110 deny ip any any',
+    'a line with no port operand is saved as it was typed', saved[1]);
+
+  // A file the box cannot read back is not a file. Replaying the printed lines must restore the same rule,
+  // which is the reason the spelling has to be one the parser takes (`spellPorts` only ever emits names that
+  // are in the same table `parsePort` reads).
+  runCommands(r, t, sim, ['configure terminal', 'no access-list 110']);
+  ok(cli.run('show access-lists').output.join(String.fromCharCode(10)).indexOf('permit tcp') === -1,
+    'the list is gone before the replay');
+  runCommands(r, t, sim, ['configure terminal'].concat(saved, ['end']));
+  const replayed = cli.run('show access-lists').output.filter(function (l) { return /permit tcp/.test(l); })[0] || '';
+  ok(/eq www$/.test(replayed),
+    'the replayed config gives the same rule, still spelled `eq www`', replayed);
+  const again = sim.openFlow({ proto: 'tcp', srcDevice: pc.id, dstDevice: srv.id, dstPort: 80, bytes: 600 });
+  ok(again.ok === true, 'and it still permits port 80', again.ok ? '' : (again.code + ': ' + again.reason));
 }
 
 console.log('');

@@ -3299,7 +3299,7 @@ port), are in `research/show-spanning-tree-port-order.md`.
 A topology with **no bridges at all has no root**, and `engine/stp.js` answers `null` for it rather than a root
 object with a default priority and no identity. That object is how `root bridge undefined priority 32768` reached
 the console on the models in the catalogue that are not bridges — 1,026 of the 2,038 when #1399 was fixed, and
-1,044 of the 2,455 at this tree — the report was naming a hole. The count is taken on a console with no simulator
+1,044 of the 2,456 at this tree — the report was naming a hole. The count is taken on a console with no simulator
 behind it, by asking each model for `show spanning-tree` and reading the ones that answer `No spanning tree
 instance exists.`: a bridge that has a simulator and no operational port answers that same sentence since #1971
 (`research/stp-no-instance-wording.md`), so the sentence alone no longer separates a router from an unpatched
@@ -5889,6 +5889,9 @@ TechRepublic walk-through of the same prompt shows the same rewrite. The name li
 ports it has no name for keep their number — 443, 3389 and 5060 print as numbers, which is why an HTTPS rule and
 a web rule look different in the same table. A name this console accepts but the platform does not (`http`,
 `dns`, `ssh`, `https`, `rdp`, …) prints as the number the platform would hold, and 514 prints as a number because
-`cmd` and `syslog` both name it and no capture says which one a box prints. `show running-config` still echoes
-the typed line, because no capture in hand shows a box rewriting the operand there — the open half is recorded in
+`cmd` and `syslog` both name it and no capture says which one a box prints. `show running-config` prints the
+same form, because a box rebuilds that file from the parsed entry rather than replaying the keystrokes: a lab on
+IOS 15.4 types `access-list 121 permit tcp any host 192.168.4.1 eq 80` and its own `show running-config` reads back `eq www`,
+and a 12.2 1760 thread shows the same rewrite beside a wildcard mask the box also normalised. What the file
+prints is therefore what the table prints, and the printed file replays —
 research/show-access-lists-port-names.md.
