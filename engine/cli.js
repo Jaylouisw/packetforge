@@ -3725,6 +3725,16 @@ class CliSession {
       out.push(iface.name + ' administratively down' +
         (forgotten ? ' (' + forgotten + ' learned address' + (forgotten === 1 ? '' : 'es') + ' on it dropped)' : ''));
     } else if (head === 'no' && tokens[1] === 'shutdown') {
+      // A word after `no shutdown` was dropped and the port came up - the silence the positive form lost in
+      // #1495, on the half of the door where the line *changes* something. `no shutdown flurbish` on a shut port
+      // reopened it and never named the word; on an open port it answered "already open, nothing changed",
+      // which is true and still leaves the operator no witness that half the line was ignored (#2118). The
+      // refusal therefore sits before the state check, so both states answer the same way, and the port does
+      // not move - the positive form's sentence, with the two halves swapped.
+      if (tokens.length > 2) {
+        return ['% `no shutdown` takes no argument: it opens this port, `shutdown` closes it' +
+          ' (the word "' + tokens.slice(2).join(' ') + '" was not used, and the port was not opened)'];
+      }
       // The address this port already holds is put into the routing table by opening it, so the overlap
       // question is asked again here - and a port whose address collides with a live one is refused in
       // the same one line, and stays administratively down:
