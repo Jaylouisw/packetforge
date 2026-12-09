@@ -44,7 +44,7 @@ The cage is inferred from the name and speed:
   (`sfp` < 10G ≤ `sfp+` < 25G ≤ `sfp28` < 40G ≤ `qsfp+` < 100G ≤ `qsfp28`)
 - otherwise → `rj45`
 
-Anything can be overridden explicitly, either per field or via a `hardware` block:
+Anything can be overridden explicitly, field by field on the port:
 
 ```json
 {
@@ -57,12 +57,21 @@ Anything can be overridden explicitly, either per field or via a `hardware` bloc
 
 ```json
 {
-  "name": "sfp-sfpplus1",
+  "name": "sfp1",
   "type": "ethernet",
   "speed": "10G",
-  "hardware": { "cage": "sfp+", "speedCaps": [1000, 10000] }
+  "connector": "sfp+",
+  "speedCaps": [1000, 10000]
 }
 ```
+
+A connector is named at the top level, as `cage` or `connector`, because that is
+what `derivePortHardware()` reads before it ever calls `inferCage()`. A `hardware`
+block is read for exactly four keys - `speedCaps`, `poeOut`, `poeIn` and
+`maxRangeM` - and a `cage`, `connector` or `media` written *inside* one is
+ignored: a port named `ether1` at 10G with `"hardware": { "cage": "sfp+" }` comes
+out `rj45` offering `10gbase-t` among its media, while the same port with a
+top-level `"cage": "sfp+"` comes out `sfp+` with `speedCaps: [1000, 10000]`.
 
 Device-level PoE budget:
 
