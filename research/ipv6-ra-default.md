@@ -90,4 +90,7 @@ expected `ipv6 nd ra enable` in the printed config.
   which is the default (non-`all`) behaviour of the vendor command.
 * **`ipv6 unicast-routing`** is not a command here: `l3-forward` stands in for it,
   so "advertising needs unicast routing" is a capability check rather than a
-  config line an operator can read back.
+  config line an operator can read back. That substitution is not default-equivalent: the
+  vendor command is **disabled** in the factory state - on routers as well as switches - so a
+  real box advertises only after it is typed. [ipv6-unicast-routing-default.md](ipv6-unicast-routing-default.md)
+  follows the condition this note quotes and measures the difference.
