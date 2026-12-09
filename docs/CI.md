@@ -234,6 +234,24 @@ bounds carries its own `::error title=…`, so a stalled step says which check d
 instead of leaving a killed job with no log. A stalled server costs three minutes, not
 an afternoon.
 
+The step that merges is bounded on three clocks of its own (#2095, #2142), and they are
+the same idea at three sizes. Every read the arm makes is `timeout 20` and asked four
+times three seconds apart; every call that *writes* — the merge, the dispatch, the
+comment, `PUT .../update-branch`, the approval — is `timeout 30`; and once the step is
+180 s old it starts no further read, poll or merge attempt (`STEP_ALLOWANCE`, `spent()`).
+One deadline rather than a maximum each is what the job's five minutes needs, because the
+step spends its bounds one after another: three reads answering at 19 s, eight rollup polls
+and three 30 s merge attempts add up past 300 s, and a job killed there writes no
+not-merging line, no reason and no comment — the one failure every bound in this step
+exists to prevent. A merge the 30 s bound stops is not a verdict on the change — the call
+may have landed — so it is asked again, up to three attempts, and the repeat asks the forge
+whether that merge is already there (`already_merged`). Measured on the extracted step
+(`test/ci-merge-gate.test.js`) with a `gh` that answers every read green and never answers
+the merge: still on its first merge call when the harness killed it at 320 s before #2142,
+and `exit 1` at 97 s after it, with `the merge call was still running after 30 s and was
+stopped` and the comment on the pull request. The normal path is 2–27 s — 12 s median,
+27 s worst over 36 runs — so none of these bounds fires on it.
+
 ## Merging
 
 Merge commits are not used. One pull request becomes one commit on `main`, and the
@@ -275,14 +293,16 @@ A head that is green and *behind* `main` is not left for a person either:
 `PUT .../update-branch` — with `expected_head_sha`, so a head that moved is a 422
 rather than an update of a tree nobody judged. The run that push starts is held for
 an approval nobody gives (#1612), so the step waits for it — up to 90 s, polled every
-6 s — and approves it (`approve_held_run`, `ci.yml:1425`): that run's checks are the pull
-request's, which is the set branch protection reads, and no dispatch is spent. A
-dispatch of `ci.yml` on the head ref is the fallback for a run that never appears or
-cannot be approved; the dispatched run carries no pull request, resolves one from the
-branch, and merges. Since #1650 it may update the branch a second time, because the
-base can move during the ~100 s it takes to verify the new head: the count travels with
-the dispatch as `-f updates=<n>` and the cap is `MAX_UPDATES: "2"` (`ci.yml:1059`). A
-dispatch that arrives without a count keeps the old one-update refusal (a manual
+6 s — and approves it (`approve_held_run()`, `ci.yml:1570`): that run's checks are the pull
+request's, which is the set branch protection reads, and no dispatch is spent. Both waits
+on this path are capped by what is left of the step's 180 s (`allowance_for()`,
+`ci.yml:1157`), so a forge that answers every call just under its own bound cannot spend
+the job's five minutes here. A dispatch of `ci.yml` on the head ref is the fallback for a
+run that never appears or cannot be approved; the dispatched run carries no pull request,
+resolves one from the branch, and merges. Since #1650 it may update the branch a second
+time, because the base can move during the ~100 s it takes to verify the new head: the
+count travels with the dispatch as `-f updates=<n>` and the cap is `MAX_UPDATES: "2"`
+(`ci.yml:1096`). A dispatch that arrives without a count keeps the old one-update refusal (a manual
 dispatch gains nothing), and a branch still behind at the cap goes red with the reason
 on the pull request.
 
@@ -510,7 +530,7 @@ from.
 | A pull request has no CI checks at all — not red, not queued, absent | No run was ever created for its head, so every job in `ci.yml` is missing with the run that would have started it. A push does not fix it: the pipeline, not the commit, is what is broken | `CI watch` dispatches `ci.yml` on that head within the half hour (*The workflows*, above); to do it now, `gh workflow run ci.yml --repo jaylouisw/packetforge --ref <branch>`. The commit then carries the checks, while the pull request's rollup stays short until the author pushes again |
 | A merge went in and there is no run on `main` for it | The merge was made with the run's own `GITHUB_TOKEN`, and GitHub does not start workflows for events authored by that token | Set `PF_AUTOMERGE_TOKEN`, or dispatch `ci.yml` on the merge commit (*Merging*, above) |
 | `Arm auto-merge` is green and the pull request is unmerged | It read the checks before the last of them reported, or the head moved; the log names which | Nothing to fix; the run for the new head arms it. A `::warning::` naming a check means that check is not green |
-| `Arm auto-merge` is red and the pull request is unmerged | The job refused: a check is not green, a test leg has not reported, the head moved, the head conflicts with the base, the branch could not be updated, the merge itself was declined, or a merge that was already in flight had not landed 20 s later | The comment on the pull request names which; fix that and the next run decides. It is not a required check, so nothing is blocked — which is why a red here is the only signal that the queue has stopped |
+| `Arm auto-merge` is red and the pull request is unmerged | The job refused: a check is not green, a test leg has not reported, the head moved, the head conflicts with the base, the branch could not be updated, the merge itself was declined, a merge that was already in flight had not landed 20 s later, or the step's own 180 s ran out with reads, polls or merge attempts still to make | The comment on the pull request names which; fix that and the next run decides. It is not a required check, so nothing is blocked — which is why a red here is the only signal that the queue has stopped |
 | A check fails only in CI | Node version, or a path that differs on Linux | Run `npm test` on Node 22; check case-sensitivity in file paths |
 | A job was killed at its `timeout-minutes` with no log | The hard job-level bound fired before any step's own bound did | Look for the last step that started; every long step carries its own `timeout` and an `::error title=` precisely so this cannot be the only evidence |
 
@@ -602,6 +622,7 @@ outcomes are split now:
 | the head is green and conflicts with `main` — `mergeable_state: dirty` | **red**, with a comment naming the branch, the base and the rebase that clears it; no merge call is spent and nothing is written to the branch (#2170). `unknown` is not this case: it falls through to the merge call |
 | the head is green and behind `main` | updates the branch, approves the held run its push started (falling back to a `ci.yml` dispatch), exits green |
 | the branch cannot be updated, or is still behind after the update budget (two) | **red**, with the reason on the pull request |
+| the merge call does not answer inside its own 30 s bound | the call is stopped rather than left to the job's five-minute kill, and a stopped merge is not a refusal of the change — it may have landed — so it is asked again, three attempts, each repeat first asking whether the merge it may have made is already there (`already_merged`): green if it is, **red** with `the merge call was still running after 30 s and was stopped` if none of the three answers (#2142) |
 | an `arm` or `merge` the step cannot answer by merging directly is refused, the in-flight case above excepted | **red**, with the API's answer on the pull request |
 | no `PF_AUTOMERGE_TOKEN` | merges with the run's own token, dispatches `ci.yml` on `main`, says so in a `::notice::` |
 
