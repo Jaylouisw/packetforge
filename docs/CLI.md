@@ -2631,6 +2631,27 @@ has the column order, the measured widths and what the countdown cell still cann
 above the rows is written for rows: a box with no adjacency answers this command with nothing at all -
 no header, no blank line, no count - so an empty table here prints the console's one-line reason and
 no heading (`research/show-ospf-neighbor-empty-output.md`).
+The reason names this box's own state first. A port that cannot put a Hello on the wire forms no adjacency
+whatever the far end runs, so the sentence no longer blames a far router that is running OSPF: an empty
+table whose ports are down prints each one and why, in the three states `show interfaces` already uses -
+`link down` for a cable pulled with `link down`, `nothing plugged in` for an empty socket,
+`administratively down` for a closed port - and keeps the older far-end sentence only for a port that can
+carry a Hello and still hears none (`research/show-ospf-neighbor-port-down.md`):
+
+```
+r1>show ip ospf neighbor
+% no adjacencies: no OSPF interface has a neighbour
+  Gi0/0: link down
+  Gi0/1: nothing on the other end is running OSPF
+```
+
+The port form says the same about one port - `% no neighbour on Gi0/0: the port is down (link down), so
+no Hello leaves it` - and a port kept out of the process is told apart by the reason rather than by a list
+of three guesses: `administratively down`, `nothing is plugged into the port`, or `it has no address`.
+
+A box whose *only* OSPF port is closed is still an evaluated box: it gets that port list rather than
+`(no OSPF state has been evaluated yet - run a simulation)`, which is the answer for a lab nobody has
+simulated (`dev.ospfEvaluated`, set by `computeOspf()`).
 
 ```
 r1> show ip ospf interface

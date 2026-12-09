@@ -7823,6 +7823,7 @@ class CliSession {
   // console and the route table cannot disagree about the same topology.
   _showOspf(args) {
     const dev = this.device;
+    const topo = this.topo;
     const out = [];
     const cfg = dev.config && dev.config.ospf;
     if (!cfg || !cfg.routerId) {
@@ -7833,7 +7834,10 @@ class CliSession {
     const rest = args.slice(1).filter(function (t) { return String(t).toLowerCase() !== 'detail'; });
     const ifaces = dev.ospfInterfaces || [];
     const neighbours = dev.ospfNeighbors || [];
-    const evaluated = ifaces.length > 0 || neighbours.length > 0;
+    // "Evaluated" is a fact about the run, not about how much it found: a box whose only OSPF port is closed
+    // has no interface and no neighbour to show, and it has still been evaluated - the answer is that the
+    // port cannot send a Hello (`ospfEvaluated`, set by `computeOspf()`; #2196).
+    const evaluated = ifaces.length > 0 || neighbours.length > 0 || dev.ospfEvaluated === true;
 
     // `unknown` separates "a port that exists but carries no OSPF" from "no such port". Without it the neighbour
     // report described a port that does not exist as one that is "not carrying OSPF", which is a claim about a
@@ -7908,6 +7912,39 @@ class CliSession {
       return (dev.ospfRejected || []).filter(function (r) { return r.iface === name; })[0] || null;
     };
 
+    // Whether this box can put a Hello out of a port at all, and if not, why - in the three states `show
+    // interfaces` prints for a socket that cannot carry a frame, the words `show power inline` already uses
+    // for a port that supplies nothing (research/poe-link-down.md). A Hello is a frame that leaves the port:
+    // RFC 2328 7.1 makes it the only keepalive an adjacency has, and sends it on the interface, so a shut
+    // port, an unplugged one and one whose cable is pulled all form no neighbour - and the reason is at this
+    // end. Until this, the empty table blamed the far end ("nothing on the other end of an OSPF interface is
+    // running OSPF") about a router that was running OSPF and had only lost its wire, the same false sentence
+    // the refusals above were given a reason to stop printing (#1371, #1403).
+    const cannotCarry = function (name) {
+      const port = dev.interfaces.get(name);
+      if (!port) return null;
+      if (!port.enabled) return 'administratively down';
+      // The cable is found the way `show interfaces` finds it, by asking the topology for the link that
+      // touches this port, rather than by a second private lookup.
+      const link = (topo && typeof topo.linksFor === 'function')
+        ? (topo.linksFor(dev.id) || []).filter(function (l) {
+          return (l.a.deviceId === dev.id && l.a.iface === name) ||
+                 (l.b.deviceId === dev.id && l.b.iface === name);
+        })[0] || null
+        : null;
+      if (!link) return 'nothing plugged in';
+      // A cable can be patched and still be down - `link down` pulls it without deleting it - and `show
+      // interfaces` prints exactly these two words for it.
+      if (link.state === 'down') return 'link down';
+      return null;
+    };
+    // The same fact as a clause a sentence can use: "the port is down (link down), so no Hello leaves it".
+    const cannotCarryClause = function (label) {
+      if (label === 'administratively down') return 'the port is administratively down';
+      if (label === 'nothing plugged in') return 'nothing is plugged into the port';
+      return 'the port is down (link down)';
+    };
+
     if (sub === '' || sub === 'process') {
       // `ospf <areaId>` here put the *area* where a process id belongs: a real box prints the process it was
       // given in `router ospf <process-id>`. This console has no process id, so the line names the router id
@@ -7964,23 +8001,60 @@ class CliSession {
           // Name the port and say why nothing is on it: a passive interface forms no adjacency, and a port
           // OSPF is not running on is not in the table at all.
           const iface = ifaces.filter(function (i) { return i.name === wanted.name; })[0];
+          const stuck = cannotCarry(wanted.name);
+          const port = dev.interfaces.get(wanted.name);
           if (!iface) {
-            out.push('% ' + wanted.name + ' is not carrying OSPF' +
-              (dev.interfaces.get(wanted.name) ? ' (no address, shut down, or not an OSPF interface)' : ''));
+            // Name the reason this port is not in the process instead of listing the three it might be: a
+            // shut port and an unaddressed one are different mistakes, and "no address, shut down, or not an
+            // OSPF interface" made the operator check all three.
+            if (!port) {
+              out.push('% No interface ' + wanted.name + ' on ' + dev.name);
+            } else if (stuck) {
+              out.push('% ' + wanted.name + ' is not carrying OSPF: ' + cannotCarryClause(stuck));
+            } else if (!port.ip || !port.mask) {
+              out.push('% ' + wanted.name + ' is not carrying OSPF: it has no address' +
+                ' (an OSPF interface is an addressed port)');
+            } else {
+              out.push('% ' + wanted.name + ' is not carrying OSPF: it is not in the OSPF process');
+            }
           } else if (iface.passive) {
             out.push('% ' + wanted.name + ' is passive: it advertises its prefix and forms no adjacency');
           } else {
             const why = refusalOn(wanted.name);
-            out.push(why
-              ? '% no neighbour on ' + wanted.name + ': ' + refusalWhy(why)
-              : '% no neighbour on ' + wanted.name + ' (nothing on the other end runs OSPF here)');
+            if (why) out.push('% no neighbour on ' + wanted.name + ': ' + refusalWhy(why));
+            else if (stuck) {
+              out.push('% no neighbour on ' + wanted.name + ': ' + cannotCarryClause(stuck) +
+                ', so no Hello leaves it');
+            } else out.push('% no neighbour on ' + wanted.name + ' (nothing on the other end runs OSPF here)');
           }
         } else if ((dev.ospfRejected || []).length) {
           const rejected = dev.ospfRejected;
           out.push('% no adjacencies: ' + rejected.length + ' link(s) were offered and refused');
           for (const r of rejected) out.push('  ' + r.iface + ': ' + refusalWhy(r));
         } else {
-          out.push('% no adjacencies: nothing on the other end of an OSPF interface is running OSPF');
+          // Every OSPF port, and why each has no neighbour. The engine's test for "this port is in the
+          // process" is an address (computeOspf() takes every enabled port with one), so an addressed port
+          // that is shut is still configured for OSPF - it just cannot send - and it is that port the engine
+          // drops from `ospfInterfaces`, leaving the console nothing but the far end to blame for an empty
+          // table. A port that can carry a Hello and still has no neighbour is the far end's business, and
+          // only that case keeps the sentence this console has used since #1371.
+          const ports = [];
+          for (const i of dev.interfaces.values()) {
+            if (!i.ip || !i.mask) continue;
+            const rec = ifaces.filter(function (x) { return x.name === i.name; })[0];
+            ports.push({ name: i.name, reason: cannotCarry(i.name) || ((rec && rec.passive) ? 'passive' : null) });
+          }
+          const stuck = ports.filter(function (p) { return p.reason; });
+          if (!stuck.length) {
+            out.push('% no adjacencies: nothing on the other end of an OSPF interface is running OSPF');
+          } else {
+            out.push('% no adjacencies: no OSPF interface has a neighbour');
+            for (const p of ports) {
+              out.push('  ' + p.name + ': ' + (p.reason === 'passive'
+                ? 'passive interface (advertises its prefix, forms no adjacency)'
+                : (p.reason || 'nothing on the other end is running OSPF')));
+            }
+          }
         }
         return out;
       }
