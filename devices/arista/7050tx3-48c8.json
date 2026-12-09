@@ -1,0 +1,118 @@
+{
+  "vendor": "arista",
+  "model": "7050TX3-48C8",
+  "label": "Arista 7050TX3-48C8",
+  "aliases": [
+    "DCS-7050TX3-48C8"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7050TX3-48C8 - 1RU 10GBASE-T/100G leaf: 48x RJ-45 at 1G/2.5G/5G/10GBASE-T (Ethernet1-48) and 8x QSFP100 cages at 40/100G (Ethernet49-56), each QSFP also breaking out to 4x 25G/10G or 2x 50G; 1.28 Tbps full duplex (2.56 Tbps bidirectional), 1 Bpps, 3 us latency on the copper ports against the 800 ns the SFP variants quote; 212 W typical / 346 W maximum; 17.3 x 1.75 x 18.4 in, 20.6 lb (9.36 kg); 8 GB DRAM / 8 GB flash, minimum EOS 4.24.0.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "rj45",
+    "speedCaps": [
+      1000,
+      2500,
+      5000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet49",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet50",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet51",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet52",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet53",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet54",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet55",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet56",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "notes": "Port census from the 7050X3 Series datasheet (03-0040-46, read 2026-12-09), Technical Specifications table: the Ports row of the model's column. '48x 1/2.5/5/10G-T / 8x QSFP100'. The only member of the 7050X3 family with copper access ports, and the only one whose latency column reads 3 us - footnote 3 says 'Measured latency is for the 10GBase-T ports', so the copper side is the slow side and the figure is not the 800 ns the rest of the family quotes. The speed ladder comes from the model overview: 'the TX3 RJ45 ports allows 1G, 2.5G, 5G, and 10G speeds'. No 100Mb: the table's 'Max 1GbE Ports' is 48, one per socket, and 100M is absent from the TX3 ladder.",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Series-Q%26A.pdf"
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "vendor": "arista",
+  "model": "7050SX3-48C8",
+  "label": "Arista 7050SX3-48C8",
+  "aliases": [
+    "DCS-7050SX3-48C8"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7050SX3-48C8 - 1RU 10G/100G leaf: 48x SFP+ cages at 1/10G (Ethernet1-48) and 8x QSFP100 cages at 40/100G (Ethernet49-56), each QSFP also breaking out to 4x 25G/10G or 2x 50G; 1.28 Tbps full duplex (2.56 Tbps bidirectional), 1 Bpps, 800 ns cut-through; 106 W typical / 285 W maximum; 17.3 x 1.75 x 18.4 in, 21 lb (9.45 kg); 8 GB DRAM / 8 GB flash, minimum EOS 4.24.0.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "sfp+",
+    "speedCaps": [
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet49",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet50",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet51",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet52",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet53",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet54",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet55",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet56",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "notes": "Port census from the 7050X3 Series datasheet (03-0040-46, read 2026-12-09), Technical Specifications table: the Ports row of the model's column. '48x SFP+ / 8x QSFP100'. The Q&A port-numbering table gives 'Ports 1 - 56' and puts the 40G/100G block at 49-56. Max interfaces: 64x 10G, 48x 1G, 16x 50G/25G, 8x 40G/100G. Note the asymmetry with the 48YC8: same family, same 48-port faceplate, SFP+ at 10G here against SFP28 at 25G there, and the throughput column says so (1.28 (2.56) Tbps against 2 (4) Tbps).",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Series-Q%26A.pdf"
+  ]
+}
