@@ -221,7 +221,7 @@ copies the value through untouched (`engine/media.js:1098`), and the device-wide
 a socket whose `poeIn` is still `null` (`:1122-1124`) — so a mains-supplied box that `isPoePd()`
 matches on its model (`:1174`) keeps its sockets empty instead of claiming 12.95 W on each. The
 allocation loop skips such a socket for the same reason (`engine/simulator.js:3073`). 138 specs spell
-960 sockets this way, counted over `devices/` on 2026-12-08 with the MikroTik inlet rows — the five RB924
+960 sockets this way, counted over `devices/` on 2026-12-09 with the MikroTik inlet rows — the five RB924
 KNOT sheets and the GPERx6 among them — the two Catalyst 9800 sheets, the six airMAX ac inlets
 below, the U6 Mesh Pro's second socket and the five TP-Link wall plates. 56 Ubiquiti
 sheets hold 672, the seven cold sockets of `devices/ubiquiti/us-8.json` among them. The groups behind
@@ -250,10 +250,12 @@ WiFi 5 AC access points whose second GbE socket only bridges: `devices/ubiquiti/
 `uap-ac-m-pro.json`, `uap-ac-mesh-pro.json`, `uap-ac-hd.json` and `uap-ac-shd.json`, one cold
 socket each - Ubiquiti labels the powered socket `Main` and the other `Secondary`, "used for
 bridging", and prints no PoE row for it. Each Main socket now draws the printed maximum (9, 9,
-9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Fifty-eight MikroTik
-sheets hold 238 - the 45 sheets and 209 sockets first counted here, plus the 13 sheets and 29 sockets
+9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Sixty-four MikroTik
+sheets hold 245 - the 45 sheets and 209 sockets first counted here, plus the 13 sheets and 29 sockets
 the later inlet repairs made cold (four apiece on the 2025 hEX S, the hAP be lite and the three hAP ax
-lite/ax S boards, two on the RB953GS-5HnT-RP and one on each of the seven wAP boards): the
+lite/ax S boards, two on the RB953GS-5HnT-RP and one on each of the seven wAP boards), plus the six
+sheets and seven sockets the inlet repairs of 2026-12-08 made cold - the five RB924 KNOT sheets at one
+data socket each (#1999, `ether2` is not an inlet) and the GPERx6 at two (#1990, `eth2`/`eth3`): the
 twelve copper sockets of `devices/mikrotik/rb1100dx4.json` beside the one inlet its manual names
 (`eth13`, 25.5 W), five apiece on fifteen Chateau/d53g/s53ug sheets that declare no inlet on any
 port, and 38 on the five single-inlet boards - every socket beside the inlet, five of them the
