@@ -1,9 +1,9 @@
 {
   "vendor": "arista",
-  "model": "7280R3-48YC8",
-  "label": "7280R3 48YC8 25G/100G router",
+  "model": "7280SR3-48YC8",
+  "label": "Arista 7280SR3-48YC8",
   "category": "router",
-  "description": "1 RU 2 Tbps deep-buffer routing platform with 48 SFP28 ports that run at 1G, 10G or 25G plus 8 QSFP28 ports at 100G or 40G, all fixed - there are no line-card or module slots. Designed for internet peering and WAN edge roles with full BGP tables and a 4 GB buffer.",
+  "description": "Arista 7280SR3-48YC8 - 1RU 2 Tbps deep-buffer switch router (7280R3 series): 48x SFP28 as Ethernet1-48 running 1G, 10G or 25G, plus 8x QSFP28 as Ethernet49-56 at 100G or 40G. Fixed configuration, no line-card or module slots; 4 GB packet buffer for full BGP tables at the peering and WAN edge.",
   "capabilities": [
     "l3-forward",
     "cli",
@@ -624,5 +624,14 @@
     }
   ],
   "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf",
-  "notes": "7280R3 data sheet: \"7280SR3-48YC8 series: 48 port 25G and 8 port 100G\", \"2 Tbps wire speed performance with 4GB buffer, 48 x 25G SFP and 8 x 100G QSFP\". The SFP ports support 1/10/25G operation and the QSFP ports support 100G, 40G or breakout, hence the speedCaps. Fixed 1 RU chassis: no expansion slots."
+  "notes": "Port census read 2026-12-09 from the \"7280R3 Series | Technical Specifications\" Model Comparison table, 7280SR3-48YC8 column (page 13 of Arista \"7280R3 Series Data Center Switch Router\", Data Sheet): Ports \"48 x SFP 1/10/25G, 8 x QSFP100\"; Max 400G Ports -; Max 100G Ports 8; Max 50G Ports 16; Max 40G Ports (using QSFP+) 8; Max 25/10G Ports 80; Max 1G Ports 48; Max Total Interfaces 80. Every SFP cage runs 1G, 10G and 25G (the sheet prints 48 for each of the 25/10G and 1G maxima), so speedCaps is [1000, 10000, 25000], and every QSFP cage is 100G or 40G, hence [40000, 100000]. The 80 and 16 maxima are the 48 SFP plus 4x 25G/10G or 2x 50G breakout channels per QSFP cage, not ports; breakout is not modelled as interfaces, as on devices/arista/7504r.json.\n\nRest of the column: 2.0 (4.0) Tbps; 1 Bpps; from 3.8 us; Quad-Core x86; 8 Gigabytes system memory; 4 GB packet buffer; 8 GB flash; 1 mgmt; 1 RJ-45 console; 2 supplies (1+1) PWR-511; 2 fans (N+1) FAN-7011M; front-to-rear and rear-to-front airflow; 1RU 17.3 x 1.72 x 18.38 in (43.99 x 4.35 x 46.7 cm); 154 W / 324 W; 20.2 lbs (9.18 kg); licence Group 2; minimum EOS 4.26.0.\n\nThis file used to carry the model \"7280R3-48YC8\" and the label \"7280R3 48YC8 25G/100G router\". Arista does not sell a 7280R3-48YC8: the SKU in the ordering table is \"DCS-7280SR3-48YC8-F Arista 7280R3, 48x25GbE SFP and 8x100G QSFP switch router, front to rear air, 2 x AC\", with -R (rear to front) and # (configurable fans and psu) siblings, and 7280R3 is the series. The old name is kept as an alias so a search for it still lands here. The 7280SR3K-48YC8 and 7280SR3K-48YC8A columns print the identical port list and differ only in 64 GB memory, \"large routes\" and an Eight-Core x86 CPU (minimum EOS 4.25.1 and 4.27.2), so both are aliases; the 7280SR3E-40YC6-M is a different frame (40 SFP, 6 QSFP) and has its own spec.",
+  "aliases": [
+    "DCS-7280SR3-48YC8",
+    "7280R3-48YC8",
+    "7280SR3K-48YC8",
+    "7280SR3K-48YC8A"
+  ],
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf"
+  ]
 }

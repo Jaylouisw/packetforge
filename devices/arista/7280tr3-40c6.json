@@ -1,0 +1,132 @@
+{
+  "vendor": "arista",
+  "model": "7280TR3-40C6",
+  "label": "Arista 7280TR3-40C6",
+  "aliases": [
+    "DCS-7280TR3-40C6"
+  ],
+  "category": "router",
+  "description": "Arista 7280TR3-40C6 - 1RU copper 10G deep-buffer switch router (7280R3 series, 800/1600 Gbps): 40x 10GBASE-T RJ45 as Ethernet1-40 (36 rate-agile 1G/10G, 4 fixed at 10G) plus 6x 100G QSFP28 cages as Ethernet41-46 at 100G or 40G.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 36,
+    "type": "ethernet",
+    "connector": "rj45",
+    "speed": "10G",
+    "speedCaps": [
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet37",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Ethernet38",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Ethernet39",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Ethernet40",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Ethernet41",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet42",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet43",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet44",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet45",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        100000,
+        40000
+      ]
+    },
+    {
+      "name": "Ethernet46",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        100000,
+        40000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf"
+  ],
+  "notes": "Port census read 2026-12-09 from the \"7280R3 Series | Technical Specifications\" Model Comparison table, 7280TR3-40C6 column (page 15): Ports \"40 x 10GBASE-T RJ45, 6 x QSFP100\"; Max 400G Ports -; Max 100G Ports 6; Max 50G Ports 12; Max 40G Ports (using QSFP+) 6; Max 10G/25G Breakouts 12; 10G Only RJ45 Ports 4; 1G/10G RJ45 Ports 36; Max Total Interfaces 52. The split of the 40 copper ports is the sheet's own: 36 rate-agile and 4 that run 10G only. The sheet prints counts, not port numbers, so this spec numbers the rate-agile ports Ethernet1-36 and the 10G-only ports Ethernet37-40 - catalogue numbering, stated here because the document gives none. The 6 QSFP100 cages run 100G or 40G; their 12x 50G and 12x 10G/25G maxima are breakout channels, not ports.\n\nRest of the column: 800 (1600) Gbps; 600 Mpps; from 3.8 us; Quad-Core x86; 8 GB memory; 2 GB packet buffer; 8 GB flash; no SSD; 1 mgmt; 1 RJ-45 console; 2 supplies (1+1) PWR-511; 2 fans (N+1) FAN-7011M; front-to-rear and rear-to-front airflow; 1RU 17.3 x 1.72 x 18.46 in (43.99 x 4.37 x 46.9 cm); 186 W / 242 W; 21.1 lbs (9.57 kg); licence Group 2; minimum EOS 4.30.0. The Synchronous Ethernet row is blank on this model (the SR3E-40YC6-M is the SyncE one), so no PTP capability is declared.\n\nOrdering information: \"DCS-7280TR3-40C6-F Arista 7280R3, 40x10GbE RJ45 and 6x100G QSFP switch router, front to rear air, 2 x AC\", with -R (rear to front) and # (configurable fans and psu) siblings. There is no 7280TR3K-40C6 in the ordering table."
+}

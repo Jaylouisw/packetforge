@@ -1,0 +1,37 @@
+{
+  "vendor": "arista",
+  "model": "7280CR3-96",
+  "label": "Arista 7280CR3-96",
+  "aliases": [
+    "DCS-7280CR3-96",
+    "7280CR3K-96",
+    "DCS-7280CR3K-96"
+  ],
+  "category": "router",
+  "description": "Arista 7280CR3-96 - 2RU 96x 100G QSFP28 deep-buffer switch router (7280R3 series, 9.6/19.2 Tbps, 64 GB memory, 16 GB packet buffer): 96 QSFP28 cages as Ethernet1-96 at 100G or 40G; each cage breaks out to 2x 50G or 4x 25G/10G, which is where the sheet maxima of 192x 50G and 192x 25G/10G come from.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 96,
+    "type": "ethernet",
+    "connector": "qsfp28",
+    "speed": "100G",
+    "speedCaps": [
+      100000,
+      40000
+    ]
+  },
+  "interfaces": [],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf"
+  ],
+  "notes": "Port census read 2026-12-09 from the \"7280R3 Series | Technical Specifications\" Model Comparison table, 7280CR3-96 column (page 12): Ports \"96 x QSFP100\"; Max 400G Ports -; Max 100G Ports 96; Max 50G Ports 192; Max 40G Ports (using QSFP+) 96; Max 25/10G Ports 192; Max 1G Ports -; Max Total Interfaces 192. Every cage runs 100G or 40G and the higher maxima are breakout channels, not ports (2x 50G, 4x 25G/10G per cage), so speedCaps is [100000, 40000].\n\nRest of the column: 9.6 (19.2) Tbps; 4 Bpps; from 3.8 us; Quad-Core x86; 64 Gigabytes system memory; 16 GB packet buffer; 8 GB flash; 120 GB SSD; 1 mgmt; 1 RJ-45 console; 2 supplies (1+1) PWR-2411; 4 fans (N+1) FAN-7012H; front-to-rear airflow; 2RU 17.3 x 3.46 x 29.96 in (43.99 x 8.79 x 76.1 cm); 1003 W / 1803 W; 52 lbs (23.6 kg); licence Group 4; minimum EOS 4.24.0.\n\nOrdering information: \"DCS-7280CR3-96-F Arista 7280R3, 96x100GbE QSFP switch router, front to rear air, 2 x AC\" and \"DCS-7280CR3-96# ... configurable fans and psu\". The 7280CR3K-96 column prints the identical 96 QSFP100 port list and differs only in \"large routes\" (\"DCS-7280CR3K-96-F ... 96x100GbE QSFP switch router, large routes\"), so it is an alias."
+}

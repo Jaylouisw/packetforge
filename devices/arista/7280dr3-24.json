@@ -1,0 +1,38 @@
+{
+  "vendor": "arista",
+  "model": "7280DR3-24",
+  "label": "Arista 7280DR3-24",
+  "aliases": [
+    "DCS-7280DR3-24",
+    "7280DR3K-24",
+    "DCS-7280DR3K-24"
+  ],
+  "category": "router",
+  "description": "Arista 7280DR3-24 - 1RU 24x 400G QSFP-DD deep-buffer switch router (7280R3 series, 9.6/19.2 Tbps, 16 GB packet buffer): 24 QSFP-DD cages as Ethernet1-24, each running 400G, 100G or 40G; a cage also breaks out to 4x 100G or 8x 25G/10G, which is where the sheet maxima of 96x 100G and 192x 25G/10G come from.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "connector": "qsfpdd",
+    "speed": "400G",
+    "speedCaps": [
+      400000,
+      100000,
+      40000
+    ]
+  },
+  "interfaces": [],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf"
+  ],
+  "notes": "Port census read 2026-12-09 from the \"7280R3 Series | Technical Specifications\" Model Comparison table, 7280DR3-24 column (page 8 of Arista \"7280R3 Series Data Center Switch Router\", Data Sheet): Ports \"24 x QSFP-DD\"; Max 400G Ports 24; Max 100G Ports 96; Max 50G Ports 192; Max 40G Ports (using QSFP+) 24; Max 25/10G Ports 192; Max Total Interfaces 192. The 96 and 192 are four and eight channels of one cage, not port counts, so the 24 cages are the ports and speedCaps is [400000, 100000, 40000] - the three rates the sheet prints as per-cage maxima. Breakout is not modelled as interfaces, the treatment devices/arista/7504r.json gives its QSFP100 cages.\n\nRest of the same column: throughput 9.6 (19.2) Tbps; 4 Bpps; latency from 3.8 us; Quad-Core x86; 8 GB system memory (64 GB optional); 16 GB packet buffer; 8 GB flash; 1x 100/1000 mgmt; 1x RJ-45 console; 2 hot-swap supplies (1+1) PWR-1511 AC or DC; 3 fans (N+1) FAN-7011H; front-to-rear airflow; 1RU 17.3 x 1.72 x 22.6 in (43.99 x 4.37 x 57.4 cm); 650 W / 1100 W typical/max; 28 lbs (12.7 kg); EOS feature licence Group 4; minimum EOS 4.22.2.\n\nOrdering information (same sheet): \"DCS-7280DR3-24-F Arista 7280R3, 24x400GbE QSFP-DD switch router, front to rear air, 2 x AC\", \"DCS-7280DR3-24# ... configurable fans and psu\", \"DCS-7280DR3-24-M# ... expn mem\". The 7280DR3K-24 column prints the same 24 QSFP-DD ports and the same maxima and differs only in 64 GB memory, \"large routes\" and minimum EOS 4.23.1 (\"DCS-7280DR3K-24-F ... large routes\"), so it is carried as an alias rather than a second spec: memory and route scale are not fields this catalogue models. The 7280PR3-24 beside it is the same box with OSFP cages instead of QSFP-DD and is not modelled - see research/arista-7280r3-series-census.md section 6."
+}
