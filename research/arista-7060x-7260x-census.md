@@ -126,7 +126,7 @@ each can be checked without the other:
 | 7060CX-32S / 7060CX2-32S | Q&A worked example on 7060CX32; NetBox `DCS-7060CX-32S-{R,F}` and `DCS-7060CX2-32S-{R,F}` (`Ethernet1/1`..`32/1`, pair `33`/`34`, 35 interfaces with Management1) |
 | 7260CX-64 | SONiC Arista platform map: hwsku `Arista-7260CX-64`, asic ports -> `Ethernet1/1`.. |
 | 7060DX5-64S | SONiC map (`Arista-7060DX5-64S`, eight lanes per cage) and NetBox `DCS-7060DX5-64S-{R,F}` |
-| 7260QX-64 | none. SONiC maps it `Et1`..`Et66`, all flat, pair included |
+| 7260QX-64 | EOS's single-lane rule + the datasheet's no-breakout note (next paragraph); SONiC maps it `Et1`..`Et66`, all flat, pair included |
 
 **The pair is flat because it is not a cage.** An SFP+ port is one lane and has no master, so it prints
 `Ethernet33`, not `Ethernet33/1`; there is no `Ethernet33/1` on the box.
