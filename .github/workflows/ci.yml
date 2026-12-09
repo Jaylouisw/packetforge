@@ -149,28 +149,42 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}
+          STATE: ${{ github.event.pull_request.state }}
+          MERGED: ${{ github.event.pull_request.merged }}
         run: |
           set -eu
           echo "skip=false" >> "$GITHUB_OUTPUT"
           echo "data_only=false" >> "$GITHUB_OUTPUT"
 
           if [ -n "${NUMBER:-}" ]; then
-            # The same bound the twelve shard reads carry: `gh` has none, and a stalled call
-            # would hold this job to its 10-minute kill and lose the log with it. A read the
-            # bound kills answers empty, and empty is the standing "could not ask - build
-            # anyway" branch below.
-            state=$(timeout --signal=TERM --kill-after=5 20 gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq 'if .merged then "merged" else .state end' 2>/dev/null || true)
-            case "${state:-}" in
+            # The answer is in the event that started this run: `state` and `merged` are both
+            # fields of the payload `pull_request` delivers, and reading them costs nothing
+            # where the `pulls/N` call this replaces cost 1.5 s on average (slowest 9 s).
+            # A payload that says closed and not whether it merged is asked the old way, and
+            # that read keeps the bound the old one carried: `gh` has none of its own, and a
+            # stalled call would hold this job to its 10-minute kill and lose the log with
+            # it. A read the bound kills answers empty, and empty is the standing "could not
+            # ask - build anyway" branch below.
+            state="${STATE:-}"
+            merged="${MERGED:-}"
+            if [ "${state}" = "closed" ] && [ "${merged}" != "true" ] && [ "${merged}" != "false" ]; then
+              merged=$(timeout --signal=TERM --kill-after=5 20 gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq '.merged' 2>/dev/null || true)
+            fi
+            if [ "${merged}" = "true" ]; then state=merged
+            elif [ "${state}" = "closed" ]; then state=closed
+            else state=open
+            fi
+            case "${state}" in
               merged)
                 echo "skip=true" >> "$GITHUB_OUTPUT"
-                echo "pull #${NUMBER} has merged - this job cannot gate anything, so its steps stand down"
+                echo "pull #${NUMBER} was merged before this run started - this job cannot gate anything, so its steps stand down"
                 exit 0 ;;
               closed)
                 echo "pull #${NUMBER} is closed but not merged - a closed pull request can be reopened, so this job builds rather than report a check that ran nothing" ;;
               open)
-                echo "pull #${NUMBER} is open - building unless the diff is data-only" ;;
+                echo "pull #${NUMBER} is open as this run started - building unless the diff is data-only" ;;
               *)
-                echo "could not ask whether pull #${NUMBER} is still open (${state:-no reply}) - building anyway" ;;
+                echo "could not tell whether pull #${NUMBER} is still open (${state:-no reply}) - building anyway" ;;
             esac
           fi
 
@@ -451,41 +465,60 @@ jobs:
       # empty: every required check `pass` and not one suite run. It stays that way, because
       # a reopen starts no run of its own, so nothing re-tests the head until someone pushes.
       #
-      # One read answers both parts: `gh api pulls/N` reports `state: closed` for a merged and
-      # an unmerged close alike (measured: #1964 and #1958 are closed, unmerged, `state:
-      # closed`), so `.merged` is what tells them apart. An absent answer, a timed-out API
-      # call or a body that does not parse runs the leg exactly as before.
+      # The answer is read from the event that started this run, not from the API. The
+      # payload a `pull_request` event delivers carries the same two fields the read was
+      # fetching - `state` and `merged` - frozen at the moment the event fired.
+      #
+      # That is worth 0 s where the read cost 1.50 s: measured over 60 shard jobs across runs
+      # 48370681984, 48370866151, 48372191580, 48372433466, 48373663919 and 48373893131, the
+      # `pulls/N` read averaged 1.50 s before the first suite (slowest 9 s), on twelve boxes
+      # at once - 18 s of a run's aggregate and up to 9 s of its pole, for an answer the
+      # runner had already been handed. A shell `case` over the payload is free: no token, no
+      # call, nothing to time out.
+      #
+      # And it is the safer direction. The API read answered about the pull request *then*,
+      # so a head that merged while its shards sat in the queue stood down and reported
+      # `success` having run nothing - the green-and-empty leg a gate cannot see. The payload
+      # answers about the pull request *when this run started*, so such a leg runs its suites
+      # instead. The one state that still stands down is the one no matrix can change: a run
+      # the `closed` event of a merged pull request started. A payload that says `closed` and
+      # does not say whether it merged - which the runner does not produce today, and which
+      # is the one shape where the cheap answer is not an answer - is still asked the old
+      # way, bounded.
       - name: Is this pull request still open
         id: still_open
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
           NUMBER: ${{ github.event.pull_request.number }}
+          # The two fields `pulls/N` was read for, taken from the event that started the run.
+          STATE: ${{ github.event.pull_request.state }}
+          MERGED: ${{ github.event.pull_request.merged }}
         run: |
           set -eu
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
+          if [ "${EVENT}" != "pull_request" ]; then
             exit 0
           fi
-          # Bounded, because the paragraph above already promises that "a timed-out API call
-          # runs the leg exactly as before" and nothing here ever timed out: `gh` has no
-          # bound of its own, so a call that stalls holds the step until the job's
-          # `timeout-minutes: 10` kills it - and that kill takes the log, so the leg reports
-          # a red with no reason in it instead of twelve boxes that ran. 20 s is a bound on a
-          # connection that has stopped, not on a slow one: a `pulls/N` read answers in about
-          # 0.9 s (measured across the arm's reads on run 48212971833) and 3 s is the slowest
-          # one in a day's logs. A read that the bound kills leaves `state` empty, which is
-          # the same "could not ask" branch a 502 takes - the leg runs.
-          state=$(timeout --signal=TERM --kill-after=5 20 gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq 'if .merged then "merged" else .state end' 2>/dev/null || true)
-          case "${state:-}" in
-            merged)
-              echo "closed=true" >> "$GITHUB_OUTPUT"
-              echo "pull #${NUMBER} has merged - this leg cannot gate anything, so it stands down" ;;
-            closed)
-              echo "pull #${NUMBER} is closed but not merged - a closed pull request can be reopened, and this leg would then be a green check that ran nothing, so it runs" ;;
-            "")
-              echo "could not ask whether pull #${NUMBER} is still open - no reply from the API - running the leg" ;;
-            *)
-              echo "pull #${NUMBER} is ${state} - running the leg" ;;
-          esac
+          state="${STATE:-}"
+          merged="${MERGED:-}"
+          # The fallback carries the bound the read itself carried: `gh` has none of its own,
+          # and a call that stalls holds this step until the job's `timeout-minutes: 10` kills
+          # it - and that kill takes the log, so the leg reports a red with no reason in it
+          # instead of twelve boxes that ran. 20 s is a bound on a connection that has
+          # stopped, not on a slow one. A read the bound kills leaves `merged` empty, and an
+          # empty answer is not `true`, so the leg runs.
+          if [ "${state}" = "closed" ] && [ "${merged}" != "true" ] && [ "${merged}" != "false" ]; then
+            echo "pull #${NUMBER}: the payload says closed and not whether it merged - asking the API, bounded at 20 s"
+            merged=$(timeout --signal=TERM --kill-after=5 20 gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq '.merged' 2>/dev/null || true)
+          fi
+          if [ "${merged}" = "true" ]; then
+            echo "closed=true" >> "$GITHUB_OUTPUT"
+            echo "pull #${NUMBER} was merged before this run started - this leg cannot gate anything, so it stands down"
+          elif [ "${state}" = "closed" ]; then
+            echo "pull #${NUMBER} is closed but not merged - a closed pull request can be reopened, and this leg would then be a green check that ran nothing, so it runs"
+          else
+            echo "pull #${NUMBER} is ${state:-open} as this run started - running the leg"
+          fi
 
       - name: Provide the runtime this leg is named for
         if: steps.still_open.outputs.closed != 'true'
