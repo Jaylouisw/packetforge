@@ -24,6 +24,34 @@ const PORT_NAMES = {
   rdp: 3389
 };
 
+// The name a box *prints* for a port number, which is not the same table as the names it accepts.
+//
+// `show access-lists` does not echo the operand that was typed. One Cisco Networking Academy lab types
+// `access-list 100 permit tcp any any eq 80` and then `access-list 100 permit tcp host 192.168.10.3 host
+// 10.2.2.1 eq 22`, and the `show access-lists` capture on the next page reads back `20 permit tcp any any
+// eq www (111 matches)` beside `10 permit tcp host 192.168.10.3 host 10.2.2.1 eq 22 (22 matches)`: the port the
+// platform has a name for is printed by that name, the one it does not (22, ssh) keeps the number. A
+// TechRepublic walk-through of the same prompt shows the same rewrite from the other end -
+// `access-list 158 permit tcp any any eq 80` printing `10 permit tcp any any eq www` - and the same article
+// says why 443 stays a number: the IOS list is the RFC 1700 era one, and "the first two applications that I
+// would add would be HTTPS at port 443 and RDP ... at 3389".
+//
+// The table is the named-port list the `eq ?` prompt prints (34 names, transcribed in that article and in the
+// vendor's ACL chapters), minus 514: both `cmd` and `syslog` name it, no capture read shows which one a box
+// prints, so 514 keeps its number rather than guessing. Names this console accepts but the platform does not
+// (http, https, dns, ssh, rdp, mysql, ...) therefore print as numbers - which is what a box would hold for
+// `eq 443`, and the only honest rendering of a word a box would not have taken at all.
+//
+// research/show-access-lists-port-names.md holds the captures and the half that is still open.
+const PORT_DISPLAY_NAMES = {
+  179: 'bgp', 19: 'chargen', 13: 'daytime', 9: 'discard', 53: 'domain', 3949: 'drip',
+  7: 'echo', 512: 'exec', 79: 'finger', 21: 'ftp', 20: 'ftp-data', 70: 'gopher',
+  101: 'hostname', 113: 'ident', 194: 'irc', 543: 'klogin', 544: 'kshell', 513: 'login',
+  515: 'lpd', 119: 'nntp', 496: 'pim-auto-rp', 109: 'pop2', 110: 'pop3', 25: 'smtp',
+  111: 'sunrpc', 49: 'tacacs', 517: 'talk', 23: 'telnet', 37: 'time', 540: 'uucp',
+  43: 'whois', 80: 'www'
+};
+
 function err(code, message) {
   return { error: { code: code, message: message } };
 }
@@ -141,6 +169,34 @@ function parsePort(raw) {
   }
   if (Object.prototype.hasOwnProperty.call(PORT_NAMES, s)) return PORT_NAMES[s];
   return null;
+}
+
+// The name this platform prints for a port number, or null when it has none.
+function displayPortName(port) {
+  const n = Number(port);
+  if (!Number.isInteger(n)) return null;
+  return Object.prototype.hasOwnProperty.call(PORT_DISPLAY_NAMES, n) ? PORT_DISPLAY_NAMES[n] : null;
+}
+
+// One entry line with every port operand spelled the way the box prints it.
+//
+// Everything else in the line is the text that was typed - the addresses, the `log` flag - because this console
+// keeps the typed line as the entry's identity (the counters are keyed by it) and only the port operand is
+// rewritten. A token that does not resolve to a port is left exactly as it is: `spellPorts` is a display
+// helper, not a second parser, so a line the parser accepted cannot come back altered in any other place.
+function spellPorts(line) {
+  const text = String(line === undefined || line === null ? '' : line);
+  // A replacement over the operator and the word after it, not a split-and-rejoin: a printed line carries the
+  // column padding between the action and the address, and collapsing that whitespace would move a standard
+  // entry's address out from under its heading. The character before the operator is captured and re-emitted so
+  // the replacement cannot match the `eq` inside a longer word either.
+  return text.replace(/(^|[^A-Za-z0-9-])(eq|gt|lt)( +)([A-Za-z0-9-]+)/gi,
+    function (whole, lead, op, gap, word) {
+      const value = parsePort(word);
+      if (value === null) return whole;
+      const name = displayPortName(value);
+      return lead + op + gap + (name === null ? String(value) : name);
+    });
 }
 
 function portMatches(spec, pkt) {
@@ -580,5 +636,7 @@ module.exports = {
   validateAcl,
   sortAcl,
   numberedEntries,
-  displayBody
+  displayBody,
+  displayPortName,
+  spellPorts
 };
