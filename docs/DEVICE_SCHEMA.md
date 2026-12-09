@@ -250,7 +250,11 @@ WiFi 5 AC access points whose second GbE socket only bridges: `devices/ubiquiti/
 `uap-ac-m-pro.json`, `uap-ac-mesh-pro.json`, `uap-ac-hd.json` and `uap-ac-shd.json`, one cold
 socket each - Ubiquiti labels the powered socket `Main` and the other `Secondary`, "used for
 bridging", and prints no PoE row for it. Each Main socket now draws the printed maximum (9, 9,
-9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Sixty-four MikroTik
+9, 17 and 20 W) where all five had asked for 25.9 W, two 12.95 W guesses apiece. Those groups add to
+655; the last seventeen are the four sheets repaired below whose cold sockets had no group of their
+own - the seven of `devices/ubiquiti/us-8.json`, four apiece beside the inlet on
+`devices/ubiquiti/usw-flex-mini.json` and `usw-flex-xg.json`, the U6 Mesh Pro's silent second socket
+and the NanoBeam Gen2's passthrough `eth1`. Sixty-four MikroTik
 sheets hold 245 - the 45 sheets and 209 sockets first counted here, plus the 13 sheets and 29 sockets
 the later inlet repairs made cold (four apiece on the 2025 hEX S, the hAP be lite and the three hAP ax
 lite/ax S boards, two on the RB953GS-5HnT-RP and one on each of the seven wAP boards), plus the six
