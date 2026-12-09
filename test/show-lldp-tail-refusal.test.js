@@ -64,6 +64,8 @@ function isCommand(cmd) {
 }
 function untypeable(text) {
   return commandsIn(text).filter(function (cmd) {
+    // Ordinary control flow, not an exemption: this filter only picks the command-shaped strings out of the
+    // sentence so a piece of prose is not run as a line of configuration.
     if (!isCommand(cmd)) return false;
     return run(cmd).some(function (l) { return /^%/.test(l); });
   });
