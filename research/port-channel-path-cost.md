@@ -1,77 +1,74 @@
-# What a port-channel charges the spanning tree: the aggregate rule, and the arithmetic nobody publishes
+# What a port-channel charges the spanning tree: the vendor's GEC table, found
 
-**Question (one, narrow).** When several ports are bundled into one port-channel, what path cost does the
-spanning tree charge that bundle on a Cisco-style switch - and does this simulator's rule (the member's cost
-divided by the number of members) produce a number the vendor could have printed?
+**Question (one, narrow).** When several 1 Gb ports are bundled into one port-channel, what path cost does the
+spanning tree charge that bundle on a Cisco-style switch running the **short** method - the method this model
+runs and the Catalyst default - and is this engine's figure (a member's cost divided by the member count) one
+the vendor could have printed?
 
-**Verdict: the *rule* is settled - the cost comes from the port-channel's bandwidth, which is the sum of the
-active members' bandwidths - and the *arithmetic* is not.** This engine divides and rounds down to the short
-table's floor, which reaches a value (`1`) no vendor table could produce for a 3 Gb/s bundle, because the
-vendor's own long-method number for a two-member bundle (10,000) is half of one member's (20,000), not the
-table's cost for 2 Gb/s, and the short table has no row between 1 Gb (4) and 10 Gb (2) for an aggregate to
-land on. Nothing in the engine was changed: the one number the engine could adopt is one no source states.
+**Verdict: the number is a published table, and the engine's division contradicted it.** Cisco's own community
+answer prints the GEC row for `N x 1 Gbps` - short `4, 3, 2, 2, 2, 2, 2, 1` for one to eight members - and a
+live capture on IOS XE 17.18.2 prints the two ends of it (`Po1 ... FWD 3` for two members, `1` for eight). So
+two members cost **3**, not half of a single member's 4, and three or four members cost **2**, not the short
+table's floor of 1. The previous version of this note concluded that `3` "cannot be reproduced by any formula in
+hand" and left the division in place; with the whole row in hand the division is wrong at every count above one,
+and `engine/simulator.js` now divides by `sqrt(members)` - the divisor that reproduces all eight published rows.
 
-## What the vendor publishes
+## What the sources give
 
-| Source | Says |
+| Source | Gives |
 | --- | --- |
-| [Cisco support doc 221588, "Change of EtherChannel Member Interface Causes Disruption"](https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol-stp-8021d/221588-change-of-etherchannel-member-interface.pdf) | A Catalyst 9600 with the long method, `show spanning-tree`: `Po1 Desg FWD 10000 128.3433 P2p`, `Po2 Desg FWD 20000 128.343 P2p <<< pathcost updated in po2`. The prose: "The addition or removal of the member interface of EtherChannel changes its STP port cost." So one bundle is charged 10,000 and another 20,000 **on the same box at the same time**, i.e. the number follows the bundle's member count, and 10,000 is exactly half of the 20,000 a single 1 Gb port costs in the long method. |
-| [Cisco Community, "Cost stp for etherchannel"](https://community.cisco.com/t5/switching/cost-stp-for-etherchannel/td-p/2401310) (accepted answer, [also at /m-p/2401321](https://community.cisco.com/t5/switching/cost-stp-for-etherchannel/m-p/2401321)) | "The STP cost is computed from the bandwidth, and on EtherChannels, the bandwidth of the Port-channel interface is automatically updated to the sum of bandwidths of the active member interfaces. With two 1Gbps Ethernet interfaces, the total bandwidth is currently set to 2,000,000 [kb/s], and the STP cost is computed accordingly." Its table carries a row `N X 1 Gbps | 3 | 10,000` (old/short | new/long) and the sentence "any number of 1Gbps links will be a cost of 3". |
-| [Cisco Business 350 CLI guide, Spanning Tree Commands](https://www.cisco.com/c/en/us/td/docs/switches/lan/csbms/CBS_250_350/CLI/cbs-350-cli-/spanning-tree-commands.html) | The only *documented* port-channel rule found: `Port-channel` - "Half the default cost based on Port-channel interface speed", for both the long and the short method. On a small-business OS, so it is a rule for that family, not for the Catalyst this model imitates. |
-| [Catalyst 3750 configuration guide 12.2(52)SE, Configuring EtherChannels](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst3750/software/release/12-2_52_se/configuration/guide/3750scg/swethchl.html) | "A spanning-tree reconvergence is not triggered unless there is a change in the EtherChannel bandwidth." The tree watches bandwidth, not membership - which is why a member going down or coming up can move the cost and move the root port. |
-| [Catalyst 9500 command reference 17.13, Layer 2/3 commands](http://cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-13/command_reference/b_1713_9500_cr/layer_2_3_commands.pdf) | `spanning-tree pathcost method` - "Command Default: short". The method this engine implements is the Catalyst default, so the question is about the short table. |
+| [Cisco Community, "Etherchannel and STP" (m-p/1543217)](https://community.cisco.com/t5/switching/etherchannel-and-stp/m-p/1543217) | The table itself, in a reply carrying Cisco's own numbers: `100-Mbps Ethernet 19 / 200,000`, `GE 4 / 20,000`, **`Two-port GEC 3 / 10,000`**, `Three-port GEC 2 / 6666`, `Four-port GEC 2 / 5000`, `Five-port 2 / 4000`, `Six-port 2 / 3333`, `Seven-port 2 / 2857`, **`Eight-port GEC 1 / 2500`**, `10-GE 2 / 2000` (short / long). The same reply says `spanning-tree pathcost method long` is what puts the right-hand column in force, i.e. the left-hand column is the default. |
+| [PingLabz, "EtherChannel and Spanning Tree" (measured on IOL-L2, IOS XE 17.18.2)](https://www.pinglabz.com/etherchannel-spanning-tree/) | `SW1# show spanning-tree interface Port-channel1` gives `VLAN0001 Desg FWD 3 128.97 P2p` and `VLAN0010 Desg FWD 3 128.97 P2p`, with the prose "Notice that the cost is 3 even though each contributing physical link might be a 1 Gbps interface (cost 4 on its own). ... Two 1G links bundled show as cost 3. Eight 1G links bundled show as cost 1." Its sibling page records that this lab's IOL-L2 images default to short ([pinglabz, STP path cost](https://www.pinglabz.com/stp-path-cost-calculation/): `Spanning tree default pathcost method used is short`). |
+| [Cisco, doc 221588 (Catalyst 9600, long method)](https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol-stp-8021d/221588-change-of-etherchannel-member-interface.pdf) | `Po1 Desg FWD 10000 128.3433 P2p` and, after a member moves, `Po2 Desg FWD 20000 128.343 P2p <<< pathcost updated in po2`. Two members cost half of one member's 20,000 in the **long** method - the table's long column at the same row (10,000) - so the two columns above are one table, not two guesses. |
+| [Cisco Community, "Cost stp for etherchannel" (td-p/2401310)](https://community.cisco.com/t5/switching/cost-stp-for-etherchannel/td-p/2401310) | The rule the number follows: "The STP cost is computed from the bandwidth, and on EtherChannels, the bandwidth of the Port-channel interface is automatically updated to the sum of bandwidths of the active member interfaces." Its row `N X 1 Gbps | 3 | 10,000` is the two-member row written as though it held for any N; the table above shows it holds at N=2 only. |
+| [Catalyst 3750 configuration guide 12.2(52)SE, Configuring EtherChannels](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst3750/software/release/12-2_52_se/configuration/guide/3750scg/swethchl.html) | "A spanning-tree reconvergence is not triggered unless there is a change in the EtherChannel bandwidth" - the tree watches summed bandwidth, which is why only *active* members count. |
+| [Catalyst 9500 command reference 17.13, `spanning-tree pathcost method`](http://cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-13/command_reference/b_1713_9500_cr/layer_2_3_commands.pdf) | "Command Default: short" - the method this model runs, so the short column is the one that matters here. |
 
-## What PacketForge does today
+## The row, and the divisor that produces it
 
-`engine/simulator.js` builds one logical port per bundle and charges it the member link's cost divided by the
-number of members, then lets `portCost()` floor the result at the table's minimum:
+| Active 1 Gb members | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Short Cost (published) | 4 | 3 | 2 | 2 | 2 | 2 | 2 | 1 |
+| Long Cost (published) | 20000 | 10000 | 6666 | 5000 | 4000 | 3333 | 2857 | 2500 |
+| This engine, before | 4 | 2 | 1 | 1 | 1 | 1 | 1 | 1 |
+| This engine, now, `round(4/sqrt(n))` | 4 | 3 | 2 | 2 | 2 | 2 | 2 | 1 |
 
-```js
-let cost = stpLib.costForSpeedMbps(link ? link.speedMbps : null);
-if (members.length > 1) cost = Math.round(cost / members.length); // aggregate
-```
+The long column is `round(20000 / n)` (the table truncates 6,667 to 6,666). The short column is not `4 / n`:
+it is `4 / sqrt(n)` rounded, which lands on every one of the eight published values, including the two the
+capture prints. That is a **fit**, not a vendor formula - no Cisco document states a divisor - which is why this
+note records it as a fit rather than pretending otherwise.
 
-Measured on two `generic-switch` boxes with a 1 Gb member link and the short table (4 for 1 Gb):
+## What changed in the engine
 
-| Active members | This engine | 1 Gb member, short table | Long method, vendor evidence |
-| --- | --- | --- | --- |
-| 1 | 4 | 4 | 20,000 |
-| 2 | 2 | (no row for 2 Gb) | 10,000 ([doc 221588](https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol-stp-8021d/221588-change-of-etherchannel-member-interface.pdf)) |
-| 3 | 1 | (no row for 3 Gb) | (no source) |
-| 4 | 1 | (no row for 4 Gb) | (no source) |
-| 2 up, 1 shut | 2 | - | - |
+`engine/simulator.js`, where the logical port for a bundle is built: the member count is still read from the
+members whose *own* link is up (a shut member, or a member whose far end is shut, contributes no bandwidth), but
+the divisor is now `Math.sqrt(members.length)` instead of `members.length`. The comment above it carries the
+table and both captures.
 
-Two things in that table are already right, and are asserted now: only members whose link is *up* are counted
-("active member interfaces"), and a member coming up or going down changes the number.
+`test/stp-port-channel-cost.test.js` was rewritten around the published row rather than around the division: it
+builds bundles of one to eight 1 Gb members and requires `4,3,2,2,2,2,2,1` exactly, that the direction is
+monotone, that exactly one count reaches the floor of 1, and that a three-member bundle with one member shut
+still costs what two live members cost. `test/stp-cost-column.test.js`'s bundle row now reads `3` in the printed
+table; it read `2`, and its message called that "the pair the vendor capture measures" when the capture says 3.
 
-One thing in it cannot be right under any reading of the sources: at three members the division reaches the
-short table's floor of `1`, which is the cost of a **100 Gb** port. No table, and no formula that halves per
-doubling (long: 20,000 -> 10,000 -> 6,667 -> 5,000), produces `1` for 3 Gb/s.
+## What is inferred, and what is still open
 
-The `// aggregate` comment on that line is also wrong on its own terms: dividing a member's cost is not the
-aggregate rule the vendor documents, which starts from the summed bandwidth. It is corrected to point here.
+* **The divisor.** `sqrt(n)` reproduces the published row and nothing more. A box could be doing a bucket
+  lookup instead; eight values cannot tell the two apart, and they do not need to, because every figure this
+  model can print for 1 Gb members is a published one.
+* **A bundle of faster members.** `round(10G_cost / sqrt(n))` gives 1 for two 10 Gb members. No source in hand
+  prints a short-method cost for two 10 Gb members, so that figure is *derived*, and the code comment says so.
+  The published table's own 10-GE row (2) is the one-member case and is unaffected.
+* **Mixed-speed members.** This model charges the bundle the first member's link speed; the vendor sums
+  bandwidths, so a 1 Gb plus a 10 Gb member is 5.5 Gb/s to a box and 10 Gb/s here. Unchanged by this run.
+* **The rounding tie.** `sqrt` produces no exact half anywhere in the published row, so `Math.round`'s
+  tie-break is untested by evidence.
 
-## What is known, what is inferred, what is unresolved
+## What evidence would settle the rest
 
-**Known.** (1) The cost is derived from the port-channel's bandwidth, which is the sum of the **active** members'
-bandwidths. (2) In the long method a two-member 1 Gb bundle costs 10,000 and a one-member bundle 20,000 on the
-same box, so the number falls as members are added and it falls by half when the bundle doubles. (3) The tree
-reconverges on a *bandwidth* change, not merely on membership. (4) The short method is the Catalyst default.
-
-**Inferred.** That the short method uses the same derivation - a monotonically falling cost between the 1 Gb row
-(4) and the 10 Gb row (2) as the aggregate grows from 1 Gb to 10 Gb. The one short-method number in the sources,
-`3` for a bundle of 1 Gb links, sits exactly in that interval, which is consistent with the inference and
-inconsistent with simple division (2 at two members).
-
-**Unresolved, and why nothing was changed.** Where `3` comes from, and what the short method gives for 2, 3, 4
-and 8 members. The community answer's row is labelled `N X 1 Gbps` - "any number" - which cannot be a table
-lookup and is not reproduced by any formula in hand; taken literally it says a two-member bundle costs 3 while
-the long method on real hardware says a two-member bundle costs exactly half a member (10,000 / 20,000), i.e.
-`2` if the short table were halved. Both readings are defensible, they differ at the number a `show
-spanning-tree` would print, and the engine's own answer (2, then 1) agrees with neither at three or more
-members. Adopting any of them would be inventing the number.
-
-**What would settle it.** One switch running the short method (its default), two 1 Gb ports in a bundle, one
-neighbour: `show spanning-tree` before and after the second member is added, and again after a third. Three
-`Cost` values for the port-channel settle the whole table. A second capture with `spanning-tree pathcost method
-long` on the same box would confirm the 20,000 -> 10,000 step independently of the TAC document.
+1. `show spanning-tree` on a switch whose port-channel bundles two **10 Gb** members, short method - does the
+   cell read 1 (this model's derivation) or 2?
+2. The same on a bundle of one 1 Gb and one 10 Gb member, to see whether the cost follows the summed bandwidth
+   (5.5 Gb/s) or the first member's speed.
+3. A `show spanning-tree` from a box where a member is `(I)`/stand-alone, to confirm the vendor counts only
+   bundled members and not every configured one.
