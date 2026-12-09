@@ -15,7 +15,19 @@
 //   * that function must have exactly ONE definition in the cited file (two definitions means the name is
 //     overloaded and a guess would be wrong);
 //   * the citation may be up to DRIFT lines away — code underneath a pointer may grow before the pointer matters —
-//     and anything further is drift.
+//     and anything further is drift;
+//   * a citation may also sit anywhere *inside* the body of the function it names, however long that body is.
+//     `docs/SIMULATION.md` cites `engine/media.js:1002-1013` for "the `known` verdict in `derivePortHardware()`":
+//     that is the right twelve lines and the wrong kind of number for the rule above, because the function opens at
+//     958 and the verdict is 44 lines in. Measured when this exception was added, two correct citations sat
+//     permanently on the suspect list for that reason alone, and a list with two known-good entries on it is a
+//     list a reader stops reading. A pointer into the body of the symbol it names cannot be drift *into the wrong
+//     function*, which is the failure this check exists to catch, and the body is where a reader is sent anyway.
+//
+// A function's body is found by its indentation, not by counting braces: the closing brace of a function is the
+// first later line that starts at the same column and holds nothing but `}`, `};` or `},`. Braces inside strings,
+// template literals and comments make a counter lie, and this tree writes closing braces on their own line.
+//
 // Everything else is skipped and counted, so the coverage is visible rather than implied.
 //
 // It is a *diagnostic*, not a gate, and that is a deliberate limit: a citation sometimes points at a test body or a
@@ -74,6 +86,28 @@ function definitionLine(srcLines, sym) {
   return hits.length === 1 ? hits[0] : 0;
 }
 
+// Where does the function defined on line `def` end? Its closing brace is the first later line that starts in the
+// same column as the definition and holds nothing but `}`, `};` or `},`. Counting braces instead would be at the
+// mercy of every brace-shaped character in a string, a template literal or a comment; indentation cannot be.
+function bodyEnd(srcLines, def) {
+  const head = srcLines[def - 1];
+  const indent = head.slice(0, head.length - head.replace(/^\s+/, '').length);
+  // The brace has to sit in the definition's own column: a nested block's closing brace is indented under it,
+  // and with an empty indent every `}` in the file "starts with" the indent, which is how the first version of
+  // this let a `if` block's brace (line 976) pass for the end of a 180-line function.
+  function closes(line) {
+    if (line.indexOf(indent + '}') !== 0) return false;
+    const rest = line.slice(indent.length + 1).trim();
+    return rest === '' || rest === ';' || rest === ',';
+  }
+  for (let i = def; i < srcLines.length; i++) {
+    if (closes(srcLines[i])) return i + 1;
+  }
+  // No closing brace found, so the body is unknown - 0, never "the rest of the file". A guess here would
+  // accept every citation below a definition in a file this rule could not read.
+  return 0;
+}
+
 function documentationFiles() {
   const docsDir = path.join(ROOT, 'docs');
   return fs.readdirSync(docsDir).filter(function (f) { return /\.md$/.test(f); })
@@ -115,9 +149,11 @@ function judgeLine(line, readFile) {
   // correct citation 403 lines of drift and kept `--strict` permanently red. If the cited line itself
   // calls the symbol, the position is right even though the symbol lives elsewhere.
   const atCallSite = callsSymbolOn(src, a, b, calls[0]);
-  const ok = atCallSite || (def >= a - DRIFT && def <= b + DRIFT);
+  // A citation that sits inside the named function's own body is pointing at the code it names, however deep.
+  const inBody = !atCallSite && a >= def && b <= bodyEnd(src, def);
+  const ok = atCallSite || inBody || (def >= a - DRIFT && def <= b + DRIFT);
   return { ok: ok, sym: calls[0], def: def, cited: refs[0][0], a: a, b: b,
-    distance: atCallSite ? 0 : Math.abs(def - a), callSite: atCallSite };
+    distance: (atCallSite || inBody) ? 0 : Math.abs(def - a), callSite: atCallSite, inBody: inBody };
 }
 
 function run(opts) {

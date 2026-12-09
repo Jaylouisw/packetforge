@@ -157,13 +157,17 @@ npm run check:citations -- --strict   # exit 1 on a judged suspect, for a script
 ```
 
 It judges a citation only when the sentence names exactly one function (written as a call, `routeTo()`), gives exactly
-one citation, and that function has exactly one definition in the cited file; a citation may sit up to 40 lines away,
-or any distance at all when the cited line is itself the *call site* — `test/bgp.test.js:452` calls `mkPath()`, defined
-403 lines above it, and a pointer to a call site is right even though the symbol lives elsewhere. Everything else it
-lists as unjudged — at this tree 25 of 380 citations are judged, which is the tool's own count and moves every
-time a page adds a citation, so run the command rather than trust this sentence.
+one citation, and that function has exactly one definition in the cited file. A citation is then accepted in any of
+three ways: it sits within 40 lines of the definition; the cited line is itself the *call site* —
+`test/bgp.test.js:452` calls `mkPath()`, defined 403 lines above it, and a pointer to a call site is right even though
+the symbol lives elsewhere; or it sits anywhere inside that function's own body, because a long function's interesting
+lines are rarely near its opening brace — `engine/media.js:1002-1013` is the `known` verdict in `derivePortHardware()`,
+which opens at 958, and the 40-line rule alone called those correct twelve lines drift on every run. A brace belonging
+to a *different* function is still a suspect, which is the drift this check exists to catch. Everything else it lists
+as unjudged — at this tree 42 of 447 citations are judged, which is the tool's own count and moves every time a page
+adds a citation, so run the command rather than trust this sentence.
 
-**It is a diagnostic, not a CI gate**, and its coverage is the reason: judging one citation in fifteen leaves the
+**It is a diagnostic, not a CI gate**, and its coverage is the reason: judging one citation in eleven leaves the
 tool naming suspects — with the distance, the symbol and the line it found — for a reader to settle. A rule wide
 enough to judge the rest would be wrong in both directions, flagging a pointer to a call site and a sentence that
 mentions a helper defined in another file. Judging the rest needs a reader, so the tool narrows the search and a human
