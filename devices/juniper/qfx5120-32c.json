@@ -1,9 +1,9 @@
 {
   "vendor": "juniper",
   "model": "QFX5120-32C",
-  "label": "QFX5120-32C Switch",
+  "label": "Juniper QFX5120-32C",
   "category": "l3-switch",
-  "description": "Juniper QFX5120-32C - 32x 40G/100G QSFP+/QSFP28 spine/leaf switch (et-0/0/0-31).",
+  "description": "Juniper QFX5120-32C - 1U 100GbE data-centre leaf: 32 QSFP28 cages that run 100G or 40G each, plus 2 fixed SFP+ ports at 32 and 33 for 10G or 1G. 6.4 Tbps bidirectional, no PoE. QSFP28 cages 0-30 break out to 2x50G or 4x25G (100G) and 4x10G (40G); cage 31 cannot, its lanes are shared with SFP+ port 32.",
   "capabilities": [
     "l2-forward",
     "l3-forward",
@@ -14,9 +14,37 @@
     "start": 0,
     "count": 32,
     "type": "ethernet",
+    "connector": "qsfp28",
     "speed": "100G",
-    "connector": "qsfp28"
+    "speedCaps": [
+      40000,
+      100000
+    ]
   },
+  "interfaces": [
+    {
+      "name": "et-0/0/32",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "et-0/0/33",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
   "icon": "switch",
-  "color": "#84cc16"
+  "color": "#84cc16",
+  "sourceUrl": "https://apps.juniper.net/hct/product/QFX5120-32C/hwspecs",
+  "notes": "Census and every rate below come from Juniper's own tables, not from the model name.\n\nBuilt-in ports: QFX5120-32C Hardware Specifications (HCT), \"Built-in Network Ports\" - \"SFP+ Port Count | 2\", \"QSFP28 Port Count | 32\", \"QSFP28 Port Channelization | Y\"; the same table's \"Other Port Configuration\" gives 1 console RJ-45, 1 management RJ-45 and 1 USB Type A, which are recorded here rather than as interfaces (docs/DEVICE_SCHEMA.md, \"Serial consoles, USB, FXS\").\n\nRates: Port Speed on QFX Series Switches, Table 3 \"Port Speed on QFX5120-32C\", \"PIC 0 | 0-31 (QSFP28 ports) | 40 Gbps 100 Gbps ... Supports channelization of 100 Gbps into 2x50 Gbps interfaces or 4x25 Gbps using breakout cables. Supports channelization of 40 Gbps into 4x10 Gbps interfaces using breakout cables.\" Breakout rates are deliberately absent from speedCaps: a 4x25G split is four sub-channels, not a rate the cage takes as one interface, which is the same reading devices/juniper/qfx10002-36q.json records for its DAC breakouts.\n\nThe two SFP+ ports: QFX5120 System Overview, front panel - \"2 - RJ-45 management port (labeled MGMT)\", \"3 - SFP+ ports\", and the model table's \"- 2 10GbE SFP+ - 32 100GbE/40GbE QSFP28\". QFX5120 Chassis, \"Network Port LEDs on QFX5120-32C Switches\", fixes their numbers as 32 and 33: \"1 - LED for the SFP+ port 32 | 2 - LED for the SFP+ port 33\". HPE's QFX5120 Switch Series page agrees - \"the total number of 10GbE ports per switch to 126 (including SFP+ ports 32 and 33)\". They are named et-0/0/32 and et-0/0/33 because Juniper's own interface-naming table writes fixed SFP+ cages with the et- prefix (Port Speed on QFX Series Switches, Table 18: \"10 GbE SFP+ ports (64-65) | et-0/0/64 - et-0/0/65\"), and 32/33 continue the QSFP28 numbering rather than starting a new bank. Their rate: QFX5120 Quick Start - \"Two 10GbE or 1GbE SFP+ ports\", hence speedCaps [1000, 10000].\n\nTWO SOURCES DISAGREE, AND THE DISAGREEMENT IS LEFT STANDING. Port Speed Table 3 puts channelization on ports 0-31 without exception; QFX5120 System Overview narrows it - \"QFX5120-32C | 0 through 31 Note: The last 100GbE port (31) does not support 4x10GbE or 4x25GbE channelization options since the lanes are shared with the 10GbE SFP port.\" HPE's page takes the same view (\"100GbE QSFP28 ports 0-30 can be channelized into four 25GbE SFP28 ports\"). The port list above is identical under both readings, and channelization is not a field this schema carries, so nothing in the structured record depends on which sentence wins; the narrower limit is the one described in the prose because two sources state it and it names its cause.\n\nNo structured port claim was added for console, management or USB. No PoE: HCT lists no PoE row and the platform has none; the spec therefore declares no poe key and no poeOut.\n\nSources, all read 2026-12-09: https://apps.juniper.net/hct/product/QFX5120-32C/hwspecs ; https://www.juniper.net/documentation/us/en/hardware/qfx5120/topics/topic-map/qfx5120-system-overview.html ; https://www.juniper.net/documentation/us/en/hardware/qfx5120/topics/topic-map/qfx5120-chassis.html ; https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-ethernet-switches/topics/topic-map/port-speed-qfx-switches.html (the juniper.net copy of this page now serves from networkingdocs.hpe.com after the HPE re-brand) ; https://www.juniper.net/documentation/us/en/quick-start/hardware/quick-start/qfx5120-qsg/qfx5120-qsg.pdf ; https://www.hpe.com/psnow/downloadDoc/HPE%20Juniper%20Networking%20QFX5120%20Switch%20Series-a00150810enw.pdf. Quotes, tables and the conflict: research/juniper-qfx5120-32c-ports.md.\n\nWHAT WAS WRONG: this file was a stub - label \"QFX5120-32C Switch\", three capabilities, interfaces: [] - so the switch had no ports at all, while its sibling qfx5120-48y.json carried 56. A request for a 32C had nothing to cable."
 }
