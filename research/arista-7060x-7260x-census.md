@@ -131,16 +131,27 @@ each can be checked without the other:
 **The pair is flat because it is not a cage.** An SFP+ port is one lane and has no master, so it prints
 `Ethernet33`, not `Ethernet33/1`; there is no `Ethernet33/1` on the box.
 
-**Why 7260QX-64 was not swept with the others, and why it now stays flat on evidence.** Its cages cannot
-subdivide (40G only, no 4x10G, no 2x50G), so there is no second lane to address, and the two readings
-pointed opposite ways: the Arista community note *Understanding Port Numbering* gives the 40G QSFP example
-as QSFP1 = `Eth1/1`, while the SONiC map types all 66 cages flat. That example is the 7050QX-32, whose
-cages *do* break out to 4x10G - a lane exists there to name, and none exists here. sonic-mgmt supplies the
-per-SKU reading the issue asked for, short of a console capture: `ansible/roles/fanout/templates/
-arista_7260_deploy.j2` is the startup config its playbook writes `when HwSku == "Arista-7260QX-64"`, and it
-emits `interface Ethernet1`..`Ethernet64`, where the sibling `arista_7260cx3_deploy.j2` emits
-`Ethernet1/1`..`Ethernet64/1`; `ansible/files/sonic_lab_links.csv` records all 33 links to `str-7260-10`
-(that hwsku) on the flat names at 40000. Closed under #2156; no name changed.
+**Why 7260QX-64 was not swept with the others, and why its flat names now have a reason.** Its cages
+cannot subdivide (40G only, no 4x10G, no 2x50G). The two readings recorded here as pointing opposite ways
+are not a tie after all: EOS names a port by its *type*, and "single-lane (or fixed-lane) ports are always
+modeled as a single interface within EOS ... the physical port can never be broken out into multiple
+lower-speed interfaces", with `Ethernet <port #>` for fixed switches and `Ethernet <port #>/<lane #>` only
+for multi-lane ones. The community note's `Eth1/1` example is a 7050QX-32 - a cage that *can* be four 10G
+ports - so it describes a different kind of cage, not a different answer.
+`research/arista-single-lane-cage-names.md` works this through and reads the SONiC table as a whole (its
+`Arista-7050-QX32` and `-7050QX-32S` rows switch spelling inside one platform, at the boundary between
+cages that divide and cages that do not). The flat names stay, now derived rather than guessed; a
+`show interfaces status` capture from the box would still turn the derivation into a paste, and that is
+the one line issue #2156 asks for.
+
+**What the box's own config and cabling say.** Two sonic-mgmt artefacts name this hwsku's cages, and both
+write them flat: `ansible/roles/fanout/templates/arista_7260_deploy.j2` is the EOS startup config that
+playbook applies `when HwSku == "Arista-7260QX-64"`, and it emits `interface Ethernet1`..`Ethernet64` - where
+the sibling `arista_7260cx3_deploy.j2` in the same role emits `Ethernet1/1`..`Ethernet64/1` - and
+`ansible/files/sonic_lab_links.csv` records all 33 links to `str-7260-10` (that hwsku, per
+`sonic_lab_devices.csv`) on the flat names at 40000. Neither is a `show interfaces status` paste, but they
+are the config and the link list for that box rather than a derivation from the manual, and a startup config
+that spoke a name EOS does not have would not carry those 33 links.
 
 **The NetBox library is a second witness, not a survey.** `DCS-7050QX-32S` in the same library types
 `Ethernet1`-`Ethernet4` and then `Ethernet5/1` - a hybrid no EOS build prints - and there is no
@@ -163,6 +174,6 @@ and fails on either stale sentence (verified against the pre-#2161 tree: 4 failu
    rename safe here - a user board would need `Ethernet<n>` -> `Ethernet<n>/1` taught per family.
 2. **Whether EOS accepts the flat spelling** (`interface Ethernet3`) on a multi-lane platform at all.
    No capture either way; nothing here turns on it, since the catalogue now holds the printed name.
-3. **The 40G cage name** - settled 2026-12-09 (#2156) by the fanout startup-config template and the
-   cabling record, which both run on the flat names. A real `show interfaces status` capture would still be
-   welcome, but nothing in the catalogue turns on it now.
+3. **The 40G cage name** - the derivation above and the lab's config and link list agree on flat, and no
+   console capture exists either way. A `show interfaces status` paste would still be welcome; nothing in
+   the catalogue turns on it now.
