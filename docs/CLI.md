@@ -3459,7 +3459,7 @@ the column that already carries its fact — the `Protocol` cell of the summary 
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
 to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6033`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
-(`engine/simulator.js:4145`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
+(`engine/simulator.js:4155`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
 `research/etherchannel-summary-layout.md` has the syntax table, the `protocol` sample and what is still open.
 
@@ -3870,7 +3870,9 @@ It is the device's, so `show power inline <port>` does not print it:
   a powered device, the port is shut. The reason is printed where a reader looks for it, and the `Power` cell
   keeps the box's mark for "no allocation record" (`-`);
 * an administratively down port supplies nothing, and says why — the engine does not allocate through it, since
-  it walks the active ports only;
+  it walks the active ports only, and it works the allocation out again the moment the port moves: closing a
+  port that was powering a device takes its watts out of this answer and out of `Used:` in the same keystroke
+  (`research/poe-power-follows-shutdown.md`), and reopening it puts them back;
 * idle ports are summarised rather than printed one per line: a wall of `nothing plugged in` is how the one row
   that matters gets missed. `show power inline <port>` asks about any of them by name — the whole rest of the
   line, so `show power inline Port 1` asks about `Port 1` rather than about a port called `Port`.

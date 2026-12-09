@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`show power inline` kept the power budget of the last run after a port was closed.** Closing a PSE port
+  that was powering a device left the row reading `auto on 13.0 PDA` and the device summary still charging
+  `Used:13.0(w)` - while `show interfaces` on the same port said `administratively down`, one command away. A
+  real PSE detects a powered device only while the port is in the no-shutdown state (Catalyst 2960-X 15.2(7)E,
+  *Configuring Power over Ethernet*), and the vendor's own example of a shut PoE port reads `Gi1/0/1 auto off
+  ... 0.0` beside the note "The Gi1/0/1 port is shutdown" (Catalyst 3850 16.9, `show power inline`). The rule was
+  already right - `computePoe()` walks the active ports - but it only ran at the start of a run, so the table
+  answered with the state of the last one. `markTopologyChange()`, the hook the console's `shutdown` and
+  `no shutdown` branches already call, now recomputes the allocation, so the row, `Used:`/`Remaining:` and the
+  engine's own table agree with the port in the same keystroke; reopening the port restores the device and the
+  billing. research/poe-power-follows-shutdown.md; test/show-power-inline.test.js (53 checks, six of them new);
+  docs/CLI.md, docs/SIMULATION.md.
+
 - **`show access-lists` echoed a numeric port where a box prints the platform's name for it.** A rule typed
   `access-list 100 permit tcp any any eq 80` printed back as `10 permit tcp any any eq 80`; a box prints
   `eq www`. One Cisco Networking Academy lab types `eq 80` and `eq 22` in the same list and reads back
