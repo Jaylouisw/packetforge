@@ -1,0 +1,117 @@
+{
+  "vendor": "arista",
+  "model": "7050SX3-48YC8C",
+  "label": "Arista 7050SX3-48YC8C",
+  "aliases": [
+    "DCS-7050SX3-48YC8C"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7050SX3-48YC8C - 1RU 25G/100G leaf, the expanded-memory build of the 48YC8: 48x SFP28 cages at 1/10/25G (Ethernet1-48) and 8x QSFP100 cages at 40/100G (Ethernet49-56); 2 Tbps full duplex (4 Tbps bidirectional, the datasheet's '2 (4) Tbps'), 1 Bpps, 800 ns cut-through; 119 W typical / 290 W maximum; 17.3 x 1.75 x 18.4 in, 21 lb (9.45 kg); 16 GB DRAM / 32 GB flash against the 48YC8's 8 GB / 8 GB, minimum EOS 4.30.1.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "25G",
+    "connector": "sfp28",
+    "speedCaps": [
+      1000,
+      10000,
+      25000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet49",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet50",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet51",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet52",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet53",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet54",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet55",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet56",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "notes": "Port census from the 7050X3 Series datasheet (03-0040-46, read 2026-12-09), Technical Specifications table: the Ports row of the model's column. '48x SFP25 / 8x QSFP100', identical to the 48YC8's Ports cell; what separates the two columns is memory (16 GB / 32 GB against 8 GB / 8 GB), power (119 W / 290 W against 124 W / 301 W) and the minimum EOS release (4.30.1 against 4.21.6). The datasheet never says in words what the trailing C denotes, so this spec records the table's numbers and claims nothing further; the port list is the 48YC8's because the table prints the same one. Max interfaces: 64x 25G/10G, 48x 1G, 16x 50G, 8x 40G/100G.",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Series-Q%26A.pdf"
+  ]
+}

@@ -29,6 +29,7 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        100,
         1000,
         10000
       ]
@@ -39,10 +40,16 @@
       "speed": "10G",
       "connector": "sfp+",
       "speedCaps": [
+        100,
         1000,
         10000
       ]
     }
   ],
-  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf"
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Datasheet.pdf",
+    "https://www.arista.com/assets/data/pdf/Datasheets/7050X3-Series-Q%26A.pdf"
+  ],
+  "notes": "32x QSFP100 (Ethernet1-32) and 2x SFP+ (Ethernet33-34), from the 7050X3 datasheet's Technical Specifications table and the Q&A port-numbering table's 'Ports 1 - 34'. The two SFP+ ports take 100Mb as well as 1G and 10G: the datasheet's transceiver table carries the footnote '100Mb is supported only on 10G SFP+ ports on 7050CX3-32S, 7050CX3-32C and 7050SX3-96YC8', and until 2026-12-09 this spec listed only 1000 and 10000 for them. The twin 7050CX3-32C has the same port faceplate and 16 GB / 32 GB of memory against this model's 8 GB / 8 GB; see devices/arista/7050cx3-32c.json."
 }
