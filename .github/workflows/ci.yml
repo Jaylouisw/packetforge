@@ -1848,6 +1848,32 @@ jobs:
             exit 0
           fi
 
+          # A green head that conflicts with its base cannot be merged by anybody, and no
+          # number of green checks changes that: GitHub's word for "the merge commit cannot
+          # be created" is `mergeable_state: dirty`. Reading it here is what *names* the
+          # conflict; spending the merge call only ever answers the sentence it means.
+          # Measured on #2160 (run 48329244917, job 148393391576): every check green on
+          # b742301f, `dirty`, one merge call, and `Arm auto-merge` red with
+          # `the merge commit cannot be cleanly created` - a sentence that does not say
+          # what is wrong or that a person has to resolve it. Refusing before the call
+          # costs no write, and the comment says what to do next.
+          #
+          # `dirty` is a computed answer, not a maybe: GitHub answers `unknown` while it is
+          # still working one out, and that falls through to the merge call as before, so a
+          # slow mergeability computation cannot be mistaken for a conflict.
+          if [ "$merge_state" = "dirty" ]; then
+            note "#${NUMBER}: not merging - the head conflicts with ${base}, so no merge commit can be created from it; no merge was attempted, and this takes a person to resolve"
+            {
+              echo "**Arm auto-merge did not merge this pull request: \`${head_ref}\` conflicts with \`${base}\`.**"
+              echo
+              echo "Every check on \`${HEAD_SHA}\` is \`pass\`, so the change itself is verified; what cannot be done is the merge. GitHub reports the head as \`dirty\` against \`${base}\`, which means no merge commit can be created from it - so this gate is red on the conflict, not on the change."
+              echo
+              echo "Nothing was written to the branch and no merge was attempted. Rebase \`${head_ref}\` onto \`${base}\` (or merge \`${base}\` into it) and resolve the conflict; the push starts a fresh run, and this gate arms that one."
+            } >> "${RUNNER_TEMP:-/tmp}/arm-note.txt"
+            post_note
+            exit 1
+          fi
+
           # A green head that is behind: update it now rather than spending a merge call on
           # a refusal this run already has the answer to.
           if [ "$merge_state" = "behind" ]; then
