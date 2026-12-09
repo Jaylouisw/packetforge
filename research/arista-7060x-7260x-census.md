@@ -126,38 +126,23 @@ each can be checked without the other:
 | 7060CX-32S / 7060CX2-32S | Q&A worked example on 7060CX32; NetBox `DCS-7060CX-32S-{R,F}` and `DCS-7060CX2-32S-{R,F}` (`Ethernet1/1`..`32/1`, pair `33`/`34`, 35 interfaces with Management1) |
 | 7260CX-64 | SONiC Arista platform map: hwsku `Arista-7260CX-64`, asic ports -> `Ethernet1/1`.. |
 | 7060DX5-64S | SONiC map (`Arista-7060DX5-64S`, eight lanes per cage) and NetBox `DCS-7060DX5-64S-{R,F}` |
-| 7260QX-64 | EOS's single-lane naming rule plus the datasheet's no-breakout note (below); SONiC maps it `Et1`..`Et66`, all flat, pair included |
+| 7260QX-64 | EOS's single-lane rule + the datasheet's no-breakout note (next paragraph); SONiC maps it `Et1`..`Et66`, all flat, pair included |
 
 **The pair is flat because it is not a cage.** An SFP+ port is one lane and has no master, so it prints
 `Ethernet33`, not `Ethernet33/1`; there is no `Ethernet33/1` on the box.
 
-**Why 7260QX-64 stays flat, and is not a fifth exception (#2156, settled 2026-12-09).** The split is
-EOS's own, in the *Ethernet Ports* chapter under "Referencing Multi-lane Ports":
-
-> "Single-lane (or fixed-lane) ports are always modeled as a single interface within eos. While the
-> speed of the interface may be configurable, the physical port can never be broken out into multiple
-> lower-speed interfaces. Single-lane ports use the following naming scheme: Ethernet <port #> (for
-> fixed switches)."
-> "Multi-lane (or flexible lane) ports comprise multiple parallel lanes, each served by its own laser.
-> ... Multi-lane ports use the following naming scheme: Ethernet **port #**/**lane #** (for fixed
-> switches)."
-
-So the lane suffix is not decoration: it exists because the cage has addressable lanes. The same chapter
-says how to tell which one a QSFP is - "Each QSFP+ module Ethernet interface is configurable as a single
-40GbE port or as four 10GbE ports. The switch displays four ports for each interface" - and on this SKU
-that configuration does not exist. QSFP+ to 4x SFP+ cabling is "Not supported on 7260QX-64 QSFP+ ports"
-(datasheet note 1), Max 10GbE Ports is 2 (the SFP+ pair), and the Q&A says "Each QSFP+ interface supports
-dedicated 40GbE mode". All 64 cages are therefore single-lane: one interface each, numbered by port, so
-`Ethernet1`..`Ethernet64` and the pair flat at `Ethernet65`/`Ethernet66`.
-
-That also dissolves the reading that used to contradict it. The Arista community note *Understanding Port
-Numbering* gives the 40G QSFP example as QSFP1 = `Eth1/1` - but the box in that example is a **7050QX-32**,
-whose first 24 cages *do* break out to 4x10G, so it is a multi-lane platform and `Eth1/1` is the
-multi-lane spelling. The two sources never disagreed about a platform; they described two port types.
-SONiC's flat `Et1`..`Et66` for this hwsku now agrees with the manual instead of merely outvoting it.
-
-A `show interfaces status` from the box is still the confirming capture, and would be welcome, but the
-catalogue no longer rests on the absence of one.
+**Why 7260QX-64 was not swept with the others, and why its flat names now have a reason.** Its cages
+cannot subdivide (40G only, no 4x10G, no 2x50G). The two readings recorded here as pointing opposite ways
+are not a tie after all: EOS names a port by its *type*, and "single-lane (or fixed-lane) ports are always
+modeled as a single interface within EOS ... the physical port can never be broken out into multiple
+lower-speed interfaces", with `Ethernet <port #>` for fixed switches and `Ethernet <port #>/<lane #>` only
+for multi-lane ones. The community note's `Eth1/1` example is a 7050QX-32 - a cage that *can* be four 10G
+ports - so it describes a different kind of cage, not a different answer.
+`research/arista-single-lane-cage-names.md` works this through and reads the SONiC table as a whole (its
+`Arista-7050-QX32` and `-7050QX-32S` rows switch spelling inside one platform, at the boundary between
+cages that divide and cages that do not). The flat names stay, now derived rather than guessed; a
+`show interfaces status` capture from the box would still turn the derivation into a paste, and that is
+the one line issue #2156 asks for.
 
 **The NetBox library is a second witness, not a survey.** `DCS-7050QX-32S` in the same library types
 `Ethernet1`-`Ethernet4` and then `Ethernet5/1` - a hybrid no EOS build prints - and there is no
@@ -169,7 +154,7 @@ cannot replace one.
 cage as Ethernet3/1", and the `7060CX2-32S` notes called the SFP+ port a cage ("Ethernet33 is the same
 cage as Ethernet33/1") and said it kept the block names. #2161 replaced both. A flattened file can be
 seen in a diff; a sentence that argues with it cannot, so `test/arista-cage-lane-names.test.js` (50
-checks) now pins the four renamed panels and the rule that keeps the flat 40G box flat,
+checks) now pins the four renamed panels, the flat 40G box and the two-source disagreement in its notes,
 and fails on either stale sentence (verified against the pre-#2161 tree: 4 failures).
 
 **Still open.**
@@ -180,5 +165,4 @@ and fails on either stale sentence (verified against the pre-#2161 tree: 4 failu
    rename safe here - a user board would need `Ethernet<n>` -> `Ethernet<n>/1` taught per family.
 2. **Whether EOS accepts the flat spelling** (`interface Ethernet3`) on a multi-lane platform at all.
    No capture either way; nothing here turns on it, since the catalogue now holds the printed name.
-3. **The 40G cage name.** Settled from the manual's single-lane rule plus the datasheet's no-breakout
-   note (above); a `show interfaces status` would confirm it but nothing in the catalogue turns on it now.
+3. **The 40G cage name**, as above: one capture closes it.
