@@ -28,7 +28,7 @@ this tree already does, and the row says where, in the code rather than in a pro
 | Modelled | ACLs, with a match counter per rule | `engine/acl.js`, §5.3 |
 | Partial | Wireless: five radio media, and a rate capped by the best shared band, on a link that is otherwise Ethernet. No 802.11 - no SSID, beacons, channels, RSSI or shared airtime | `engine/media.js`, §7 |
 | Partial | The capability tokens `firewall`, `dhcp-client` and `wireless`: declared, read by nobody. Behaviour is gated on `nat`, `http-server` and `l3-forward` instead | `engine/device.js` |
-| Absent | RIP: no implementation, and no reference to it under `engine/` | - |
+| Absent | RIP: no protocol - `router rip` is unrecognized, no R route is ever installed, and no RIPv1/v2 packet exists. The console knows the word, not the protocol: `show ip route rip` prints the legend and no rows, and the fixed `Codes:` block defines `R` | `engine/cli.js` |
 
 ## UI / UX
 
