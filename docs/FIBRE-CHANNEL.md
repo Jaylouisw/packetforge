@@ -67,19 +67,18 @@ Four details worth keeping:
 - A socket the module genuinely does not fit is refused on the *connector* instead: an FC module
   in an **RJ45** port is `E_CONNECTOR_MISMATCH` — `Cannot mate SFP+ (FC) to RJ45 (incompatible
   connectors)`.
-- A **1G SFP** port is not that case, and the engine answers it two ways, depending on which end
-  the cable names first. `CAGE_MATE` in `engine/media.js` lists `fc-sfp` under `sfp` but not `sfp`
-  under `fc-sfp`, and `canMate()` asks one direction only, so in a lab of an EdgeSwitch-16 (`sw`,
-  port `SFP1`) and a QLogic 5800V (`san`, port `0`):
-  `topology.validateLink('sw', 'SFP1', 'san', '0')` refuses on the **protocol**, in the words
-  above — "the connector is the same LC/SFP family and the optic will even seat" — while
-  `topology.validateLink('san', '0', 'sw', 'SFP1')` refuses on the **connector**, `Cannot mate
-  SFP+ (FC) to SFP (incompatible connectors)`. One pair of ports, two verdicts: that is a defect
-  in the mating table rather than a fact about the hardware, and it is the code's to close. This
-  page records both answers until it does.
-- `test/fibre-channel.test.js` pins the SFP+ pair and deliberately skips this one — its comment
-  says the 1G SFP pair "refuses on the connector", which the engine does only when the FC end is
-  asked first — so no test holds either answer in place.
+- A **1G SFP** port is not that case either: the socket is the same, so the pair is refused on the
+  **protocol**, in the words above, from whichever end the cable names. It answered two ways until
+  #2103 — `CAGE_MATE` in `engine/media.js` listed `fc-sfp` under `sfp` but not `sfp` under
+  `fc-sfp`, and `canMate()` asks one direction only, so on an EdgeSwitch-16 (`sw`, port `SFP1`) and
+  a QLogic 5800V (`san`, port `0`) `topology.validateLink('sw', 'SFP1', 'san', '0')` refused on the
+  protocol while `topology.validateLink('san', '0', 'sw', 'SFP1')` refused on the connector,
+  `Cannot mate SFP+ (FC) to SFP (incompatible connectors)`. Both FC SFP rows now name `sfp`, so the
+  two calls return the same `E_PROTOCOL_MISMATCH` with the same sentence.
+- `test/fibre-channel.test.js` pins the SFP+ pair in both directions and never cables the 1G SFP
+  one, so no test holds this pair in place. Its comment still gives the old reason — "an 8G FC
+  module does not physically fit a plain SFP cage, so that pair refuses on the connector" — which
+  the mating table no longer says; that comment is the test's to correct.
 
 ## Two FC ports link and negotiate down
 
