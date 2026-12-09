@@ -1,0 +1,75 @@
+{
+  "vendor": "juniper",
+  "model": "EX2300-C-12P",
+  "label": "Juniper EX2300-C-12P compact fanless 12-port PoE+ access switch",
+  "category": "switch",
+  "aliases": [
+    "EX2300-C-12P-VC",
+    "EX2300-C-12P-TAA"
+  ],
+  "description": "Juniper EX2300-C-12P - compact fanless 1U 12-port PoE+ access switch: 12x 10/100/1000BASE-T RJ-45 (ge-0/0/0-11), all twelve PSE ports at 802.3af/802.3at up to 30 W each on a 124 W budget, 2x 1G/10G SFP/SFP+ uplinks (xe-0/1/0-1), 1x RJ-45 out-of-band management port (vme), RJ-45 serial and mini-USB Type B console, 1x USB Type A, 64 Gbps packet-switching capacity, 47 Mpps, 24 W with no PoE load from a 170 W fixed AC supply, 2 GB DRAM, 3.17 kg, image 15.1X53-D50 or later.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "ge-0/0/",
+    "start": 0,
+    "count": 12,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": 30
+  },
+  "interfaces": [
+    {
+      "name": "xe-0/1/0",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/1/1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "poe": {
+    "budgetW": 124,
+    "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex2300/topics/topic-map/ex2300-power-supplies.html",
+    "note": "124 W available for PoE across all twelve RJ-45 ports, from hardware guide Table 14 (EX2300-C-12P, 12 PoE-enabled ports, 24 W when no PoE power is drawn, 124 W maximum PoE/PoE+ available) and Table 1 of the same guide; HCT's PoE section agrees (Power per Port 30 W, Maximum PoE Budget 124 W, 12 PoE ports, 802.3at). Four 30 W ports fit inside 124 W and five do not; twelve af ports at 15.4 W (184.8 W) do not either, so the budget binds before the port count does. 802.3af/at only - no 802.3bt anywhere in the EX2300 family, and the 740 W figure in the datasheet prose is the 48-port budget, not this box."
+  },
+  "fabric": {
+    "capacityMbps": 64000,
+    "kind": "packet-switching capacity",
+    "note": "64 Gbps bidirectional / 32 Gbps unidirectional, 47 Mpps, from HCT's EX2300-C performance rows. HCT's power row, 'AC Max Power Consumption 170 W', is input power with the full 124 W PoE budget being spent (24 W system plus 124 W PoE through the supply); it is not a PSE ceiling and must not be read as one."
+  },
+  "sourceUrl": "https://apps.juniper.net/hct/product/EX2300-C/hwspecs",
+  "sources": [
+    "https://apps.juniper.net/hct/product/EX2300-C/hwspecs",
+    "https://www.juniper.net/documentation/us/en/hardware/ex2300/ex2300.pdf",
+    "https://juniper.vn/public/cuploads/files/datasheet-juniper-ex2300.pdf"
+  ],
+  "notes": "The fanless 12-port PoE+ member of the EX2300 family: 27.9 cm wide, 24.0 cm deep, 3.17 kg, no fans. All twelve copper ports are PSE ports; the two SFP+ cages are not, and each takes a 1G SFP or a 10G SFP+. Uplink names per the Junos -C convention: ge-0/1/0-1 and xe-0/1/0-1 for the same two cages. AC input 100-240 V, 2.5 A at 100 VAC / 1.25 A at 240 VAC. The -VC and -TAA ordering SKUs carry the same chassis and the same 124 W budget (guide Table 1), so they are aliases."
+}
