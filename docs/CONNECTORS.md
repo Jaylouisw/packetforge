@@ -198,14 +198,18 @@ When the spec is silent, `inferCage` decides by **name first, then speed**:
 4. Otherwise the port is optical if the name looks optical
    (`sfp|qsfp|xfp|cfp|xe-|et-|fc\d`) **or** the declared speed is 25G, 40G or
    100G; if not, it is `rj45`.
-5. Among optical ports, a name containing `qsfpdd` wins outright, then the rate
-   grades it: ≥200G `qsfpdd`, ≥100G `qsfp28`, ≥40G `qsfp+`, ≥25G `sfp28`,
+5. Among optical ports the name wins outright: a name containing `qsfpdd` is
+   `qsfpdd`, one containing `qsfp56` is `qsfp56` - a rate cannot tell the two
+   apart, since 200G over QSFP-DD is the commoner build - and only then does
+   the rate grade it: ≥200G `qsfpdd`, ≥100G `qsfp28`, ≥40G `qsfp+`, ≥25G `sfp28`,
    ≥10G `sfp+`, otherwise `sfp`.
 
 Two consequences worth knowing:
 
 - **A 200G port with no connector in its spec becomes `qsfpdd` by rate alone**,
-  and a 100G port becomes `qsfp28`. That is how most uplinks in the catalogue
+  and a 100G port becomes `qsfp28` - once the port is optical at all, which
+  takes a name the fourth rule recognises or a 25G/40G/100G speed: a flat
+  `ether1` at 200G is still `rj45`. That is how most uplinks in the catalogue
   are modelled — correctly, as long as the rate in the spec is the truth.
 - **A missing `speed` means 1G** (`parseSpeedMbps(spec.speed) || 1000`), which
   means a port with no speed and no connector is RJ45 at 1G. If a fibre port
