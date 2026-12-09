@@ -1,0 +1,128 @@
+{
+  "vendor": "juniper",
+  "model": "EX4100-48T-AFI",
+  "label": "Juniper EX4100-48T-AFI 48-port 1G access switch",
+  "category": "switch",
+  "description": "Juniper EX4100-48T-AFI - 1U 48-port 1G access switch, no PoE: 48x 10/100/1000BASE-T RJ-45 (ge-0/0/0-47); 4x 10G/25G SFP28 Virtual Chassis ports (et-0/1/0-3) and 4x 1G/10G SFP+ MACsec uplinks (xe-0/2/0-3); 376 Gbps bidirectional, 279 Mpps; two PSU slots with one JPSU-150-AC-AFI (150 W) fitted, two fan modules, back-to-front airflow, 38.2 dB, 4.54 kg (10 lb) spare, 6.01 kg fully loaded.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp"
+  ],
+  "portTemplate": {
+    "prefix": "ge-0/0/",
+    "start": 0,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "et-0/1/0",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "et-0/1/1",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "et-0/1/2",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "et-0/1/3",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "xe-0/2/0",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/2",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/3",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "fabric": {
+    "capacityMbps": 376000,
+    "kind": "packet-switching capacity",
+    "note": "376 Gbps bidirectional / 188 Gbps unidirectional and 279 Mpps at 64 B, HCT \"Performance (Routing/Switching)\" for the 48-port SKUs (identical on 48T, 48T-AFI, 48T-DC and 48P)."
+  },
+  "sourceUrl": "https://apps.juniper.net/hct/product/EX4100/hwspecs",
+  "sources": [
+    "https://apps.juniper.net/hct/product/EX4100/hwspecs",
+    "https://www.juniper.net/documentation/us/en/hardware/ex4100/ex4100.pdf",
+    "https://www.juniper.net/documentation/us/en/quick-start/ex4100/ex4100.pdf",
+    "https://www.juniper.net/gb/en/products/switches/ex-series/ex4100-line-of-ethernet-switches-datasheet.html",
+    "https://cdn.blueally.com/networkscreen/datasheets/ex-series/ex4100-line-of-ethernet-switches-datasheet.pdf"
+  ],
+  "notes": "48 RJ-45 access ports, 4 SFP28 VC/uplink ports, 4 SFP+ MACsec uplinks, 2 console ports (RJ-45 + USB Type C), 1 RJ-45 management port, 1 USB Type A. HCT EX4100-48T-AFI column: \"RJ-45 Port Count\" 48, \"Uplink Port Count\" 4 / \"Uplink Port Type\" SFP+, \"Chassis Cluster/High Availability/Virtual Chassis Port Count\" 4 / \"Port Type\" SFP28, \"Count of Devices in Virtual Chassis\" 10, \"PSU Count\" 2 / \"PSU Redundancy\" 1+1, \"AC PSU Model Number\" JPSU-150-AC-AFI, \"AFO/AFI?\" AFI, \"Acoustic Noise Level (Max)\" 38.2 dB. Numbering follows hardware guide Table 64, \"CLI Equivalents of Terms Used in the Documentation for EX4100 Switches\": PIC 0 built-in network ports, PIC 1 SFP28/SFP+ dedicated virtual chassis ports, PIC 2 SFP/SFP+ uplink ports. The default configuration in the same guide prints every cage under all of its speed names (et-/xe-/ge- on PIC 1, xe-/ge- on PIC 2); this spec files the highest-speed name, the EX3400 convention. Datasheet \"GbE Port Density per System\": 48 host ports + 4x 10GbE/25GbE + 4x 1GbE/10GbE. The first four cages are Virtual Chassis ports by default and can be reconfigured as uplinks (datasheet: \"Although configured as Virtual Chassis ports by default, the 4 x 25GbE SFP28 uplinks can also be configured as uplink ports\"); the second four are MACsec-enabled (datasheet: \"4 1GE/10GE SFP+ MACsec-enabled uplink ports\"). Table 64 prints \"4x10G SFP/SFP+\" for PIC 1 on the 24-port models - contradicted by the datasheet port-density row, which counts 4x 10GbE/25GbE on every model, so 25G is used here. No per-model power-consumption figure is published outside hardware guide Table 32 \"System budget\", so none is claimed."
+}

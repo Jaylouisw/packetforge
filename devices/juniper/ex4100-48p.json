@@ -1,0 +1,137 @@
+{
+  "vendor": "juniper",
+  "model": "EX4100-48P",
+  "label": "Juniper EX4100-48P 48-port 1G access switch with PoE+",
+  "category": "switch",
+  "description": "Juniper EX4100-48P - 1U 48-port PoE+ access switch: 48x 10/100/1000BASE-T RJ-45 (ge-0/0/0-47), every access port a PSE at 802.3af/802.3at up to 30 W each on a 740 W budget as shipped (1440 W with a second 920 W supply); 4x 10G/25G SFP28 Virtual Chassis ports (et-0/1/0-3) and 4x 1G/10G SFP+ MACsec uplinks (xe-0/2/0-3); 376 Gbps bidirectional, 279 Mpps; two PSU slots with one JPSU-920-AC-AFO fitted, two fan modules, 48.2 dB, 4.66 kg (10.27 lb) spare, 6.495 kg fully loaded.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "ge-0/0/",
+    "start": 0,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": 30
+  },
+  "interfaces": [
+    {
+      "name": "et-0/1/0",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "et-0/1/1",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "et-0/1/2",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "et-0/1/3",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        1000,
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "xe-0/2/0",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/2",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/3",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "poe": {
+    "budgetW": 740,
+    "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4100/ex4100.pdf",
+    "note": "740 W available for PoE from the single 920 W supply that ships; 1440 W with two supplies (1+1). Hardware guide Table 32, \"PoE Budget Planning Details of EX4100-24P and EX4100-48P Switch Models\": system budget 93 W (24P) / 106 W (48P), PoE budget 740 W with one PSU and 1440 W with two, total PSU power 920 W / 1840 W. HCT carries the two-supply ceiling as \"Maximum PoE Budget\" 1440 W beside \"Power per Port\" 30 W and \"Power Standard\" 802.3at; the datasheet says \"up to 30 W per port with an overall total 1440 W of PoE power budget (using two power supplies)\". The as-shipped single-supply figure is recorded, the same rule as EX4300-48P (925 W of 1440 W) and EX3400-24P (370 W of 740 W). PoE+ only - 802.3af (15.4 W) and 802.3at (30 W); 802.3bt and the 90 W ceiling belong to the -MP models. 48 x 30 W = 1440 W needs the second supply; 740 W grants 24 fully loaded 30 W ports."
+  },
+  "fabric": {
+    "capacityMbps": 376000,
+    "kind": "packet-switching capacity",
+    "note": "376 Gbps bidirectional / 188 Gbps unidirectional and 279 Mpps at 64 B, HCT \"Performance (Routing/Switching)\" for the 48-port SKUs (identical on 48T, 48T-AFI, 48T-DC and 48P)."
+  },
+  "sourceUrl": "https://apps.juniper.net/hct/product/EX4100/hwspecs",
+  "sources": [
+    "https://apps.juniper.net/hct/product/EX4100/hwspecs",
+    "https://www.juniper.net/documentation/us/en/hardware/ex4100/ex4100.pdf",
+    "https://www.juniper.net/documentation/us/en/quick-start/ex4100/ex4100.pdf",
+    "https://www.juniper.net/gb/en/products/switches/ex-series/ex4100-line-of-ethernet-switches-datasheet.html",
+    "https://cdn.blueally.com/networkscreen/datasheets/ex-series/ex4100-line-of-ethernet-switches-datasheet.pdf"
+  ],
+  "notes": "48 RJ-45 access ports, 4 SFP28 VC/uplink ports, 4 SFP+ MACsec uplinks, 2 console ports (RJ-45 + USB Type C), 1 RJ-45 management port, 1 USB Type A. HCT EX4100-48P column: \"RJ-45 Port Count\" 48, \"Uplink Port Count\" 4 / \"Uplink Port Type\" SFP+, \"Chassis Cluster/High Availability/Virtual Chassis Port Count\" 4 / \"Port Type\" SFP28, \"Count of Devices in Virtual Chassis\" 10, \"PSU Count\" 2 / \"PSU Redundancy\" 1+1, \"AC PSU Model Number\" JPSU-920-AC-AFO, \"AFO/AFI?\" AFO, \"Acoustic Noise Level (Max)\" 48.2 dB. Numbering follows hardware guide Table 64, \"CLI Equivalents of Terms Used in the Documentation for EX4100 Switches\": PIC 0 built-in network ports, PIC 1 SFP28/SFP+ dedicated virtual chassis ports, PIC 2 SFP/SFP+ uplink ports. The default configuration in the same guide prints every cage under all of its speed names (et-/xe-/ge- on PIC 1, xe-/ge- on PIC 2); this spec files the highest-speed name, the EX3400 convention. Datasheet \"GbE Port Density per System\": 48 host ports + 4x 10GbE/25GbE + 4x 1GbE/10GbE. The first four cages are Virtual Chassis ports by default and can be reconfigured as uplinks (datasheet: \"Although configured as Virtual Chassis ports by default, the 4 x 25GbE SFP28 uplinks can also be configured as uplink ports\"); the second four are MACsec-enabled (datasheet: \"4 1GE/10GE SFP+ MACsec-enabled uplink ports\"). Table 64 prints \"4x10G SFP/SFP+\" for PIC 1 on the 24-port models - contradicted by the datasheet port-density row, which counts 4x 10GbE/25GbE on every model, so 25G is used here. No per-model power-consumption figure is published outside hardware guide Table 32 \"System budget\", so none is claimed."
+}
