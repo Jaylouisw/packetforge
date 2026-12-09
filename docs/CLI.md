@@ -5868,6 +5868,9 @@ TechRepublic walk-through of the same prompt shows the same rewrite. The name li
 ports it has no name for keep their number — 443, 3389 and 5060 print as numbers, which is why an HTTPS rule and
 a web rule look different in the same table. A name this console accepts but the platform does not (`http`,
 `dns`, `ssh`, `https`, `rdp`, …) prints as the number the platform would hold, and 514 prints as a number because
-`cmd` and `syslog` both name it and no capture says which one a box prints. `show running-config` still echoes
-the typed line, because no capture in hand shows a box rewriting the operand there — the open half is recorded in
+`cmd` and `syslog` both name it and no capture says which one a box prints. `show running-config` prints the
+same form, because a box rebuilds that file from the parsed entry rather than replaying the keystrokes: a lab on
+IOS 15.4 types `access-list 121 permit tcp any host 192.168.4.1 eq 80` and its own `show running-config` reads back `eq www`,
+and a 12.2 1760 thread shows the same rewrite beside a wildcard mask the box also normalised. What the file
+prints is therefore what the table prints, and the printed file replays —
 research/show-access-lists-port-names.md.
