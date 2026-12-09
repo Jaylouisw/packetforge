@@ -45,28 +45,28 @@ first.
 **Modelled**
 
 - A frame is a plain object (`{dstMac, srcMac, etherType, ip, icmp, arp, l4, flow}`),
-  built by `ethFrame()` at `engine/simulator.js:142`.
+  built by `ethFrame()` at `engine/simulator.js:176`.
 - Transmissions go on a FIFO array and `_run()` drains it synchronously, one
-  `step++` per delivery (`engine/simulator.js:3639-3641`). The loop waits on nothing —
+  `step++` per delivery (`engine/simulator.js:3656-3658`). The loop waits on nothing —
   no wall-clock timer, no coroutine, no concurrency: a run is a single-threaded drain
   that ends when the queue is empty. Simulated time is a separate axis, and this page
   uses it: the schedule below, the port states in §2.4, and the ageing in the
   *Approximate* list.
 - Guard rails are loop detectors, not physics: `maxSteps = 8000`
   (`engine/simulator.js:244`) and a 100 000-iteration runaway guard
-  (`engine/simulator.js:3638`). Exceeding either emits a `limit` event.
+  (`engine/simulator.js:3655`). Exceeding either emits a `limit` event.
 - Before the first packet, a run recomputes the world **once**, and which steps it
   runs is the entry point's own. `ping()` runs eight, in this order: spanning tree,
   PoE, the VRRP election, the DHCP pull, LLDP, router advertisements, OSPF, BGP
-  (`engine/simulator.js:677-693`). The election comes before the pull because a host
+  (`engine/simulator.js:711-727`). The election comes before the pull because a host
   that takes its gateway from DHCP should pull the address something already answers
   for; both come before the announcements because a host with no address cannot be
   asked anything. `traceroute()` and `openFlow()` run the six without those two
-  (`engine/simulator.js:827-832`, `engine/simulator.js:4562-4567`).
-  `ping6()` runs five, without LLDP (`engine/simulator.js:2864-2870`).
+  (`engine/simulator.js:861-866`, `engine/simulator.js:4629-4634`).
+  `ping6()` runs five, without LLDP (`engine/simulator.js:2915-2921`).
   `pingScion()` runs PoE and the SCION paths alone
-  (`engine/simulator.js:3201-3202`). That recompute is the *converged* answer, and it is no longer the only
-  one: `Simulator.setRunTime(ms)` (`engine/simulator.js:461`) asks the same question at an instant, so at
+  (`engine/simulator.js:3268-3269`). That recompute is the *converged* answer, and it is no longer the only
+  one: `Simulator.setRunTime(ms)` (`engine/simulator.js:495`) asks the same question at an instant, so at
   0 ms a port that will forward is still Listening and an OSPF route is still withheld — the timers in
   `engine/convergence.js` decide when each process is done. `Infinity` (the default) is the old
   "everything has finished" answer, and a cable change re-bases the schedule at the instant it moved, so a
@@ -75,7 +75,7 @@ first.
   token — `isL2()`, `isL3()`, `isHost()` (`engine/device.js:734-786`), with `isL3()`
   also requiring `ip routing` to be on — and the only capabilities the forwarding path
   actually consults are `l2-forward`, `l3-forward` and `host`
-  (`engine/simulator.js:3914-3924`).
+  (`engine/simulator.js:3981-3991`).
 
 The pointers above were read off this tree (`97da585c`), and they had slid before: `_run()`'s loop
 was cited at 3105-3112, then at 3158-3169, then at 3232-3241, and 3232-3241 is now the interface-counter comment
@@ -96,6 +96,17 @@ fifteen. `_run()`'s drain 3571-3577 -> 3586-3592, the 100 000-iteration guard 35
 `ping6()`'s five 2849-2855 -> 2864-2870, `pingScion()`'s pair 3186-3187 -> 3201-3202, `setRunTime()` 446 -> 461
 and the forwarding gate 3899-3909 -> 3914-3924. The `engine/device.js`, `engine/media.js` and `engine/flow.js`
 cells needed nothing - #1771 did not touch those files, and each number still sits on the line it names.
+
+An eighth pass, at `b13e7c6e`, re-measured the same block and found its cells had drifted by four
+different amounts, because each was last read at a different tree. `ethFrame()` is at 176, not 142,
+and `setRunTime()` at 495, not 461; `ping()`'s eight and `traceroute()`'s six are 34 lines on
+(677-693 -> 711-727, 827-832 -> 861-866), `ping6()`'s five 51 (2864-2870 -> 2915-2921), and
+`openFlow()`'s six, `pingScion()`'s pair and the forwarding gate 67 (4562-4567 -> 4629-4634,
+3201-3202 -> 3268-3269, 3914-3924 -> 3981-3991); the `_run()` drain was 17 short (3639-3641 ->
+3656-3658, the 100 000-iteration guard 3638 -> 3655). Two of the old ranges no longer describe their
+own sentence at all - 677-693 is `_converged()` and `_stillConverging()`, and 3914-3924 is the LLDP
+neighbour record - so a reader following either learned about code the sentence never mentions.
+`engine/device.js`'s 734-786 still holds `isHost()`, `isL2()` and `isL3()`.
 
 One number had gone stale on its own: the `dhcp-server` gate the Approximate list names is `engine/cli.js:2417`,
 the line in `ip dhcp pool` that refuses a box without the capability. It read `2186` in the pass that wrote this
