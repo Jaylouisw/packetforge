@@ -26,6 +26,7 @@ off the access VLAN instead of off the mode having been chosen.
 | [Cisco Learning Network, "Why is 'switchport mode dynamic auto' missing?"](https://learningnetwork.cisco.com/s/question/0D53i00000Kt3DLCAZ/why-is-switchport-mode-dynamic-auto-missing) | The printing rule, from two answers on one thread: defaults are not shown, and "the switchport mode statement would also show up ... because the switchport mode is explicitly set to access, which is ***not*** the default. The switchport mode command was not visible ... because it was dynamic auto, which was the default on his switch." |
 | [networklessons, "Trunking on Cisco IOS Switch"](https://networklessons.com/network-fundamentals/how-to-configure-trunk-on-cisco-catalyst-switch) | The observation that the access VLAN does not set the mode: after `interface fa0/2` / `switchport access vlan 50` on one switch, `show interfaces fa0/14 switchport` prints "**Administrative Mode: dynamic auto**" and "Operational Mode: static access", with "Access Mode VLAN: 50". |
 | [Cisco Learning Network, "about trunk in switch"](https://learningnetwork.cisco.com/s/question/0D53i00000Kt2QbCAJ/about-trunk-in-switch) | The same fact in words: the access VLAN line "will be in running config but it doesn't affect the port in trunk mode", and a port can hold `switchport access vlan x` while its mode is something else. |
+| [Cisco Press, CCNA 200-301 Official Cert Guide library, ch. 4 "Inter-VLAN Routing", Example 4-33](https://www.ciscopress.com/articles/article.asp?p=3089357&seqNum=7) | A printed capture of the other direction: `show interface fa0/6 switchport` reports "Administrative Mode: static access" and "Access Mode VLAN: 1 (default)", and `show running-config interface fa0/6` then prints exactly one switchport line - "`switchport mode access`" - under a `description`. The chosen mode is printed on a port that has no access VLAN line at all, which is the proxy rule's opposite. |
 | [Catalyst 2960-X 15.2(5)E Layer 2 command reference, `switchport mode`](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960x/software/15-2_5_e/command_reference/b_1525e_consolidated_2960x_cr/b_1525e_consolidated_2960x_cr_chapter_0100.html) | The value set and the default: "dynamic auto - ... **This is the default switchport mode.**" So `access` is a value a port only holds because someone chose it. |
 
 ## What is known, inferred, unresolved
@@ -33,16 +34,21 @@ off the access VLAN instead of off the mode having been chosen.
 **Known.** The factory VLAN-membership mode on the Catalyst families this model imitates is dynamic auto, stated
 as a default in the 9300, 9500 and 2960-XR books; `show running-config` omits defaults; an explicitly set
 `switchport mode access` is therefore printed, and a port configured only with an access VLAN still reports
-`Administrative Mode: dynamic auto`. All five claims have a source above; three of them are vendor command
-references and two are live-session observations.
+`Administrative Mode: dynamic auto`. All six claims have a source above; three of them are vendor command
+references, two are live-session observations, and one is a published `show running-config interface`
+capture of a chosen access mode at VLAN 1 (the row for Example 4-33) - so the "a line the operator
+typed is printed" half of this note is measured rather than chained.
 
-**Inferred.** That a port with an access VLAN and no `switchport mode` prints no mode line. No `show
-running-config` capture of exactly that port is in hand - the inference chains the three known facts (default
-is dynamic auto, defaults are omitted, the access VLAN does not change the mode). The chain is short and each
-link is sourced, but it is a chain.
+**Inferred.** One half only: that a port with an access VLAN and no `switchport mode` prints no mode line.
+No `show running-config` capture of exactly that port is in hand - the inference chains the three known facts
+(default is dynamic auto, defaults are omitted, the access VLAN does not change the mode). The chain is short
+and each link is sourced, but it is a chain. The mirror-image case - a chosen access mode on a port whose VLAN
+is still 1 - was inferred by the same reasoning and is now measured: Example 4-33 above prints the mode line
+and nothing else, on a port with `Access Mode VLAN: 1 (default)`. That one capture is what rules out the
+access-VLAN proxy outright, since the proxy predicts no mode line exactly where the device printed one.
 
 **Unresolved, and what would settle it.** A `show running-config interface <port>` from a box where the only
-line ever typed was `switchport access vlan 20` closes the inference. A platform whose default mode *is* access
+line ever typed was `switchport access vlan 20` closes the remaining inference. A platform whose default mode *is* access
 would behave differently again - NX-OS is the usual example - but this model imitates Catalyst IOS, and the
 NX-OS question would be a separate note.
 
