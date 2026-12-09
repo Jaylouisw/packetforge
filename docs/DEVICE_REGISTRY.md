@@ -240,7 +240,7 @@ file and says what is wrong:
 | `"interfaces": "nope"` | `"interfaces" must be an array of ports, not string` |
 | `"interfaces": []` with no template | `has an empty "interfaces" array and no "portTemplate"` |
 | `"interfaces": [null]` | `port #1 has no "name" string - a port with no name cannot be cabled` |
-| `"portTemplate": { "count": 0 }` | `"portTemplate.count" must be a positive whole number, got 0` |
+| `"portTemplate": { "count": 0 }` | `"portTemplate.count" must be a whole number from 1 to 512, got 0` |
 | no `model` | `has no "model" field, so it cannot be identified` |
 | no ports declared at all | `declares no ports: it needs "interfaces" or a "portTemplate"` |
 | a JSON array | `is not a JSON object` |
