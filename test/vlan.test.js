@@ -172,6 +172,7 @@ section('normalizePortConfig');
 check('access defaults: nativeVlan follows accessVlan', function () {
   assert.deepStrictEqual(vlan.normalizePortConfig({ mode: 'access', accessVlan: 10 }), {
     mode: 'access',
+    modeSet: false,
     accessVlan: 10,
     nativeVlan: 10,
     allowedVlans: [],
@@ -181,6 +182,7 @@ check('access defaults: nativeVlan follows accessVlan', function () {
 check('empty config becomes VLAN 1 access', function () {
   assert.deepStrictEqual(vlan.normalizePortConfig({}), {
     mode: 'access',
+    modeSet: false,
     accessVlan: 1,
     nativeVlan: 1,
     allowedVlans: [],
@@ -190,6 +192,7 @@ check('empty config becomes VLAN 1 access', function () {
 check('trunk defaults: allowed all, nativeVlan is the untagged VLAN', function () {
   assert.deepStrictEqual(vlan.normalizePortConfig({ mode: 'trunk' }), {
     mode: 'trunk',
+    modeSet: false,
     accessVlan: 1,
     nativeVlan: 1,
     allowedVlans: 'all',

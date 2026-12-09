@@ -2716,6 +2716,13 @@ The lines come out in the order a real switch writes them - the VLAN parameters,
 then the voice line - rather than the order this project happened to hold them in
 (`research/running-config-switchport-order.md` has the vendor output that fixes it).
 
+The mode line itself is printed only when a mode was **chosen**. A Catalyst boots at `switchport mode dynamic
+auto` and does not print its defaults, so a port configured with `switchport access vlan 10` alone - the port
+in the sample above might never have had a mode typed on it - prints the VLAN line and no mode line; `switchport
+mode access` typed by hand is a change and is printed even at access VLAN 1. This console folds dynamic auto
+into `access` (it does not model DTP), so it records the difference as provenance rather than as a third mode
+(`research/running-config-switchport-mode-line.md`).
+
 A phone on that port talks on VLAN 20 and the PC behind it on VLAN 10. The phone tags its own frames with the
 voice VLAN; the PC's frames pass through the phone untagged and land in the access VLAN. The port does not become
 a trunk - it carries exactly one tagged VLAN - and `show vlan` prints it under both, because it is a member of
