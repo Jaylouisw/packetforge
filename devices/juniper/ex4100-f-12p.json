@@ -1,0 +1,121 @@
+{
+  "vendor": "juniper",
+  "category": "switch",
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4100-f/ex4100-f.pdf",
+  "sources": [
+    "https://www.juniper.net/documentation/us/en/hardware/ex4100-f/ex4100-f.pdf",
+    "https://apps.juniper.net/hct/product/EX4100-F/hwspecs",
+    "https://www.juniper.net/documentation/us/en/software/junos/interfaces-ethernet-switches/interfaces-ethernet-switches.pdf",
+    "https://supportportal.juniper.net/s/article/Port-designation-on-EX4100-F-12p"
+  ],
+  "model": "EX4100-F-12P",
+  "label": "Juniper EX4100-F-12P fanless 12-port PoE+ access switch",
+  "description": "Juniper EX4100-F-12P - fanless half-width 1U 12-port 1G access switch: 12x 10/100/1000BASE-T RJ-45 (ge-0/0/0-11), all twelve PSE ports at 802.3at up to 30 W each on a 180 W budget from the 280 W external adaptor, 4x 10G SFP+ Virtual Chassis ports (xe-0/1/0-3) and 2x 10GBASE-T RJ-45 uplinks on the rear panel (mge-0/2/0-1, 1/2.5/5/10G, 10G by default); 144 Gbps bidirectional, 107 Mpps; 280 W external power supply adaptor, fanless, natural convection, 180 W PoE budget, 3 kg, first Junos OS 22.3R1.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "ge-0/0/",
+    "start": 0,
+    "count": 12,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": 30,
+    "poeOutClass": "PoE+"
+  },
+  "interfaces": [
+    {
+      "name": "xe-0/1/0",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/1/1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/1/2",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/1/3",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "mge-0/2/0",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "mge-0/2/1",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    }
+  ],
+  "poe": {
+    "budgetW": 180,
+    "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4100-f/ex4100-f.pdf",
+    "note": "180 W available for PoE from the shipped 280 W external adaptor, per hardware guide Table 29, PoE Budget Planning Details of EX4100-F-12P Switches: adaptor alone = 180 W; adaptor plus one 90 W PoE++ feed on an uplink = 240 W; adaptor plus two = 300 W, the figure HCT prints as Maximum PoE Budget. Without the adaptor the switch runs entirely from its uplinks: two 90 W PoE++ feeds give 60 W, two 802.3at 30 W feeds give 30 W. 802.3at only, 30 W per port (HCT Power per Port 30 W, Power Standard 802.3at) - twelve 30 W ports would need 360 W, so the budget binds well before the port count does."
+  },
+  "fabric": {
+    "capacityMbps": 144000,
+    "kind": "packet-switching capacity",
+    "note": "144 Gbps bidirectional / 72 Gbps unidirectional and 107 Mpps at 64 B, HCT Performance (Routing/Switching). The arithmetic agrees with the port list: 72 Gbps of one-way line rate."
+  },
+  "notes": "The fanless half-width branch of the EX4100-F family (280 W external power supply adaptor, fanless, natural convection). The F series is the value sibling of the EX4100: the same 1G copper access, but 10G SFP+ virtual-chassis cages instead of 25G SFP28, one built-in supply instead of two PSU slots, and no MACsec on the uplinks. Ports: 12 RJ-45 10/100/1000BASE-T downlinks on PIC 0 (10 Mbps and 100 Mbps by autonegotiation, 1 Gbps default - interfaces guide Table 48), 4x 10G SFP+ virtual-chassis cages on PIC 1, 2x 1/2.5/5/10GBASE-T RJ-45 uplinks on PIC 2 (rear panel, 10G default). Numbering is PIC-based, and the vendor states it twice over. The hardware guide default configuration prints the virtual-chassis cages as both et-0/1/0-3 and xe-0/1/0-3 and the uplinks as xe-0/2/0-3, the same convention the non-F EX4100 uses; Interfaces User Guide Tables 46-48 give PIC 0 as the downlinks, PIC 1 the four virtual-chassis cages and PIC 2 the uplink cages, each numbered from 0. Two traps. (a) The interfaces guide labels PIC 2 as extension module ports on the -24P/-24T/-48P/-48T tables - EX4100 wording carried over: the F series has no extension-module slot and those four front-panel SFP+ cages are fixed uplinks (hardware guide Figure 18 item 7, 10 GE SFP+ Uplink ports). (b) The 12-port models put their two uplinks on the REAR panel and those are 1/2.5/5/10GBASE-T RJ-45, not optics - Juniper KB Port designation on EX4100-F-12p names them mge-0/2/0-1 and the front cages ge-0/0/0-11 (its 0-12 is a typo for twelve ports), the only vendor statement of a multigigabit prefix on this platform. The four PIC 1 cages are 10 Gbps SFP+ on this branch, not the 25 Gbps SFP28 of the non-F EX4100 (hardware guide Table 11, 4 1GbE/10GbE SFP+ Virtual Chassis ports; interfaces guide: the default speed of VCPs in EX4100-F switches is 4x10G, convertible to network ports at 4x10G or 4x1G). 1 Gbps exists only after the cages are converted to network ports - in VC mode they are fixed 10G - so speedCaps records 1G and 10G with 10G as the modelled speed. The cages are VCPs or network ports, never both, and mixed mode is not supported on this branch. The 12-port uplinks are copper: interfaces guide Table 48 gives PIC 2 the speeds 2x100 Mbps or 1 Gbps, 2.5 Gbps, 5 Gbps and 10 Gbps with 10 Gbps default, which matches the hardware guide 2 1/2.5/5/10GE BASE-T RJ-45 uplink ports. No MACsec on this branch, unlike the EX4100 uplinks - the hardware guide never claims it and HCT has no row for it. PoE: 802.3at (PoE+) on every RJ-45 downlink, 30 W per port, 180 W total. 180 W available for PoE from the shipped 280 W external adaptor, per hardware guide Table 29, PoE Budget Planning Details of EX4100-F-12P Switches: adaptor alone = 180 W; adaptor plus one 90 W PoE++ feed on an uplink = 240 W; adaptor plus two = 300 W, the figure HCT prints as Maximum PoE Budget. Without the adaptor the switch runs entirely from its uplinks: two 90 W PoE++ feeds give 60 W, two 802.3at 30 W feeds give 30 W. 802.3at only, 30 W per port (HCT Power per Port 30 W, Power Standard 802.3at) - twelve 30 W ports would need 360 W, so the budget binds well before the port count does. Physical: 1.75 in high, 10.59 in wide, 9.66 in deep, 3 kg (hardware guide Tables 19 for the chassis and 20 for the adaptor). The 26.9 cm width is half a 19-inch rack, so two sit side by side; there is no fan tray and no PSU slot, and the adaptor is a separate 1350 g brick. Acoustic: hardware guide Table 21 - 46.2 dB(A) typical, 46.5 dB(A) max, which is what HCT Acoustic Noise Level (Max) quotes. Consoles and management: one RJ-45 console (CON) and one RS232-to-USB Type-C console, one RJ-45 management port (MGMT), one USB 2.0 Type-A (hardware guide figures; HCT Console Port Count 2, Management Port Count 1, USB Port Count 1). Not modelled as data ports, the same rule as the rest of the Juniper switches. Half-width chassis: 26.9 cm wide, 9.66 in deep, 3.0 kg, no fans at all - cooling is natural convection (hardware guide Table 5, fanless models using external power supply adaptors; Table 19). Shipped with a 280 W external adaptor (Table 20: 1.77 x 3.93 x 7.87 in, 1350 g); there is no PSU slot and no fan tray. The two rear 1/2.5/5/10GBASE-T uplinks double as PoE inlets - the switch can be powered entirely over them (guide: on the EX4100-F-12P, these uplink ports can be used to power the device), at up to 90 W per port in 802.3bt Type 4, 60 W Type 3 or 30 W 802.3at, and Table 29 lists which combinations leave how much budget. Modelled as ordinary uplinks with no poeIn claim: the inlet draw is the switch own system budget, not a fixed PD class, and a poeIn of 90 W would have the simulator bill every PSE it meets for 90 W. First Junos OS 22.3R1 (hardware guide Tables 6 and 8)."
+}

@@ -1,0 +1,124 @@
+{
+  "vendor": "juniper",
+  "category": "switch",
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4100-f/ex4100-f.pdf",
+  "sources": [
+    "https://www.juniper.net/documentation/us/en/hardware/ex4100-f/ex4100-f.pdf",
+    "https://apps.juniper.net/hct/product/EX4100-F/hwspecs",
+    "https://www.juniper.net/documentation/us/en/software/junos/interfaces-ethernet-switches/interfaces-ethernet-switches.pdf"
+  ],
+  "model": "EX4100-F-48T",
+  "label": "Juniper EX4100-F-48T 48-port 1G access switch",
+  "description": "Juniper EX4100-F-48T - 1U 48-port 1G access switch: 48x 10/100/1000BASE-T RJ-45 (ge-0/0/0-47), no PoE, 4x 10G SFP+ Virtual Chassis ports (xe-0/1/0-3) and 4x 10G SFP+ uplinks (xe-0/2/0-3); 256 Gbps bidirectional, 190 Mpps; built-in 90 W AC, one built-in fan, front-to-back, 3.885 kg, first Junos OS 22.2R1.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp"
+  ],
+  "portTemplate": {
+    "prefix": "ge-0/0/",
+    "start": 0,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "xe-0/1/0",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/1/1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/1/2",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/1/3",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/0",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/2",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/2/3",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "fabric": {
+    "capacityMbps": 256000,
+    "kind": "packet-switching capacity",
+    "note": "256 Gbps bidirectional / 128 Gbps unidirectional and 190 Mpps at 64 B, HCT Performance (Routing/Switching). The arithmetic agrees with the port list: 128 Gbps of one-way line rate."
+  },
+  "notes": "The rack-width branch of the EX4100-F family (built-in 90 W AC, one built-in fan, front-to-back). The F series is the value sibling of the EX4100: the same 1G copper access, but 10G SFP+ virtual-chassis cages instead of 25G SFP28, one built-in supply instead of two PSU slots, and no MACsec on the uplinks. Ports: 48 RJ-45 10/100/1000BASE-T downlinks on PIC 0 (10 Mbps and 100 Mbps by autonegotiation, 1 Gbps default - interfaces guide Table 47), 4x 10G SFP+ virtual-chassis cages on PIC 1, 4x 10G SFP+ uplinks on PIC 2 (front panel). Numbering is PIC-based, and the vendor states it twice over. The hardware guide default configuration prints the virtual-chassis cages as both et-0/1/0-3 and xe-0/1/0-3 and the uplinks as xe-0/2/0-3, the same convention the non-F EX4100 uses; Interfaces User Guide Tables 46-48 give PIC 0 as the downlinks, PIC 1 the four virtual-chassis cages and PIC 2 the uplink cages, each numbered from 0. Two traps. (a) The interfaces guide labels PIC 2 as extension module ports on the -24P/-24T/-48P/-48T tables - EX4100 wording carried over: the F series has no extension-module slot and those four front-panel SFP+ cages are fixed uplinks (hardware guide front-panel figures, item 7 of Figures 14, 18, 22 and 26, 10 GE SFP+ Uplink ports). (b) The 12-port models put their two uplinks on the REAR panel and those are 1/2.5/5/10GBASE-T RJ-45, not optics - Juniper KB Port designation on EX4100-F-12p names them mge-0/2/0-1 and the front cages ge-0/0/0-11 (its 0-12 is a typo for twelve ports), the only vendor statement of a multigigabit prefix on this platform. The four PIC 1 cages are 10 Gbps SFP+ on this branch, not the 25 Gbps SFP28 of the non-F EX4100 (hardware guide Table 11, 4 1GbE/10GbE SFP+ Virtual Chassis ports; interfaces guide: the default speed of VCPs in EX4100-F switches is 4x10G, convertible to network ports at 4x10G or 4x1G). 1 Gbps exists only after the cages are converted to network ports - in VC mode they are fixed 10G - so speedCaps records 1G and 10G with 10G as the modelled speed. The cages are VCPs or network ports, never both, and mixed mode is not supported on this branch. One table cell is ignored: interfaces guide Tables 46/47 list 100 Mbps among the PIC 2 uplink speeds. A SFP+ uplink cage takes 1G or 10G, the hardware guide calls the ports 4 10GE SFP+ uplink ports, and HCT types them SFP+, so the 100 Mbps rung is the copper PHY of a tri-rate SFP module, not the cage. No MACsec on this branch, unlike the EX4100 uplinks - the hardware guide never claims it and HCT has no row for it. No PoE: hardware guide Table 17 gives PoE ports 0 and HCT leaves the PoE columns blank, so there is no poe block and no poe-pse capability. Physical: 1.72 in high, 17.36 in wide, 10.1 in deep, 3.885 kg (hardware guide Tables 18). Front-to-back airflow only (AFO); this family has no -AFI, -DC or -S variant. Acoustic: hardware guide Table 21 - 37.1 dB(A) max, with HCT Acoustic Noise Level (Max) agreeing. Consoles and management: one RJ-45 console (CON) and one RS232-to-USB Type-C console, one RJ-45 management port (MGMT), one USB 2.0 Type-A (hardware guide figures; HCT Console Port Count 2, Management Port Count 1, USB Port Count 1). Not modelled as data ports, the same rule as the rest of the Juniper switches. The non-PoE 48-port: 10.1 in deep, one fan, a 90 W supply, 3.885 kg. No PoE ports (hardware guide Table 17, PoE ports 0); HCT AC Max Power Consumption 70 W. Note how close it is to the -24T in weight (3.885 vs 3.52 kg) and depth - the 48-port copper non-PoE chassis is the same sheet metal with a denser front panel. Acoustic noise 37.1 dB max (Table 21). First Junos OS 22.2R1 (hardware guide Tables 14 and 16)."
+}
