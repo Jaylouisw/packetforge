@@ -2,8 +2,11 @@
   "vendor": "arista",
   "model": "7504R",
   "label": "7504R (4x 36CQ)",
+  "aliases": [
+    "DCS-7504R"
+  ],
   "category": "l3-switch",
-  "description": "Arista 7504R - 7RU 4-line-card modular data-center chassis (7500R series, 38 Tbps fabric). Shown fully populated with 4x 7500R-36CQ line cards: 144x 100G QSFP28 as Ethernet1/1-4/36.",
+  "description": "Arista 7504R - 7RU 4-line-card modular data-center chassis (7500R series, 38 Tbps / 17.3 Bpps). Stated build: four DCS-7500R-36CQ-LC cards, 36 QSFP100 cages each, so 144x 40G/100G QSFP28 as Ethernet1/1-4/36; every cage also breaks out to 2x 50G or 4x 25G/10G, which is where the chassis maxima of 288x 50G and 576x 25G/10G come from.",
   "capabilities": [
     "l2-forward",
     "l3-forward",
@@ -13,724 +16,1450 @@
     {
       "name": "Ethernet1/1",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/2",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/3",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/4",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/5",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/6",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/7",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/8",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/9",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/10",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/11",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/12",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/13",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/14",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/15",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/16",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/17",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/18",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/19",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/20",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/21",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/22",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/23",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/24",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/25",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/26",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/27",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/28",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/29",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/30",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/31",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/32",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/33",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/34",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/35",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet1/36",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/1",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/2",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/3",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/4",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/5",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/6",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/7",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/8",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/9",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/10",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/11",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/12",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/13",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/14",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/15",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/16",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/17",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/18",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/19",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/20",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/21",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/22",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/23",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/24",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/25",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/26",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/27",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/28",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/29",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/30",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/31",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/32",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/33",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/34",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/35",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet2/36",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/1",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/2",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/3",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/4",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/5",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/6",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/7",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/8",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/9",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/10",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/11",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/12",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/13",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/14",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/15",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/16",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/17",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/18",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/19",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/20",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/21",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/22",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/23",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/24",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/25",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/26",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/27",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/28",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/29",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/30",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/31",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/32",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/33",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/34",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/35",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet3/36",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/1",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/2",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/3",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/4",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/5",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/6",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/7",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/8",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/9",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/10",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/11",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/12",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/13",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/14",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/15",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/16",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/17",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/18",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/19",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/20",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/21",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/22",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/23",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/24",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/25",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/26",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/27",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/28",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/29",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/30",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/31",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/32",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/33",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/34",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/35",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet4/36",
       "type": "ethernet",
-      "speed": "100G"
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     }
   ],
   "icon": "switch",
-  "color": "#0ea5e9"
+  "color": "#0ea5e9",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7500RDataSheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7500RDataSheet.pdf",
+    "https://www.arista.com/assets/data/pdf/Datasheets/7500R-Series-QuickLook.pdf"
+  ],
+  "notes": "Port census is a stated build, not a fixed chassis figure, and it is read off two tables in the 7500R Series data sheet (\"7500R Series Data Center Switch Router\", Data Sheet, Copyright 2023 Arista Networks, https://www.arista.com/assets/data/pdf/Datasheets/7500RDataSheet.pdf).\n\nThe frame: the sheet's \"Chassis\" technical specification table is printed under the current chassis SKUs (DCS-7516N, DCS-7512N, DCS-7508N, DCS-7504N), and the ordering table ties this model to the last of them - \"DCS-7504R-BND-DC  Arista 7504R DC Chassis bundle. Includes 7504N chassis, 4xDC PS, 6 FM-R, 1xSup2\". The 7504N column reads: Supervisor slots 2, Linecard Slots 4, Fabric Module Slots 6, Power Supply Slots 4; Physical Dimensions 12.25 x 19 x 31.3\" (31.2 x 48.3 x 79.5 cm) / 7RU; Weight 76.5 lbs (34.7 kg) chassis only, 222 lbs (101 kg) fully loaded; Maximum 10GbE Density 576 Ports, 25GbE 576, 40GbE 144, 50GbE 288, 100GbE 144; Maximum Throughput/PPS 38 Tbps / 17.3 Bpps; Max Power Consumption 5,640 W. The System Overview says the same in words - \"7504R a 4-slot 7 RU chassis that supports up to 4 line cards with both AC or DC power options\" - and \"each provide room for two supervisor modules, four, eight, twelve or sixteen line card modules, grid redundant power supply modules, and six fabric modules\". The Quick Look repeats \"7504R a 4-slot 7 RU chassis\". The 4 and 8-slot frames take any combination of 7500E and 7500R cards; the 7500R2/7500R2A/7500R2AK \"Chassis Support\" row lists DCS-7504N and DCS-7504, so R2 cards fit this frame too.\n\nThe card: the \"7500R Series | Line Card Technical Specifications\" table, 7500R-36CQ column - Ports \"36 QSFP100\"; Max 10GbE 144; Max 25GbE 144; Max 40GbE 36; Max 50GbE 72; Max 100GbE 36; Port Buffer 24 GB; 4.32 Bpps; 713W typical (820W max); 16.1 lbs (7.3 kg). The ordering table names the SKU \"DCS-7500R-36CQ-LC 7500R Series 36 port 100GbE QSFP100 wirespeed line card\". Four cards x 36 cages = 144, which is also the 7504N Maximum 100GbE Density in the chassis table and the \"up to 576 wire-speed 100GbE ports\" the series headline scales from 16 slots.\n\nSpeeds: every cage is a QSFP100 socket that runs 40G or 100G as a port. The three higher maxima (144x 10G, 144x 25G, 72x 50G per card) are channel counts, not port counts - the sheet's own sentence is \"All line cards supporting 100GbE include built-in support for quad 10GbE or 25GbE, dual 50GbE or single 40GbE and 100GbE\". So speedCaps is [40000, 100000] and no breakout interfaces are modelled, the same treatment the 7050CX3 specs give their QSFP100 cages. 40G is 36 per card, not 72: the card does not split a cage into 2x 40G.\n\nNames: the data sheet prints no interface names, so this file keeps the Ethernet<slot>/<port> form it arrived with (slot 1-4, cage 1-36), which matches the ordering of the line-card slots. Four-port lane naming (Ethernet1/1/1 and so on) is not asserted here because no citation in hand prints it.\n\nThis file is the precedent docs/DEVICE_SCHEMA.md cites for a stated build (\"A port list may be a stated build\", and docs/plans/stated-configurations.md's \"the precedent, 144 ports\"), and until this revision it carried neither the slot count, the card part number nor the table its 144 ports came from - the three things that section requires. The complement stays in label, as the schema rule says, and model stays 7504R."
 }

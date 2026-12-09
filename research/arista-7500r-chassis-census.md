@@ -1,0 +1,84 @@
+# Arista 7500R — the chassis table, and why the 7504R's 144 ports needed a citation
+
+Read 2026-12-09, the run that repaired `devices/arista/7504r.json`. The spec was the file
+`docs/DEVICE_SCHEMA.md` ("A port list may be a stated build") and
+`docs/plans/stated-configurations.md` cite as *the* precedent for a stated build — "the precedent,
+144 ports" — while itself carrying no slot count, no card part number, no table reference, and 144
+ports with no cage declared. The catalogue's own rule was therefore illustrated by a file that
+broke it, and `audit-port-types.js` saw nothing to complain about because the engine infers a
+QSFP28 cage from a port whose speed is 100G.
+
+Source: **7500R Series Data Center Switch Router**, Data Sheet, Copyright 2023 Arista Networks:
+<https://www.arista.com/assets/data/pdf/Datasheets/7500RDataSheet.pdf> (8 pages, saved and read
+with `pdftotext`; the two tables below were re-read from word coordinates with `pdfplumber`
+because the line-card spread's row labels and values lose register in `-layout` output).
+Second citation for the frame: 7500R Series Quick Look,
+<https://www.arista.com/assets/data/pdf/Datasheets/7500R-Series-QuickLook.pdf>.
+
+## 1. Which column is the 7504R
+
+The sheet's "Chassis" table is printed for the current chassis SKUs — DCS-7516N, DCS-7512N,
+DCS-7508N, DCS-7504N — while the System Overview names the R bundles. The ordering table joins
+them: *"DCS-7504R-BND-DC  Arista 7504R DC Chassis bundle. Includes 7504N chassis, 4xDC PS, 6 FM-R,
+1xSup2"*. So the 7504R frame **is** the 7504N, and its column is the one to read.
+
+| Chassis (7504N column) | value |
+|---|---|
+| Supervisor slots | 2 |
+| Linecard slots | 4 |
+| Fabric module slots | 6 |
+| Power supply slots | 4 |
+| Dimensions / RU | 12.25 x 19 x 31.3" (31.2 x 48.3 x 79.5 cm), 7RU |
+| Weight | 76.5 lbs (34.7 kg) chassis, 222 lbs (101 kg) fully loaded |
+| Max 10GbE / 25GbE | 576 / 576 ports |
+| Max 40GbE / 50GbE / 100GbE | 144 / 288 / 144 ports |
+| Max throughput | 38 Tbps / 17.3 Bpps |
+| Max power | 5,640 W |
+
+System Overview, same sheet: *"7504R a 4-slot 7 RU chassis that supports up to 4 line cards with
+both AC or DC power options"* and *"each provide room for two supervisor modules, four, eight,
+twelve or sixteen line card modules, grid redundant power supply modules, and six fabric
+modules"*. The 4- and 8-slot frames take any mix of 7500E and 7500R cards; the 7500R2 / R2A / R2AK
+"Chassis Support" row lists DCS-7504N and DCS-7504, so R2 cards fit too.
+
+## 2. The card the build states
+
+"7500R Series | Line Card Technical Specifications", 7500R-36CQ column (SKU
+`DCS-7500R-36CQ-LC`, "36 port 100GbE QSFP100 wirespeed line card"):
+
+| 7500R-36CQ | value |
+|---|---|
+| Ports | 36 QSFP100 |
+| Max 10GbE | 144 |
+| Max 25GbE | 144 |
+| Max 40GbE | 36 |
+| Max 50GbE | 72 |
+| Max 100GbE | 36 |
+| Port buffer | 24 GB |
+| Forwarding | 4.32 Bpps |
+| Power | 713 W typical, 820 W max |
+| Weight | 16.1 lbs (7.3 kg) |
+
+4 x 36 = **144**, which is the chassis table's Maximum 100GbE Density for the 4-slot frame and
+36 x 16 slots = the series' "up to 576 wire-speed 100GbE ports".
+
+## 3. Why the higher maxima are not ports
+
+144 x 10G, 144 x 25G and 72 x 50G per card are four-, four- and two-channel counts. The sheet says
+so directly: *"All line cards supporting 100GbE include built-in support for quad 10GbE or 25GbE,
+dual 50GbE or single 40GbE and 100GbE ... Speed changes and breakout modes are enabled
+independently of the other ports on the line card."* A cage is therefore a 40G/100G port and the
+rest are channelisation modes of that port — the treatment `7050cx3-32s`, `7060cx2-32s` and
+`7260cx3-64` already use. 40G is 36, not 72: the card does not split a cage into 2 x 40G.
+
+## 4. What is still unmodelled
+
+- Chassis: **7508R** (8 slots, 288x 100G, 75 Tbps / 34.5 Bpps, 13RU), **7512R** (12 slots, 432x
+  100G, 115 Tbps / 51 Bpps, 18RU), **7516R** (16 slots, 576x 100G, 150 Tbps / 69 Bpps, 29RU) — the
+  same table above, same 36CQ card, so 8/12/16 x 36 cages. Not added in this run: a second and
+  third name for one frame is a separate decision, and the catalogue already states one build per
+  chassis.
+- Line cards: `7500R-36Q` (36 QSFP+, 96x 10G, 24x 25G, 6x 100G), `7500R-48S2CQ` (48 SFP+ plus 2
+  QSFP100), the R2/R2A/R2AK 36CQ pair and `7500R2AK-48YCQ`. Same table, per-card columns.
+- Interface names: the sheet prints none, so the spec keeps the `Ethernet<slot>/<port>` form it
+  arrived with and asserts nothing about lane-level names.
