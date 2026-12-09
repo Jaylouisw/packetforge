@@ -78,6 +78,36 @@ for (const row of rows) {
 }
 ok(checked >= 8, 'the table was actually read (' + checked + ' cells checked)');
 
+// "The largest vendors and categories by model count, in descending order" is a claim about the table's
+// order, and nothing read it. The generator rewrites a count in place and never moves a row - on purpose,
+// because the row order is an editor's - so a vendor that overtook another kept its old place: the eleven
+// Aruba 2530s (#2067) took Aruba to 100 and left its row under Cisco's 89 and Teltonika's 88, which is the
+// order the page then printed. A number nobody checked was one bug; an order nobody checked let it stand.
+{
+  const column = function (labelAt, countAt) {
+    const out = [];
+    for (const row of rows) {
+      const cells = row.split('|').map(function (c) { return c.trim(); }).filter(Boolean);
+      if (cells.length !== 4) continue;
+      if (!/^\d+$/.test(cells[countAt])) continue;
+      out.push({ label: cells[labelAt], count: Number(cells[countAt]) });
+    }
+    return out;
+  };
+  const columns = [['vendor', column(0, 1)], ['category', column(2, 3)]];
+  for (const pair of columns) {
+    const name = pair[0], list = pair[1];
+    ok(list.length >= 5, 'the ' + name + ' column was read (' + list.length + ' rows)');
+    const outOfOrder = [];
+    for (let i = 1; i < list.length; i++) {
+      if (list[i].count > list[i - 1].count) {
+        outOfOrder.push(list[i].label + ' ' + list[i].count + ' sits under ' + list[i - 1].label + ' ' + list[i - 1].count);
+      }
+    }
+    ok(outOfOrder.length === 0, 'the ' + name + ' column is in descending order', outOfOrder.join('; '));
+  }
+}
+
 console.log('\nThe document says where the truth lives:');
 ok(/GET \/api\/catalog/.test(doc), 'it points at /api/catalog as authoritative');
 ok(/the directory is right/i.test(doc), 'and says the directory wins over the prose');
