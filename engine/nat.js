@@ -563,36 +563,71 @@ function findStaticInbound(rules, p, proto) {
   return fallback;
 }
 
-function recordStatic(table, rule, now) {
+// The row a static rule already holds, or null. Both callers ask this one function - the data path when a
+// packet from a static host arrives, and `seedStaticTranslations()` when a view is read - so "this rule has a
+// row" cannot mean two things.
+function findStaticEntry(table, rule) {
   const pin = rule.port;
-  let entry = null;
   for (const e of table.translations) {
     if (e.type !== NAT_TYPES.STATIC) continue;
     if (e.insideLocal !== rule.insideLocal) continue;
     if (e.insideGlobal !== rule.insideGlobal) continue;
     if (portOf(e.globalPort) !== pin) continue;
-    entry = e;
-    break;
+    return e;
   }
+  return null;
+}
+
+// One static row: the translation a static rule describes, and no outside half - a box calls it the half
+// translation and prints it `--- 172.16.10.10 192.168.1.100 --- ---`.
+function staticEntryFor(table, rule, now) {
+  return {
+    id: nextEntryId(table),
+    type: NAT_TYPES.STATIC,
+    protocol: normalizeProtocol(rule.protocol),
+    insideLocal: rule.insideLocal,
+    insideGlobal: rule.insideGlobal,
+    localPort: rule.port,
+    globalPort: rule.port,
+    dstIp: null,
+    dstPort: null,
+    createdStep: now,
+    lastStep: now,
+    hits: 0
+  };
+}
+
+function recordStatic(table, rule, now) {
+  let entry = findStaticEntry(table, rule);
   if (!entry) {
-    entry = {
-      id: nextEntryId(table),
-      type: NAT_TYPES.STATIC,
-      protocol: normalizeProtocol(rule.protocol),
-      insideLocal: rule.insideLocal,
-      insideGlobal: rule.insideGlobal,
-      localPort: pin,
-      globalPort: pin,
-      dstIp: null,
-      dstPort: null,
-      createdStep: now,
-      lastStep: now,
-      hits: 0
-    };
+    entry = staticEntryFor(table, rule, now);
     table.translations.push(entry);
   }
   touch(entry, now);
   return entry;
+}
+
+// A static translation is configuration, not state: a box builds the row when the rule is entered, and lists it
+// before a single packet has crossed. `recordStatic()` only made the row on the first packet, so a box with one
+// static rule and no traffic answered `No translations: no packet needing NAT has crossed` and counted zero - a
+// claim about traffic where the truth was a rule. Cisco's Catalyst 9000 NAT guide labels that row
+// "static NAT translation added as a result of the configuration" and says of its own capture "It is expected
+// to see half of a translation with static NAT when there is no active flow translated", with `Hits: 0`
+// (https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9300-series-switches/217419-configure-and-verify-nat-on-catalyst-900.html).
+// The same guide says the opposite of its dynamic rule - "with dynamic NAT it does not create any entries with
+// only the configuration" - so only a static rule is seeded here.
+// Returns how many rows were added.
+function seedStaticTranslations(table, now) {
+  const tbl = ensureTable(table);
+  let added = 0;
+  for (const raw of tbl.rules) {
+    const r = ruleShape(raw);
+    if (r.type !== NAT_TYPES.STATIC) continue;
+    if (findStaticEntry(tbl, r)) continue;
+    tbl.translations.push(staticEntryFor(tbl, r, now));
+    added++;
+  }
+  return added;
 }
 
 // The flow a PAT entry is keyed on: the full inside-to-outside 5-tuple
@@ -936,5 +971,6 @@ module.exports = {
   DNS_ALG_PORT,
   expireTranslations,
   pruneStaticTranslations,
+  seedStaticTranslations,
   formatRuleLine
 };

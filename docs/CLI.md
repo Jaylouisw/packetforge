@@ -2972,6 +2972,7 @@ R1(config)#ip nat pool WAN 203.0.113.1 203.0.113.9 netmask 255.255.255.0 flurbis
 ```
 show ip nat rules            # the rules, printed as the commands that would create them
 show ip nat translations     # the live table: proto, inside global, inside local, outside local/global
+                             # (a static rule is in it before any packet - see below)
 show ip nat statistics       # rules by type, pools, timeouts, active translations
 ```
 
@@ -3078,7 +3079,11 @@ asking at the instant the command was about.
 Both now go through the same funnel: the table is aged at the instant being asked about, on the data path and in the
 report. A translation that is still carrying traffic is never aged — the timeout is idle time, not a lifetime — and
 a device that has carried no NAT traffic still says `No translations: no packet needing NAT has crossed this
-device` rather than presenting an empty table it just created.
+device` rather than presenting an empty table it just created. The one row that is not traffic is a **static
+rule**: `ip nat inside source static` builds its half translation (`--- 203.0.113.5 192.168.10.50 --- ---`) when
+the rule is entered, so a static box lists that row and counts it as active with `Hits: 0` — a Cisco Catalyst
+9000 verification captures exactly that, and `research/nat-static-row-before-traffic.md` has the three pages.
+A dynamic or PAT rule still waits for its first packet.
 
 `show ip nat translations` distinguishes *nothing has crossed* (`No translations: no packet needing NAT has
 crossed this device`) from *traffic crossed and nothing needed translating* — the same distinction
