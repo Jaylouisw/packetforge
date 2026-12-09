@@ -184,21 +184,35 @@ usual way. Before the cage is used, `derivePortHardware` normalises it twice:
   touching it is refused with `E_CONNECTOR_MISMATCH` naming the raw token. It is
   never silently reinterpreted as RJ45.
 
-When the spec is silent, `inferCage` decides by **name first, then speed**:
+When the spec is silent, `inferCage` decides from the **type and name first, and
+the speed only last**:
 
-1. `type` decides outright for the non-ethernet families: `wireless`/`radio` →
-   `antenna`, `console` → `console`, `usb` → `usb`, `coax` → `coax`,
-   `dsl`/`adsl`/`vdsl` → `dsl`, `powerline`/`plc`/`mains` → `powerline`.
-2. The name decides console and USB: `/console|con\d|tty|aux/` → `console`,
-   `/usb/` → `usb`.
-3. The name decides fibre connectors, and it is checked **before** the generic
+1. A **modem name** is checked before anything else, even the type: `wwan1`,
+   `wan5g`, `modem0`, `lte1`, `nr5g`, `nr0`, `5g1` → `wwan`. The name has to
+   win because specs write a cellular port as `type: "wireless"`, borrowing the
+   radio family, and the type rule below would otherwise claim the port for
+   Wi-Fi. Only the name makes a modem: `{ "type": "wwan" }` is a radio and comes
+   out `antenna`, while `{ "name": "wwan1" }` comes out `wwan`.
+2. Then `type`, which decides outright for the non-ethernet families - and it
+   takes twelve spellings of a radio, not two: `wireless`, `radio`, `wifi`,
+   `wi-fi`, `wlan`, `wwan`, `cellular`, `lte`, `nr5g`, `5g-nr`, `satellite` and
+   `microwave` all → `antenna`; `console` → `console`, `usb` → `usb`,
+   `coax` → `coax`, `dsl`/`adsl`/`vdsl` → `dsl`, `powerline`/`plc`/`mains` →
+   `powerline`, `serial`/`v35`/`smart-serial` → `serial`.
+3. Failing that, the name is asked, and a radio name comes before a console one:
+   `wlan0`, `wifi1`, `radio2`, `wwan0`, `nr5g0` → `antenna`; then
+   `/console|con\d|tty|aux/` → `console` (so `aux0` is a console, never RJ45);
+   `/usb/` → `usb`; `Se0/0/0`, `Serial0/1`, `s0/0` → `serial` - a WIC-2T port is often
+   written with no type at all, and this rule is what keeps it out of RJ45
+   copper.
+4. The name decides fibre connectors, and it is checked **before** the generic
    PON fallback: `sc/apc` → `sc-apc`, `sc/upc` → `sc-upc`, `lc/apc` → `lc-apc`,
    `lc/upc` → `lc-upc`, then any PON-ish name (`gpon`, `xgspon`, `pon1`,
    `pon`) → `sc-apc`.
-4. Otherwise the port is optical if the name looks optical
+5. Otherwise the port is optical if the name looks optical
    (`sfp|qsfp|xfp|cfp|xe-|et-|fc\d`) **or** the declared speed is 25G, 40G or
    100G; if not, it is `rj45`.
-5. Among optical ports the name wins outright: a name containing `qsfpdd` is
+6. Among optical ports the name wins outright: a name containing `qsfpdd` is
    `qsfpdd`, one containing `qsfp56` is `qsfp56` - a rate cannot tell the two
    apart, since 200G over QSFP-DD is the commoner build - and only then does
    the rate grade it: ≥200G `qsfpdd`, ≥100G `qsfp28`, ≥40G `qsfp+`, ≥25G `sfp28`,
@@ -208,7 +222,7 @@ Two consequences worth knowing:
 
 - **A 200G port with no connector in its spec becomes `qsfpdd` by rate alone**,
   and a 100G port becomes `qsfp28` - once the port is optical at all, which
-  takes a name the fourth rule recognises or a 25G/40G/100G speed: a flat
+  takes a name the fifth rule recognises or a 25G/40G/100G speed: a flat
   `ether1` at 200G is still `rj45`. That is how most uplinks in the catalogue
   are modelled — correctly, as long as the rate in the spec is the truth.
 - **A missing `speed` means 1G** (`parseSpeedMbps(spec.speed) || 1000`), which
