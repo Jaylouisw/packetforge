@@ -1,10 +1,12 @@
 # Plan: both ageing timers are constants, and the keys that set them are unrecognized
 
-Status: forward plan, no code. Measured on `50a87548`, 2026-12-07, one `CX 6000 24G 4SFP` (switch) and one
-`ISR 4331` (router) driven through `CliSession`. Closes **no** open issue - the tracker holds zero open issues on
-2026-12-07. Steps 2 and 4 add a config key that a box already has, so they **need Jay's approval**; nothing else
-here invents surface. Boundary with `docs/plans/stp-show-header.md`: that plan owns the header block's layout and
-already landed the `Aging Time` line; this one owns the number in it.
+Status: forward plan; **step 1, the research note, landed 2026-12-09**
+(`research/aging-time-commands.md` - the grammar of both keys and the two displays, no code). Steps 2-5 are
+unimplemented. Measured on `50a87548`, 2026-12-07, one `CX 6000 24G 4SFP` (switch) and one `ISR 4331`
+(router) driven through `CliSession`. Closes **no** open issue - the tracker holds zero open issues on
+2026-12-07. Steps 2 and 4 add a config key that a box already has, so they **need Jay's approval**;
+nothing else here invents surface. Boundary with `docs/plans/stp-show-header.md`: that plan owns the header
+block's layout and already landed the `Aging Time` line; this one owns the number in it.
 
 ## What exists today
 
@@ -53,11 +55,10 @@ s1#show mac address-table aging-time
 
 Each is one PR by one worker.
 
-1. **S - the research note.** `research/aging-time-commands.md`: pin `mac address-table aging-time` (`0` or
-   10-1000000, default 300, `0` = never age - already sourced in `research/show-spanning-tree-aging-time.md`) and
-   settle `arp timeout`: interface mode, default 14,400 s, and **which range and what `0` means** on the platform
-   this console claims (the two Cisco books disagree: 30-4294967295 vs a recommendation of above 60). Also settle
-   whether a host's interface takes it at all. No code; steps 2 and 4 cite this note rather than re-deriving it.
+1. **S - the research note.** **Landed 2026-12-09** (change note at the end): `research/aging-time-commands.md`
+   pins `mac address-table aging-time` (`{0 | 10-1000000}`, default 300, `0` = no ageing) and settles
+   `arp timeout`: interface mode, default 14,400 s, **no lower bound** - the `30 to 4294967295` range is IOS
+   XR's, not IOS's - and `0` = never age, which three IOS books state outright.
 2. **S - `mac address-table aging-time`, stored and printed. Needs Jay's approval.** Global config command taking
    `0` or `10-1000000`, plus a `no` form, writing `config.macAgingSec` (default 300, stored only when it differs).
    Refused on a box that is neither `switch` nor `l3-switch`, by the same test `show mac address-table` uses at
@@ -104,3 +105,27 @@ model's tables are per-VLAN already, so it is a second PR once the global one ex
 notification` and its thresholds, the STP "accelerated aging to forward delay" behaviour on a topology change (an
 event this model has no instant for), `clear arp-cache`, and `bridge-group aging-time` (the CRB spelling of the same
 timer on a different object).
+
+## Change note - step 1 landed, 2026-12-09
+
+`research/aging-time-commands.md`. The note settles the question this plan could not: the `30 to 4294967295`
+range is not IOS's, it is **IOS XR's** (CRS, NCS 5000 and 8000 command references, three verbatim copies of
+one page). Every IOS/IOS XE book that documents `arp timeout` - the 3850 IOS XE 3SE command reference, the
+15M&T and 12.4 ARP configuration guides - states **no range** and gives `0` a meaning instead: "A value of zero
+means that entries are never cleared from the cache". So step 4 is written against `0-4294967295`, default
+14,400, per interface, with `0` = never, and must **not** import a 30-second floor: `arp timeout 10` is a line
+a switch takes, and refusing it would be the worse of the two errors.
+
+The MAC key is unchanged from this plan (`{0 | 10-1000000}`, default 300) with one addition worth carrying into
+step 2's refusals: the grammar is a **hole, not a floor** - `0` is legal and disables ageing, `1`-`9` are in no
+grammar at all, so a value of `5` is a wrong value and not a small one.
+
+Two displays are pinned for use by steps 3 and 4: `show mac address-table aging-time` prints
+`Global Aging Time: 300` (a Catalyst 9000 TAC capture, capitalised; the 17.18 configuration guide lower-cases
+it), and `show interfaces` prints the ARP timer as `ARP Timeout 04:00:00` on IOS against
+`ARP type: ARPA, PROBE, Entry Timeout: 14400 sec` on IOS XE 3850 - so the line is chosen per platform, not
+once for both.
+
+Left unresolved, with what would settle each: the exact refusal for `mac address-table aging-time 5` (no
+capture; the 17.18 guide contradicts its own command reference in prose), what `show interfaces` prints for
+`arp timeout 0`, and whether a 2960 accepts `arp timeout` on a Layer-2 switchport rather than ignoring it.
