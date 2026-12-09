@@ -112,5 +112,7 @@ fix; step 3 is the evidence trail the issue points at.
 
 Ranks 2-4: each needs a capture this repository does not have, and 4 changes what a pasted config means,
 so it needs Jay's approval. Named-list config form (`ip access-list extended NAME`) is not modelled at
-all - a different plan. The wiki build, `show access-lists` column widths and the implicit-deny counter
-(`research/acl-implicit-deny-counter.md`) are untouched.
+all - a different plan. The two port operators this console lacks, `neq` and `range`, are a third plan and a
+bigger one (grammar, match arm, printer): `research/acl-range-and-neq.md` settles how a box prints them and
+leaves the operator itself for a scope decision. The wiki build, `show access-lists` column widths and the
+implicit-deny counter (`research/acl-implicit-deny-counter.md`) are untouched.
