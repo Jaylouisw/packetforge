@@ -810,7 +810,7 @@ broken.
 | is not an object, or has no `model` | it cannot be identified |
 | has `interfaces` that is not an array | what it got instead |
 | has no ports, or expands to zero | nothing to cable to |
-| has `portTemplate.count` of `0`, `-5`, `"8"` | must be a positive whole number |
+| has `portTemplate.count` of `0`, `-5`, `"8"` | a whole number from 1 to 512, and what it got |
 | has `portTemplate.prefix` that is not a string | what it got instead, and the form that works |
 | has `portTemplate.start` that is not a whole number ≥ 0 | what it got instead, and that the chassis belongs in `prefix` — `{"prefix":"Gi1/0/","start":1}` names the first port `Gi1/0/1` |
 | gives **two ports the same name** | which name, and how many ports the device would really keep — `port name "Gi2" is used 2 times - a device would keep 4 of the 5 ports the spec describes` |
