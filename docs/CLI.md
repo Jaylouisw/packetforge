@@ -4110,6 +4110,30 @@ printed unaged and is never dropped, and neither is anything on a session with n
 because an age for it would be a guess. A received TTL of 0 is 802.1AB's "this information is no longer valid",
 so that entry is dropped at once rather than read as a missing value and defaulted to 120 s.
 
+The words after those two commands are **views**, and this console prints two of the seven forms a Catalyst
+has. Under `show lldp` the 2960-X 15.2(6)E Layer 2 command reference lists `entry`, `errors`, `interface`,
+`neighbors` and `traffic`; under `show lldp neighbors` a box takes `detail` - the per-neighbour block with
+`Chassis id`, `Port id` and `Time remaining`, in research/lldp-hold-time-column.md - and `interface <port>`, the
+filtered table in research/lldp-total-entries.md. A word this console has no form of is refused as a view, not as
+a word the command cannot take: the second sentence is a false claim about the reader's box, and each refusal ends
+on a command that can be typed back into the session that printed it, the rule #2088 applied to
+`show spanning-tree`:
+
+```
+sw#show lldp traffic
+% show lldp traffic is a view of the protocol this console does not print: `show lldp` prints the status block, and `show lldp neighbors` the table
+
+sw#show lldp neighbors detail
+% show lldp neighbors detail has no detail form here: `show lldp neighbors` prints the brief table - one row per neighbour, and the Local Intf column says which port it is on
+
+sw#show lldp flurbish
+% show lldp does not take "flurbish": the status view takes no word - `show lldp` prints the status block, and `show lldp neighbors` the table
+```
+
+A word no box takes keeps the `does not take` sentence, with the command beside it, as the last line shows. None of
+the four unprinted views is modelled - `traffic`'s counters do not exist here - and saying a view is missing is
+the honest answer rather than printing a made-up one.
+
 ### Reading `show arp`
 
 ```

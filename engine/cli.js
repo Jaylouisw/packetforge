@@ -964,6 +964,37 @@ const STP_TAIL_VIEWS = ['detail', 'active', 'bridge', 'root', 'summary'];
 // per-VLAN view of one tree, and this device runs one tree, so there is nothing to split.
 const STP_TAIL_NOUN = { interface: 'per-port', vlan: 'per-VLAN', mst: 'MST' };
 
+// `show lldp`'s words are views too, and this console keeps two of the five a Catalyst has. The 2960-X 15.2(6)E
+// Layer 2 command reference lists `entry`, `errors`, `interface`, `neighbors` and `traffic` under `show lldp`,
+// and `show lldp neighbors` takes `detail` and `interface <port>` - the per-neighbour block (`Chassis id`,
+// `Port id`, `Time remaining`) and the filtered table are both in research/lldp-hold-time-column.md, and the
+// filtered form is in research/lldp-total-entries.md. Every one of them used to be answered with
+// `show lldp does not take "traffic": the status view takes no word - neighbours are `show lldp neighbors``,
+// which tells an operator their box lacks a command it has (#2091), and the neighbours answer ended in prose about
+// a column with nothing typeable in it. A view is now refused as a view and the two commands this console does
+// print are named; a word no box takes keeps `does not take`, with a command beside it. No view is printed -
+// `detail`, `traffic`, `entry` and `errors` stay unmodelled, and the sentence says so.
+const LLDP_VIEWS = ['entry', 'errors', 'interface', 'traffic'];
+
+function lldpTailRefusal(cmd, tail) {
+  const typed = cmd + ' ' + tail.join(' ');
+  const word = String(tail[0] || '').toLowerCase();
+  if (cmd === 'show lldp') {
+    const status = '`show lldp` prints the status block, and `show lldp neighbors` the table';
+    if (LLDP_VIEWS.indexOf(word) !== -1) {
+      return ['% ' + typed + (word === 'interface'
+        ? ' has no per-port form here: ' : ' is a view of the protocol this console does not print: ') + status];
+    }
+    return ['% show lldp does not take "' + tail.join(' ') + '": the status view takes no word - ' + status];
+  }
+  const brief = '`show lldp neighbors` prints the brief table - one row per neighbour, and the Local Intf column' +
+    ' says which port it is on';
+  if (word === 'detail') return ['% ' + typed + ' has no detail form here: ' + brief];
+  if (word === 'interface') return ['% ' + typed + ' has no per-port form here: ' + brief];
+  return ['% show lldp neighbors does not take "' + tail.join(' ') + '": every neighbour on every port is listed - ' +
+    '`show lldp neighbors` prints them all, and the Local Intf column says which port each one is on'];
+}
+
 function stpTailRefusal(tail) {
   const typed = 'show spanning-tree ' + tail.join(' ');
   // The plain command answers on both kinds of device: a bridge prints its tree, and a router prints the box's own
@@ -9306,11 +9337,9 @@ class CliSession {
         // change exists to remove, only upside down.
         return out;
       } else if (lldpSub !== 'neighbors' && lldpSub !== 'neighbours') {
-        return showNoTail('show lldp', tokens.slice(1), 'the status view takes no word',
-          'neighbours are `show lldp neighbors`');
+        return lldpTailRefusal('show lldp', tokens.slice(1));
       } else if (tokens.length > 2) {
-        return showNoTail('show lldp neighbors', tokens.slice(2), 'every neighbour on every port is listed',
-          'the Local Intf column says which port each one is on');
+        return lldpTailRefusal('show lldp neighbors', tokens.slice(2));
       }
       // The table that answers "what is plugged into this port" - and it is honest,
       // because it is filled from LLDPDUs that actually crossed the link rather than

@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`show lldp` told an operator their switch did not take `traffic`, `errors`, `entry` or `interface`, and
+  `show lldp neighbors` said the same about `detail`.** Those are views a Catalyst has: the 2960-X 15.2(6)E Layer 2
+  command reference lists five under `show lldp`, and `show lldp neighbors` takes `detail` (the per-neighbour
+  block) and `interface <port>` (the filtered table) - research/lldp-hold-time-column.md and
+  research/lldp-total-entries.md hold the captures. Telling an operator the command lacks the word is a false
+  claim about the reader's box, and the neighbours answer ended in prose about a column with nothing typeable in
+  it. `lldpTailRefusal()` refuses a known view as a view this console does not print, names `show lldp` and
+  `show lldp neighbors`, and keeps `does not take` with a command beside it for a word no box takes. No view is
+  printed - `detail`, `traffic`, `entry` and `errors` stay unmodelled, and the sentence says so.
+  test/show-lldp-tail-refusal.test.js (52 checks); docs/CLI.md. Fixes #2091.
+
 - **`show ip nat statistics` printed the translation count in its own words, with no split by kind and no
   extended count.** The report ended at `Active translations: 1` - one number, so a portless static rule and a
   PAT flow read exactly alike, which is the first comparison a reader makes when a rule is not doing what they
