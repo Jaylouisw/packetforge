@@ -1,0 +1,140 @@
+name: CI watch
+# A pull request whose head never got a CI run is invisible to every job in `ci.yml`: each
+# of them is started by the run that is missing, so nothing in the pipeline can report the
+# gap, and branch protection holds the pull request on required checks that will never
+# arrive. #2102 is the record - opened 06:08:02 on head 1f08b936, `gh pr checks` answering
+# one line (OSSPREY Scan) while each of the fifteen pull requests opened around it carried
+# sixteen CI checks, and `commits/1f08b936/check-runs` holding two entries, neither of them
+# this workflow. The repository has met the shape before from the other side of a full
+# disk (scripts/check-ci-disk-hygiene.js: "a pull request whose `test` jobs were never
+# created at all, so the checks it was armed against could not exist").
+#
+# So this is the sweep that asks the one question which can see it - has CI ever run on
+# this head - and answers it the way `ci.yml` already offers to answer it: `gh workflow run
+# ci.yml --ref <head branch>`, the documented way to run that matrix against a branch on
+# demand. Measured on #2102: the dispatch (run 48245154529) created sixteen jobs and 19
+# check runs on 1f08b936, where there had been none.
+#
+# What it cannot do is make the answer appear in the pull request's own rollup: GitHub
+# links a check suite to a pull request for a `pull_request` event, and a dispatched suite
+# lands on the commit instead (that is why `Arm auto-merge` reads `commits/<sha>/check-runs`
+# for a dispatched head). The commit - which is what branch protection evaluates - carries
+# the verdict; the rollup listing stays short until the author pushes again.
+#
+# Loop safety is the run this job is looking for. After a dispatch, `actions/runs?head_sha=`
+# answers with that run, so the next sweep finds it and stands down: a head is dispatched at
+# most once, whatever the dispatch then reports.
+on:
+  schedule:
+    # Every half hour. A head in this state has been stuck since it was pushed, so the
+    # sweep is about noticing, not about latency; one small job per fire is the whole cost.
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Only look at this pull request number"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  # `gh workflow run` is a dispatch, and a dispatch is a write to Actions.
+  actions: write
+  # `gh pr list`, to know which heads exist.
+  pull-requests: read
+
+# One sweep at a time: two overlapping sweeps would both see the same head before either
+# dispatch had landed, which is the one way this job could dispatch twice.
+concurrency:
+  group: ci-watch
+  cancel-in-progress: false
+
+jobs:
+  missing-run:
+    name: Dispatch a run for a head that has none
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Every open pull request's head, and whether CI has ever run on it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ONLY: ${{ github.event.inputs.pr }}
+        run: |
+          set -u
+          dir="${RUNNER_TEMP:-/tmp}"
+          # Bounded, for the reason the twelve shard reads are bounded: `gh` has no bound of
+          # its own, and a call that stalls holds this job to its ten-minute kill and takes
+          # the log with it.
+          read_bound() { timeout --signal=TERM --kill-after=5 20 "$@"; }
+          # A sweep that dispatched without a ceiling turns one broken pipeline into twenty
+          # matrices at once. Five, and the rest are named and left for the next fire.
+          max_dispatches=5
+          dispatched=0
+          fail=0
+          list_rc=0
+          list=$(read_bound gh pr list --repo "$REPO" --state open --limit 100 \
+                   --json number,headRefName,headRefOid,isDraft,isCrossRepository \
+                   --jq '.[] | [.number, .headRefName, .headRefOid, (.isDraft|tostring), (.isCrossRepository|tostring)] | @tsv' \
+                   2>"$dir/list.err") || list_rc=$?
+          if [ "$list_rc" -ne 0 ]; then
+            echo "::error title=CI watch::the open pull requests could not be listed (exit ${list_rc}) - nothing was swept, so a head without a run stays without one: $(tr '\n' ' ' < "$dir/list.err" 2>/dev/null | cut -c1-240)"
+            exit 1
+          fi
+          if [ -n "${ONLY:-}" ]; then
+            # An operator naming one pull request means one, including one this sweep would
+            # otherwise skip - so the filter is applied to the list, not to the questions.
+            list=$(printf '%s\n' "$list" | awk -F'\t' -v n="$ONLY" '$1 == n')
+            if [ -z "${list:-}" ]; then
+              echo "pull request ${ONLY} is not open - nothing to look at"
+              exit 0
+            fi
+          fi
+          if [ -z "${list:-}" ]; then
+            echo "no open pull request - nothing to look at"
+            exit 0
+          fi
+
+          checked=0
+          while IFS=$'\t' read -r number branch sha draft cross; do
+            [ -n "${number:-}" ] || continue
+            checked=$((checked + 1))
+            # A draft is not waiting on a merge, and a fork's head branch is not a ref this
+            # repository can dispatch - `--ref` would look for it here and fail.
+            if [ "${draft:-false}" = "true" ]; then
+              echo "#${number}: draft, so its checks are not what stands between it and a merge"
+              continue
+            fi
+            if [ "${cross:-false}" = "true" ]; then
+              echo "#${number}: head lives in a fork (${branch:-?}) - this workflow cannot be dispatched on a ref that is not here"
+              continue
+            fi
+            if [ -z "${branch:-}" ]; then
+              echo "#${number}: its head branch is gone, so there is no ref to dispatch on"
+              continue
+            fi
+            runs_rc=0
+            runs=$(read_bound gh api "repos/${REPO}/actions/runs?head_sha=${sha}&per_page=1" \
+                     --jq '.total_count' 2>"$dir/runs.err") || runs_rc=$?
+            case "${runs:-}" in
+              ''|*[!0-9]*)
+                echo "::warning title=CI watch::#${number}: how many runs ${sha} has could not be read (exit ${runs_rc}) - this sweep cannot tell whether it needs one: $(tr '\n' ' ' < "$dir/runs.err" 2>/dev/null | cut -c1-200)"
+                continue ;;
+              0) ;;   # the one state this job exists for
+              *) echo "#${number}: ${sha} has ${runs} run(s) - nothing to do"; continue ;;
+            esac
+            if [ "$dispatched" -ge "$max_dispatches" ]; then
+              echo "::warning title=CI watch::#${number}: ${sha} has no CI run at all, and the ${max_dispatches} dispatches this sweep may spend are spent - it is looked at again on the next fire"
+              continue
+            fi
+            if timeout --signal=TERM --kill-after=5 30 gh workflow run ci.yml --repo "$REPO" --ref "$branch" 2>"$dir/dispatch.err"; then
+              dispatched=$((dispatched + 1))
+              echo "::notice title=CI watch::#${number}: head ${sha} had no CI run at all - dispatched ci.yml on ${branch}, which puts the same jobs, with the same names, on that commit"
+            else
+              fail=1
+              echo "::error title=CI watch::#${number}: head ${sha} has no CI run at all and the dispatch on ${branch} failed, so this pull request is still untested: $(tr '\n' ' ' < "$dir/dispatch.err" 2>/dev/null | cut -c1-240)"
+            fi
+          done <<< "$list"
+
+          echo "--- ${checked} open pull request(s) looked at, ${dispatched} dispatch(es) sent, ceiling ${max_dispatches} ---"
+          [ "$fail" -eq 0 ]
