@@ -1119,17 +1119,41 @@ jobs:
           READ=""
           READ_ERROR=""
           READ_ATTEMPTS="${READ_ATTEMPTS:-4}"
+
+          # `gh` has no bound of its own. A connection that has stopped - not a forge that is
+          # slow - holds whichever read it is on until this job's `timeout-minutes: 5` kills
+          # it, and that kill takes the log: the step then reports "the job exceeded its
+          # maximum execution time" with no pull request number, no attempt count and no `gh`
+          # error, which is the one thing the retry loop above exists to avoid.
+          # Measured on the extracted step (test/ci-merge-gate.test.js's harness) with a `gh`
+          # that accepts the call and never answers: still on its first `pulls/1608 --jq
+          # .state` at 150 s, i.e. exactly the shape of the 300 s kill; with the bound that
+          # attempt ends at 20 s and the loop gives up, naming what it could not read.
+          #
+          # 20 s is a bound on a connection that has stopped, not on a slow forge: a
+          # `pulls/N` read answers in about 0.9 s, and 3 s is the slowest in a day of these
+          # logs. Four attempts still spend at most 4 x 20 + 3 x 3 = 89 s of the five
+          # minutes this job has, and a read the bound kills takes the `give_up` path - a
+          # named red - never a silent stand-down.
+          READ_BOUND="${READ_BOUND:-20}"
           read_retry() {   # the rest of the arguments are the read; fills READ, else READ_ERROR
             READ=""
             READ_ERROR=""
             local attempt=0
+            local read_rc=0
             while [ "$attempt" -lt "$READ_ATTEMPTS" ]; do
               attempt=$((attempt + 1))
-              if READ=$("$@" 2>"${RUNNER_TEMP:-/tmp}/read-error.txt") && [ -n "$READ" ]; then
+              read_rc=0
+              READ=$(timeout --signal=TERM --kill-after=5 "$READ_BOUND" "$@" 2>"${RUNNER_TEMP:-/tmp}/read-error.txt") || read_rc=$?
+              if [ "$read_rc" -eq 0 ] && [ -n "$READ" ]; then
                 return 0
               fi
-              READ_ERROR=$(tr '\n' ' ' < "${RUNNER_TEMP:-/tmp}/read-error.txt" 2>/dev/null | cut -c1-240)
-              [ -n "$READ_ERROR" ] || READ_ERROR="the answer was empty"
+              if [ "$read_rc" -eq 124 ] || [ "$read_rc" -eq 137 ]; then
+                READ_ERROR="the read was still running after ${READ_BOUND} s and was stopped"
+              else
+                READ_ERROR=$(tr '\n' ' ' < "${RUNNER_TEMP:-/tmp}/read-error.txt" 2>/dev/null | cut -c1-240)
+                [ -n "$READ_ERROR" ] || READ_ERROR="the answer was empty"
+              fi
               if [ "$attempt" -lt "$READ_ATTEMPTS" ]; then sleep "${READ_RETRY_SECONDS:-3}"; fi
             done
             READ=""
@@ -1152,13 +1176,19 @@ jobs:
             # answer - a dispatch on a branch with no pull request - so only a failed call
             # is retried here.
             attempt=0
+            list_rc=0
             while :; do
               attempt=$((attempt + 1))
-              if NUMBER=$(gh pr list --repo "${repo}" --head "$head_ref" --state open --json number --jq '.[0].number // ""' 2>"${RUNNER_TEMP:-/tmp}/read-error.txt"); then
+              NUMBER=$(timeout --signal=TERM --kill-after=5 "$READ_BOUND" gh pr list --repo "${repo}" --head "$head_ref" --state open --json number --jq '.[0].number // ""' 2>"${RUNNER_TEMP:-/tmp}/read-error.txt") || list_rc=$?
+              if [ "$list_rc" -eq 0 ]; then
                 break
               fi
-              READ_ERROR=$(tr '\n' ' ' < "${RUNNER_TEMP:-/tmp}/read-error.txt" 2>/dev/null | cut -c1-240)
-              [ -n "$READ_ERROR" ] || READ_ERROR="the answer was empty"
+              if [ "$list_rc" -eq 124 ] || [ "$list_rc" -eq 137 ]; then
+                READ_ERROR="the list of open pull requests was still being read after ${READ_BOUND} s and was stopped"
+              else
+                READ_ERROR=$(tr '\n' ' ' < "${RUNNER_TEMP:-/tmp}/read-error.txt" 2>/dev/null | cut -c1-240)
+                [ -n "$READ_ERROR" ] || READ_ERROR="the answer was empty"
+              fi
               if [ "$attempt" -ge "$READ_ATTEMPTS" ]; then
                 NUMBER=""
                 give_up "the list of open pull requests headed ${head_ref}"
@@ -1213,7 +1243,8 @@ jobs:
           attempt=0
           while [ "$attempt" -lt "$READ_ATTEMPTS" ]; do
             attempt=$((attempt + 1))
-            out=$(gh pr checks "$NUMBER" --repo "$repo" --json name,state,bucket,completedAt 2>"${RUNNER_TEMP:-/tmp}/read-error.txt" || true)
+            checks_rc=0
+            out=$(timeout --signal=TERM --kill-after=5 "$READ_BOUND" gh pr checks "$NUMBER" --repo "$repo" --json name,state,bucket,completedAt 2>"${RUNNER_TEMP:-/tmp}/read-error.txt") || checks_rc=$?
             case "${out:-}" in
               "["*"]")
                 if [ "$out" != "[]" ]; then
@@ -1221,8 +1252,12 @@ jobs:
                   break
                 fi ;;
             esac
-            READ_ERROR=$(tr '\n' ' ' < "${RUNNER_TEMP:-/tmp}/read-error.txt" 2>/dev/null | cut -c1-240)
-            [ -n "$READ_ERROR" ] || READ_ERROR="the rollup was empty"
+            if [ "$checks_rc" -eq 124 ] || [ "$checks_rc" -eq 137 ]; then
+              READ_ERROR="the rollup was still being read after ${READ_BOUND} s and was stopped"
+            else
+              READ_ERROR=$(tr '\n' ' ' < "${RUNNER_TEMP:-/tmp}/read-error.txt" 2>/dev/null | cut -c1-240)
+              [ -n "$READ_ERROR" ] || READ_ERROR="the rollup was empty"
+            fi
             if [ "$attempt" -lt "$READ_ATTEMPTS" ]; then sleep 2; fi
           done
           if [ -z "${checks:-}" ]; then
@@ -1366,14 +1401,28 @@ jobs:
           CHECK_WAIT_ATTEMPTS="${CHECK_WAIT_ATTEMPTS:-8}"
           CHECK_POLL_SECONDS="${CHECK_POLL_SECONDS:-1}"
           waited=0
+          poll_stalls=0
           while pending_verdict "$verdict" && [ "$waited" -lt "${CHECK_WAIT_ATTEMPTS}" ]; do
             waited=$((waited + 1))
             sleep "${CHECK_POLL_SECONDS}"
-            out=$(gh pr checks "$NUMBER" --repo "$repo" --json name,state,bucket,completedAt 2>"${RUNNER_TEMP:-/tmp}/read-error.txt" || true)
+            poll_rc=0
+            out=$(timeout --signal=TERM --kill-after=5 "$READ_BOUND" gh pr checks "$NUMBER" --repo "$repo" --json name,state,bucket,completedAt 2>"${RUNNER_TEMP:-/tmp}/read-error.txt") || poll_rc=$?
             case "${out:-}" in
               "["*"]")
                 if [ "$out" != "[]" ]; then checks="$out"; fi ;;
             esac
+            if [ "$poll_rc" -eq 124 ] || [ "$poll_rc" -eq 137 ]; then
+              poll_stalls=$((poll_stalls + 1))
+              # Two consecutive reads that had to be stopped are a forge that is not answering, not
+              # a rollup that is settling: eight more 20 s waits would spend the rest of this job and
+              # still stand down on the same pending verdict. Stop, and let that verdict name it.
+              if [ "$poll_stalls" -ge 2 ]; then
+                echo "#${NUMBER}: two consecutive rollup reads were still running after ${READ_BOUND} s and were stopped - not polling further"
+                break
+              fi
+            else
+              poll_stalls=0
+            fi
             verdict=$(judge "")
           done
           if [ "$waited" -gt 0 ]; then
