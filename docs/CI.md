@@ -262,7 +262,15 @@ is a verdict on the first read. The job's own check is excluded, because it is `
 while it runs. It
 re-reads `head.sha` before arming and stands down if the head moved, so a run
 against a commit that has since been rebased away cannot merge a tree this run never
-tested. A head that is green and *behind* `main` is not left for a person either:
+tested. A head that is green and **conflicts** with `main` cannot be merged by anybody, and no number
+of green checks changes that: `mergeable_state` answers `dirty` on the same read that answers the draft
+flag, and the step refuses there, before the merge call, with a comment naming the branch, the base and the
+rebase that clears it (#2160, #2170). Spending the call instead only answers GitHub's `the merge commit
+cannot be cleanly created`, which names neither the conflict nor the person who has to resolve it. `unknown`,
+the value the API returns while it is still computing mergeability, falls through to the merge call as
+before, so a slow computation is not read as a conflict.
+
+A head that is green and *behind* `main` is not left for a person either:
 `mergeable_state` is `behind`, a state no number of green checks clears, so the job calls
 `PUT .../update-branch` — with `expected_head_sha`, so a head that moved is a 422
 rather than an update of a tree nobody judged. The run that push starts is held for
@@ -502,7 +510,7 @@ from.
 | A pull request has no CI checks at all — not red, not queued, absent | No run was ever created for its head, so every job in `ci.yml` is missing with the run that would have started it. A push does not fix it: the pipeline, not the commit, is what is broken | `CI watch` dispatches `ci.yml` on that head within the half hour (*The workflows*, above); to do it now, `gh workflow run ci.yml --repo jaylouisw/packetforge --ref <branch>`. The commit then carries the checks, while the pull request's rollup stays short until the author pushes again |
 | A merge went in and there is no run on `main` for it | The merge was made with the run's own `GITHUB_TOKEN`, and GitHub does not start workflows for events authored by that token | Set `PF_AUTOMERGE_TOKEN`, or dispatch `ci.yml` on the merge commit (*Merging*, above) |
 | `Arm auto-merge` is green and the pull request is unmerged | It read the checks before the last of them reported, or the head moved; the log names which | Nothing to fix; the run for the new head arms it. A `::warning::` naming a check means that check is not green |
-| `Arm auto-merge` is red and the pull request is unmerged | The job refused: a check is not green, a test leg has not reported, the head moved, the branch could not be updated, the merge itself was declined, or a merge that was already in flight had not landed 20 s later | The comment on the pull request names which; fix that and the next run decides. It is not a required check, so nothing is blocked — which is why a red here is the only signal that the queue has stopped |
+| `Arm auto-merge` is red and the pull request is unmerged | The job refused: a check is not green, a test leg has not reported, the head moved, the head conflicts with the base, the branch could not be updated, the merge itself was declined, or a merge that was already in flight had not landed 20 s later | The comment on the pull request names which; fix that and the next run decides. It is not a required check, so nothing is blocked — which is why a red here is the only signal that the queue has stopped |
 | A check fails only in CI | Node version, or a path that differs on Linux | Run `npm test` on Node 22; check case-sensitivity in file paths |
 | A job was killed at its `timeout-minutes` with no log | The hard job-level bound fired before any step's own bound did | Look for the last step that started; every long step carries its own `timeout` and an `::error title=` precisely so this cannot be the only evidence |
 
@@ -591,6 +599,7 @@ outcomes are split now:
 | a merge of this pull request is already in flight — the forge answers `Merge already in progress` (#2058) | waits up to 20 s in ten polls for it to land on the head this run verified, and reports the merge the forge made: green. The identity decides the dispatch — a merge by `github-actions[bot]` starts no `push` run, so `ci.yml` is dispatched on `main`, while a push-capable identity's merge has already started that run (#2073) |
 | that in-flight merge lands under a different head, or has not landed 20 s later | green and unarmed for the other head — its own run decides; **red**, with the API's answer, for the one that never landed |
 | a check is not green, or a test leg has not reported | warns, exits green, unmerged |
+| the head is green and conflicts with `main` — `mergeable_state: dirty` | **red**, with a comment naming the branch, the base and the rebase that clears it; no merge call is spent and nothing is written to the branch (#2170). `unknown` is not this case: it falls through to the merge call |
 | the head is green and behind `main` | updates the branch, approves the held run its push started (falling back to a `ci.yml` dispatch), exits green |
 | the branch cannot be updated, or is still behind after the update budget (two) | **red**, with the reason on the pull request |
 | an `arm` or `merge` the step cannot answer by merging directly is refused, the in-flight case above excepted | **red**, with the API's answer on the pull request |
