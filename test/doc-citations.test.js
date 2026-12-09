@@ -115,5 +115,60 @@ console.log('\nA citation the code moved away from is a suspect, and these two p
 }
 
 
+console.log('\nA citation inside the body of the function it names is accepted, however deep:');
+{
+  // The second exception: a long function keeps its interesting lines hundreds of lines below its opening brace.
+  // `docs/SIMULATION.md` cites `engine/media.js:1002-1013` for "the `known` verdict in `derivePortHardware()`",
+  // which is the right twelve lines inside a function that opens 44 lines above them - a correct citation the
+  // 40-line rule can never accept, so it sat on the suspect list on every run.
+  function framed(defLine, closeLine, total) {
+    const lines = [];
+    for (let i = 1; i <= total; i++) lines.push('// nothing here');
+    lines[defLine - 1] = 'function computePath(over) {';
+    if (closeLine) lines[closeLine - 1] = '}';
+    return lines.join('\n');
+  }
+  const deep = judge('| `engine/cli.js:55-58` `computePath()` |', framed(10, 60, 80));
+  ok(deep && deep.ok === true, '55-58 is accepted when computePath() runs 10-60', JSON.stringify(deep));
+  ok(deep && deep.inBody === true, 'and it is recorded as inside the body', JSON.stringify(deep && deep.inBody));
+  ok(deep && deep.distance === 0, 'so no drift is reported', String(deep && deep.distance));
+  const single = judge('| `engine/cli.js:59` `computePath()` |', framed(10, 60, 80));
+  ok(single && single.ok === true, 'the last line inside the brace is still inside', JSON.stringify(single));
+  const past = judge('| `engine/cli.js:61-70` `computePath()` |', framed(10, 60, 80));
+  ok(past && past.ok === false, 'a range that starts past the closing brace is a suspect', JSON.stringify(past));
+  const other = framed(10, 15, 90).split('\n');
+  other[59] = 'function computeSpeed(port) {';
+  other[79] = '}';
+  const stranger = judge('| `engine/cli.js:70-74` `computePath()` |', other.join('\n'));
+  ok(stranger && stranger.ok === false,
+    'a citation inside a DIFFERENT function is still a suspect', JSON.stringify(stranger));
+  const unknown = judge('| `engine/cli.js:55` `computePath()` |', framed(10, 0, 80));
+  ok(unknown && unknown.ok === false,
+    'with no closing brace to find, the body is unknown and the drift rule decides', JSON.stringify(unknown));
+}
+
+console.log('\nThe two citations this rule was added for, against the real files:');
+{
+  const read = function (p) { return fs.readFileSync(p, 'utf8'); };
+  const doc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SIMULATION.md'), 'utf8').split('\n');
+  const engine = fs.readFileSync(path.join(__dirname, '..', 'engine', 'media.js'), 'utf8').split('\n');
+  const cases = [
+    ['engine/media.js:1002-1013', 'const known = Object.prototype.hasOwnProperty.call(CAGES, cage);'],
+    ['engine/media.js:1509-1515', 'if (speed === null) {']
+  ];
+  for (const c of cases) {
+    const line = doc.filter(function (l) { return l.indexOf(c[0]) !== -1; })[0];
+    ok(!!line, 'docs/SIMULATION.md still cites ' + c[0], line);
+    if (!line) continue;
+    const m = /media[.]js:([0-9]+)(?:-([0-9]+))?/.exec(line);
+    const a = m ? Number(m[1]) : 0, b = m ? Number(m[2] || m[1]) : 0;
+    let holds = false;
+    for (let i = a; i <= b && i >= 1; i++) if ((engine[i - 1] || '').indexOf(c[1]) !== -1) holds = true;
+    ok(holds, 'and its range ' + a + '-' + b + ' holds ' + c[1], engine[a - 1]);
+    const v = citations.judgeLine(line, read);
+    ok(v && v.ok === true, 'so it is not a suspect', JSON.stringify(v));
+  }
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
