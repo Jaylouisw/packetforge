@@ -1,0 +1,62 @@
+{
+  "vendor": "arista",
+  "model": "7060CX-32S",
+  "label": "Arista 7060CX-32S",
+  "aliases": [
+    "DCS-7060CX-32S"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7060X series 1RU fixed leaf/spine: 32x 100G QSFP28 cages (Ethernet1-32) that also run 40G, 2x 50G, 4x 25G or 4x 10G, plus 2x 1/10G SFP+ (Ethernet33-34); 6.4 Tbps, 3.3 Bpps, 450 ns cut-through, 16 MB dynamic buffer, 4 GB DRAM; 187 W typical / 333 W maximum.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 32,
+    "type": "ethernet",
+    "speed": "100G",
+    "connector": "qsfp28",
+    "speedCaps": [
+      10000,
+      25000,
+      40000,
+      50000,
+      100000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet33",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Ethernet34",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    }
+  ],
+  "notes": "Census read 2026-12-09 from the 7060X and 7260X datasheet (03-0010, technical specifications spread, page 7) and its Q&A. The Ports cell of this model's column reads \"32 x QSFP100\" over \"2x SFP+\", and the Q&A's port-mode table gives the numbering directly: 1/10G mode \"Ports 33 - 34\", 10/25G/40G/50G/100G mode \"Ports 1 - 32\" - the SFP+ pair is additional to the 32 cages, not shared with them (\"Two SFP+ port are in addition to the 32 x 100GbE\", and the SFP+ ports \"are enabled by default ... without requiring the disabling of other ports\"). One tension is recorded rather than resolved: the Q&A says the CX2-32S adds \"full support for the 802.3by IEEE 25GbE standard\" over this box, and the Quick Look asterisks 802.3by compliance on the CX2 and the SX2 only - yet this model's own column prints \"Max 25GbE Ports 128\", so 25G is modelled here on the datasheet's arithmetic (32 x 4). What the CX2 adds is standards compliance and a 22 MB buffer, not the speed. EOS addresses a cage by its master lane (the Q&A example is \"interface ethernet 3/1\"); this file keeps the block name Ethernet1-32 that every other 7060/7050X3 file in the catalogue uses, so Ethernet3 is the same cage as Ethernet3/1. Not to be confused with the 7060CX2-32S, which is a separate file: same ports, 8 GB DRAM and 22 MB buffer instead of 4 GB and 16 MB.",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7060X_7260X_DS.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7060X_7260X_DS.pdf",
+    "https://www.arista.com/assets/data/pdf/7060X_7260X_QA.pdf",
+    "https://www.arista.com/assets/data/pdf/7060X_7260X_QL.pdf"
+  ]
+}

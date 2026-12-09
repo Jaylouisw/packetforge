@@ -1,0 +1,117 @@
+{
+  "vendor": "arista",
+  "model": "7060SX2-48YC6",
+  "label": "Arista 7060SX2-48YC6",
+  "aliases": [
+    "DCS-7060SX2-48YC6"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7060X2 series 1RU top-of-rack: 48x 25G SFP28 server ports (Ethernet1-48, 1/10/25G) plus 6x 100G QSFP28 uplinks (Ethernet49/1-54/1) that also run 40G, 2x 50G, 4x 25G or 4x 10G; 3.6 Tbps, 2.7 Bpps, 450 ns cut-through, 22 MB dynamic buffer, 8 GB DRAM; 240 W typical / 385 W maximum.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "25G",
+    "connector": "sfp28",
+    "speedCaps": [
+      1000,
+      10000,
+      25000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet49/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet50/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet51/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet52/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet53/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet54/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    }
+  ],
+  "notes": "Census read 2026-12-09 from the 7060X and 7260X datasheet and Q&A. Ports cell: \"48 x SFP25\" over \"6x QSFP100\"; the Q&A port-mode table prints this platform as \"Ports 1 - 48\" (1/10/25G) and \"Ports 49-54\" (100G), which is the numbering used here. The master-lane suffix on the six uplinks is EOS's own, not a convention of this file: a DCS-7060SX2-48YC6 running EOS reports its QSFP port as \"Ethernet49/1\" while the SFP ports stay Ethernet1-48 (the sibling 7050SX3-48YC8 file names its uplinks the same way). The 48 SFP ports are configured in groups of four to run either 25G or 10G/1G (\"The SFP ports can be configured in groups of 4 to run either at 25G or 10G/1G speeds\"), so a mixed 25G/10G panel is legal but only group by group; 1G, 10G and 25G are the three speeds the Q&A names for these ports, and the datasheet's \"Max 1GbE Ports 48\" agrees. This is one of the two members the Quick Look marks IEEE 802.3by compliant (the CX2-32S is the other), and at 3.6 Tbps it is the only 7060X that is not a 32-cage 100G box.",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7060X_7260X_DS.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7060X_7260X_DS.pdf",
+    "https://www.arista.com/assets/data/pdf/7060X_7260X_QA.pdf",
+    "https://www.arista.com/assets/data/pdf/7060X_7260X_QL.pdf",
+    "https://manuals.plus/m/c9f82fca9b42c2ddd1074dc57d097f0def55ab8075812cd981b0cdcf425e5a5f"
+  ]
+}
