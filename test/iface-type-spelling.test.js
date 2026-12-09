@@ -124,7 +124,7 @@ test('a box whose own ports are named GE accepts the long name', function () {
 });
 
 test('the type has to be the port own type', function () {
-  const arista = open('7280R3-48YC8');
+  const arista = open('7280SR3-48YC8');
   arista.run('enable');
   arista.run('configure terminal');
   assert.strictEqual(arista.run('interface Et1'), '', 'Arista abbreviates Ethernet as Et');

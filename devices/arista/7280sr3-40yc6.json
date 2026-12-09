@@ -1,8 +1,8 @@
 {
   "vendor": "arista",
   "model": "7280SR3-40YC6",
-  "label": "7280SR3-40YC6",
-  "category": "l3-switch",
+  "label": "Arista 7280SR3-40YC6",
+  "category": "router",
   "description": "Arista 7280SR3-40YC6 - 1RU 800G deep-buffer platform (7280R3): 40x 1/10/25G SFP (Ethernet1-40) plus 6x 100G QSFP28 (Ethernet41-46).",
   "capabilities": [
     "l2-forward",
@@ -15,40 +15,83 @@
     "count": 40,
     "type": "ethernet",
     "speed": "25G",
-    "connector": "sfp28"
+    "connector": "sfp28",
+    "speedCaps": [
+      10000,
+      25000
+    ]
   },
   "interfaces": [
     {
       "name": "Ethernet41",
       "type": "ethernet",
-      "speed": "100G"
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet42",
       "type": "ethernet",
-      "speed": "100G"
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet43",
       "type": "ethernet",
-      "speed": "100G"
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet44",
       "type": "ethernet",
-      "speed": "100G"
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet45",
       "type": "ethernet",
-      "speed": "100G"
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
       "name": "Ethernet46",
       "type": "ethernet",
-      "speed": "100G"
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     }
   ],
   "icon": "switch",
-  "color": "#0ea5e9"
+  "color": "#0ea5e9",
+  "aliases": [
+    "DCS-7280SR3-40YC6",
+    "7280SR3E-40YC6-M"
+  ],
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7280R3-Data-Sheet.pdf"
+  ],
+  "notes": "Port census read 2026-12-09 from the \"7280R3 Series | Technical Specifications\" Model Comparison table, 7280SR3-40YC6 column (page 14): Ports \"40 x SFP 1/10/25G, 6 x QSFP100\"; Max 400G Ports -; Max 100G Ports 6; Max 50G Ports 12; Max 40G Ports (using QSFP+) 6; Max 25/10G Ports 52; Max 1G Ports 36; Max Total Interfaces 52. The 40 SFP cages are declared 10G/25G - the 25/10G maximum of 52 is 40 plus 2x 10G/25G breakout per QSFP cage, so all forty run both rates - while the 1G maximum is 36, not 40: four of the forty SFP cages do not do 1G, and the sheet does not say which four, so no 1G rate is declared on any of them rather than guessed on 36. The six QSFP cages run 100G or 40G (\"Max 40G Ports (using QSFP+) 6\"); their 2x 50G and 2x 10G/25G maxima are breakout channels, not ports, and are not modelled as interfaces, as on devices/arista/7504r.json.\n\nRest of the column: 800 (1600) Gbps; 600 Mpps; from 3.8 us; Quad-Core x86; 8 Gigabytes system memory; 2 GB packet buffer; 8 GB flash; no SSD; 1 mgmt; 1 RJ-45 console; 2 supplies (1+1) PWR-511; 2 fans (N+1) FAN-7011M; front-to-rear and rear-to-front airflow; 1RU 17.3 x 1.72 x 18.46 in (43.99 x 4.37 x 46.9 cm); 130 W / 214 W; 21.1 lbs (9.57 kg); licence Group 2; minimum EOS 4.27.1. The Synchronous Ethernet row reads \"Inband\" for this model, so no PTP capability is declared: an inband clock is not a port.\n\nOrdering information: \"DCS-7280SR3-40YC6-F Arista 7280R3, 40x25GbE SFP and 6x100G QSFP switch router, front to rear air, 2 x AC\", with -R and # siblings. The 7280SR3E-40YC6-M column prints the same 40 SFP and 6 QSFP100 cages and the same maxima, adding SyncE, 32 GB memory and minimum EOS 4.28.1 (\"DCS-7280SR3E-40YC6-M-F ... SyncE, expn. mem\"), so it is an alias here.\n\nThis revision filled in what the previous file left out: the six 100G cages had a speed of \"100G\" and no connector at all (the engine then inferred a QSFP28 cage from the rate alone), the SFP cages carried no speedCaps, and the spec had no source. All three now come from the table cited above."
 }

@@ -1092,14 +1092,14 @@ the optic is XFP or SFP+.
 
 The faceplate is the view that has to be readable where the canvas is not: on a 48-port switch the drawing is 48
 indistinguishable dots whose labels appear only on selection, so the front panel is the tool an operator reaches for
-when the question is "which socket is this". The catalogue at this tree is **2,451 models built from 1,042 distinct
+when the question is "which socket is this". The catalogue at this tree is **2,455 models built from 1,046 distinct
 port shapes**, every one of which can be dragged onto a board.
 
 `test/faceplate.test.js` checks two devices in detail. `test/faceplate-catalogue.test.js` checks the other axis —
 breadth — and takes about a second for the whole catalogue:
 
 ```
-(2451 models, 35029 sockets, 1042 distinct port shapes)
+(2455 models, 35231 sockets, 1046 distinct port shapes)
 ```
 
 Per model it requires: it renders without throwing, twice-gives-the-same-panel; every port the engine knows about
@@ -1110,7 +1110,7 @@ gap.
 
 The input is the catalogue itself, not a hand-written list. Dropping every seventh socket from
 `web/faceplate.js` — the shape of an off-by-one in a paging loop — fails three assertions and names the devices and
-the lost ports (`arista/7280R3-48YC8 48 sockets vs 56 ports`, `advantech/ICR-3231 4 sockets vs 5 ports`, …).
+the lost ports (`arista/7280SR3-48YC8 48 sockets vs 56 ports`, `advantech/ICR-3231 4 sockets vs 5 ports`, …).
 
 ## 11. The cable key must explain every cable the canvas can draw
 
