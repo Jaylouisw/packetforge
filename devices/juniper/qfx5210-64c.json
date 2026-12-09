@@ -3,7 +3,7 @@
   "model": "QFX5210-64C",
   "label": "Juniper QFX5210-64C",
   "category": "l3-switch",
-  "description": "Juniper QFX5210 2RU lean spine: 64x 50/100G QSFP28 ports, 12.8 Tbps at 750 ns latency. Breakout supports 128x 25G or 128x 50G.",
+  "description": "Juniper QFX5210 2RU lean spine: 64x QSFP28 cages (et-0/0/0-63) auto-sensing 40G or 100G, plus 2x 1/10G SFP+; 12.8 Tbps, 4.2 Bpps, 750 ns, 42 MB buffer. 100G channelizes to 4x25G or 2x50G and 40G to 4x10G, capped at 128 PHY ports: before Junos 19.1R1 only cages 0-31 channelize and each channelized lower cage disables its upper partner, so the widest 25G/10G build is 128 ports (32 cages x 4) and the widest 50G build 64 ports; from 19.1R1 any cage channelizes inside the same 128-port budget.",
   "capabilities": [
     "l2-forward",
     "l3-forward",
@@ -22,6 +22,35 @@
       100000
     ]
   },
-  "interfaces": [],
-  "sourceUrl": "https://www.juniper.net/us/en/products/switches/qfx-series/qfx5210-data-center-switches/specs.html"
+  "interfaces": [
+    {
+      "name": "Ethernet65",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Ethernet66",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "notes": "Census read 2026-12-09 from the QFX5210 hardware guide, its data sheet and the Junos port-speed table. Hardware guide, \"QFX5210-64C Port Panel Overview\" (https://www.juniper.net/documentation/us/en/hardware/qfx5210/qfx5210.pdf): \"The port panel of the QFX5210-64C has 64 quad small form-factor pluggable plus (QSFP28) ports for port configuration speeds of 100-Gigabit Ethernet or 40-Gigabit Ethernet. It also has two small form-factor plus (SFP+) ports for 1-Gigabit Ethernet or 10-Gigabit Ethernet interfaces. The QSFP28 ports can be configured either as 100-Gigabit Ethernet ports (default) or as 40-Gigabit Ethernet ports. The ports auto-sense the transceiver type and set the speed accordingly\", and \"Any of the 64 ports 0 through 63 can be configured as uplinks or as access ports\". That is the whole of the port-speed story: 40G or 100G as a port, nothing else. 50G, 25G and 10G appear only as channel speeds: the same guide's \"Network Ports\" list gives ports 0-31 \"QSFP+ to SFP+ DACBO cables (40 Gbps breaks out to 10 Gbps)\" and \"QSFP28 to QSFP+ DACBO cables (100 Gbps breaks out to 25 Gbps)\", and the Junos Interfaces guide Table 74 (https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-ethernet-switches/topics/topic-map/port-speed-qfx-switches.html) gives PIC 0 ports 0-63 \"40 Gbps 100 Gbps. Supports channelization of 100 Gbps into 2x50 Gbps interfaces or 4x25 Gbps using breakout cables. Supports channelization of 40 Gbps into 4x10 Gbps interfaces using breakout cables.\" So speedCaps is [40000, 100000] and the stored rate stays 100G, the default. WHAT WAS WRONG - three things, and the first is cabling-visible. (1) The two SFP+ cages carried speedCaps [100, 1000, 10000]; the guide says those cages take 1-Gigabit or 10-Gigabit Ethernet, so 100M came from nowhere and would let a 100BASE optic link in the console. Now [1000, 10000]. (2) The description stated breakout as a flat \"128x 25G or 128x 50G\". Channelization here is release-dependent and the guide spells out both regimes: \"Until the behavior change in 19.1R1, the 64 ports are divided into two ranges: Lower order ports (0-31), Higher order ports (32-63). When a lower port is channelized, the corresponding higher port is disabled to regulate the number of allowed phy ports to 128. For example, port 0 disables port 32 and port 31 disables port 63\", \"Ports 32 to 63 are not eligible for 4x10G breakout\", \"Port combinations can be mixed up to the system maximum of 128 phy ports\". Then \"Beginning in Junos OS 19.1R1 ... the channelization is not restricted only to the first 32 front panel ports ... QFX5210-64C supports 64 physical ports that are mapped to 128 BCM ports ... You can channelize 8 user ports per pipe (4X25G or 4X10G), which utilizes 32 logical ports in that pipe\". So 32 cages x 4 lanes is the 128-phy ceiling before 19.1R1, and 2x50G on that behaviour tops out at 64 ports (32 channelizable cages x 2), not the 128 the file claimed; 128x50G is reachable only under the 19.1R1 port budget. The specs-page density row (https://www.juniper.net/us/en/products/switches/qfx-series/qfx5210-data-center-switches/specs.html) prints \"128 x 10/25GbE\" and \"64 x 50/100GbE\", which agrees with the 4-lane arithmetic and contradicts the file's 128x50G. The Junos Interfaces guide still carries the pre-19.1R1 sentence as an unqualified rule (\"Channelization is supported only on lower order ports 0-31\") while the hardware guide dates it - both agree a channelized lower cage costs its upper partner, which is why 128 is the ceiling. (3) The file carried no sources and no notes, so none of the above was traceable. OBSERVED, NOT FIXED: the vendor never prints the two SFP+ interface names. The hardware guide calls them \"two dedicated SFP+ ports\", the port-speed table stops at port 63, and the model keeps the Ethernet65/Ethernet66 labels it arrived with - which are not Junos names (no QFX interface is called Ethernet<n>). NetBox's devicetype-library lists xe-0/0/64 and xe-0/0/65 as 10gbase-x-sfpp on every QFX5210-64C variant, which fits Juniper's et/xe/ge rule, but a third-party library is not the box: a \"show interfaces terse\" capture, or the vendor naming the ports, is what unblocks the rename, and guessing a name is the one mistake a lab cannot detect until it cables. Throughput, buffer and counts from the specs page and HCT hwspecs (https://apps.juniper.net/hct/product/QFX5210-64C/hwspecs): \"Throughput (Bidirectional) 12800 Gbps\", \"Forwarding Capacity 4.2 Bpps\", \"Total Packet Buffer 42 MB\", \"SFP+ Port Count 2\", \"QSFP28 Port Count 64\", \"QSFP28 Port Channelization Y\". The data sheet deployment table (\"64x100GbE\", \"96x25GbE + 8x100GbE\") is consistent with 4-lane breakout from 24 cages. Tracked as #2174.",
+  "sourceUrl": "https://www.juniper.net/us/en/products/switches/qfx-series/qfx5210-data-center-switches/specs.html",
+  "sources": [
+    "https://www.juniper.net/documentation/us/en/hardware/qfx5210/qfx5210.pdf",
+    "https://www.juniper.net/assets/us/en/local/pdf/datasheets/1000633-en.pdf",
+    "https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-ethernet-switches/topics/topic-map/port-speed-qfx-switches.html",
+    "https://www.juniper.net/us/en/products/switches/qfx-series/qfx5210-data-center-switches/specs.html",
+    "https://apps.juniper.net/hct/product/QFX5210-64C/hwspecs"
+  ]
 }
