@@ -36,13 +36,29 @@ Every interface has a derived **hardware descriptor** (`engine/media.js`):
 ### Derivation
 
 Device specs stay terse (`{ "name": "ether1", "type": "ethernet", "speed": "1G" }`).
-The cage is inferred from the name and speed:
+`inferCage()` reads a modem name ahead of the type, then the type, then the name,
+and only then the rate - the full order is in [CONNECTORS.md §3](CONNECTORS.md):
 
-- `type: "wireless"` → `antenna`
-- name contains `console`/`con0`/`tty` → `console`
-- name contains `sfp`/`qsfp`/`xfp`/`cfp`, **or** speed is 25G/40G/100G → an optical cage
-  (`sfp` < 10G ≤ `sfp+` < 25G ≤ `sfp28` < 40G ≤ `qsfp+` < 100G ≤ `qsfp28`)
-- otherwise → `rj45`
+- a non-Ethernet `type` decides outright: `wireless` (and `radio`, `wifi`, `wlan`, `wwan`,
+  `cellular`, `lte`, `nr5g`, `satellite`, `microwave`) → `antenna`, `console` → `console`,
+  `usb` → `usb`, `coax` → `coax`, `dsl`/`adsl`/`vdsl` → `dsl`,
+  `powerline`/`plc`/`mains` → `powerline`, `serial`/`v35`/`smart-serial` → `serial`.
+  A modem name (`wwan1`, `modem1`, `lte1`, `nr5g`, `5g0`) is checked *before* the type,
+  because those ports are written `type: "wireless"` and would otherwise be claimed by
+  Wi-Fi: the port becomes `wwan`;
+- then the name: `/console|con\d|tty|aux/` → `console`, `usb` → `usb`, an
+  `Se0/0/0`- or `Serial0/1`-style name → `serial`, a name that spells its polish
+  (`scapc`, `sc/apc`, `lcapc`, `lc/apc`) → that polished cage, and any PON-ish name (`gpon`,
+  `xgspon`, `pon1`) → `sc-apc`, the ISP-conventional connector;
+- the port is **optical** if the name looks optical (`sfp`, `qsfp`, `xfp`, `cfp`, `xe-`,
+  `et-`, `fc1`) **or** the declared speed is 25G, 40G or 100G. Anything else is `rj45`:
+  the rate alone does not make a port optical, so a bare `ether1` at 200G comes out
+  `rj45` with a 10G ceiling;
+- among optical ports a name outranks the rate: `qsfpdd` → `qsfpdd`, `qsfp56` →
+  `qsfp56`, and only then does the rate grade it - `sfp` below 10G, `sfp+` from 10G,
+  `sfp28` from 25G, `qsfp+` from 40G, `qsfp28` from 100G, `qsfpdd` from 200G. Measured:
+  `{ "name": "qsfp56-1", "speed": "200G" }` comes out `qsfp56`, not the `qsfpdd` the rate
+  alone would have given.
 
 Anything can be overridden explicitly, field by field on the port:
 
