@@ -101,6 +101,9 @@ section('7260QX-64 stays flat, and says why');
     'and the datasheet sentence that makes these cages single-lane - no QSFP+ to 4x SFP+ cabling');
   ok((s.sources || []).some(function (u) { return /eos-ethernet-ports/.test(u); }),
     'the EOS Ethernet Ports page that states the rule is in the sources');
+  // The rule is vendor text; the artefacts are the box. Both are cited, so both are pinned (#2156).
+  ok(/arista_7260_deploy/.test(String(s.notes)) && /sonic_lab_links/.test(String(s.notes)),
+    'and the notes cite the startup config and cabling record for this hwsku, not just the manual');
 }
 
 section('The printed names reach the console');
