@@ -91,4 +91,8 @@ never-translated case keeps its sentence and ends at zero, and the two views agr
 * **Adjacent, not changed:** `show ip nat statistics` in this model opens with `Ports: inside … - outside …`,
   which no box prints; the vendor's first line is `Total active translations: N (N static, N dynamic; N
   extended)` followed by `Outside interfaces:` / `Inside interfaces:` sections (all six pages above agree). The
-  `extended` field's exact rule is not established from these samples, so that shape was left alone this run.
+  `extended` field's exact rule was not established from these samples, so that shape was left alone - and
+  then established from a fourth page: `research/extended-translations-count.md` reads `extended` as the rows
+  that carry a port (a PAT row counts as dynamic, a portless static half translation as neither), and
+  `show ip nat statistics` now ends with the vendor's own line
+  `Total active translations: N (S static, D dynamic; E extended)`.
