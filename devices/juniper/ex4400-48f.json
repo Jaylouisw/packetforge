@@ -1,0 +1,533 @@
+{
+  "vendor": "juniper",
+  "category": "switch",
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+  "sources": [
+    "https://www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf",
+    "https://www.juniper.net/documentation/us/en/hardware/ex4400/topics/concept/ex4400-models.html",
+    "https://www.juniper.net/gb/en/products/switches/ex-series/ex4400-line-of-ethernet-switches-datasheet.html",
+    "https://cdn.blueally.com/networkscreen/datasheets/ex-series/ex4400-line-of-ethernet-switches-datasheet.pdf",
+    "https://www.juniper.net/documentation/us/en/software/junos/interfaces-ethernet-switches/interfaces-ethernet-switches.pdf"
+  ],
+  "model": "EX4400-48F",
+  "label": "Juniper EX4400-48F 48-port fiber access switch (36x 1G SFP + 12x 1G/10G SFP+)",
+  "description": "Juniper EX4400-48F - 1U fiber access switch, no PoE: 36x 1G SFP cages (ge-0/0/0-35) and 12x 1G/10G SFP+ cages (xe-0/0/36-47, 10G by default), plus 2x 100GbE QSFP28 Virtual Chassis ports on the rear panel (et-0/1/0-1) and one covered extension-module slot; 696 Gbps bidirectional, 678 Mpps; two PSU slots with one JPSU-550-C-AC-AFO (550 W AC) fitted, two fan modules, front-to-back airflow, 43.23 dB(A), 6.65 kg without FRUs.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp"
+  ],
+  "interfaces": [
+    {
+      "name": "ge-0/0/0",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/1",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/2",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/3",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/4",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/5",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/6",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/7",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/8",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/9",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/10",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/11",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/12",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/13",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/14",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/15",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/16",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/17",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/18",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/19",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/20",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/21",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/22",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/23",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/24",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/25",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/26",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/27",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/28",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/29",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/30",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/31",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/32",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/33",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/34",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "ge-0/0/35",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "xe-0/0/36",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/37",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/38",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/39",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/40",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/41",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/42",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/43",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/44",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/45",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/46",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "xe-0/0/47",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "et-0/1/0",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/1/1",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "fabric": {
+    "capacityMbps": 696000,
+    "kind": "packet-switching capacity",
+    "note": "696 Gbps bidirectional / 348 Gbps unidirectional (hardware guide Table 18, Throughput) and 678 Mpps at 64 B (datasheet performance list, EX4400-48F 678 Mpps)."
+  },
+  "notes": "Two port populations in one PIC, and they do not share a prefix. Hardware guide Table 18, Built-in ports: \"10/100/1000BASE-X ports: 36\" and \"100/1000/2500/5000/10000BASE-X ports: 12\", with its note \"Ports 0 to 35 - 100Mbps, 1000Mbps Base-X; Ports 36 to 47 - 1000M, 10G Base-X\". Interfaces guide Table 37 agrees on the split (PIC 0: \"36 built-in (SFP) ports (Numbered 0 through 35) - 100 Mbps/1 Gbps, default 1 Gbps\"; \"12 built-in (SFP+) ports (Numbered 36 through 47) - 10 Gbps, 1 Gbps, default 10 Gbps\"), so ports 0-35 are ge- and ports 36-47 are xe- per Table 28 of the same guide. The fast group is at the HIGH end again, 36-47, exactly as on the EX4400-48MP; the numbering is not the EX4300-48MP layout, where a multigigabit block follows the 1G block under a different prefix. One table cell in the hardware guide oversells the SFP+ group: Table 18 calls ports 36-47 \"100/1000/2500/5000/10000BASE-X\", while its own note two lines later, the interfaces guide Table 37 and datasheet Table 1 (\"12-port 1000/10000BASE-X\") all give 1G and 10G only. Modelled as 1G/10G: three vendor statements against one table header. No 2.5G/5G rates are claimed. No PoE on this model: datasheet Table 1 gives EX4400-48F 0 PoE++ ports and N/A budgets, and hardware guide Table 114 describes its ports only as BASE-X cages. No poe block, no poe-pse capability. The 48F is the fiber sibling of the 48T/48XP, not of the 48P. SFP-T caveat carried from the guide, not modelled: \"In addition these ports can support 1G SFP-T as well. 1G SFP-T speed: Ports 0 to 35 - 10Mbps, 100Mbps, 1000Mbps Base-T; Ports 36 to 47 1000Mbps Base-T\" (Table 18). The 10 Mbps and 100 Mbps Base-T rungs exist only with a copper SFP-T in the cage, so the cage speedCaps record the Base-X rates the interfaces guide publishes; 1G optics on ports 36-47 do not autonegotiate (\"For ports 36-47 these optics EX-SFP-1FE-[FX/SX/LX] do not support auto negotiation\"). Rear 100GbE cages: 2x 100GbE QSFP28 on the rear panel, numbered 0 and 1, PIC 1, Virtual Chassis ports by default and convertible to 100G/40G network ports, channelizable to 4x25G or 4x10G (interfaces guide Table 37; hardware guide Figure 23 item 5 \"QSFP28 ports\"; Table 114 \"PIC 1 - 2x100G QSFP28 VCP\"). Modelled et-0/1/0-1 at 100G with 40G in speedCaps; channelization not modelled. Power and cooling: ships one JPSU-550-C-AC-AFO (550 W AC) in the first of two slots, two fan modules, front-to-back airflow (hardware guide Table 19). The -AFI, -DC and -DC-AFI variants swap airflow or supply; the -S spare chassis ships without PSUs or fans and is the only 48F that takes the 550-W VDC supply (\"The EX4400-48F-S switch model supports the 550-W VDC (variable DC) PSU. You must not install a mix of AC,DC, and VDC power supplies in the same chassis\"). 6.65 kg without FRUs (Table 18). Acoustic: hardware guide Table 115 - \"EX4400-48F, One 550-W AC power supply with front-to-back airflow: 43.23\" dB(A), 43.35 with two, 41.86 on the 550-W VDC supply. Quoted from Table 115 for the reason given in research/juniper-ex4400-fiber-branch.md (the datasheet Table 5 text layer drops its row labels). First Junos OS 21.1R1 (hardware guide Table 17). One front USB-C console, one rear RJ-45 console (CON), 1 RJ-45 management port (MGMT), 1 rear USB-A, one covered extension-module slot. MACsec AES-256 on all SFP/SFP+ ports per the guide Benefits, which no capability token covers."
+}
