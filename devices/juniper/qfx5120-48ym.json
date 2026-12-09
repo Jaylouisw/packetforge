@@ -1,0 +1,111 @@
+{
+  "vendor": "juniper",
+  "model": "QFX5120-48YM",
+  "label": "Juniper QFX5120-48YM",
+  "category": "l3-switch",
+  "description": "Juniper QFX5120-48YM - 1U 25GbE data-centre/campus leaf: 48 tri-speed 1G/10G/25G SFP28 access ports (et-0/0/0-47) plus 8 QSFP28 cages numbered 48-55 at 100G or 40G each, with IEEE 802.1AE MACsec AES-256 available on every port. 4 Tbps bidirectional, 1 Bpps, no PoE. Only cages 50 and 52 channelize (100G to 4x25G or 2x50G, 40G to 4x10G) - unlike the -48Y, whose eight cages all break out.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "et-0/0/",
+    "start": 0,
+    "count": 48,
+    "type": "ethernet",
+    "connector": "sfp28",
+    "speed": "25G",
+    "speedCaps": [
+      1000,
+      10000,
+      25000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "et-0/0/48",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/49",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/50",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/51",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/52",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/53",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/54",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "et-0/0/55",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#84cc16",
+  "sourceUrl": "https://apps.juniper.net/hct/product/QFX5120-48YM/hwspecs",
+  "notes": "Census and every rate below come from the vendor tables, not from the model name.\n\nBuilt-in ports: QFX5120-48YM Hardware Specifications (HCT), \"Built-in Network Ports\" - \"SFP28 Port Count | 48\" in all four SKU columns (48YM-AFI, 48YM-AFO, 48YM-DC-AI, 48YM-DC-AO), and explicitly \"SFP28 Port - MACsec Support? | Y\" plus \"QSFP28 Port - MACsec Support? | Y\". \"Other Port Configuration\" gives \"Uplink Port Count | 8\", \"Uplink Port Type | QSFP28\", 1 console RJ-45, 2 management RJ-45, 1 USB Type A, a 10 MHz port and a PPS port. Console, management, USB and the PTP pair are recorded here rather than as interfaces (docs/DEVICE_SCHEMA.md, \"Serial consoles, USB, FXS\").\n\nRates and numbering: Port Speed on QFX Series Switches, Table 6 \"Port Speed on QFX5120-48YM Switches\" - \"PIC 0 | 0-47 (SFP28 ports) | 1 Gbps 10 Gbps 25 Gbps | 48-55 (QSFP28 ports) | 40 Gbps 100 Gbps | Ports 50 and 52 support channelization. QSFP28 ports are uplink ports and support auto channelization.\" So the access bank is tri-speed 1G/10G/25G with no 100M, hence speedCaps [1000, 10000, 25000], and the cages are 40G/100G. Breakout rates stay out of speedCaps for the reason devices/juniper/qfx10002-36q.json records: a 4x25G split is four sub-channels, not a rate the cage takes as one interface. 50G appears only as a channelized mode of ports 50 and 52, so it is left out of speedCaps too.\n\nWhere the uplink block starts: QFX5120 System Overview, Table 3 \"Virtual Chassis Support in QFX5120 Switches\" - \"QFX5120-48YM | Junos OS Release 23.1R1 | 4 | 8 QSFP28 ports (48 through 55)\", and Table 2 of the same page repeats \"QFX5120-48YM | 50 and 52 | 100 Gbps | Two 50GbE interfaces\". Eight cages starting at 48 fix the access bank at 0-47, which is what Table 6 states explicitly. Interface names use the et- prefix for the same reason the 48Y does: the platform names its 1G/10G/25G ports et-.\n\nNOT THE 48Y PORT MAP: the -48Y channelizes all eight cages (Table 5), the -48YM only 50 and 52 (Table 6, Table 2, and the datasheet: \"two of the 100GbE QSFP28 ports (ports 50 and 52) can be broken into four 25GbE SFP28 or four 10GbE SFP+ ports, increasing the maximum number of 10GbE/25GbE ports supported to 56 ... the total number of all ports on the switch, including 6x100GbE ports and 56x10/25GbE, is 62\"). The structured port list here is identical to the 48Y port list (48 plus 8), so that breakout difference is the only thing separating the two files, and it is recorded here rather than in a field because speedCaps carries per-port rates, not sub-channel counts.\n\nQuad grouping: Table 6 guidelines say \"The SFP28 ports are grouped in quads (groups of four) and you can configure the speed of the ports only in quads; you cannot configure the speed for a single SFP28 port.\" That constrains how a lab may set rates, not which rates exist, so speedCaps is unchanged by it. Also from the same guidelines: no autonegotiation with a 1G fibre SFP, and auto-channelization does not support VCPs.\n\nMACsec has no structured field in this catalogue and none was invented: AES-256 on all 100G/40G/25G/10G/1G ports is stated by HCT (both MACsec rows \"Y\"), by the System Overview benefits list (\"Hop-by-hop encryption - QFX5120-48YM supports IEEE 802.1AE MACsec AES-256 on all ports\") and by the datasheet (\"MACsec AES-256 support across all ports\"). It is the one capability that actually distinguishes this SKU from the -48Y, so it is carried in the description and here rather than dropped.\n\nRates against the datasheet: HPE a00150810ENW Rev. 3, QFX5120-48YM section - \"48 25GbE (SFP28)/10GbE (SFP+)/1GbE (SFP) downlink ports\", \"Eight 100GbE (QSFP28)/40GbE (QSFP+) uplink ports\", \"Up to 2/4 Tbps (uni/bidirectional) of L2 and L3 performance, with latency as low as 800 nanoseconds\", \"2.9 GHz quad-core Intel CPU with 16 GB memory and 100 GB SSD storage\". HCT Performance gives Throughput (Bidirectional) 4000 Gbps and Forwarding Capacity 1 Bpps; 4 Tbps is the port sum rather than a forwarding cap, so no fabric key is declared.\n\nNo PoE: HCT lists no PoE row, the datasheet lists none, and no QFX5120 model carries PoE, so the spec declares no poe key and no poeOut. Max power 446 W AC / 356 W DC, average 280 W AC / 333 W DC (HCT, Power System).\n\nSources, all read 2026-12-09: https://apps.juniper.net/hct/product/QFX5120-48YM/hwspecs ; https://www.juniper.net/documentation/us/en/hardware/qfx5120/topics/topic-map/qfx5120-system-overview.html (read at https://networkingdocs.hpe.com/documentation/us/en/hardware/qfx5120/topics/topic-map/qfx5120-system-overview.html after the HPE re-brand) ; https://networkingdocs.hpe.com/documentation/us/en/software/junos/interfaces-ethernet-switches/topics/topic-map/port-speed-qfx-switches.html ; https://www.hpe.com/psnow/downloadDoc/HPE%20Juniper%20Networking%20QFX5120%20Switch%20Series-a00150810enw.pdf?id=a00150810enw. Quotes and tables: research/juniper-qfx5120-48ym-ports.md.\n\nWHY THIS FILE EXISTS: the QFX5120 line was three-quarters modelled - 32C, 48T and 48Y each had a file while the 48YM, the only member with MACsec and the one a secure DCI or campus-distribution order specifies, had none. With this file the family is complete at four models."
+}
