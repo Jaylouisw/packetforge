@@ -906,6 +906,47 @@ function formatTable(table) {
   });
 }
 
+// The counts behind the first line of `show ip nat statistics`:
+// `Total active translations: N (S static, D dynamic; E extended)`.
+//
+// Three numbers, and each is a count of rows in the table, not of rules:
+//
+// * `N` is the table's size - Cisco's field list calls it "the total number of translations active in the
+//   system ... incremented each time a translation is created and decremented each time a translation is
+//   cleared or times out" (IOS XE 17.x, Monitoring and Maintaining NAT).
+// * `S` / `D` split those rows by kind, and **a PAT row counts as dynamic**, not as a third bucket: the
+//   Catalyst 9000 guide's overload sample reads `1 (0 static, 1 dynamic; 1 extended)` for one shared flow, and
+//   the Cat8000 troubleshooting note reads `736 static, 28741 dynamic` on a box whose dynamic rules are PAT.
+// * `E` counts the rows that carry Layer 4 - a protocol and a port - which is the reading the Cat8000 note
+//   spells out ("all dynamic entries are extended translations, meaning they include Layer 4 information such
+//   as protocol and port numbers. This is typical for PAT traffic"). Its own table is the proof: three
+//   `--- 203.0.113.x 192.0.2.y --- ---` rows and three `icmp ...:0 ...:0` rows, six active,
+//   `6 (0 static, 6 dynamic; 3 extended)` - the three address-only rows are the ones not counted.
+//
+// So the test this model applies is the port: a translation that rewrites a port is extended, and an
+// address-only one is not. That is the same line the 12.4T sample draws (`2 (0 static, 2 dynamic; 0
+// extended)` for two hosts exchanging packets without overloading), and it is why a portless static rule -
+// the half translation a box prints `--- 172.16.10.10 192.168.1.100 --- ---` - reads `0 extended` in both
+// verification guides (research/extended-translations-count.md).
+function translationCounts(table) {
+  const t = isObject(table) ? table : {};
+  const list = Array.isArray(t.translations) ? t.translations : [];
+  let statics = 0;
+  let extended = 0;
+  for (const e of list) {
+    if (e && e.type === NAT_TYPES.STATIC) statics++;
+    if (e && portOf(e.globalPort) !== null) extended++;
+  }
+  return { total: list.length, static: statics, dynamic: list.length - statics, extended: extended };
+}
+
+// The line itself, so the wording lives beside the rule that decides the numbers.
+function formatStatisticsTotal(table) {
+  const c = translationCounts(table);
+  return 'Total active translations: ' + c.total + ' (' + c.static + ' static, ' + c.dynamic +
+    ' dynamic; ' + c.extended + ' extended)';
+}
+
 // A normalized rule, printed as the command that would create it. Used by `show ip nat rules`,
 // `show running-config` and the `no` form - one spelling, so a printed rule always replays.
 function formatRuleLine(rule) {
@@ -972,5 +1013,9 @@ module.exports = {
   expireTranslations,
   pruneStaticTranslations,
   seedStaticTranslations,
-  formatRuleLine
+  formatRuleLine,
+  // The count a box prints first in `show ip nat statistics`, and the three buckets it splits into
+  // (research/extended-translations-count.md).
+  translationCounts,
+  formatStatisticsTotal
 };

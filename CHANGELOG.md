@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`show ip nat statistics` printed the translation count in its own words, with no split by kind and no
+  extended count.** The report ended at `Active translations: 1` - one number, so a portless static rule and a
+  PAT flow read exactly alike, which is the first comparison a reader makes when a rule is not doing what they
+  expect. A box opens the same report with `Total active translations: N (S static, D dynamic; E extended)`,
+  three counts of *rows*: the table size, that size split by kind (a PAT row counts as dynamic, not as a third
+  bucket), and the rows that carry Layer 4. Cisco's Cat8000 troubleshooting note defines the third - "all dynamic
+  entries are extended translations, meaning they include Layer 4 information such as protocol and port
+  numbers" - and prints the proof in one capture: three `---` rows beside three `icmp ...:0` rows are
+  `6 (0 static, 6 dynamic; 3 extended)`. The 12.4T module settles the other side (two address-only dynamic rows
+  are `2 (0 static, 2 dynamic; 0 extended)`), and the Catalyst 9000 verification a portless static half
+  translation (`1 (1 static, 0 dynamic; 0 extended)`, `Hits: 0`) beside an overload flow (`1 (0 static, 1
+  dynamic; 1 extended)`). `natLib.translationCounts()` is now that rule and `formatStatisticsTotal()` the line;
+  one PAT flow reads `1 (0 static, 1 dynamic; 1 extended)` here too. The sentence about nothing having crossed
+  stays as a trailing clause on the zero case, because three zeros cannot explain a box that holds rules.
+  research/extended-translations-count.md; test/nat-extended-count.test.js (30 checks); docs/CLI.md.
+
 - **A static NAT rule appeared only after its first packet, so an untouched box said nothing had crossed a
   NAT table it was configured to have.** `ip nat inside source static 192.168.10.50 203.0.113.5` was written
   into the table by the data path, on the first packet that matched it, so `show ip nat translations` answered

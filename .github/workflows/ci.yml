@@ -155,7 +155,11 @@ jobs:
           echo "data_only=false" >> "$GITHUB_OUTPUT"
 
           if [ -n "${NUMBER:-}" ]; then
-            state=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq 'if .merged then "merged" else .state end' 2>/dev/null || true)
+            # The same bound the twelve shard reads carry: `gh` has none, and a stalled call
+            # would hold this job to its 10-minute kill and lose the log with it. A read the
+            # bound kills answers empty, and empty is the standing "could not ask - build
+            # anyway" branch below.
+            state=$(timeout --signal=TERM --kill-after=5 20 gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq 'if .merged then "merged" else .state end' 2>/dev/null || true)
             case "${state:-}" in
               merged)
                 echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -461,7 +465,16 @@ jobs:
           if [ "${{ github.event_name }}" != "pull_request" ]; then
             exit 0
           fi
-          state=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq 'if .merged then "merged" else .state end' 2>/dev/null || true)
+          # Bounded, because the paragraph above already promises that "a timed-out API call
+          # runs the leg exactly as before" and nothing here ever timed out: `gh` has no
+          # bound of its own, so a call that stalls holds the step until the job's
+          # `timeout-minutes: 10` kills it - and that kill takes the log, so the leg reports
+          # a red with no reason in it instead of twelve boxes that ran. 20 s is a bound on a
+          # connection that has stopped, not on a slow one: a `pulls/N` read answers in about
+          # 0.9 s (measured across the arm's reads on run 48212971833) and 3 s is the slowest
+          # one in a day's logs. A read that the bound kills leaves `state` empty, which is
+          # the same "could not ask" branch a 502 takes - the leg runs.
+          state=$(timeout --signal=TERM --kill-after=5 20 gh api "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" --jq 'if .merged then "merged" else .state end' 2>/dev/null || true)
           case "${state:-}" in
             merged)
               echo "closed=true" >> "$GITHUB_OUTPUT"
