@@ -62,12 +62,18 @@ Each is one PR by one worker.
 2. **S - `mac address-table aging-time`, stored and printed. Needs Jay's approval.** Global config command taking
    `0` or `10-1000000`, plus a `no` form, writing `config.macAgingSec` (default 300, stored only when it differs).
    Refused on a box that is neither `switch` nor `l3-switch`, by the same test `show mac address-table` uses at
-   `:9036`, and refused by name for a `vlan <id>` tail - a different object the research note lists unresolved. One
-   helper `macAgeMs(dev)` beside the constant, so `macLookup()` and `ageMacs()` read state and no call site moves.
+   `:9036`, and refused by name for the **two** tails the box has - `vlan <id>` and `routed-mac` (the second is a
+   Supervisor Engine 720 object, 12.2(18)SXE, and this model has no RM bit). The grammar is the 2960 image's, not
+   the family's union: a 6500/7600 takes `{0 | 5-1000000}` since 12.2(18)SXF5, so a `5` is a legal line there and
+   refused here, and the refusal must not be worded as a fact about IOS. One helper `macAgeMs(dev)` beside the
+   constant, so `macLookup()` and `ageMacs()` read state and no call site moves.
 3. **S - the readers and the one view.** `show spanning-tree` `Aging Time` (`:8619`) reads `macAgeMs()` instead of
    the import, so the header agrees with the table; `show mac address-table aging-time` prints the vendor's
    `Global Aging Time: <n>` (the shape in the TAC capture at `research/show-spanning-tree-aging-time.md:80`) instead
-   of the `does not take "aging-time"` refusal. `test/mac-ageing.test.js:70` and
+   of the `does not take "aging-time"` refusal. The block is **three lines on a default box** -
+   `Global Aging Time: 300`, `Vlan    Aging Time`, `----    ----------` - with per-VLAN rows only under an
+   override (a 2013 device paste and a 2026 capture agree on capitalisation and on the 4-dash / 10-dash rule;
+   the row padding is not pinned). `test/mac-ageing.test.js:70` and
    `test/show-spanning-tree-header-block.test.js:83` stop asserting the constant's value and assert the *default*
    through the helper, plus one configured case.
 4. **M - `arp timeout` in interface mode. Needs Jay's approval.** The command and its `no` form write
@@ -75,6 +81,9 @@ Each is one PR by one worker.
    resolve the timeout from the entry's port (`arpPorts`), falling back to the box default when the entry has no
    port - the case `show arp` already prints as `-`. Range and the `0` reading come from step 1, as does the gating
    decision (only an interface holding an address, or any interface), which is recorded there and not invented here.
+   The `show interfaces` line, if step 4 adds it, is a **conversion**: `arp timeout 300` prints as
+   `ARP Timeout 00:05:00` on an SVI (C9000 capture), zero-padded `hh:mm:ss` of the port's own value, and the same
+   line prints on a 2960S switchport that has no address.
 5. **S - the property.** One round trip: set both timers, `show running-config`, paste it onto a fresh box, assert
    the same two numbers come back and that a MAC and an ARP entry age at the configured instant and not at 300 /
    14,400. Extend `test/config-roundtrip.test.js` rather than adding a fourth home for it.
@@ -103,8 +112,9 @@ Each is one PR by one worker.
 `mac address-table aging-time <n> vlan <id>` (per-VLAN ageing - the research note's own unresolved item, and the
 model's tables are per-VLAN already, so it is a second PR once the global one exists), `show mac address-table
 notification` and its thresholds, the STP "accelerated aging to forward delay" behaviour on a topology change (an
-event this model has no instant for), `clear arp-cache`, and `bridge-group aging-time` (the CRB spelling of the same
-timer on a different object).
+event this model has no instant for), `clear arp-cache`, `routed-mac` (a tail of the same command, Supervisor
+Engine 720 only, and the routed-MAC bit this model does not carry) and `bridge-group aging-time` (the CRB
+spelling of the same timer on a different object).
 
 ## Change note - step 1 landed, 2026-12-09
 
@@ -129,3 +139,23 @@ once for both.
 Left unresolved, with what would settle each: the exact refusal for `mac address-table aging-time 5` (no
 capture; the 17.18 guide contradicts its own command reference in prose), what `show interfaces` prints for
 `arp timeout 0`, and whether a 2960 accepts `arp timeout` on a Layer-2 switchport rather than ignoring it.
+
+## Change note - step 1's second pass, 2026-12-09 (same day)
+
+The research note gained a second-pass section from three sources the first pass did not have: a Catalyst 9000
+TAC capture containing the box's **own `?` menu**, the older IOS LAN Switching Command Reference, and a 2013
+community paste of the `show mac address-table aging-time` block. What it settles for this plan:
+
+* `mac-address-table aging-time ?` on a C9000 offers `<0-0>` and `<10-1000000>` as **two tokens**, so `5` is a
+  non-token (a parser reject) rather than a value below a floor. The second level is `routed-mac`, `vlan`,
+  `<cr>`, so step 2 has two named tails to refuse, not one.
+* The hole is the **image's**: the 6500/7600 grammar is `{0 | 5-1000000}` from 12.2(18)SXF5, and the
+  2600/3600/3700 routers take `10-1000000` with no `0` at all. Step 1's "1-9 are in no grammar" was too wide
+  and is corrected in the note.
+* The block step 3 prints is three lines when no VLAN has an override, and `arp timeout 300` -> `ARP Timeout
+  00:05:00` proves step 4's display is a `hh:mm:ss` conversion, not an echo of seconds.
+
+Unchanged: the refusal text for `5` (now narrowed to a parser reject, shape captured, number-case still
+uncaptured), `arp timeout 0`'s display, and whether a 2960 *takes* `arp timeout` on a switchport - the 2960S
+capture shows the field printed there, which says the timer exists on an L2 port but not that the command is
+accepted on one.
