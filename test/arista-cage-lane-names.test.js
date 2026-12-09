@@ -2,10 +2,11 @@
 // EOS names a multi-lane cage `<port>/<lane>`; a bare `Ethernet3` is a port *number*, not a name.
 //
 // Five Arista specs had copied the port numbers out of the 7060X/7260X Q&A's port-mode tables
-// ("Ports 1 - 32", "Ports 65 - 66") straight into their port names. #2157 renamed four of them
-// and left `7260QX-64` flat with its reasons in the notes. This suite is the guard for both
-// halves: the names and their front-panel order, the single-lane pair that must stay flat, the
-// 40G box that must stay flat and say why - and the prose, because the rename left two files
+// ("Ports 1 - 32", "Ports 65 - 66") straight into their port names. #2157 renamed four of them;
+// the fifth, `7260QX-64`, stays flat because EOS names a *single-lane* port `Ethernet <port #>`
+// and its cages can never break out (#2156). This suite is the guard for both halves: the names
+// and their front-panel order, the single-lane pair that must stay flat, the 40G box that must
+// stay flat and say which rule keeps it there - and the prose, because the rename left two files
 // arguing in their own notes that the cages were still `Ethernet1-32`.
 //
 // Sources (read 2026-12-09):
@@ -13,8 +14,11 @@
 //     x/1, for 50GbE x/1 and x/3, and for 25GbE and 10GbE x/1, x/2, x/3 and x/4", worked example
 //     "7060CX32(config)#interface ethernet 3/1", prompt "7060CX32(config-if-Et3/1)".
 //   https://www.arista.com/en/um-eos/eos-ethernet-ports - "Multi-lane (or flexible lane) ports use
-//     the following naming scheme: Ethernet <port #>/<lane #>"; its breakout transcript prints
-//     `Et45/1` .. `Et45/4` for one QSFP.
+//     the following naming scheme: Ethernet <port #>/<lane #>"; single-lane ports are "always
+//     modeled as a single interface" and named "Ethernet <port #>"; its breakout transcript
+//     prints `Et45/1` .. `Et45/4` for one QSFP.
+//   https://www.arista.com/assets/data/pdf/Datasheets/7060X_7260X_DS.pdf - note 1, QSFP+ to
+//     4x SFP+ cabling "Not supported on 7260QX-64 QSFP+ ports", Max 10GbE Ports 2.
 //   SONiC's Arista platform map (ansible/module_utils/port_utils.py) - hwsku Arista-7060CX-32S-Q32,
 //     Arista-7260CX-64, Arista-7060DX5-64S and Arista-7260QX-64, ASIC port to interface name.
 //   https://netboxlabs.com/ndx/arista/arista-dcs-7060cx-32s-r/ - the 34 names plus Management1.
@@ -89,11 +93,14 @@ section('7260QX-64 stays flat, and says why');
     'no cage carries a lane suffix - this is the member whose cages cannot subdivide');
   ok(dev.interfaces.get('Ethernet1').cage === 'qsfp+' && dev.interfaces.get('Ethernet1').speed === '40G',
     'each flat cage is a 40G QSFP+');
-  // A decision with two contradictory sources behind it has to be visible in the file.
-  ok(/stay flat/i.test(String(s.notes)) && /disagree/i.test(String(s.notes)),
-    'the notes record that the two readings disagree rather than asserting one');
-  ok(/sonic/i.test(String(s.notes)) || /SONiC/.test(String(s.notes)),
-    'and name the source that keeps them flat');
+  // #2156 settled this from vendor text, so the file has to carry the rule that decides it.
+  ok(/stay flat/i.test(String(s.notes)), 'the notes say the cages stay flat on purpose');
+  ok(/single-lane/i.test(String(s.notes)) && /fixed-lane/i.test(String(s.notes)),
+    'and name the EOS rule: a single-lane port is one interface, numbered by its port');
+  ok(/Not supported on 7260QX-64 QSFP\+ ports/.test(String(s.notes)),
+    'and the datasheet sentence that makes these cages single-lane - no QSFP+ to 4x SFP+ cabling');
+  ok((s.sources || []).some(function (u) { return /eos-ethernet-ports/.test(u); }),
+    'the EOS Ethernet Ports page that states the rule is in the sources');
 }
 
 section('The printed names reach the console');
