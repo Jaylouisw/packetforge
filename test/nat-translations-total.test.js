@@ -118,9 +118,9 @@ console.log('The two views agree on how many are live:');
   const tr = output(env.t, env.sim, 'translations');
   const total = Number(TOTAL.exec(tr[tr.length - 1])[1]);
   const st = output(env.t, env.sim, 'statistics').join('\n');
-  const claimed = /Active translations: (\d+)/.exec(st);
+  const claimed = /Total active translations: (\d+)/.exec(st);
   ok(!!claimed && Number(claimed[1]) === total,
-    'statistics\' "Active translations" is the same number the table counts', st.split('\n').slice(-1)[0]);
+    'statistics\' "Total active translations" is the same number the table counts', st.split('\n').slice(-1)[0]);
 }
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
