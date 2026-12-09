@@ -1667,13 +1667,31 @@ class CliSession {
   // `no` form that arrives through global config mode cannot drift apart (#1391).
   // The translation table at the instant this session is asking about, aged first. Reading `dev.natTable`
   // directly showed entries that had been idle longer than their protocol timeout, because ageing only ever ran
-  // on the data path (#1393). A device that has never translated anything still has no table: creating one to
-  // read it would turn "nothing has crossed" into "an empty table", which are different answers.
+  // on the data path (#1393). A device whose rules are all dynamic and that has never translated still has no
+  // table - "nothing has crossed" and "an empty table" are different answers. A static rule is the exception.
   _natTableAt() {
     const dev = this.device;
-    if (!dev.natTable) return null;
-    if (this.sim && typeof this.sim._natTableOf === 'function') return this.sim._natTableOf(dev);
-    return dev.natTable;
+    if (dev.natTable) {
+      return (this.sim && typeof this.sim._natTableOf === 'function') ? this.sim._natTableOf(dev) : dev.natTable;
+    }
+    // No table exists, which used to mean "nothing has crossed" and answered null. A static rule is the one
+    // exception: its row is configuration, not state, and a box lists it before a packet does - the Catalyst
+    // 9000 guide prints `--- 172.16.10.10 192.168.1.100 --- ---` under a rule that has never matched, with
+    // `Hits: 0` (research/nat-static-row-before-traffic.md). So a device holding a static rule is read through
+    // the simulator, whose table seeds that row; a device whose rules are all dynamic still has no table, and
+    // keeps the sentence that says why.
+    if (this.sim && typeof this.sim._natTableOf === 'function' && this._natHasStaticRule()) {
+      return this.sim._natTableOf(dev);
+    }
+    return null;
+  }
+
+  // Is any rule on this device a static translation? Asked of the config the table is built from, in the same
+  // two places `Simulator._natTableOf()` reads them, so the console cannot see a rule the table does not.
+  _natHasStaticRule() {
+    const cfg = (this.device && this.device.config && this.device.config.nat) || {};
+    const rules = (Array.isArray(cfg.rules) ? cfg.rules : []).concat(cfg.portForwards || []);
+    return rules.some(function (r) { return r && String(r.type).toLowerCase() === 'static'; });
   }
 
   // One sentence for "which ports are inside, and which outside", or the honest statement that nobody has said.

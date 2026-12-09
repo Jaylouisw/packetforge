@@ -81,13 +81,10 @@ never-translated case keeps its sentence and ends at zero, and the two views agr
   table has no dormant entries. On a box that supports a filtered view (`show ip nat translations inside
   <address>` exists on IOS XE 17.x) the sentence may count the *printed subset* or the whole table; no sample
   with a filter and a total was found, so no filter is offered here and the question does not arise yet.
-* **Unused static rules do not appear in this model's table.** Configure `ip nat inside source static A B` and
-  ask for the table before any packet crosses: this console answers `Total number of translations: 0`. A real
-  box is widely reported to list a static mapping as soon as it is configured (`--- inside-local inside-global
-  --- ---`), and the 12.4T sample's non-overloaded rows have that shape. That is a *separate* question — does
-  a static rule occupy a row before it carries traffic — and it would change this count, so it is recorded here
-  rather than guessed at. What would settle it: a capture of `show ip nat translations` on a box with one
-  static rule configured and no traffic since boot, plus the same command after one packet.
+* **A static rule holds a row before any packet crosses it, so it is in this count.** `ip nat inside
+  source static A B` now lists `--- B A --- ---` as soon as the rule is configured, and `Total number of
+  translations` counts it - settled from three Cisco pages in `research/nat-static-row-before-traffic.md`.
+  Only a dynamic or PAT rule still waits for a flow, which is the same page's finding.
 * **The `verbose` view also ends with the sentence** in the 16.x/17.x samples (`Total number of translations:
   3` after the `create/use/flags` lines). This console keeps no verbose form (it refuses the word), so there is
   nothing to close there.
