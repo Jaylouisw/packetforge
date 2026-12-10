@@ -1,0 +1,84 @@
+{
+  "vendor": "cisco",
+  "model": "C9300L-48UXG-2Q",
+  "label": "Catalyst 9300L-48UXG-2Q",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9300L-48UXG-2Q - fixed-uplink 48x RJ-45 Cisco UPOE (60 W a port, twelve of them multigigabit to 10G, a split Cisco prints only as a count; 675 W available on the default 1100 W AC supply), 2x 40G QSFP+ fixed uplinks, 472 Gbps switching capacity, StackWise-320.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": true,
+    "poeOutClass": "PoE++"
+  },
+  "interfaces": [
+    {
+      "name": "Fo1/1/1",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/1/2",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "poe": {
+    "budgetW": 675,
+    "standard": "802.3bt",
+    "perPortW": 60,
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "note": "675 W on the default PWR-C1-1100WAC-P, then 1025 / 1390 / 1775 W with 350 / 715 / 1100 W secondaries (data sheet Table 4). 60 W per port is Cisco UPOE (802.3bt Type 3); 48 x 60 = 2880 W is the port ceiling and the supplies cap the fleet short of it."
+  },
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf",
+    "https://documentation.meraki.com/Switching/Cloud_Management_with_IOS_XE/Install_and_Get_Started/Catalyst_9300%2F%2FX%2F%2FL-M_Series_Installation_Guide",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-13/configuration_guide/int_hw/b_1713_int_and_hw_9300_cg/configuring_interface_characteristics.html"
+  ],
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "fabric": {
+    "capacityMbps": 472000,
+    "kind": "switching fabric",
+    "note": "472 Gbps switching capacity (792 Gbps with StackWise-320), 351.19 Mpps forwarding (589.28 Mpps stacked) - data sheet Table 9."
+  },
+  "notes": [
+    "Port census: data sheet Table 2 (\"Cisco Catalyst 9300 Series switch configurations\"), row \"C9300L-48UXG-2Q | 48 port Cisco UPOE, 12 ports Multigigabit (10G/5G/2.5G/1G/100M) + 36 ports 1G (1G/100M/10M) | 2x 40G fixed uplinks | 1100 W AC\"; the HIG Product Overview Table 2 prints the same row and the Meraki 9300/X/L-M installation guide prints the -M twin. Fixed uplinks replace the network-module slot: data sheet Table 1 gives the whole 9300L row \"Modular uplinks and speeds: none\", and the data sheet measured-power table prints \"Integrated\" in the module column of every C9300L entry.",
+    "Capacity: data sheet Table 9 - 472 Gbps switching capacity, 792 Gbps stacked, 351.19 Mpps forwarding, 589.28 Mpps stacked. All fourteen C9300L rows satisfy \"stacked = standalone + 320 Gbps\", which is the StackWise-320 fabric of Table 5, so Table 5 and Table 9 cross-check each other.",
+    "Stacking: StackWise-320, 320 Gbps, eight members, ordered with C9300L-STACK-KIT or C9300L-STACK-KIT2 (data sheet Table 5). A 9300L stack takes only other 9300L and 9300LM members at the same license level and cannot be mixed with C9300 or C9300X. No StackPower: Table 1 prints \"Cisco StackPower: no\" for the 9300L row, and the StackPower section says it \"is supported only on the models with a modular uplink stack - C9300 and C9300X SKUs\".",
+    "Power supplies: two bays, one supply shipped in bay 1, and the supplies are common across the 9300 Series (data sheet \"Power supplies\" and Table 4, whose C9300L rows take PWR-C1-350WAC-P, PWR-C1-715WAC-P and PWR-C1-1100WAC-P). The default here is 1100 W AC.",
+    "Uplinks: two 40G QSFP+ cages, data sheet \"2x 40G fixed uplinks\", named Fo1/1/1-2 - the IOS XE 17.13 interface guide's `show interfaces status` example for this SKU prints Fo1/1/2. Breakout is supported: \"Support for breakout configuration was introduced on the C9300L-24UXG-2Q and C9300L-48UXG-2Q models\" (IOS XE Gibraltar 16.12.2), so one cage can carry 4x10G; the cages are declared at 40G only, the way the catalogue models QSFP+ elsewhere (devices/cisco/n3k-c3064pq-10ge.json).",
+    "PoE: 675 W available on the single default PWR-C1-1100WAC-P; 1025 W with a 350 W secondary, 1390 W with 715 W, 1775 W with 1100 W (data sheet Table 4). 60 W a port is Cisco UPOE (802.3bt Type 3), so 48 x 60 = 2880 W is the port ceiling and the supplies cap the fleet well short of it: 11 / 17 / 23 / 29 ports at 60 W as the second supply goes 350 / 715 / 1100 W. Table 11 credits \"2 PWR-C1-1100WAC-P\" with \"60W per port ... on up to 30 ports\" of a 48-port switch, which this table's own 1775 W cannot quite reach (30 x 60 = 1800 W); the printed budget is modelled and the one-port gap named, not rounded away.",
+    "Multigigabit, and why the downlinks here are all declared at 1G: the data sheet wording is \"12 ports Multigigabit (10G/5G/2.5G/1G/100M) + 36 ports 1G\", and no Cisco document read places them. Table 2, the HIG model table and its front-panel figure (which is the 48P-4X, not this SKU), the architecture white paper Figure 10 and its \"Highlights\" paragraph, the release notes and the product page all give the split as a count only. So the 48 downlinks are declared at the 1G speed all of them support and the UPOE all of them take; the 12 10G-capable ports are under-declared rather than placed at an invented position - the same treatment C9300X-48HXN's 8+40 split gets in devices/cisco/c9300x-48hxn.json. The capacity arithmetic says the 12 are real: Table 9's 472 Gbps closes only as 36x1x2 + 12x10x2 + 2x40x2 = 472. Unblock: a Cisco port-layout table or a `show interfaces status` capture from a shipping unit, after which the 12 move to their printed numbers at 10G/5G/2.5G.",
+    "One documentation conflict, and it is about this SKU: the IOS XE 17.13 interface guide's Multigigabit section carries the note \"Cisco Catalyst 9300L Series Switches do not support Multigigabit Ethernet\", while the same guide lists C9300L-24UXG-2Q among the mGig-capable switches. The note is true of the other twelve 9300L SKUs, which carry no mGig ports at all, and false of the two UXG SKUs, which exist to carry them - data sheet, HIG, white paper and the orderable C9300L-24UXG-4X-A/-E part numbers all print mGig ports."
+  ]
+}

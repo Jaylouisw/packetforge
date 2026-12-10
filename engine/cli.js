@@ -3119,12 +3119,7 @@ class CliSession {
           ? Number(r.distance) : 1;
         if (rowDistance !== wantedDistance) return false;
         if ((r.gw || null) !== route.gw || (r.iface || null) !== route.iface) return false;
-        if (String(r.mask) !== String(route.mask)) return false;
-        try {
-          return net.networkOf(r.dest, r.mask) === net.networkOf(route.dest, route.mask);
-        } catch (err) {
-          return String(r.dest) === String(route.dest);
-        }
+        return samePrefix(r.dest, r.mask, route.dest, route.mask);
       });
       if (sameRoute) {
         // The prefix as the table spells it, not as it was typed: the line that hit an existing row may
@@ -3227,7 +3222,7 @@ class CliSession {
       this.device.config.routes = this.device.config.routes.filter(function (r) {
         const rowDistance = (Number.isFinite(Number(r.distance)) && Number(r.distance) >= 1)
           ? Number(r.distance) : 1;
-        return !(r.dest === dest && r.mask === mask &&
+        return !(samePrefix(r.dest, r.mask, dest, mask) &&
           (gw == null || r.gw === gw) &&
           (iface == null || (r.iface === iface && (gw !== null || !r.gw))) &&
           (distance == null || rowDistance === distance));
@@ -11463,6 +11458,26 @@ class CliSession {
   _noSurplusLine(form, what, extra, tail) {
     return '% ' + form + ' takes ' + what + ' and nothing after it: the word "' + extra +
       '" was not used, and ' + tail;
+  }
+}
+
+// One prefix, whatever words were used for it. A mask is accepted dotted or as a prefix length
+// (`ip route 10.9.0.0 24 10.0.0.254` and `ip route 10.9.0.0 255.255.255.0 10.0.0.254` are the same route -
+// test/address-rule.test.js pins the second spelling as accepted), and a network may carry host bits
+// (`ip route 10.9.5.0 255.255.0.0` is 10.9.0.0/16, which the positive form stores under the network).
+// Both the duplicate check and the removal match compared the typed *strings*: the prefix-length spelling of
+// a route already in the table was stored as a second row - two identical `S 10.9.0.0/16` rows in
+// `show ip route`, two `ip route` lines in running-config, one route losing to itself (the shadowing note
+// cannot say why, the field that "won" is the same field) - and `no ip route 10.9.0.0 255.255.255.0 ...`
+// answered `% Route not found` about the row it had just stored from `... 24 ...`, and about a row stored
+// from a host-bits network. The mask is compared as a mask and the network as a network; a mask that will
+// not parse at all falls back to the typed text, so nothing new is accepted here.
+function samePrefix(destA, maskA, destB, maskB) {
+  try {
+    if ((net.maskToInt(maskA) >>> 0) !== (net.maskToInt(maskB) >>> 0)) return false;
+    return net.networkOf(destA, maskA) === net.networkOf(destB, maskB);
+  } catch (err) {
+    return String(destA) === String(destB) && String(maskA) === String(maskB);
   }
 }
 

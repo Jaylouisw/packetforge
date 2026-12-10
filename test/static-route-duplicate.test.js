@@ -105,6 +105,53 @@ console.log('A network written with host bits is the same prefix:');
 }
 
 console.log('');
+console.log('A mask written as a prefix length is the same mask:');
+{
+  // `ip route 10.9.0.0 24 10.0.0.254` and `ip route 10.9.0.0 255.255.255.0 10.0.0.254` name one route, and
+  // test/address-rule.test.js pins the prefix-length spelling as accepted. The duplicate test compared the two
+  // masks as *strings*, so the second spelling of a route already in the table was stored as a second row -
+  // two identical `S 10.9.0.0/16` rows in `show ip route` and two `ip route` lines in running-config.
+  const s = build();
+  s.run('ip route 10.9.0.0 255.255.0.0 10.0.0.254');
+  const again = s.run('ip route 10.9.0.0 16 10.0.0.254');
+  ok((s.dev.config.routes || []).length === 1,
+    'the prefix-length spelling stores nothing new', JSON.stringify(s.dev.config.routes));
+  ok(/already configured/.test(again), 'and is answered as already configured', again);
+  ok(routeLines(s).length === 1, 'running-config prints one line', routeLines(s).join(' | '));
+  ok(routeRows(s, '10.9.0.0/16').length === 1,
+    'show ip route prints one S row for the prefix', routeRows(s, '10.9.0.0/16').join(' | '));
+}
+{
+  const s = build();
+  s.run('ip route 10.9.0.0 24 10.0.0.254');
+  ok((s.dev.config.routes || []).length === 1, 'the prefix-length spelling is stored once',
+    JSON.stringify(s.dev.config.routes));
+  const again = s.run('ip route 10.9.0.0 255.255.255.0 10.0.0.254');
+  ok((s.dev.config.routes || []).length === 1,
+    'and the dotted spelling of it is the same route', JSON.stringify(s.dev.config.routes));
+  ok(/already configured/.test(again), 'answered as already configured too', again);
+}
+
+console.log('');
+console.log('The removal form reaches the row whichever way the mask was typed:');
+{
+  const s = build();
+  s.run('ip route 10.9.0.0 24 10.0.0.254');
+  const removed = s.run('no ip route 10.9.0.0 255.255.255.0 10.0.0.254');
+  ok(/Route removed/.test(removed),
+    'a dotted mask removes the row that was stored from a prefix length', removed);
+  ok((s.dev.config.routes || []).length === 0, 'and the row is gone', JSON.stringify(s.dev.config.routes));
+}
+{
+  const s = build();
+  s.run('ip route 10.9.5.0 255.255.0.0 10.0.0.254');
+  const removed = s.run('no ip route 10.9.0.0 255.255.0.0 10.0.0.254');
+  ok(/Route removed/.test(removed),
+    'and the network spelling removes the row, as it adds it', removed);
+  ok((s.dev.config.routes || []).length === 0, 'nothing is left', JSON.stringify(s.dev.config.routes));
+}
+
+console.log('');
 console.log('Routes that really are different stay:');
 {
   const s = build();

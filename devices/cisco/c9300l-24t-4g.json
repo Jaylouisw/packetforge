@@ -1,0 +1,87 @@
+{
+  "vendor": "cisco",
+  "model": "C9300L-24T-4G",
+  "label": "Catalyst 9300L-24T-4G",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9300L-24T-4G - fixed-uplink 24x 1G RJ-45 data ports, 4x 1G SFP fixed uplinks, 56 Gbps switching capacity, StackWise-320.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Gi1/1/1",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/1/2",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/1/3",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/1/4",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        1000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf",
+    "https://documentation.meraki.com/Switching/Cloud_Management_with_IOS_XE/Install_and_Get_Started/Catalyst_9300%2F%2FX%2F%2FL-M_Series_Installation_Guide"
+  ],
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "fabric": {
+    "capacityMbps": 56000,
+    "kind": "switching fabric",
+    "note": "56 Gbps switching capacity (376 Gbps with StackWise-320), 41.66 Mpps forwarding (279.76 Mpps stacked) - data sheet Table 9."
+  },
+  "notes": [
+    "Port census: data sheet Table 2 (\"Cisco Catalyst 9300 Series switch configurations\"), row \"C9300L-24T-4G | 24 ports data | 4x 1G fixed uplinks | 350 W AC\"; the HIG Product Overview Table 2 prints the same row and the Meraki 9300/X/L-M installation guide prints the -M twin. Fixed uplinks replace the network-module slot: data sheet Table 1 gives the whole 9300L row \"Modular uplinks and speeds: none\", and the data sheet measured-power table prints \"Integrated\" in the module column of every C9300L entry.",
+    "Capacity: data sheet Table 9 - 56 Gbps switching capacity, 376 Gbps stacked, 41.66 Mpps forwarding, 279.76 Mpps stacked. All fourteen C9300L rows satisfy \"stacked = standalone + 320 Gbps\", which is the StackWise-320 fabric of Table 5, so Table 5 and Table 9 cross-check each other.",
+    "Stacking: StackWise-320, 320 Gbps, eight members, ordered with C9300L-STACK-KIT or C9300L-STACK-KIT2 (data sheet Table 5). A 9300L stack takes only other 9300L and 9300LM members at the same license level and cannot be mixed with C9300 or C9300X. No StackPower: Table 1 prints \"Cisco StackPower: no\" for the 9300L row, and the StackPower section says it \"is supported only on the models with a modular uplink stack - C9300 and C9300X SKUs\".",
+    "Power supplies: two bays, one supply shipped in bay 1, and the supplies are common across the 9300 Series (data sheet \"Power supplies\" and Table 4, whose C9300L rows take PWR-C1-350WAC-P, PWR-C1-715WAC-P and PWR-C1-1100WAC-P). The default here is 350 W AC.",
+    "Uplinks: four 1G SFP cages, data sheet \"4x 1G fixed uplinks\". They are 1G-only - the -4X sibling is the SKU with 10G cages. The HIG Table 2 row for the C9300L-48PF-4G calls them \"4x1 GE SFP+ fixed uplink ports\", which cannot be right (SFP+ is the 10G cage); the data sheet wording is followed and the typo is recorded here rather than copied into the port list.",
+    "Uplink numbering: fixed cages sit in module 1 and restart at port 1, so these are Gi1/1/1-4 - the convention the IOS XE 17.13 interface guide shows directly for the fixed 40G pair of the C9300L -2Q SKUs, whose `show interfaces status` example prints Fo1/1/1 and Fo1/1/2.",
+    "PoE: none. Data sheet Table 4 prints \"No PoE\" in the main column and in every secondary column, so fitting a 1100 W supply lights nothing; the 10/100/1000BASE-T ports are data-only."
+  ]
+}
