@@ -7,9 +7,12 @@ How an agent works in this repository. Human contributors: `CONTRIBUTING.md` and
 
 ### Issue tracker
 
-Issues live in the Forgejo tracker at `git.jayw.uk/jaylouisw/packetforge` (API base
-`http://odin:3000/api/v1`), read and written over the API with the token in
-`C:/Users/jay/AppData/Local/hermes/secrets/forgejo.token`. See `docs/agents/issue-tracker.md`.
+Issues live in the GitHub tracker, `jaylouisw/packetforge`
+(<https://github.com/jaylouisw/packetforge/issues>), read and written with the `gh` CLI —
+already logged in on this machine as `Jaylouisw`, so no token file is read and no API base is
+built. The leftover `forgejo.token` in the local secrets directory belongs to the archive and
+opens nothing here. The Forgejo instance at `git.jayw.uk` is a read-only archive: never file,
+comment or open a pull request there. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -22,9 +25,10 @@ Single-context: `GLOSSARY.md` at the root, decisions in `docs/adr/`. See `docs/a
 
 ## The working loop
 
-One issue, one branch, one PR. A PR body opens with `Fixes #N` when it closes an issue —
-Forgejo closes the issue on merge, which is the only close-out that survives review — or
-`Refs #N` when it does not. Nothing merges with a red check.
+One issue, one branch, one PR. A PR body opens with `Fixes #N` when it closes an issue — the
+platform closes it on merge, now that the merge token carries `issues: write` (#2237 was the
+first such close; `docs/CI.md`, *The close the platform does not make*) — or `Refs #N` when it
+does not. Nothing merges with a red check.
 
 Before every push:
 
