@@ -736,7 +736,13 @@ R1(config)#no interface Gi0/0.20
 % Interface not found: Gi0/0.20
 R1(config)#no interface Gi0/0
 % Gi0/0 is a physical interface and cannot be removed
+R1(config)#no interface
+% Incomplete command: no interface <name> (nothing was removed)
 ```
+
+A line with no name at all asks for one. It used to answer `% Interface not found: ` - a sentence ending in a
+space, about a port whose name is nothing - because the branch resolved the empty string and printed the lookup's
+failure as the answer to the line (#2276).
 
 The physical-port refusal is the rule rather than a message: a port is in the box's inventory, not in its
 configuration, so the line that would delete one is refused and nothing is removed. An unknown name is the same
@@ -2531,6 +2537,19 @@ OSPF has been configurable since it was modelled — `ospf router-id`, `ospf are
 `ip ospf cost | area | priority | passive` — and the engine turns those into adjacencies, an SPF tree and
 installed routes.
 
+`no ospf` is the undo for the whole process, and it takes no argument: there is no process id here (`router ospf
+1` is not a command this console has), so the line disables what `ospf router-id` turned on. It reads the rest of
+the line before it does, where it used to disable the process and say nothing about the word:
+
+```
+r1(config)#no ospf 5
+% `no ospf` takes no argument: it disables OSPF (the word "5" was not used, and nothing was changed)
+r1(config)#no ospf
+% OSPF is not enabled, so there was nothing to disable      <- on a box that never ran it
+```
+
+The second line is a receipt this branch used to print anyway, on a router where nothing was enabled to clear (#2276).
+
 An **area id is a 32-bit number** and is written either way: a decimal value (0-4294967295) or a dotted
 quad. `ospf area 0.0.0.1` is area 1, not area 0 — it used to be read with `parseInt`, which stops at the
 first dot, so every dotted area became area 0 and two routers in *different* areas formed a full adjacency
@@ -3066,7 +3085,9 @@ apply. The refusals are specific:
 ```
 
 `no ip nat inside source` removes the most recent rule and **names the rule it removed**; `no ip nat pool <name>`
-refuses while a rule still uses the pool, and says how many.
+refuses while a rule still uses the pool, and says how many. With no name at all the line is `% Incomplete
+command: no ip nat pool <name> (nothing was removed)` - it used to look the empty string up and answer `% No NAT
+pool called ""`, listing the pools it does hold as though one of them had been named (#2276).
 
 A pool is five words - name, first, last, `netmask`, mask - and the fifth ends the line. The handler read those six
 and dropped the rest, so `ip nat pool WAN 203.0.113.1 203.0.113.9 netmask 255.255.255.0 flurbish` created the pool
@@ -3566,7 +3587,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6215`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6238`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5096,7 +5117,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3479`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3502`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3358-3444`:
 
 ```
