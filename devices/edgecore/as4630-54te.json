@@ -1,0 +1,116 @@
+{
+  "vendor": "edgecore",
+  "model": "AS4630-54TE",
+  "label": "AS4630-54TE (EPS201) 1G access switch",
+  "aliases": [
+    "EPS201"
+  ],
+  "category": "switch",
+  "description": "Edgecore AS4630-54TE (sold as EPS201) 1RU open-network access/management switch: 48x 10/100/1000BASE-T RJ-45, 4x 10G/25G SFP28 uplinks and 2x 100G QSFP28 stacking ports, 348 Gbps switching capacity, 150 W maximum power, no PoE on any port. ONIE only.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 0,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet48",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet49",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet50",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet51",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet52",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet56",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "mgmt0",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "sourceUrl": "https://www.edge-core.com/product/eps201/",
+  "sources": [
+    "https://www.edge-core.com/product/eps201/",
+    "https://www.edge-core.com/download/eps201-as4630-54te-ds-r04/?wpdmdl=1067",
+    "https://raw.githubusercontent.com/sonic-net/sonic-buildimage/master/device/accton/x86_64-accton_as4630_54te-r0/Accton-AS4630-54TE/port_config.ini"
+  ],
+  "fabric": {
+    "capacityMbps": 348000,
+    "kind": "switching fabric",
+    "note": "348 Gbps, the datasheet's \"Switching Capacity: 348 Gbps (696 Gbps)\" read as the one-directional aggregate of the port rates (48 x 1G + 4 x 25G + 2 x 100G = 348 Gbps); the parenthesised 696 Gbps counts both directions. Forwarding rate 744 Mpps."
+  },
+  "notes": "Census from the EPS201/AS4630-54TE datasheet (EC-DS-0925-R06), read 2026-12-10: \"48 x 10/100/1000BASE-T RJ-45 ports, 4 x 10G/25G SFP28 uplink ports, and 2 x 100G QSFP28 stacking ports (stacking capability subject to NOS implementations)\", i.e. 54 ports, matching the page's \"featuring 54 ports\". Port names are the platform's own, not panel arithmetic: Accton-AS4630-54TE/port_config.ini prints Ethernet0-Ethernet47 for the 48 copper ports (alias thousandE1-thousandE48), Ethernet48-Ethernet51 for the four SFP28 (alias twentyfiveGigE49-52) and then Ethernet52 (alias hundredGigE53, lanes 73,74,75,76) and Ethernet56 (alias hundredGigE54, lanes 69,70,71,72) for the two 100G cages. The second 100G port is Ethernet56, not Ethernet53, and this spec keeps the platform's name; each 100G cage is one 4-lane port here, declared flat, because the datasheet prints no 4x25G breakout for these cages. The four SFP28 cages take 10G and 25G optics and DAC/AOC (\"supporting 10GbE/25GbE\", \"10G-DAC/AOC cable\", \"25G-DAC/AOC cable\"); the two QSFP28 cages are listed with 40GBASE-SR4/LR4 and 40G-DAC/AOC as well as 100GBASE-SR4/CWDM4/LR4, so each carries [40000, 100000] - 40G is recorded because the transceiver table prints it, not inferred. Recorded, not smoothed: the front-panel callouts and the ordering table give the supply as 150 W (\"PSU 1/2: 150 W\", FRU \"YM-1151D A03R / F0TEC4654000A 150 W AC Power Supply FRU\", \"Maximum Power Consumption: 150 Watts\"), while the Power block on the same sheet reads \"PSUs: 2pcs 1+1 redundant, load-sharing, hot-swappable 1200 W AC (80 PLUS Silver compliant)\" - the 1200 W figure reads as copied from the PoE siblings and is not used in this spec. The sheet also claims \"2 + 1 redundant fan trays\" in 1RU. Silicon Broadcom BCM56371 Trident 3, Intel Atom C3558 4-core 2.2 GHz, 8 GB x 2 DDR4, 16 MB x 2 SPI, 32 GB M.2 SSD, TPM 1.2, 16K/112K MAC, 4K VLANs, 12,288-byte jumbo, 8 MB buffer, 6.98 kg, 43.8 x 47.4 x 4.4 cm, 0-45 C. The product page's download link still points at a slug ending \"ds-r04\", but the PDF served there is revision R06 (footer EC-DS-0925-R06). The switch ships as bare metal with ONIE and no NOS: the datasheet lists Arrcus ArcOS, BISDN Linux, Pica8 PicOS and SONiC as software the buyer installs. Sources: https://www.edge-core.com/download/eps201-as4630-54te-ds-r04/?wpdmdl=1067, https://raw.githubusercontent.com/sonic-net/sonic-buildimage/master/device/accton/x86_64-accton_as4630_54te-r0/Accton-AS4630-54TE/port_config.ini."
+}

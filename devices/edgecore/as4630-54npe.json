@@ -1,0 +1,282 @@
+{
+  "vendor": "edgecore",
+  "model": "AS4630-54NPE",
+  "label": "AS4630-54NPE (EPS203) multi-gigabit PoE access switch",
+  "aliases": [
+    "EPS203"
+  ],
+  "category": "switch",
+  "description": "Edgecore AS4630-54NPE (sold as EPS203) 1RU open-network multi-gigabit PoE access switch: 36x 100M/1G/2.5G RJ-45 and 12x 1G/2.5G/5G/10G RJ-45, all 48 PoE (802.3af/at/bt Type 3/4, up to 90 W per port) on a 2100 W budget, 4x 25G SFP28 uplinks and 2x 100G QSFP28 stacking ports. ONIE only.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 0,
+    "count": 36,
+    "type": "ethernet",
+    "speed": "2.5G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500
+    ],
+    "poeOut": 90
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet36",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet37",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet38",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet39",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet40",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet41",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet42",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet43",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet44",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet45",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet46",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet47",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90
+    },
+    {
+      "name": "Ethernet48",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet49",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet50",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet51",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet52",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet56",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "mgmt0",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "sourceUrl": "https://www.edge-core.com/product/eps203/",
+  "sources": [
+    "https://www.edge-core.com/product/eps203/",
+    "https://www.edge-core.com/download/eps203-as4630-54npe-ds-r05/?wpdmdl=1094",
+    "https://raw.githubusercontent.com/edge-core/sonic-buildimage/202311.X/device/accton/x86_64-accton_as4630_54npe-r0/Accton-AS4630-54NPE/port_config.ini"
+  ],
+  "poe": {
+    "budgetW": 2100,
+    "sourceUrl": "https://www.edge-core.com/download/eps203-as4630-54npe-ds-r05/?wpdmdl=1094",
+    "note": "Datasheet Power block, \"PoE Budget (with 30W guard band)\": low-line 700 W for 1 PSU / 1700 W for 2 PSU; high-line 900 W / 2100 W. The box ships with dual 1200 W AC supplies, so 2100 W is recorded at high line; low line is 1700 W and a single supply gives 900 W (high) or 700 W (low). All 48 RJ-45 ports are PSE ports at up to 90 W, which is 4320 W of socket capacity against this ceiling."
+  },
+  "fabric": {
+    "capacityMbps": 510000,
+    "kind": "switching fabric",
+    "note": "510 Gbps, the datasheet's \"Switching Capacity: 510 Gbps (1020 Gbps)\" read one-directionally and matching the port rates: 36 x 2.5G + 12 x 10G + 4 x 25G + 2 x 100G = 90 + 120 + 100 + 200 = 510 Gbps. Forwarding rate 863.1 Mpps."
+  },
+  "notes": "Census from the EPS203/AS4630-54NPE datasheet (EC-DS-1025-series R05), read 2026-12-10: \"36 x 100M/1000M/2.5G ports, 12 x 1G/2.5G/5G/10GBASE-T ports, 4 x 25G SFP28 uplink ports, and 2 x 100G QSFP28 stacking ports\", 54 ports, and \"all RJ-45 Ethernet ports can support up to 90 W Power-over-Ethernet\". The two copper blocks are declared as the sheet prints them: Ethernet0-Ethernet35 (alias Eth1(Port1)-Eth36(Port36)) at 2.5G with [100, 1000, 2500], and Ethernet36-Ethernet47 (alias Eth37(Port37)-Eth48(Port48)) at 10G with [1000, 2500, 5000, 10000]. The second block is declared 10G because that is the rate the platform configures those twelve ports to (10000 in port_config.ini) and the only rate its alias block prints; 5G and 2.5G are the sheet's own lower rungs. PoE per port is 90 W on all 48: \"PoE PSE capability with 36 x 1G/2.5G IEEE 802.3 af/at and bt Type 3/Type 4 90W and 12 x 1G/2.5G/5G/10G IEEE 802.3 at/af and bt Type 3/Type 4 90W connections\", and the overview repeats \"up to 90 Watts ... per port for all 48 RJ-45 ports, including the 10G ports\". Uplinks: Ethernet48-Ethernet51 are the four 25G SFP28 (alias Eth49(Port49)-Eth52(Port52)), then the 100G cages are Ethernet52 (alias Eth53(Port53), lanes 73-76) and Ethernet56 (alias Eth54(Port54), lanes 69-72) - the platform's names, so the second 100G port is Ethernet56 and not Ethernet53. Recorded, not smoothed: the bullet list calls the first block \"36 x 1G/2.5G\" while the port line and the Ports table both print \"36 x 100M/1000M/2.5G\" - the narrower range is the one stated twice, so 100M is declared; the high-line input current is printed \"8.A\" (a typo for 8 A); low-line input voltage reads \"90VAC-136VAC\" here against \"90VAC-132VAC\" on the -54PE sheet; and maximum system power consumption is 2000 W low-line / 2400 W high-line against a 2100 W PoE budget out of 2 x 1200 W supplies, which cannot all hold at once - both figures are quoted, neither is reconciled. Silicon Broadcom BCM56370 Trident 3 (sheet prints \"560 Gbps\"), Intel Atom C3558 4-core 2.2 GHz, 8 GB x 2 DDR4, 16 MB x 2 flash, 32 GB M.2 SSD, TPM 1.2, 16K/112K MAC, 4K VLANs, 12,288-byte jumbo, 8 MB buffer, 8.5 kg, 43.8 x 47.4 x 4.4 cm (1RU), 0-45 C, 5-90% RH, TAA compliant (Taiwan). The switch ships as bare metal with ONIE and no NOS: the datasheet lists Arrcus ArcOS, BISDN Linux, Pica8 PicOS and SONiC as software the buyer installs. Sources: https://www.edge-core.com/download/eps203-as4630-54npe-ds-r05/?wpdmdl=1094, https://raw.githubusercontent.com/edge-core/sonic-buildimage/202311.X/device/accton/x86_64-accton_as4630_54npe-r0/Accton-AS4630-54NPE/port_config.ini."
+}
