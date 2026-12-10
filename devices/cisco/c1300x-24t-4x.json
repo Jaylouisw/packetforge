@@ -1,0 +1,90 @@
+{
+  "vendor": "cisco",
+  "model": "C1300X-24T-4X",
+  "label": "Cisco Catalyst 1300X C1300X-24T-4X",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 1300X C1300X-24T-4X - 24x 10/100/1000BASE-T RJ-45 plus 4x 10G SFP28 uplinks (25G is stacking-only), 128 Gbps switching capacity, 95.23 Mpps, 1 fan, managed L3.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "dhcp-server",
+    "vlan",
+    "lacp",
+    "stp"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Te1/0/1",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/0/2",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/0/3",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/0/4",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "fabric": {
+    "capacityMbps": 128000,
+    "kind": "switching capacity",
+    "note": "Cisco states 128 Gbps switching capacity and 95.23 Mpps for the C1300X-24T-4X, the full-duplex aggregate of every port at line rate (24 x 1G downlinks plus 4 x 10G SFP28 = 64 Gbps each way), so nothing is oversubscribed (https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-1300-series-switches/nb-06-cat1300-ser-data-sheet-cte-en.pdf)."
+  },
+  "notes": "Cisco Catalyst 1300 and 1300X Series data sheet (C78-3659554-09, printed 11/26), the switching-capacity table and the model comparison table: 24 x 10/100/1000BASE-T downlinks plus 4 x SFP28 cages; 128 Gbps switching capacity, 95.23 Mpps forwarding rate, 3 MB shared packet buffer, 1 GB SLC flash, 2 GB DDR4, 1 fan at 25 C: 20.3 dBA, MTBF 458,135 h at 25 C; worst-case system power 110V=31.7W / 220V=32.1W, with PoE loaded N/A; 444.3 x 270 x 43.94 mm, 3.28 kg (7.23 lb). The four 10G uplinks are SFP28 cages that run 10G as uplinks and 25G for stacking only - the comparison table prints \"4 x SFP28 (10G Uplink, 25G available for stacking only)\" - so speedCaps stops at 10000 and 25G is not offered on a data port. Stacking itself is outside this catalogue: a stack cable is not an Ethernet medium. No PoE: the power-consumption table prints N/A in the with-PoE column and the ordering bullets list no budget. A C1300X is not a C1300 with more flash: 1 GB flash and 2 GB DDR4 against 512 MB and 1 GB, OSPF v2/v3 (a C1300X-only feature per the data sheet), up to 7168 IPv4 routes and 256 IP interfaces, and its own stacking family (\"C1300X Family\") - PIDs from different families do not stack. Names: the 1G downlinks are Gi1/0/1..24 and the SFP28 cages are Te1/0/1..4, the rule the C1300 -4X models already follow - the Catalyst 1300 CLI guide, Managing Ports Via CLI, numbers the 10-gigabit ports TenGigabitEthernetX/0/Y with Y the uplink number 1-4 and the gigabit ports Gi...X/0/Z with Z the downlink number (research/c1300-4x-uplink-naming.md). The multigigabit C1300X SKUs (24MU-4X, 10NU-2X, 24NGU-4X, 48NGU-4X) are deliberately not modelled: their 2.5G/5G ports are a third interface type word the console does not parse (research/c1300x-plain-copper-census.md, section 4).",
+  "icon": "switch",
+  "color": "#ef4444",
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-1300-series-switches/nb-06-cat1300-ser-data-sheet-cte-en.pdf",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-1300-series-switches/nb-06-cat1300-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-1300-series-switches/nb-06-cat1300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/cli/C1300-cli/introduction.html"
+  ]
+}
