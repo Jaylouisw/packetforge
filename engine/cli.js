@@ -1385,7 +1385,10 @@ const NO_FORMS = [
   { modes: ['config'], match: ['dns', 'zone'], syntax: 'no dns zone <name>', effect: 'removes a DNS zone', undo: 'removed' },
   { modes: ['config'], match: ['router', 'bgp'], syntax: 'no router bgp <as>', effect: 'removes the BGP process', undo: 'removed' },
   { modes: ['config'], match: ['neighbor'], syntax: 'no neighbor <address>', effect: 'removes a BGP neighbour', undo: 'removed' },
-  { modes: ['config'], match: ['ospf'], syntax: 'no ospf <process>', effect: 'removes the OSPF process', undo: 'removed' },
+  // `no ospf <process>` was the syntax this table advertised for a command the console never took: there is no
+  // process id here (`router ospf 1` is unrecognized), and a word after `no ospf` is refused rather than read as
+  // one (#2276). The index says what the branch does.
+  { modes: ['config'], match: ['ospf'], syntax: 'no ospf', effect: 'disables OSPF', undo: 'disabled' },
   { modes: ['iface'], match: ['description'], syntax: 'no description', effect: 'clears the description on this port', undo: 'cleared' },
   { modes: ['iface'], match: ['ip', 'address'], syntax: 'no ip address [<ip> <mask>]', effect: 'clears the address on this port, or the one named when it is the one the port holds', undo: 'cleared' },
   { modes: ['iface'], match: ['ip', 'nat'], syntax: 'no ip nat inside | no ip nat outside', effect: "clears this port's NAT role", undo: 'cleared' },
@@ -2360,8 +2363,13 @@ class CliSession {
       const rest = tokens.slice(3).map(function (t) { return String(t).toLowerCase(); });
       if (rest[0] === 'pool') {
         const name = tokens[4];
-        if (!name || !nat.pools || !nat.pools[name]) {
-          return ['% No NAT pool called "' + (name || '') + '"' +
+        // A bare `no ip nat pool` looked the empty string up and printed the failure as the answer: `% No NAT
+        // pool called ""` (plus the list of pools it does hold, which reads as though the operator had named
+        // one of them). The line is short, not wrong, and a box answers `% Incomplete command.` - the
+        // sentence this console already speaks for `no ip dhcp pool <name>` (#2276).
+        if (!name) return ['% Incomplete command: no ip nat pool <name> (nothing was removed)'];
+        if (!nat.pools || !nat.pools[name]) {
+          return ['% No NAT pool called "' + name + '"' +
             (nat.pools && Object.keys(nat.pools).length ? ' (configured: ' + Object.keys(nat.pools).join(', ') + ')' : '')];
         }
         const users = (nat.rules || []).filter(function (r) { return r.pool === name; }).length;
@@ -2587,10 +2595,15 @@ class CliSession {
       if (String(tokens[2] || '').toLowerCase() === 'range') {
         return [interfaceRangeRefusal(tokens.slice(3).join(' '), 'nothing was removed')];
       }
+      // A bare `no interface` did the same: it resolved the empty string, found nothing, and answered
+      // `% Interface not found: ` - a sentence ending in a space, naming a port whose name is nothing,
+      // where the line was only short. Nothing is looked up without a name, and the refusal says what is
+      // missing (#2276).
       const typed = tokens.slice(2).join(' ');
+      if (!typed) return ['% Incomplete command: no interface <name> (nothing was removed)'];
       const name = resolvePortName(this.device, typed);
       const vi = name ? this.device.interfaces.get(name) : null;
-      if (!vi) return ['% Interface not found: ' + (typed || '')];
+      if (!vi) return ['% Interface not found: ' + typed];
       if (!vi.parent) return ['% ' + typed + ' is a physical interface and cannot be removed'];
       this.device.interfaces.delete(name);
       // A native subinterface takes its claim on the parent's untagged VLAN with it, because the parent's PVID
@@ -2937,6 +2950,16 @@ class CliSession {
     } else if (head === 'ospf') {
       out.push.apply(out, this._ospfConfig(tokens.slice(1)));
     } else if (head === 'no' && tokens[1] === 'ospf') {
+      // The branch read no word at all, so `no ospf flurbish` and `no ospf 5` disabled the process and
+      // printed the receipt of the right line - the shape #2262 fixed in six erase branches and left here
+      // (#2276). It also printed "OSPF disabled" on a router that had never configured OSPF: a receipt for
+      // work that did not happen, on the one branch that could have looked first.
+      const surplusOspf = tokens.slice(2).join(' ');
+      if (surplusOspf) {
+        return ['% `no ospf` takes no argument: it disables OSPF (the word "' + surplusOspf +
+          '" was not used, and nothing was changed)'];
+      }
+      if (!this.device.config.ospf) return ['OSPF is not enabled, so there was nothing to disable'];
       this.device.config.ospf = null;
       this.device.ospfRoutes = [];
       out.push('OSPF disabled');
