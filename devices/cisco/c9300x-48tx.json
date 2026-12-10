@@ -1,0 +1,36 @@
+{
+  "vendor": "cisco",
+  "model": "C9300X-48TX",
+  "label": "Catalyst 9300X-48TX",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9300X - 48x 100M/1G/2.5G/5G/10G Multigigabit copper, data only (no PoE), modular uplink slot empty as shipped, 1,760 Gbps switching capacity, 1309 Mpps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500,
+      5000,
+      10000
+    ]
+  },
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf"
+  ],
+  "notes": "Census read 2026-12-10 from the Catalyst 9300 Series data sheet Table 2 (switch configurations), Table 3 (network modules), Table 4 (power supply models / available PoE), Tables 8-9 (performance and bandwidth), and the Hardware Installation Guide Product Overview Table 3. Every 9300X model is a modular-uplink chassis and the data sheet states the default switch configuration does not include the network module, so the port list here is the switch as it ships, with no uplink ports. The four 9300X modules are C9300X-NM-8M (8x 10G/1G multigigabit), C9300X-NM-8Y (8x 25G/10G/1G), C9300X-NM-2C (2x 100G/40G) and C9300X-NM-4C (4x 100G/40G); the 4C is cleared only for the 48HX, 48TX and 24Y, and a C9300X-NM-xx in a 48HXN is limited in port count (the 9300X-M data sheet prints that limit as ports 1-6 of an 8Y, ports 7-8 permanently disabled). 9300X modules do not fit C9300 models and C9300 modules do not fit 9300X models. Stacking is StackWise-1T at 1 Tbps, eight members; StackPower+ is supported. 48TX: data sheet Table 2 lists 48 ports data, 48x 10G Multigigabit (10G/5G/2.5G/1G/100M), default supply PWR-C1-715WAC-P; Table 4 prints No PoE against every supply column for this model, which is why the spec carries neither poe nor poe-pse - the 48HX is the PoE variant of the same 48-port 10G mGig board. Table 9: 1,760 Gbps switching capacity, 2,760 Gbps with stacking, 1309 Mpps (2232 Mpps stacked), the highest of the 9300X family. 32 MB packet buffer and 128,000 NetFlow flows (Table 8). The ports are the 10G mGig block so 100M is declared; the HIG Multigigabit section states 100M/1G/2.5G/5G on Cat5e and 10G only on Cat6 or 6a."
+}
