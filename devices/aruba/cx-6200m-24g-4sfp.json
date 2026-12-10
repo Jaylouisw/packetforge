@@ -1,0 +1,334 @@
+{
+  "vendor": "aruba",
+  "model": "CX 6200M 24G 4SFP+",
+  "label": "HPE Aruba Networking CX 6200M 24G 4SFP+ (R8Q67A)",
+  "aliases": [
+    "R8Q67A",
+    "R8V08A"
+  ],
+  "category": "l3-switch",
+  "description": "HPE Aruba Networking CX 6200M 24G 4SFP+ (R8Q67A) - 24x 10/100/1000BASE-T non-PoE access ports (1/1/1-1/1/24) plus 4x 1G/10G SFP+ cages (1/1/25-1/1/28). AOS-CX L3 access switch with two hot-swappable power-supply slots and two fan-tray slots; no PoE, and the supply it takes is the non-PoE JL085A.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "interfaces": [
+    {
+      "name": "1/1/1",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/2",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/3",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/4",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/5",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/6",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/7",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/8",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/9",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/10",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/11",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/12",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/13",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/14",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/15",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/16",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/17",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/18",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/19",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/20",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/21",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/22",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/23",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/24",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/25",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "1/1/26",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "1/1/27",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "1/1/28",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "sourceUrl": "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+  "notes": "HPE Aruba Networking CX 6200 Switch Series QuickSpecs (a00059762enw), Technical Specifications, R8Q67A: \"24x ports 10/100/1000BASE-T Ports / 4x 1G/10G SFP ports (2x LRM; 2x LRM/MACSec 256) / 1x RJ-45 Console Port / 1x USB-C Console Port / 1x OOBM / 1x USB Type-A Host port\"; power supplies \"2 field-replaceable, hot swappable power supply slots / 1 minimum power supply required (ordered separately) / Supports JL085A PSU\" - the non-PoE supply, which is why no poe block is declared. The Installation and Getting Started Guide prints the same panel as \"Table 4: Network Ports for 6200M switches\": 24 in the 10/100/1000 BaseT column, none in either Smart Rate column, 4 in the SFP+ column. The start-here guide adds \"The HPE Aruba NetworkingCX 6200M switches port side transceiver slots support SFP and SFP+ transceivers\", which is the 1G and 10G the four cages advertise. Ports are named the way AOS-CX numbers a fixed switch: member/slot/port, slot always 1, and the port number is the physical port (AOS-CX 10.17 VSF Guide, \"Identifying switch ports and interfaces\": \"member/slot/port ... the logical interface 1/1/4 in software is associated with physical port 4\"). The four SFP+ cages continue where the access ports stop, the same numbering the 6200F siblings in this catalogue already use. The cages are 1/1/25-1/1/28 on this panel. The copper ports are 10/100/1000BASE-T autosensing, so [10, 100, 1000]. Console, USB, OOBM and the supply slots are not modelled as traffic ports. The TAA twin is the same box with a different order code (\"HPE Aruba Networking CX 6200M ... TAA Switch\"), so it is not a separate spec. sources: https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html ; https://arubanetworking.hpe.com/techdocs/hardware/switches/6200/IGSG/Aruba_6200_IGSG.pdf ; https://arubanetworking.hpe.com/techdocs/AOS-CX/10.17/PDF/vsf.pdf ; https://arubanetworking.hpe.com/techdocs/hardware/switches/6200fm/SHG/6200M-EN.pdf",
+  "sources": [
+    "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+    "https://arubanetworking.hpe.com/techdocs/hardware/switches/6200/IGSG/Aruba_6200_IGSG.pdf",
+    "https://arubanetworking.hpe.com/techdocs/AOS-CX/10.17/PDF/vsf.pdf",
+    "https://arubanetworking.hpe.com/techdocs/hardware/switches/6200fm/SHG/6200M-EN.pdf",
+    "https://arubanetworking.hpe.com/techdocs/new-central/content/cfg/profiles/intf-prof-mod-port-map.htm"
+  ]
+}

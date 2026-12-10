@@ -154,6 +154,53 @@ function mdCell(v) {
   return String(v === undefined ? '' : v).split('|').join(BS_PIPE).split(String.fromCharCode(10)).join(' ').trim();
 }
 
+// The largest-vendor/category table is two independent lists sharing rows, and the sentence above it
+// promises both are "in descending order". rewriteTables() writes a count where it already stands and
+// never moves a row, so a vendor that overtakes another keeps its old place and the promise goes stale
+// silently - the eleven Aruba 2530s (#2067) took Aruba to 100 and left its row under Cisco's 89, which is
+// the order the page then printed. The ranking is computed here instead of left to an editor: each column
+// is ordered on its own and the two are paired by rank, which is the only pairing that can keep both
+// columns descending at once. A row that fills only the vendor side (NETGEAR, TP-Link at this tree) is
+// still a vendor and takes its rank with the rest.
+function rewriteRanking(doc) {
+  const NL = String.fromCharCode(10);
+  const lines = doc.split(NL);
+  const head = lines.findIndex(function (l) {
+    const cells = l.split('|').map(function (c) { return c.trim(); });
+    return cells.length > 5 && /vendor/.test(cells[1]) && /category/.test(cells[4]);
+  });
+  if (head === -1) return { doc: doc, changes: [] };
+  let at = head + 1;
+  if (at < lines.length && lines[at].indexOf('---') !== -1) at++;
+  const start = at;
+  const rows = [];
+  while (at < lines.length && lines[at].charAt(0) === '|') {
+    const cells = lines[at].split('|');
+    if (cells.length < 6) return { doc: doc, changes: [] };
+    const vLabel = (cells[1] || '').trim(), vCount = (cells[2] || '').trim();
+    const cLabel = (cells[4] || '').trim(), cCount = (cells[5] || '').trim();
+    if (!vLabel || !/^[0-9]+$/.test(vCount)) return { doc: doc, changes: [] };
+    rows.push({ vendor: { label: vLabel, count: Number(vCount) },
+                category: cLabel && /^[0-9]+$/.test(cCount) ? { label: cLabel, count: Number(cCount) } : null });
+    at++;
+  }
+  if (rows.length < 4) return { doc: doc, changes: [] };
+  const desc = function (a, b) { return b.count - a.count || a.label.localeCompare(b.label); };
+  const vendors = rows.map(function (r) { return r.vendor; }).sort(desc);
+  const categories = rows.map(function (r) { return r.category; }).filter(Boolean).sort(desc);
+  const out = [];
+  for (let i = 0; i < Math.max(vendors.length, categories.length); i++) {
+    const v = vendors[i], c = categories[i];
+    out.push('| ' + (v ? v.label : '') + ' | ' + (v ? v.count : '') + ' | | ' +
+      (c ? c.label : '') + ' | ' + (c ? c.count : '') + ' |');
+  }
+  const before = lines.slice(start, at).join(NL);
+  const after = out.join(NL);
+  if (before === after) return { doc: doc, changes: [] };
+  const next = lines.slice(0, start).concat(out, lines.slice(at)).join(NL);
+  return { doc: next, changes: ['largest-vendor/category table: re-ranked so both columns descend'] };
+}
+
 // The open-request block, rendered from research/open-device-requests.json. Wrapped in markers so the
 // section is replaced in place and never duplicated; a page without the markers gets it appended once.
 function renderOpenRequests() {
@@ -229,8 +276,9 @@ function rewriteOpenRequests(doc) {
 function rewrite(doc, counts) {
   const head = rewriteHeadline(doc, counts);
   const table = rewriteTables(head.doc, counts);
-  const open = rewriteOpenRequests(table.doc);
-  return { doc: open.doc, changes: head.changes.concat(table.changes, open.changes) };
+  const ranked = rewriteRanking(table.doc);
+  const open = rewriteOpenRequests(ranked.doc);
+  return { doc: open.doc, changes: head.changes.concat(table.changes, ranked.changes, open.changes) };
 }
 
 // README states the same sentence; its other tables are not catalogue counts, so only the sentence is
