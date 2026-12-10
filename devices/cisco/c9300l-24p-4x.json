@@ -1,0 +1,104 @@
+{
+  "vendor": "cisco",
+  "model": "C9300L-24P-4X",
+  "label": "Catalyst 9300L-24P-4X",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9300L-24P-4X - fixed-uplink 24x RJ-45 PoE+ (30 W a port, 505 W available on the default 715 W AC supply), 4x 1G/10G SFP+ fixed uplinks, 128 Gbps switching capacity, StackWise-320.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": true,
+    "poeOutClass": "PoE+"
+  },
+  "interfaces": [
+    {
+      "name": "Te1/1/1",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/1/2",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/1/3",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/1/4",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "poe": {
+    "budgetW": 505,
+    "standard": "802.3at",
+    "perPortW": 30,
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "note": "505 W on the default PWR-C1-715WAC-P, then 720 / 720 / 720 W with 350 / 715 / 1100 W secondaries (data sheet Table 4). 30 W per port is PoE+ (802.3at Type 2); 24 x 30 = 720 W is the port-limited ceiling."
+  },
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf",
+    "https://documentation.meraki.com/Switching/Cloud_Management_with_IOS_XE/Install_and_Get_Started/Catalyst_9300%2F%2FX%2F%2FL-M_Series_Installation_Guide"
+  ],
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "fabric": {
+    "capacityMbps": 128000,
+    "kind": "switching fabric",
+    "note": "128 Gbps switching capacity (448 Gbps with StackWise-320), 95.23 Mpps forwarding (333.33 Mpps stacked) - data sheet Table 9."
+  },
+  "notes": [
+    "Port census: data sheet Table 2 (\"Cisco Catalyst 9300 Series switch configurations\"), row \"C9300L-24P-4X | 24 ports PoE+ | 4x 10G/1G fixed uplinks | 715 W AC\"; the HIG Product Overview Table 2 prints the same row and the Meraki 9300/X/L-M installation guide prints the -M twin. Fixed uplinks replace the network-module slot: data sheet Table 1 gives the whole 9300L row \"Modular uplinks and speeds: none\", and the data sheet measured-power table prints \"Integrated\" in the module column of every C9300L entry.",
+    "Capacity: data sheet Table 9 - 128 Gbps switching capacity, 448 Gbps stacked, 95.23 Mpps forwarding, 333.33 Mpps stacked. All fourteen C9300L rows satisfy \"stacked = standalone + 320 Gbps\", which is the StackWise-320 fabric of Table 5, so Table 5 and Table 9 cross-check each other.",
+    "Stacking: StackWise-320, 320 Gbps, eight members, ordered with C9300L-STACK-KIT or C9300L-STACK-KIT2 (data sheet Table 5). A 9300L stack takes only other 9300L and 9300LM members at the same license level and cannot be mixed with C9300 or C9300X. No StackPower: Table 1 prints \"Cisco StackPower: no\" for the 9300L row, and the StackPower section says it \"is supported only on the models with a modular uplink stack - C9300 and C9300X SKUs\".",
+    "Power supplies: two bays, one supply shipped in bay 1, and the supplies are common across the 9300 Series (data sheet \"Power supplies\" and Table 4, whose C9300L rows take PWR-C1-350WAC-P, PWR-C1-715WAC-P and PWR-C1-1100WAC-P). The default here is 715 W AC.",
+    "Uplinks: four SFP+ cages, data sheet \"4x 10G/1G fixed uplinks\", declared at 10G with 1G allowed - the hardware installation guide calls them \"4x10 GE SFP+ fixed uplink ports\".",
+    "Uplink numbering: fixed cages sit in module 1 and restart at port 1, so these are Te1/1/1-4, and Gi1/1/1-4 when a 1G optic is fitted - the convention the IOS XE 17.13 interface guide shows directly for the fixed 40G pair of the C9300L -2Q SKUs, whose `show interfaces status` example prints Fo1/1/1 and Fo1/1/2.",
+    "PoE: 505 W available on the single default PWR-C1-715WAC-P; 720 W* with a 350 W secondary, 720 W* with 715 W, 720 W* with 1100 W (data sheet Table 4). The asterisk is Cisco's own footnote for a figure capped by port number and port rating: 24 x 30 W = 720 W. The supply that ships in the box therefore lights 16 ports at 30 W, and Table 13 states what powers all 24 at 30 W: \"1 PWR-C1-1100WAC-P or 2 PWR-C1-715WAC-P/PWR-C1-715WDC\".",
+    "30 W a port is IEEE 802.3at Type 2 PoE+ (HIG, \"PoE, PoE+, Cisco UPOE and Cisco UPOE+ Ports\": \"support for IEEE 802.3at-compliant powered devices (up to 30 W PoE+ per port)\"), and 802.3af power-sourcing equipment detection is a subset of the same port."
+  ]
+}
