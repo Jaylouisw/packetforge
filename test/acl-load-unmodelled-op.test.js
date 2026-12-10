@@ -170,6 +170,27 @@ console.log('\nA board saved again after such a load carries nothing that would 
   ok(!/range/.test(second.config), '  and its configuration is clean');
 }
 
+console.log('\nA port on an entry that never reads one is already inert, so the entry stays');
+{
+  // `matchEntry` consults `port` only on an extended entry. A standard entry carrying one - a shape the
+  // prompt cannot produce - is not a rule that matches nothing: it matches its address, and dropping it would
+  // move a verdict. The reader must not be wider than the matcher.
+  const doc = savedDoc();
+  doc.devices[0].config.acls['10'] = [{
+    sequence: 10, acl: 10, kind: 'standard', action: 'permit', protocol: null,
+    source: { ip: '0.0.0.0', wildcard: '255.255.255.255' }, destination: null,
+    port: { op: 'range', value: 80, high: 443 }, log: false, line: 'permit any range 80 443'
+  }];
+  const env = reload(doc);
+  ok(issuesOf(env.t, 'E_ACL_ENTRY_NOT_RESTORED').length === 0, 'no load issue is raised for it',
+    JSON.stringify(env.t.loadIssues));
+  ok((env.r1.config.acls['10'] || []).length === 1, '  and the entry is kept as the document stated it');
+  const got = aclLib.evaluate(env.r1.config.acls['10'], {
+    srcIp: '10.0.1.10', dstIp: '10.0.2.20', protocol: 'tcp', srcPort: 50000, dstPort: 8080
+  });
+  ok(got.action === 'permit' && got.implicit === false, '  and it still matches what a standard entry matches');
+}
+
 if (failed) {
   console.error('\n' + passed + ' passed, ' + failed + ' FAILED');
   process.exit(1);

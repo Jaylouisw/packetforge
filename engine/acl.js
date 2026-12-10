@@ -219,6 +219,9 @@ function portMatches(spec, pkt) {
 // this before it adopts one, rather than printing a rule back that it cannot enforce (topology.js).
 function aclEntryProblem(entry) {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+  // Only an extended entry's port is read (`matchEntry`), so a port on anything else is already inert and
+  // dropping the entry would move a verdict. A standard list cannot be given one at the prompt either.
+  if (entry.kind !== 'extended') return null;
   const port = entry.port;
   if (!port || typeof port !== 'object' || Array.isArray(port)) return null;
   const op = port.op === undefined || port.op === null ? '' : String(port.op);

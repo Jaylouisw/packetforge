@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `E_ACL_ENTRY_NOT_RESTORED`, naming the list, the sequence number a box prints and the operator; a list every
   entry of which was refused goes with the `ip access-group` lines that applied it, since an empty list prints
   no `access-list` line and the binding would name a group nowhere in the file. No verdict moves - an entry with
-  no match arm could never match. test/acl-load-unmodelled-op.test.js (29 checks); docs/ARCHITECTURE.md.
+  no match arm could never match. test/acl-load-unmodelled-op.test.js (32 checks); docs/ARCHITECTURE.md.
 
 - **An IOS port operand this console cannot model was refused as a syntax error.** `access-list 100 permit tcp
   any any range 80 443` answered `% unexpected token "range"`, `neq 443` the same, and `any eq 80 any` - the
