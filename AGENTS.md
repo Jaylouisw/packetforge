@@ -10,9 +10,8 @@ How an agent works in this repository. Human contributors: `CONTRIBUTING.md` and
 Issues live in the GitHub tracker, `jaylouisw/packetforge`
 (<https://github.com/jaylouisw/packetforge/issues>), read and written with the `gh` CLI —
 already logged in on this machine as `Jaylouisw`, so no token file is read and no API base is
-built. The leftover `forgejo.token` in the local secrets directory belongs to the archive and
-opens nothing here. The Forgejo instance at `git.jayw.uk` is a read-only archive: never file,
-comment or open a pull request there. See `docs/agents/issue-tracker.md`.
+built. The Forgejo instance at `git.jayw.uk` is a read-only archive: never file, comment or open
+a pull request there. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

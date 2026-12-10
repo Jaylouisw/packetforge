@@ -5,9 +5,8 @@ Where this repo's issues live, and the exact way an agent reads and writes them.
 ## Where
 
 - Tracker: **GitHub**, `jaylouisw/packetforge` — <https://github.com/jaylouisw/packetforge/issues>.
-- Client: the **`gh` CLI**, already authenticated on this machine as `Jaylouisw`. No token file is
-  read and no API URL is built (the `forgejo.token` left in the local secrets directory is the
-  archive's, and opens nothing here): `gh` resolves the repository from the checkout, and the
+- Client: the **`gh` CLI**, already authenticated on this machine as `Jaylouisw`. There is no token
+  file to read and no API URL to build: `gh` resolves the repository from the checkout, and the
   repository's credential helper (`!gh auth git-credential`) is what makes a plain `git push` work.
 - The Forgejo instance at `git.jayw.uk` is a **retained read-only archive**. Do not file, comment,
   or open pull requests there; nothing new is merged into it (`docs/MIRRORING.md`).
