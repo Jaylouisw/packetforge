@@ -1,6 +1,8 @@
 # Plan: the two operators this console names and does not match
 
-Status: forward plan, no code. Measured on `e45be5b1`, 2026-12-10. Closes **#2202**, whose title is this
+Status: forward plan, no code. Re-measured on `02ecae8b`, 2026-12-10: every refusal, `cloneEntry`'s dropped
+`high` and the implicit deny below are unchanged from `e45be5b1`, and every line reference was re-checked at
+this tree. Closes **#2202**, whose title is this
 plan and whose body is something else entirely (see the last section). The refusal half is already shipped -
 #2206 named every operand shape, #2198 made the saved file spell the port the table spells - so what is left
 is the grammar itself, which `research/acl-range-and-neq.md:134-138` lines out and `:12` leaves "for a scope
@@ -29,10 +31,10 @@ Extended IP access list 100
 | the match function has no arm for them, and returns `false` - not an error | `engine/acl.js:213`; measured on a hand-built entry, `evaluate()` answers `{"action":"deny","implicit":true}`, so a permitted frame would be dropped as "matched nothing" |
 | a box prints both ends of a range through the name table, one at a time | `research/acl-range-and-neq.md:32-48` (`range domain 123`, `range www domain`, `range 137 445`); no new name is needed - 53 and 80 are in `PORT_DISPLAY_NAMES` `engine/acl.js:46-58`, 123 and 443 keep their numbers |
 | the printer rewrites only `eq`, `gt`, `lt` | `spellPorts()` `engine/acl.js:187-199`, regex at `:191`; measured, `spellPorts('permit tcp any any range 80 443')` returns the line unchanged while `eq 80` becomes `eq www` |
-| both printers go through it | table `engine/cli.js:9597-9598`, running-config `engine/cli.js:10675` |
+| both printers go through it | table `engine/cli.js:9600`, running-config `engine/cli.js:10683` |
 | counters are keyed by the typed line, not the printed one | `engine/simulator.js:3457-3459` (`entry.line`); the table strips the sequence from that same key, `engine/cli.js:9585` |
 | the library's own contract knows one operand | `cloneEntry()` copies `{ op, value }` only `engine/acl.js:401`; `validateAcl()` refuses any operator outside `PORT_OPS` `:675-681` |
-| the console's docs state the gap as a scope decision | `docs/CLI.md:5909-5920`; `CHANGELOG.md:13-20` |
+| the console's docs state the gap as a scope decision | `docs/CLI.md:5928-5941`; `CHANGELOG.md:13-20` |
 | five shapes are pinned as refusals, so the change flips tests rather than deleting them | `test/acl-port-operand-refusal.test.js:54-70`, `:77-101`, `:104-112` |
 
 ## What is missing, ranked
@@ -74,7 +76,7 @@ unspelled line (`simulator.js:3457`), so a printer that parsed would be a parser
 Assertions straight from the captures: `range 80 443` becomes `range www 443`, `range domain 123` unchanged,
 `neq 443` unchanged, and a line with `range` plus `log` keeps the flag.
 
-**4. Docs, tests, changelog - S.** `docs/CLI.md:5909-5920`: the operator sentence becomes five words with the
+**4. Docs, tests, changelog - S.** `docs/CLI.md:5928-5941`: the operator sentence becomes five words with the
 range's two ends; `CHANGELOG.md:13-20` gains the Feature bullet under `Unreleased`. Rewrite, do not delete,
 `test/acl-port-operand-refusal.test.js` - the `range`/`neq` rows at `:57-58` and `:80-83` move to a positive
 test, while the source-side (`any eq 80 any`) and port-list (`eq 80 443`) rows stay refused, and `:77-101`
@@ -93,7 +95,7 @@ keeps asserting that a refused shape files nothing. New `test/acl-range-and-neq.
   `neq www` beside `eq www`. It is the sibling-operator inference, and the changelog should say so rather than
   cite a capture it does not have.
 - **The refusal sentence names the operators that work.** `portOperandRefusal()` `engine/acl.js:243-244` says "this
-  console matches one destination port with eq, gt or lt", and `test/acl-port-operand-refusal.test.js:141-144`
+  console matches one destination port with eq, gt or lt", and `test/acl-port-operand-refusal.test.js:142-144`
   pins that sentence word for word. Each step that adds an operator must edit the sentence too, or the console
   tells a reader that `neq` is not modelled while `neq` filters.
 
@@ -119,8 +121,10 @@ file.
 ## The issue this would close
 
 **#2202** - title: `range` and `neq` are refused though a box takes both and prints a range's two operands by
-name. Its body, however, describes `POST /api/design/length` and an `engine.length.cableToBuyForRoute()`: no
-such route or function exists on `main` (`rg` over `engine/`, `server/` and `test/` finds neither, and
-`server/index.js` has no `design` path). The body belongs to another repository. Closing #2202 therefore needs
-the body replaced with the ACL text first; the plan above is grounded in the title plus
-`research/acl-range-and-neq.md`, which is the version with captures behind it.
+name. Until 2026-12-10 its body described `POST /api/design/length` and
+`engine.length.cableToBuyForRoute()`: no such route or function exists on `main` (`rg` over `engine/`,
+`server/` and `test/` finds neither, and `server/index.js` has no `design` path), so the body belonged to
+another repository. **The body was replaced on 2026-12-10** with the ACL text above - the refusals measured at
+this tree, the captures, the three sites in the data model, and the two readings that need a decision - so the
+issue now says what it is about. What remains before it can be closed is the one thing no run can supply on
+its own: **approval of steps 1-2**, the grammar itself.
