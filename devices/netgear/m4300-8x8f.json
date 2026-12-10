@@ -1,0 +1,139 @@
+{
+  "vendor": "netgear",
+  "model": "M4300-8X8F",
+  "label": "Netgear M4300-8X8F (XSM4316S)",
+  "category": "l3-switch",
+  "description": "Netgear M4300-8X8F - 8x 10GBASE-T and 8x SFP+, all independent, 320 Gbps non-blocking, half-width 1U, one modular PSU bay (APS250W shipped). No PoE.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 8,
+    "type": "ethernet",
+    "connector": "rj45",
+    "speed": "10G",
+    "speedCaps": [
+      100,
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "sfp+9",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+10",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+11",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+12",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+13",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+14",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+15",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+16",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "XSM4316S",
+    "M4300-8X8F (XSM4316S)"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf"
+  ],
+  "fabric": {
+    "capacityMbps": 320000,
+    "kind": "switching fabric",
+    "note": "320,000 Mbps, the sheet's '320Gbps non-blocking fabric across 16 ports' for M4300-8X8F."
+  },
+  "notes": "Page 2: 320 Gbps, 8 ports 100M;1G;10G 10GBASE-T and 8 SFP+ at 1G;10G, both columns 'independent'; half-width 1-unit or 2-unit 1U rack mount; modular, 1 PSU bay shipping APS250W; 36.9 dB. Page 19 prose: '8-port 10GBASE-T (RJ45) all independent / 8-port 10GBASE-X (SFP+) all independent'. The 10GBASE-T ports take 100M, 1G and 10G only - unlike the M4350 10G copper ports there is no 2.5G or 5G row for this family. The POE columns for this model are '-', so no poe-pse and no budget. Out-of-band 1G management port and the RJ45 RS232 / Mini-USB console pair are modelled; the USB storage socket is not a network interface. Read 2026-12-10 from the M4300 series data sheet (DS-M4300-6Jan20): Hardware at a Glance pp.2-4 for the fabric, port split, PSU and PoE budget rows, Components and Modules pp.19-26 for the per-model port prose and the ordering information."
+}

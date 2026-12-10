@@ -1,0 +1,209 @@
+{
+  "vendor": "netgear",
+  "model": "M4300-28G-PoE+",
+  "label": "Netgear M4300-28G-PoE+ (GSM4328PA)",
+  "category": "l3-switch",
+  "description": "Netgear M4300-28G-PoE+ - 24x 1G RJ45 all PoE+ (30 W a port, 480 W budget on the shipped 550 W supply, 720 W with two supplies in EPS mode) plus 2x 10GBASE-T and 2x SFP+, 128 Gbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 16,
+    "type": "ethernet",
+    "connector": "rj45",
+    "speed": "1G",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": 30,
+    "poeOutClass": "PoE+"
+  },
+  "interfaces": [
+    {
+      "name": "port17",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "port18",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "port19",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "port20",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "port21",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "port22",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "port23",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "port24",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "port25",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "port26",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+27",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+28",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "GSM4328PA",
+    "M4300-28G-PoE+ (GSM4328PA)"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf"
+  ],
+  "fabric": {
+    "capacityMbps": 128000,
+    "kind": "switching fabric",
+    "note": "128,000 Mbps, the sheet's '128Gbps non-blocking fabric across 28 ports'; PoE+ on the 24 copper ports changes no rate."
+  },
+  "poe": {
+    "budgetW": 480,
+    "standard": "802.3at",
+    "perPortW": 30,
+    "sourceUrl": "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf",
+    "note": "480 W with one APS550W (GSM4328PA, as shipped). The sheet's budget block reads: 480 W with 1 PSU, 480 W with 2 PSUs in RPS mode, 720 W with 2 PSUs in EPS mode; with an APS1000W instead, 630 W at 110 V AC and 720 W at 220 V AC. 24 x 30 W = 720 W is the ceiling, so only the two-supply EPS case lets every port run at its class maximum."
+  },
+  "notes": "Page 4: the same port row as the M4300-28G (24 x 1G 'No 10M/half on ports 17-24', 2 x 10GBASE-T, 2 x SFP+) with PoE+ on the copper column, 128 Gbps, 2 PSU bays, and the budget block quoted in the poe note printed underneath. Page 26 prose: '24-port 1000BASE-T (RJ45) PoE+ / 2-port 10GBASE-T (RJ45) all independent / 2-port 10GBASE-X (SFP+) all independent / 128Gbps non-blocking fabric across 28 ports'. Ordering information page 26 gives two SKUs: GSM4328PA with the 550 W supply and GSM4328PB with the 1,000 W supply; this spec is the PA form and the PB's higher budgets are in the poe note rather than in a second file. Page 9 states 30 W per port with 802.3af backward compatibility. The 10G ports 25-28 do not source power: the sheet's PoE budget covers the 24 copper ports. Out-of-band 1G management port and the RJ45 RS232 / Mini-USB console pair are modelled; the USB storage socket is not a network interface. Read 2026-12-10 from the M4300 series data sheet (DS-M4300-6Jan20): Hardware at a Glance pp.2-4 for the fabric, port split, PSU and PoE budget rows, Components and Modules pp.19-26 for the per-model port prose and the ordering information."
+}
