@@ -5474,7 +5474,7 @@ sw1(config)#do ping 10.0.0.1
 % `do` runs a show command from config mode here: `do show <command>` (for anything else, leave config mode with `end`)
 ```
 
-`test/command-answers-the-question.test.js` pins all three: 28 checks, 28 passed. It was 27 when #1494 landed and #2399 added the check on the words a box uses for a priority off the 4096 ladder, which is why the pre-fix tally adds up to 27: with the old handler, **11 passed / 16 failed**, each naming the neighbour's answer it used to give.
+`test/command-answers-the-question.test.js` pins all three: 29 checks, 29 passed. It was 27 when #1494 landed; #2399 added the check on the words a box uses for a priority off the 4096 ladder, and #2218 replaced the section-4 check that a two-word VLAN name survived with two that assert it is refused at the second word and creates nothing. The pre-fix tally still adds up to 27: with the old handler, **11 passed / 16 failed**, each naming the neighbour's answer it used to give.
 
 ## A word the console does not know is never swallowed
 
@@ -6001,10 +6001,12 @@ lines and every piece of state unchanged, a 200-character name refused with its 
 answered by the length rule alone, spaces counted at the boundary in a multi-word name, and `no hostname`
 still working after a refusal.
 
-`test/hostname-illegal-characters.test.js` pins 45 checks: the exact line and the resulting
+`test/hostname-illegal-characters.test.js` pins 59 checks: the exact line and the resulting
 `123(config)#` prompt, the name reaching `show running-config`, the line printed once and before the
-name is taken, a second identical rename warning again, the four other breach shapes staying silent as
-written down, four catalogue-style names staying silent (the round-trip guard,
+name is taken, a second identical rename warning again, the same sentence for a character a label has no
+room for (seven names, each taken whole rather than cut at the offending character, and a multi-word name
+still silent because the space question is open), the three breach shapes no sighting covers staying
+silent as written down, four catalogue-style names staying silent (the round-trip guard,
 `test/config-roundtrip.test.js`, replays every catalogue model with an Ethernet port to seed a config on -
 2,382 at this tree, and the guard prints the count it ran - and asserts no complaint), six legal names
 printing nothing, and `no hostname` restoring the default without a warning.
