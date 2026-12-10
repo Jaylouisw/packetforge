@@ -3566,7 +3566,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6174`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6215`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5096,7 +5096,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3438`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3479`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3358-3444`:
 
 ```
@@ -5817,7 +5817,7 @@ Writing it a different way first — `Access list 101 is not applied in on Gi0/0
 ### `no vlan 42 name ?` removed the VLAN
 
 The `no` forms in this section all read the word that names what to undo. None of them read the words *after*
-it: a branch takes the tokens it needs and ignores the rest, so a `?` typed at the end of a `no` line where the
+it: a branch took the tokens it needed and dropped the rest, so a `?` typed at the end of a `no` line where the
 operator was asking for help was one more token to ignore and the line acted.
 
 ```
@@ -5844,6 +5844,53 @@ sw1(config)#no hostname ?
 sw1(config-if)#no description ?
 % "?" is the help key, not a value: `no description` clears the description on this port - nothing was cleared
 ```
+
+### A word after the object is refused, too
+
+Refusing the key left the same hole open for ordinary words: the erase branches read their operand and dropped
+the rest, so `no vlan 30 flurbish` removed VLAN 30, `no access-list 101 flurbish` removed a list that a port had
+applied, and `no hostname flurbish` cleared the name - each with the receipt the right line prints (#2262).
+
+```
+sw1(config)#vlan 30 lab
+VLAN 30 created (name: lab)
+sw1(config)#no vlan 30 flurbish
+VLAN 30 removed
+```
+
+A box parses a whole line before it runs any of it, so the surplus word is a syntax error and nothing moves - the
+same rule that puts the caret under the `10` of a VLAN sub-mode's `Name VLAN 10` (research/vlan-name-space.md).
+The sentence is built once, in `_noSurplusLine`, and the `no` forms that already read their whole argument say the
+same thing (`no ip default-gateway 10.0.0.254 flurbish`, `no spanning-tree priority flurbish`), as do the set forms
+of two of these objects (`ip dhcp pool P1 flurbish`, #2032; `vlan 30 20`, #2260):
+
+```
+sw1(config)#no vlan 30 flurbish
+% no vlan takes one VLAN id and nothing after it: the word "flurbish" was not used, and VLAN 30 was not removed
+sw1(config)#no access-list 101 flurbish
+% no access-list takes one number or name and nothing after it: the word "flurbish" was not used, and access
+  list 101 was not removed
+r1(config)#no hostname flurbish
+% `no hostname` takes no argument: it clears the name (the word "flurbish" was not used - the hostname is
+  still "sw9")
+r1(config)#no ip dhcp pool LAN flurbish
+% no ip dhcp pool takes the pool name and nothing after it: the word "flurbish" was not used, and pool LAN was
+  not removed
+```
+
+Six branches: `no vlan`, `no access-list`, `no hostname`, `no ip dhcp pool`, `no dns zone` and `no scion`. The
+surplus word is read before the lookup, because a parser reads the line before it runs it - `no vlan 77 flurbish`
+is an error about the line, not a report that VLAN 77 is missing - and it is read before the rules that judge the
+operand, so `no vlan 1 flurbish` is a syntax error rather than `%Default VLAN 1 may not be deleted.` What the
+sentence ends on is "was not removed", never "is still here": a list of 199 may never have been written, and a
+refusal that asserted it exists would be a lie of its own.
+
+`no access-list` with no operand at all was the same hole from the other side: it deleted `config.acls[undefined]`
+and answered `Access list undefined removed`, printing a JavaScript value as a list's name. It now asks for the
+number. `test/no-surplus-word-erase.test.js` holds the checks - one per erase branch, the `undefined` receipt, the
+four correct lines still working, the missing list, and the help key keeping its own refusal - and seven of them
+failed before the fix.
+
 
 The table behind it is `NO_FORMS` in `engine/cli.js`: 41 branches — 16 in config mode, 17 at an interface, 8 in a
 DHCP pool — and the longest match wins, so `no ip nat pool <name>` is named rather than the `no ip nat` beside it.

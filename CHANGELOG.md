@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A word after the object on a `no` line was never read, and the object named before it was erased anyway.**
+  Six erase branches read the operand they needed and dropped the rest, so `no vlan 30 flurbish` removed VLAN 30,
+  `no access-list 101 flurbish` removed a list Fa0/0 had applied in, `no hostname flurbish` cleared the name,
+  `no ip dhcp pool LAN flurbish` removed the pool, `no dns zone example.com flurbish` removed the zone with its
+  records, and `no scion flurbish` dropped the AS - each with the receipt the right line prints. Measured on `main`
+  at `2c61881d`, a generic L2 switch and a Cisco 2811. A box parses a whole line before it runs any of it, so a
+  surplus word is a syntax error and nothing moves - the rule this console already speaks in `no ip
+  default-gateway 10.0.0.254 flurbish`, in `no spanning-tree priority flurbish`, and in the set forms `ip dhcp pool
+  P1 flurbish` (#2032) and `vlan 30 20` (#2260). One sentence, built in `_noSurplusLine`, says how much the line
+  takes, which words were not used, and what still holds; the word is read before the lookup and before the
+  reserved-VLAN rules, so `no vlan 77 flurbish` is an answer about the line and not a report that VLAN 77 is
+  missing, and the sentence ends on "was not removed" rather than claiming a list nobody wrote is "still here".
+  `no access-list` with no operand at all was the same hole from the other side - it deleted `config.acls[undefined]`
+  and answered "Access list undefined removed" - and now asks for the number. `test/no-surplus-word-erase.test.js`
+  pins all six branches (13 cases, 7 red without the change), and the `no` section of `docs/CLI.md` shows the
+  refusals beside the help-key ones #1694 fixed.
+
 - **A spanning-tree command every Catalyst has was answered as a word this console had never heard, and the
   `no` form's only way out cleared the bridge priority.** `spanning-tree port-priority` is the per-port half of the
   root-port tie-break - the `Prio.Nbr` column this console already prints is the port ID it writes into - and it was
