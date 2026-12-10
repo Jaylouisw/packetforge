@@ -37,11 +37,11 @@ r1> show running-config         -> ospf router-id 1.1.1.1 / ospf area 0, and no 
 | fact | evidence |
 |---|---|
 | the pair is two box-wide keys | `ospfTimers()` `engine/convergence.js:67-79`; defaults `:34-35` |
-| the RFC mismatch rule is implemented on both ends, with both pairs recorded | `engine/simulator.js:1505-1520`; refusal `engine/cli.js:5967-5970` |
-| `Dead Time` is that interval, counting down per neighbour | `_ospfDeadTimeCell()` `engine/cli.js:5916-5926` |
-| the console refuses both words, naming the four verbs it has | `_ipOspf()` `engine/cli.js:3682`, usage `:3750` |
-| `router ospf` takes a router id and an area, nothing else | `_ospfConfig()` `engine/cli.js:3632`, usage `:3679` |
-| a per-port OSPF override exists and holds four fields | `engine/cli.js:3682`; printed back `:8543-8551` |
+| the RFC mismatch rule is implemented on both ends, with both pairs recorded | `engine/simulator.js:1505-1520`; refusal `engine/cli.js:6007-6010` |
+| `Dead Time` is that interval, counting down per neighbour | `_ospfDeadTimeCell()` `engine/cli.js:5956-5966` |
+| the console refuses both words, naming the four verbs it has | `_ipOspf()` `engine/cli.js:3722`, usage `:3790` |
+| `router ospf` takes a router id and an area, nothing else | `_ospfConfig()` `engine/cli.js:3672`, usage `:3719` |
+| a per-port OSPF override exists and holds four fields | `engine/cli.js:3722`; printed back `:8583-8591` |
 | a timer rule exists and no code path runs it on a device | `validateRouter()` `engine/ospf.js:158-181`; only caller `test/ospf.test.js:172` |
 | neither the browser nor the API names these keys | zero hits for `ospf` under `web/` and `server/` (measured) |
 | the gap is documented twice, and denied once | `docs/CONVERGENCE.md:60-70`; `docs/CLI.md:323`; `docs/SIMULATION.md:427` still says "no hellos, no dead timer" |
@@ -71,7 +71,7 @@ One PR each, in this order; the tree is green after each.
    under `interface`, with `no` forms that restore 10 and 40 for **that one field** and leave the sibling and
    the rest of the `{name, cost, area, priority, passive}` entry alone - the shape #1640 records the IPv6 RA
    code getting wrong. Refuse 0, a non-integer, `>65535`, and `dead < hello`, in the console's words. Print
-   both lines in the interface block at `engine/cli.js:8543-8551`. Touch: `_ipOspf()` (dispatch `:3044`),
+   both lines in the interface block at `engine/cli.js:8583-8591`. Touch: `_ipOspf()` (dispatch `:3084`),
    the running-config block, `docs/CLI.md:323`, new `test/ospf-timer-command.test.js`.
 2. **S - the pair is per endpoint.** `ospfTimers(dev, ifaceName)` reads the port's override, then the box key,
    then the default; `simulator.js:1505-1520` passes `l.a.iface` / `l.b.iface` (already in hand) and keeps
@@ -83,7 +83,7 @@ One PR each, in this order; the tree is green after each.
    dead interval authoritative, in both floors - `convergence.js:75` and `ospf.js:171-181`. No shipped lab sets
    `helloSec` (zero hits under `examples/`), so nothing measured moves; pin the arithmetic in
    `test/convergence-timing.test.js` and one four-times case in the new suite.
-4. **S - the view.** `Hello` and `Dead` columns in the `show ip ospf interface` table (`engine/cli.js:6204`),
+4. **S - the view.** `Hello` and `Dead` columns in the `show ip ospf interface` table (`engine/cli.js:6244`),
    from the same effective pair; the single-port form prints the one vendor line the model can state
    (`Timer intervals configured, Hello 10, Dead 40`) and stops where Wait/Retransmit are unmodelled.
 5. **S - the rule reaches the config.** Call the timer half of `validateRouter()` where a device config is

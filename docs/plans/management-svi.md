@@ -19,12 +19,12 @@ about the one interface kind the catalogue has no object for.
 | the name layer already knows the word | `ifaceName.displayName('Vl10') === 'Vlan10'`, pinned at `test/interface-brief-name-spelling.test.js:133` |
 | the brief table already has a capture of a switch SVI | `test/interface-brief-address-cell.test.js:17` quotes `Vlan1 172.20.135.202 YES NVRAM up up` as the shape to reach |
 | the ARP view already spells the interface `Vlan1` | `test/show-arp-local-address.test.js:81` |
-| the L2 default-gateway view exists | `Device.getRoutes()` pushes the `S 0.0.0.0/0 ... iface '-'` row only while `!isL3()` (`engine/device.js:1466`); the printer writes `ip default-gateway` (`engine/cli.js:9832`) |
-| no interface object exists | `interface Vlan1` / `interface vlan 10` answer `% Interface not found: ...` (`engine/cli.js:2241`) - the *port-name* refusal, not a capability sentence |
-| a subinterface is the only created interface | `Device.addSubinterface()` (`engine/device.js:344`), opened by the dotted-name branch (`engine/cli.js:2226-2239`) |
+| the L2 default-gateway view exists | `Device.getRoutes()` pushes the `S 0.0.0.0/0 ... iface '-'` row only while `!isL3()` (`engine/device.js:1466`); the printer writes `ip default-gateway` (`engine/cli.js:9872`) |
+| no interface object exists | `interface Vlan1` / `interface vlan 10` answer `% Interface not found: ...` (`engine/cli.js:2280`) - the *port-name* refusal, not a capability sentence |
+| a subinterface is the only created interface | `Device.addSubinterface()` (`engine/device.js:344`), opened by the dotted-name branch (`engine/cli.js:2265-2278`) |
 | 1,314 of 2,358 catalogue specs declare `l2-forward` | counted from `loadCatalog()` this run; `Device.isL2()` is `engine/device.js:735` |
 | port state is decided in one place | `Device.ifaceStatus()` (`engine/device.js:~490`), which asks `inactiveVlan()` (`:448`) before the cable tests |
-| `show vlan` builds its Ports cell from every interface | `engine/cli.js:8714-8734`; a port with no `switchport` config is an untagged member of VLAN 1 (`classifyEgress(null, 1)` returns `{action:'untagged', vid:1}`, `engine/vlan.js:502`) |
+| `show vlan` builds its Ports cell from every interface | `engine/cli.js:8754-8774`; a port with no `switchport` config is an untagged member of VLAN 1 (`classifyEgress(null, 1)` returns `{action:'untagged', vid:1}`, `engine/vlan.js:502`) |
 
 Measured, this branch - `C2960X-24TS-L`, `Gi1/0/1` cabled to a PC that is up:
 
@@ -66,11 +66,11 @@ reason is that the box has no address to source the echo from.
 
 1. **M - the object (needs Jay).** `Device.addVlanInterface(id)` on the `addSubinterface` pattern
    (`engine/device.js:344`): `{name: 'Vlan'+id, type: 'vlan', vlanId: id}`, enabled, no MAC of its own. The
-   door at `engine/cli.js:2221` gains a `vlan <digits>` branch *before* `resolvePortName`, so `Vlan1` and
+   door at `engine/cli.js:2260` gains a `vlan <digits>` branch *before* `resolvePortName`, so `Vlan1` and
    `vlan 1` both land on it, digits-only by the rule at `engine/cli.js:84` and 1..4094 by `_vlanIdRefusal`
    (`engine/cli.js:1595`). On a box that is not `isL2()`, keep today's refusal and pin it (routers stay
    subinterface-only). `no interface Vlan<N>` deletes it through the existing non-physical branch
-   (`engine/cli.js:2180`); `no vlan <N>` deletes the SVI too, in one receipt. Decide there, not later,
+   (`engine/cli.js:2219`); `no vlan <N>` deletes the SVI too, in one receipt. Decide there, not later,
    whether a VLAN whose SVI holds an address may be deleted.
 2. **M - autostate.** One branch in `ifaceStatus()` beside the `inactiveVlan()` test (`engine/device.js:515`):
    up iff the VLAN is in the database and some member port's status is up and its STP state forwards;
@@ -100,7 +100,7 @@ reason is that the box has no address to source the echo from.
 - **1,314 models' output.** The stanza prints only when the SVI exists, so no existing lab's
   `show running-config` moves. The factory `interface Vlan1` stanza is *not* in this plan (below): it would
   change every switch's config at once and needs its own decision.
-- **Phantom membership is the sharp edge.** `show vlan`'s cell loop (`engine/cli.js:8714`) treats an
+- **Phantom membership is the sharp edge.** `show vlan`'s cell loop (`engine/cli.js:8754`) treats an
   interface with no `switchport` config as an untagged member of VLAN 1 (`engine/vlan.js:502`), so a new
   object appears in VLAN 1's Ports cell the moment it is created. Exclude by `type === 'vlan'`, and assert
   `show vlan brief` is byte-identical before and after `interface Vlan1`.
@@ -126,5 +126,5 @@ reason is that the box has no address to source the echo from.
 - `vlan database` ... `apply` (classic-IOS privileged grammar) and `show vlan-switch` -
   `research/vlan-on-a-router.md`.
 - Router SVIs, `interface BVI`, and out-of-band `MGMT` ports: routers keep subinterfaces
-  (`engine/cli.js:2226`).
+  (`engine/cli.js:2265`).
 - Any `engine/vlan.js` change: membership, ranges and the reserved rows are settled and untouched.

@@ -8,9 +8,9 @@ them; step 4 changes the data plane and is **needs Jay's approval**.
 in one row. This plan takes the two of them that are table state rather than a protocol (static entries, and the
 `clear` an operator reaches for afterwards), because the console already prints the word `STATIC` in a table
 whose entries nothing can create: `show mac address-table` prints twenty reserved rows marked `STATIC`/`CPU`
-(`RESERVED_MAC_TABLE_ROWS` `engine/cli.js:155-157`, printed at `:9681-9685`) while the filter word for that type
+(`RESERVED_MAC_TABLE_ROWS` `engine/cli.js:155-157`, printed at `:9721-9725`) while the filter word for that type
 is refused at `:9641-9645`, asserted at `test/show-mac-table-filter-abbreviation.test.js:124-131`. And
-`engine/cli.js:2715` already tells the operator that an on-link static route "needs proxy ARP on the far side"
+`engine/cli.js:2755` already tells the operator that an on-link static route "needs proxy ARP on the far side"
 (`docs/CLI.md:4174-4180`) - a promise about a feature that does not exist.
 
 ## What exists today

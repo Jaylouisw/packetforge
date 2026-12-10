@@ -25,7 +25,7 @@ traceroute 2001:db8:aa::2  -> % Invalid traceroute target: 2001:db8:aa::2 (this 
 ping 2001:db8:aa::1        -> Success rate is 100 percent (5/5)
 ```
 
-The shapes to copy are in the same checkout: `show ip route` (`engine/cli.js:6014`), `show arp` (`:6670`) with
+The shapes to copy are in the same checkout: `show ip route` (`engine/cli.js:6054`), `show arp` (`:6710`) with
 its aged rows (`Device.arpRows()`, `engine/device.js:792`), and the refusal helper `showNoTail()`
 (`engine/cli.js:595`).
 
@@ -34,16 +34,16 @@ its aged rows (`Device.arpRows()`, `engine/device.js:792`), and the refusal help
 | fact | evidence |
 |---|---|
 | IPv6 forwarding works both ways, with real ND and SLAAC | `_forwardL3v6()` `engine/simulator.js:2421`, `_sendL3v6()` `:2042`, `ping6()` `:2446`; measured 5/5 |
-| the console reaches echo, and says so | `if (literal6)` `engine/cli.js:4307`, `sim.ping6()` `:4312` |
+| the console reaches echo, and says so | `if (literal6)` `engine/cli.js:4347`, `sim.ping6()` `:4352` |
 | route selection exists: connected, static, default, longest prefix | `Device.route6To()` `engine/device.js:1139-1165`; static rows in `config.routes6` `:274` |
-| the state is stored and printed only in the config | `engine/cli.js:7047-7053`; the console's own comment there calls the old hole "stored and printed nowhere" |
-| a learned default gateway is printed nowhere as a route | `show running-config` suppresses it when `gateway6Learned` (`engine/cli.js:7051`); it appears only as a line in `show ipv6 nd` (`:7421`), on a host, inside the RA view |
-| there is exactly one IPv6 view | `showIpv6Usage()` `engine/cli.js:729-731`, dispatch `:6180-6182`, `help` line `:7446` |
+| the state is stored and printed only in the config | `engine/cli.js:7087-7093`; the console's own comment there calls the old hole "stored and printed nowhere" |
+| a learned default gateway is printed nowhere as a route | `show running-config` suppresses it when `gateway6Learned` (`engine/cli.js:7091`); it appears only as a line in `show ipv6 nd` (`:7461`), on a host, inside the RA view |
+| there is exactly one IPv6 view | `showIpv6Usage()` `engine/cli.js:729-731`, dispatch `:6220-6222`, `help` line `:7486` |
 | the ND cache is a bare `addr -> mac` map | `_ndTable()` `engine/simulator.js:2028-2031`; three writes: NS `:2113`, NA `:2125`, RA router `:2329`; the only read is `:2044` |
 | it has no port, no timestamp, no expiry, no clear | a grep for `nd.delete` or `nd.clear` across `engine/` finds nothing; no `ND_AGE`-style constant exists (measured) |
-| IPv4's cache already has all three, and a view over them | `arpSeenAt`/`arpPorts` `engine/device.js:234,238`, `ARP_AGE_MS` `:12`, `arpRows()` `:792`, `show arp` `engine/cli.js:6670` |
-| `show ip interface brief` ignores IPv6 entirely | the address cell falls back to `unassigned` from `i.ip` alone (`engine/cli.js:5981`); measured `unassigned` on a port holding a /64 |
-| `traceroute` is IPv4 by decision, not by accident | `_traceroute()` `engine/cli.js:4636-4642` returns "this console traces IPv4 paths only" |
+| IPv4's cache already has all three, and a view over them | `arpSeenAt`/`arpPorts` `engine/device.js:234,238`, `ARP_AGE_MS` `:12`, `arpRows()` `:792`, `show arp` `engine/cli.js:6710` |
+| `show ip interface brief` ignores IPv6 entirely | the address cell falls back to `unassigned` from `i.ip` alone (`engine/cli.js:6021`); measured `unassigned` on a port holding a /64 |
+| `traceroute` is IPv4 by decision, not by accident | `_traceroute()` `engine/cli.js:4676-4682` returns "this console traces IPv4 paths only" |
 | hop-limit expiry is silent on IPv6, loud on IPv4 | `_forwardL3v6()` `engine/simulator.js:2421-2425` emits a `drop` and returns; `_forwardL3()` `:3764` calls `_icmpErrorTo(..., ICMP_TIME_EXCEEDED, 0)` |
 | the ICMPv6 type table has no error types | `ICMPV6_TYPES` `engine/ipv6.js:21-28` - echo, RS, RA, NS, NA only |
 | `_sendIcmp6` cannot vary the hop limit | `engine/simulator.js:2064`, `hopLimit: 64` hard-coded at `:2096` |
@@ -72,9 +72,9 @@ its aged rows (`Device.arpRows()`, `engine/device.js:792`), and the refusal help
 1. **S - `show ipv6 route`.** Read-only view over `route6To()`'s inputs: `C` for each prefix in `ip6Addrs()`,
    `L` /128 per address, `S` for each `config.routes6` row, `S ::/0` for `config.gateway6` with
    `(learned from a router advertisement)` when `gateway6Learned` - the provenance `show ipv6 nd` already
-   prints at `engine/cli.js:7421`, moved where a route is read. A device without `isL3()` gets the sentence
+   prints at `engine/cli.js:7461`, moved where a route is read. A device without `isL3()` gets the sentence
    `show ip route` uses for a switch (gateway-not-set shape), not `% Invalid show command`, because
-   `test/docs-show-commands.test.js` types the form at a switch too. Touch: dispatch `engine/cli.js:6180`,
+   `test/docs-show-commands.test.js` types the form at a switch too. Touch: dispatch `engine/cli.js:6220`,
    `showIpv6Usage()` `:729`, `_help()` `:7446`, `docs/CLI.md` IPv6 table (`:683`), new
    `test/ipv6-route-view.test.js`.
 2. **S - `show ipv6 neighbors` over the cache that exists.** Columns Address / Age / Link-layer Addr /
@@ -95,7 +95,7 @@ its aged rows (`Device.arpRows()`, `engine/device.js:792`), and the refusal help
    Keep the 16-wide cell: `briefLine()` appends a space rather than truncating (`engine/cli.js:341-350`), so a
    39-character address shifts the row - print the first global address and say so in the docs rather than
    cutting a name (the rule `briefLine`'s own comment states). Do not print a link-local: every port has one,
-   and every row would stop saying anything. Touch: `engine/cli.js:5981`, `docs/CLI.md` brief section,
+   and every row would stop saying anything. Touch: `engine/cli.js:6021`, `docs/CLI.md` brief section,
    new `test/ipv6-brief-address.test.js`.
 5. **M - ICMPv6 errors exist (needs Jay's approval).** Type 3 code 0 on hop-limit expiry and type 1 code 0 on
    no route, added to `ICMPV6_TYPES` (`engine/ipv6.js:21-28`), emitted by `_icmp6ErrorTo()` quoting the
@@ -105,7 +105,7 @@ its aged rows (`Device.arpRows()`, `engine/device.js:792`), and the refusal help
 6. **M - `traceroute <ipv6>` (needs Jay's approval, follows step 5).** `_traceProbe6()` mirroring
    `_traceProbe()` (`engine/simulator.js:818`) - which needs an `opts.hopLimit` on `_sendIcmp6`
    (`:2064`, hard-coded `64` at `:2096`) - and `Simulator.traceroute6()` mirroring `traceroute()` (`:754`).
-   The CLI drops the refusal at `engine/cli.js:4642` and routes a v6 literal to the new method; `hopNumberField()`
+   The CLI drops the refusal at `engine/cli.js:4682` and routes a v6 literal to the new method; `hopNumberField()`
    and `probeCells()` (`:868-880`) are protocol-agnostic and are reused, so the hop line cannot be spelled two
    ways. Docs: the `traceroute` row (`docs/CLI.md:44`) gains one clause, and `test/traceroute-ipv6.test.js`
    asserts the same three-probe hop line over ICMPv6.

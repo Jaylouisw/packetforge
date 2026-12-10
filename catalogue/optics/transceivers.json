@@ -592,5 +592,39 @@
     "standard": "10GBASE-T",
     "sourceUrl": "https://e.huawei.com/marketingcloud/pep/asset/20000001/Material/fb2741d084534101bb40779b815da2ca/M3T1A590N1134411421645103302/Huawei%20ekitEngine%20Optical%20Module%20Datasheet.pdf",
     "note": "Electrical 10GE module: not an optic at all, an RJ45 PHY in an SFP+ cage, rated 30 m over Cat6a. No ferrule and no polish, because there is no glass in it - the UI would otherwise label a copper module 'RJ45/UPC'."
+  },
+  {
+    "partNumber": "QDD-400G-DR4-S",
+    "vendor": "cisco",
+    "formFactor": "qsfpdd",
+    "connector": "mpo",
+    "polish": "apc",
+    "wavelengthNm": 1310,
+    "reachM": 500,
+    "fiber": "smf",
+    "speedMbps": 400000,
+    "biDi": false,
+    "pairWavelengthNm": null,
+    "cwdmChannel": null,
+    "standard": "400GBASE-DR4",
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/datasheet-c78-743172.html",
+    "note": "4x100G PAM4 lanes, one 1310 nm wavelength per lane, over four SMF pairs in an MPO-12 APC connector (G.652); 500 m with a 3 dB budget (TX -2.9 to 4 dBm, RX -5.9 to 4 dBm), 12 W. Also runs 4x 100GBASE-DR breakout to 500 m. APC, not UPC - a flat MPO ferrule will not mate with it."
+  },
+  {
+    "partNumber": "QDD-400G-FR4-S",
+    "vendor": "cisco",
+    "formFactor": "qsfpdd",
+    "connector": "lc",
+    "polish": "upc",
+    "wavelengthNm": 1310,
+    "reachM": 2000,
+    "fiber": "smf",
+    "speedMbps": 400000,
+    "biDi": false,
+    "pairWavelengthNm": null,
+    "cwdmChannel": "1270/1290/1310/1330nm",
+    "standard": "400GBASE-FR4",
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/datasheet-c78-743172.html",
+    "note": "4 CWDM lanes 1270/1290/1310/1330 nm muxed onto duplex LC PC/UPC SMF (G.652); 2 km with a 4 dB budget (TX -3.2 to 3.5 dBm, RX -7.3 to 3.5 dBm), 12 W. IEEE 802.3cu 400GBASE-FR4."
   }
 ]

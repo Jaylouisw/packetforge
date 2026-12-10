@@ -42,17 +42,17 @@ An edge port is recognised only by having no bridge on the far end (`to: null`, 
 fact about the cable, not about the configuration.
 
 **The report has three columns and refuses every tail.** `show spanning-tree` prints `Port / Role / State`
-(`engine/cli.js:5775-5781`) - no cost, no `Prio.Nbr`, no edge type - and `show spanning-tree <anything>`
+(`engine/cli.js:5815-5821`) - no cost, no `Prio.Nbr`, no edge type - and `show spanning-tree <anything>`
 (`:5727`) is answered by `showNoTail()`. The numbers the election actually used are computed, stored on
 `res.ports[key][name]` as `cost` (`engine/stp.js:347`) and printed nowhere.
 
 **Only the bridge priority survives a save.** `show running-config` emits one spanning-tree line in the device
-block (`engine/cli.js:6244`), `toDoc()` carries `config.stpPriority` only when set (`engine/device.js:1492`), and
+block (`engine/cli.js:6284`), `toDoc()` carries `config.stpPriority` only when set (`engine/device.js:1492`), and
 `fromDoc()` restores that one field (`:1555`), default `null` at `:260`. Per-port tunables would have to be added
 to all three or a reloaded lab elects a different root.
 
 The right shape already exists one protocol over: `dev.config.ospf.interfaces[]` holds `{ name, cost, area,
-passive }` and is printed inside the interface block (`engine/cli.js:6367-6375`).
+passive }` and is printed inside the interface block (`engine/cli.js:6407-6415`).
 
 ## What is missing, ranked
 
@@ -62,7 +62,7 @@ passive }` and is printed inside the interface block (`engine/cli.js:6367-6375`)
    `simulator.js:905`). Cheapest real capability in the file.
 3. **`spanning-tree port-priority` has no storage and no byte to compare** (`stp.js:104`, `:120`).
 4. **PortFast is refused, so no lab can show a fast link-up** (`convergence.js:240`).
-5. **The report hides the cost that decided the tree** (`cli.js:5775`).
+5. **The report hides the cost that decided the tree** (`cli.js:5815`).
 6. **Nothing round-trips** (only `:6244` / `device.js:1492` / `:1555`).
 
 ## Ordered steps
@@ -84,11 +84,11 @@ passive }` and is printed inside the interface block (`engine/cli.js:6367-6375`)
    `show spanning-tree interface <port>` as a one-port detail view instead of `showNoTail`. Update the sample at
    `docs/CLI.md:1849` in the same PR, or the doc teaches the old table.
 5. **S - round trip.** Print the three lines inside the interface block (the `ip ospf cost` pattern at
-   `cli.js:6372`), add `config.stpPorts` to `toDoc()`/`fromDoc()` (`device.js:1492`, `:1555`), default absent so
+   `cli.js:6412`), add `config.stpPorts` to `toDoc()`/`fromDoc()` (`device.js:1492`, `:1555`), default absent so
    older documents load unchanged.
 6. **S - the prose that now contradicts the code.** `docs/CLI.md:2930` records the `not modelled` answer as a fix;
    rewrite it as history, add a "Per-port tunables" subsection beside `:1900`, add the two commands to the table at
-   `docs/CLI.md:30` and to the help index (`engine/cli.js:6666` area).
+   `docs/CLI.md:30` and to the help index (`engine/cli.js:6706` area).
 7. **M, needs Jay's approval** - not part of this stream: `spanning-tree vlan <id> priority`, i.e. PVST. The
    model's one-tree answer (`STP_ONE_TREE`, `cli.js:649`) is deliberate and this plan does not move it.
 

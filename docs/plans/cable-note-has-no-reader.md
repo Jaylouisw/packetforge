@@ -19,12 +19,12 @@ than growing a second copy of the same table.
 | two doors write it, and refuse a non-string with a code | `setLinkLabel()` `engine/topology.js:728`; `PATCH /topologies/:id/links/:linkId` `server/index.js:1023-1050`, `E_BAD_LABEL` |
 | the loader restores it, or explains the cable | `label: l.label` `engine/topology.js:910`; `E_LINK_BAD_LABEL` `docs/ARCHITECTURE.md:329` |
 | a test pins that it survives a save | `test/link-roundtrip.test.js:158-179` |
-| **nothing reads it** | `.label` appears in `engine/cli.js` exactly twice (`:8807`, `:10790`), both `dev.label`; `link.label` and `l.label` appear nowhere in `web/app.js` or `web/canvas.js`; `renderLinkInspector()` (`web/app.js:2370-2466`) shows Type, Media, Rate, Duplex, Length, LAG, State, catalogue parts, endpoints — no Note |
-| the console can pull a cable and cannot measure one | `_link()` `engine/cli.js:7122`; `link length l5 400` answers `% Invalid input: link length l5 400 - expected up, down or state` |
+| **nothing reads it** | `.label` appears in `engine/cli.js` exactly twice (`:8847`, `:10830`), both `dev.label`; `link.label` and `l.label` appear nowhere in `web/app.js` or `web/canvas.js`; `renderLinkInspector()` (`web/app.js:2370-2466`) shows Type, Media, Rate, Duplex, Length, LAG, State, catalogue parts, endpoints — no Note |
+| the console can pull a cable and cannot measure one | `_link()` `engine/cli.js:7162`; `link length l5 400` answers `% Invalid input: link length l5 400 - expected up, down or state` |
 | the browser can | length field + **Set** `web/app.js:2397-2410`, `PATCH` `:2452`; engine `setLinkLength()` `engine/topology.js:694` re-runs `validateLink()` |
-| `link state` prints four of the cable's facts | measured: `Link l5  SW1:Fa0/1 <-> SW2:Fa0/1` / `  state: up, changed at 0 ms` — `engine/cli.js:7131-7149` |
+| `link state` prints four of the cable's facts | measured: `Link l5  SW1:Fa0/1 <-> SW2:Fa0/1` / `  state: up, changed at 0 ms` — `engine/cli.js:7171-7189` |
 | a cable keeps thirteen fields | `engine/link.ts:136-196` (`type`, `mediaId`, `speedMbps`, `duplex`, `lengthM`, `lagId`, `patchCord`, `label`, `state`, `stateSinceMs`, plus id and two ends) |
-| the word after `at <ms>` is eaten | measured: `link up l5 at 5 flurbish` → `Link l5 is already up.` — `args.indexOf('at')` `engine/cli.js:7158` finds the first `at` and nothing looks past the value |
+| the word after `at <ms>` is eaten | measured: `link up l5 at 5 flurbish` → `Link l5 is already up.` — `args.indexOf('at')` `engine/cli.js:7198` finds the first `at` and nothing looks past the value |
 | the tail sweep has no `link` row | `TAIL` `test/no-command-swallows-a-word.test.js:203-248`, 28 rows, none of them `link` |
 
 Measured block, verbatim:
@@ -52,7 +52,7 @@ The cable is 40 m of `1000base-t` carrying a ping whose round trip the engine it
    which names no slot a second word could fill. A worker with only a console cannot reproduce the 40 km ping
    `docs/plans/example-labs.md:103` wants.
 3. **`link state` is the one object view in the console with no physical block.** A port has `show interfaces`
-   (`engine/cli.js:10184-10250`), a box has `show version`, a cable has two lines. Medium, length, negotiated rate,
+   (`engine/cli.js:10224-10290`), a box has `show version`, a cable has two lines. Medium, length, negotiated rate,
    duplex, LAG, patch cord and label are all held and none is printed — so the answer to "why is this ping 0.2 ms"
    is not in the command named after the cable.
 4. **`link <up|down> <id> at <ms>` swallows whatever follows.** `link up l5 at 5 flurbish` cuts nothing, refuses
@@ -78,7 +78,7 @@ words took in #2053.
 whole reason the field exists. `none`, and an empty tail, clear it. Refusals are `setLinkLabel()`'s own
 (`E_BAD_LABEL`, `E_NO_LINK`). With step 1 landed this is the pair that turns the field from write-only into readable.
 
-**4. `at` must be the last clause (S).** In `_link()` (`engine/cli.js:7158`), read the instant, then refuse any token
+**4. `at` must be the last clause (S).** In `_link()` (`engine/cli.js:7198`), read the instant, then refuse any token
 after it: `% Invalid input: link up l5 at 5 flurbish - the instant is the last word`, naming the word, and add the
 row to `TAIL` (`test/no-command-swallows-a-word.test.js:203-248`). The existing sentences stay: `% Incomplete
 command: link down <linkId> at <ms>` and `% Invalid time: -5`.

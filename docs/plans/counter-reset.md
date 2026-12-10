@@ -18,10 +18,10 @@ from before the fix plus the traffic after it, with nothing to say which is whic
 | one port's tally, and its shape with nothing counted | `emptyPort()` `engine/flow.js:382` - `packetsIn/bytesIn/packetsOut/bytesOut`, four transport fields, `drops {total, byReason}` |
 | read side: a missing row already reads as a truthful zero | `portCounters()` `engine/flow.js:516` returns `c.ports[String(port)] \|\| emptyPort()` |
 | what the API publishes | `counterSnapshot()` `engine/flow.js:403` -> `runtime[id].counters` at `server/index.js:404`, `:1293`; `counted` distinguishes "no row" from "zero" |
-| what the console prints | the two lines at `engine/cli.js:5914-5915`, drop summary at `:5919`; the view starts at `:5794` |
+| what the console prints | the two lines at `engine/cli.js:5954-5955`, drop summary at `:5959`; the view starts at `:5834` |
 | the console's only reader | `Simulator.portCounters(devId, port)` `engine/simulator.js:1151` |
 | the one reset that exists | `resetFlowState()` `engine/flow.js:366`, called from `server/index.js:1440` when a topology replaces its flow state - it wipes flows, counters and the id allocator together |
-| no `clear` word, no arm for one | `EXEC_WORDS` `engine/cli.js:76-89` is enable/configure/converge/show/ping/link/links/traceroute/exit/logout/quit/help; the dispatch chain at `:769` has no `clear`; `_help()` `:6309` lists what exists |
+| no `clear` word, no arm for one | `EXEC_WORDS` `engine/cli.js:76-89` is enable/configure/converge/show/ping/link/links/traceroute/exit/logout/quit/help; the dispatch chain at `:769` has no `clear`; `_help()` `:6349` lists what exists |
 | no prompt machinery to print `[confirm]` with | `CliSession.run()` takes one line and returns output; `grep -n "pendingPrompt\|needsConfirm\|awaiting" engine/cli.js` finds nothing |
 | the guards already in place | `test/counters-agreement.test.js` (console == payload, port by port, reason by reason), `test/interface-counters.test.js`, `test/counter-payload.test.js` |
 | how hot this code is | last touched by #1428 (2026-11-11); before that #1330, #1258, #1252 - four additive fixes |

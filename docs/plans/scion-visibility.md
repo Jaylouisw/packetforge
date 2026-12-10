@@ -46,10 +46,10 @@ SCION path: valid, 2 segments, 3 hops, 4 ms, mtu 1500, underlay UDP/30041
 | a renderer was written for a CLI body that does not exist | `describePath()` `engine/scion.js:852`, under the heading "rendering (the CLI 'show scion paths' body)" `:848-850`; its only caller is `test/scion.test.js:509` |
 | refused compositions keep their error code so a view can explain them | `buildPath()`'s internal `fail()` `engine/scion.js:570-577`; the comment at `:567` says so in as many words |
 | four more exports have no product caller | `firstHop()` `:633` (no caller at all, not even a test), `parseEndpoint()` `:284`, `formatEndpoint()` `:369`, `segmentHops()` `:502` - tests only |
-| the console has the config spelling and nothing else | `engine/cli.js:2340` (`scion <isd-as>`), `:2349` (`no scion`), `:9593` (running-config), `:10074` (help row), the word table `:252`; 11 grep hits in 10,206 lines |
+| the console has the config spelling and nothing else | `engine/cli.js:2379` (`scion <isd-as>`), `:2388` (`no scion`), `:9633` (running-config), `:10114` (help row), the word table `:252`; 11 grep hits in 10,206 lines |
 | the browser renders four SCION event types that can never fire | `web/app.js:2714-2718` handles `scion-path`/`scion-hop`/`scion-drop`/`scion-delivered`; the only route that could emit them, `server/index.js:1214-1276`, calls `sim.ping()` at `:1276` |
-| `ping` is one EXEC verb that already has a family keyword | `engine/cli.js:209`, and the `ping ip|ipv6` split added for #1759 at `:6195-6230` |
-| a `show` view with nothing to report states why | `_showDns()` `engine/cli.js:6709`: `% This device is not a DNS server (no "dns zone" configured)` |
+| `ping` is one EXEC verb that already has a family keyword | `engine/cli.js:209`, and the `ping ip|ipv6` split added for #1759 at `:6235-6270` |
+| a `show` view with nothing to report states why | `_showDns()` `engine/cli.js:6749`: `% This device is not a DNS server (no "dns zone" configured)` |
 | the refusal helper for a tail a view does not take | `showNoTail()` `engine/cli.js:884` |
 | the docs promise the config form only | `docs/CLI.md:367`, `docs/SIMULATION.md:625-632` (§5.8) |
 | a doc citation had already drifted, and is now fixed | `docs/SIMULATION.md` §5.8 used to cite `engine/simulator.js:2407` for `pingScion()`; the table cites `:3198-3268` |
@@ -78,7 +78,7 @@ SCION path: valid, 2 segments, 3 hops, 4 ms, mtu 1500, underlay UDP/30041
    canonical id, `engine/simulator.js:2926`): one row per AS with the device that holds it, its ISD-AS, core or
    non-core, and its segment count. `show scion members <isd-as>` filters; bare `show scion` is the same table
    with a count line. Zero members prints the sentence, not a header: `% No device on this topology carries a
-   "scion <isd-as>" line` (the `_showDns()` shape, `engine/cli.js:6743`). Touch: `SHOW_VIEW_WORDS` `:222-237`,
+   "scion <isd-as>" line` (the `_showDns()` shape, `engine/cli.js:6783`). Touch: `SHOW_VIEW_WORDS` `:222-237`,
    a `what === 'scion'` branch beside `:8678`, `_help()` `:10074`, `docs/CLI.md:367`, new
    `test/scion-show.test.js`.
 2. **S - `show scion segments [<isd-as>]`.** The beaconed table: type, from, to, hop count, latency, MTU, one
@@ -94,7 +94,7 @@ SCION path: valid, 2 segments, 3 hops, 4 ms, mtu 1500, underlay UDP/30041
    (`engine/scion.js:661`), `hops|latency` to `preferLatency` (`:665`). A tail the view does not take goes to
    `showNoTail()` (`engine/cli.js:884`), not to a silent drop (#1403's rule).
 4. **S - `ping scion <isd-as|device>` as a form of `ping`, not a new verb.** `ping` is one EXEC word already
-   (`engine/cli.js:209`) and its family split (`ip|ipv6`, `:6195-6230`) is the seam: `scion` becomes the third
+   (`engine/cli.js:209`) and its family split (`ip|ipv6`, `:6235-6270`) is the seam: `scion` becomes the third
    family, a target canonicalised like step 3's, and the report is `pingScion()`'s path, hop list and
    delivered/drop reason in the same "Type escape sequence to abort." shape. Measured today it answers
    `% Unrecognized "1-ff00:0:120"`. **Do not** add a config-mode `scion ping`: the branch at `:2342` eats the
@@ -107,7 +107,7 @@ SCION path: valid, 2 segments, 3 hops, 4 ms, mtu 1500, underlay UDP/30041
 6. **S - docs.** `docs/CLI.md:367` gains the three show forms and the ping form; its `show`-forms table is typed
    by `test/docs-show-commands.test.js`, so a row without a handler is a red suite and a handler without a row
    is an untested promise. `docs/SIMULATION.md` §5.8 gains one Modelled row for the views and the `:632`
-   citation moves to `:3198`; `engine/cli.js:1029`'s protocols pointer gains `show scion members`.
+   citation moves to `:3238`; `engine/cli.js:1029`'s protocols pointer gains `show scion members`.
 
 ## Risks and test strategy
 

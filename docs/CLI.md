@@ -3439,6 +3439,30 @@ With **no simulation run** behind the device the tree is not reported at all, an
 `show interfaces` makes for its counters. That sentence is about this session, not about the lab; printing a
 lab fact before anything has looked is how a lab gets declared loop-free before anyone has run it.
 
+The two per-port tunables a Catalyst has are not modelled, and they are answered differently because they are
+different kinds of thing. `spanning-tree cost` is a global verb this model does not run, so it is named as a gap
+with the bridge priority beside it. `spanning-tree port-priority` is not a global verb at all - a box takes it on
+one port, in interface configuration mode, with a default of 128 - so at `(config)#` the answer names the mode,
+and on a port it names the command, quotes the default and says what did not change:
+
+```
+sw1(config)#spanning-tree port-priority 16
+% spanning-tree port-priority belongs to an interface: enter one first, e.g. interface Gi1/0/1
+sw1(config-if)#spanning-tree port-priority 16
+% spanning-tree port-priority is not modelled: a box sets one port's priority there (default 128), and this console keeps one bridge priority, so nothing was changed
+  a port priority is the high half of the port ID that breaks a tie between two equal paths; the election here turns on `spanning-tree priority <0-61440 in 4096 steps>`
+sw1(config-if)#no spanning-tree port-priority
+% spanning-tree port-priority is not modelled, so there is nothing to remove: a box would put the port back to its default priority (128), and this console keeps one bridge priority, which is unchanged
+```
+
+Both forms used to fall through to the unknown-word sentence, which called a command their switch has a typo, and
+the `no` form's only named exit - `no spanning-tree` - clears the *bridge* priority, so the refusal offered the
+operator a command that moves the election the port priority was being used to steer. The range is deliberately
+not printed: the Catalyst books and the CCNP `?` capture agree on `0-240` in increments of 16, while the NX-OS book
+prints `0-224` in increments of 32, and this console serves boxes from more than one family - the default `128` is
+the field they agree on. `research/stp-port-priority-refusal.md` records the split, the captures, and what a
+`show running-config` / `Prio.Nbr` transcript would settle next.
+
 ### Reading `show etherchannel summary`
 
 ```
@@ -3542,7 +3566,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6175`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6215`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5072,7 +5096,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3439`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3479`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3358-3444`:
 
 ```
@@ -5845,7 +5869,7 @@ sw1(config)#no vlan 30 flurbish
 % no vlan takes one VLAN id and nothing after it: the word "flurbish" was not used, and VLAN 30 was not removed
 sw1(config)#no access-list 101 flurbish
 % no access-list takes one number or name and nothing after it: the word "flurbish" was not used, and access
-  list 101 is still here
+  list 101 was not removed
 r1(config)#no hostname flurbish
 % `no hostname` takes no argument: it clears the name (the word "flurbish" was not used - the hostname is
   still "sw9")
@@ -5857,13 +5881,15 @@ r1(config)#no ip dhcp pool LAN flurbish
 Six branches: `no vlan`, `no access-list`, `no hostname`, `no ip dhcp pool`, `no dns zone` and `no scion`. The
 surplus word is read before the lookup, because a parser reads the line before it runs it - `no vlan 77 flurbish`
 is an error about the line, not a report that VLAN 77 is missing - and it is read before the rules that judge the
-operand, so `no vlan 1 flurbish` is a syntax error rather than `%Default VLAN 1 may not be deleted.`
+operand, so `no vlan 1 flurbish` is a syntax error rather than `%Default VLAN 1 may not be deleted.` What the
+sentence ends on is "was not removed", never "is still here": a list of 199 may never have been written, and a
+refusal that asserted it exists would be a lie of its own.
 
 `no access-list` with no operand at all was the same hole from the other side: it deleted `config.acls[undefined]`
 and answered `Access list undefined removed`, printing a JavaScript value as a list's name. It now asks for the
-number. `test/no-surplus-word-erase.test.js` holds all thirteen checks - one per erase branch, the `undefined`
-receipt, the four correct lines still working, and the help key keeping its own refusal - and seven of them failed
-before the fix.
+number. `test/no-surplus-word-erase.test.js` holds the checks - one per erase branch, the `undefined` receipt, the
+four correct lines still working, the missing list, and the help key keeping its own refusal - and seven of them
+failed before the fix.
 
 
 The table behind it is `NO_FORMS` in `engine/cli.js`: 41 branches — 16 in config mode, 17 at an interface, 8 in a

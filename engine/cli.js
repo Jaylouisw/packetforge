@@ -1313,7 +1313,7 @@ function showIpv6Usage() {
 // only tunable is the bridge priority. Shared by `spanning-tree <verb>` and `no spanning-tree <verb>` so both answer
 // the same way - the `no` form used to ignore the word entirely and clear the priority whatever was asked (#1501).
 const STP_UNMODELLED = ['portfast', 'edge', 'bpduguard', 'bpdufilter', 'cost', 'guard', 'link-type',
-  'mode', 'mst', 'loopguard', 'root', 'backbonefast', 'uplinkfast'];
+  'mode', 'mst', 'loopguard', 'root', 'backbonefast', 'uplinkfast', 'port-priority'];
 
 // Per-VLAN spanning tree is a real IOS concept this model deliberately does not have, so both directions refuse it
 // in the same words. The set form explained that and the `no` form instead called `vlan` an *unknown* sub-command,
@@ -1992,6 +1992,41 @@ class CliSession {
     return ' - the hostname is still "' + (this.device.config.hostname || this.device.name) + '"';
   }
 
+  // `spanning-tree port-priority` is a real per-port tunable on every Catalyst - the sibling of
+  // `spanning-tree cost` - and this console answered both forms of it as an *unknown* sub-command:
+  //
+  //   sw1(config-if)#spanning-tree port-priority 16
+  //   % Unknown spanning-tree sub-command "port-priority": the only form is `spanning-tree priority <0-61440 in 4096 steps>`
+  //   sw1(config-if)#no spanning-tree port-priority
+  //   % Unknown spanning-tree sub-command "port-priority": the only form here is `no spanning-tree` (clears the bridge priority), or `no spanning-tree priority`
+  //
+  // Two false notes, and the second is destructive. The word is not unknown - it is how an operator steers the
+  // root-port tie-break, and this console's whole `Prio.Nbr` column is that port ID - so the sentence sends them
+  // hunting a typo in a command their switch has (the false fact #1493 and #1509 fixed for `portfast` and
+  // `vlan`). And the `no` form's only named exit, `no spanning-tree`, clears the *bridge* priority. `cost` was
+  // already in STP_UNMODELLED and answered honestly; this verb was missing from the list. A box keeps the priority
+  // per port (default 128) and this model keeps none (engine/stp.js:104), so the answer says that and nothing was
+  // written. The range stays out of it: the Catalyst books and a CCNP `?` capture agree on 0-240 in steps of 16,
+  // the NX-OS book prints 0-224 in steps of 32, and this console serves more than one family - the default is the
+  // one value they share (research/stp-port-priority-refusal.md).
+  _stpPortPriorityRefusal(removing) {
+    // On a box this lives in interface configuration mode, so at `(config)#` it is refused for its mode, not for
+    // existing: name the mode and a port of this device, as the `ip nat inside` door already does.
+    if (this.mode !== MODE_IFACE) {
+      const first = this.device.interfaces && this.device.interfaces.keys().next().value;
+      return ['% spanning-tree port-priority belongs to an interface: enter one first, ' +
+        (first ? 'e.g. interface ' + first : 'then set it there')];
+    }
+    if (removing) {
+      return ['% spanning-tree port-priority is not modelled, so there is nothing to remove: a box would put the ' +
+        'port back to its default priority (128), and this console keeps one bridge priority, which is unchanged'];
+    }
+    return ["% spanning-tree port-priority is not modelled: a box sets one port's priority there (default 128), " +
+      'and this console keeps one bridge priority, so nothing was changed',
+      '  a port priority is the high half of the port ID that breaks a tie between two equal paths; the election ' +
+      'here turns on `spanning-tree priority <0-61440 in 4096 steps>`'];
+  }
+
   _configMode(tokens) {
     const out = [];
     // A config command word may be shortened to what is still unique, exactly as an EXEC one may: `host r1` is
@@ -2045,6 +2080,10 @@ class CliSession {
       // `spanning-tree portfast` came back "Usage: spanning-tree priority <0-61440>" and `spanning-tree cost 19`
       // came back "19 is not a valid bridge priority", which is an answer to a question nobody asked (#1493).
       const verb = (tokens[1] || '').toLowerCase();
+      // The per-port tunable gets its own sentence before the shared one below: `cost` and `portfast` are answered
+      // as global verbs this model does not run, but a port priority is not a global concept, and the unknown-word
+      // sentence this verb fell through to handed the operator a command that clears the bridge priority.
+      if (verb === 'port-priority') return this._stpPortPriorityRefusal(false);
       if (verb && verb !== 'priority') {
         if (STP_UNMODELLED.indexOf(verb) !== -1) {
           return ['% spanning-tree ' + verb + ' is not modelled: this device runs one spanning tree, and its only ' +
@@ -2358,6 +2397,7 @@ class CliSession {
         return ['% ' + STP_ONE_TREE + ': there is no per-VLAN tree to remove, so the removal that exists is ' +
           '`no spanning-tree priority`, which takes the bridge priority off'];
       }
+      if (verb === 'port-priority') return this._stpPortPriorityRefusal(true);
       if (verb && verb !== 'priority') {
         if (STP_UNMODELLED.indexOf(verb) !== -1) {
           return ['% spanning-tree ' + verb + ' is not modelled, so there is nothing to remove: this device runs ' +

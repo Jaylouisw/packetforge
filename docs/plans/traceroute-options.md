@@ -13,19 +13,19 @@ IPv6 question it refuses to *ask*.
 | fact | evidence |
 |---|---|
 | the walk, and two knobs it already takes | `Simulator.traceroute(srcId, dstIp, opts)` `engine/simulator.js:754`; `opts.maxHops` clamped 1-64, default 30 (`:756`); `opts.probes` clamped 1-10, default 3 (`:757`) |
-| the console passes neither | `_traceroute()` `engine/cli.js:5018` reads `tokens[0]` and nothing else; the only call is `this.sim.traceroute(this.device.id, target)` (`:5052`) |
-| the index promises the hop limit anyway | `help` `engine/cli.js:8081`: `traceroute\|tracert <address\|name> [max <n>]`; `docs/CLI.md:3944-3948` records the half as "indexed and not implemented" |
+| the console passes neither | `_traceroute()` `engine/cli.js:5058` reads `tokens[0]` and nothing else; the only call is `this.sim.traceroute(this.device.id, target)` (`:5092`) |
+| the index promises the hop limit anyway | `help` `engine/cli.js:8121`: `traceroute\|tracert <address\|name> [max <n>]`; `docs/CLI.md:3944-3948` records the half as "indexed and not implemented" |
 | and the word is swallowed, not refused | measured on `examples/lab2-router-two-subnets.json`: `traceroute 10.0.2.2 max 2` prints 30 hop lines (33 lines of output). `... numeric`, `... ttl 1`, `... probes 1`, `... source eth0` each print the same trace, unchanged |
-| `ping` refuses strays, and says so | `% Unrecognized "<word>" (ping <address\|name> [<count 1-50>] [at <ms>])` `engine/cli.js:4658`, since #1379 - so the two commands read side by side in one ticket disagree about their own grammar |
+| `ping` refuses strays, and says so | `% Unrecognized "<word>" (ping <address\|name> [<count 1-50>] [at <ms>])` `engine/cli.js:4698`, since #1379 - so the two commands read side by side in one ticket disagree about their own grammar |
 | only a test can reach the knobs | `test/icmp-errors-traceroute.test.js:75,95,108,148` call `sim.traceroute(..., { maxHops })`; no console test can, because the console has no syntax for it |
 | a hop knows no box | hops are pushed with `dev: null` (`engine/simulator.js:781`, `:789`, `:798`), although `_icmpErrorTo()` emits `dev: dev.id` one frame earlier (`:3917`) |
 | a probe carries no size | `const bits = latencyLib.pingFrameBits()` (`engine/simulator.js:769`); `ping` hands the same helper `opts.payloadSize` (`:660`, `:2535`) |
-| IPv6 is refused at the console | `engine/cli.js:5031-5032`: `% Invalid traceroute target: 2001:db8::1 (this console traces IPv4 paths only)` |
+| IPv6 is refused at the console | `engine/cli.js:5071-5072`: `% Invalid traceroute target: 2001:db8::1 (this console traces IPv4 paths only)` |
 | and the engine could not answer one anyway | `_forwardL3v6()` decrements `hopLimit` and at `<= 0` emits `{type:'drop', reason:'hop limit exceeded'}` and returns (`engine/simulator.js:2493-2496`); `ICMPV6_TYPES` (`engine/ipv6.js:21-28`) holds 128/129/133-136 only - no time-exceeded (3), no destination-unreachable (1). `docs/SIMULATION.md:296` lists both as absent |
 
 ## What is missing, ranked
 
-1. **A documented option that does nothing** (`docs/CLI.md:3944`, `engine/cli.js:8081`). `max` is the one word a
+1. **A documented option that does nothing** (`docs/CLI.md:3944`, `engine/cli.js:8121`). `max` is the one word a
    reader is told to use to shorten a trace, and the engine has taken `maxHops` since the walk landed. The console
    is the only layer that cannot pass it, so a 30-hop wall of stars is printed where two hops were asked for.
 2. **Every trailing word is dropped in silence.** `traceroute 10.0.2.2 probe 1` reads as a successful command and

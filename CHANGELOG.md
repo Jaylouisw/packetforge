@@ -9,6 +9,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A word after the object on a `no` line was never read, and the object named before it was erased anyway.**
+  Six erase branches read the operand they needed and dropped the rest, so `no vlan 30 flurbish` removed VLAN 30,
+  `no access-list 101 flurbish` removed a list Fa0/0 had applied in, `no hostname flurbish` cleared the name,
+  `no ip dhcp pool LAN flurbish` removed the pool, `no dns zone example.com flurbish` removed the zone with its
+  records, and `no scion flurbish` dropped the AS - each with the receipt the right line prints. Measured on `main`
+  at `2c61881d`, a generic L2 switch and a Cisco 2811. A box parses a whole line before it runs any of it, so a
+  surplus word is a syntax error and nothing moves - the rule this console already speaks in `no ip
+  default-gateway 10.0.0.254 flurbish`, in `no spanning-tree priority flurbish`, and in the set forms `ip dhcp pool
+  P1 flurbish` (#2032) and `vlan 30 20` (#2260). One sentence, built in `_noSurplusLine`, says how much the line
+  takes, which words were not used, and what still holds; the word is read before the lookup and before the
+  reserved-VLAN rules, so `no vlan 77 flurbish` is an answer about the line and not a report that VLAN 77 is
+  missing, and the sentence ends on "was not removed" rather than claiming a list nobody wrote is "still here".
+  `no access-list` with no operand at all was the same hole from the other side - it deleted `config.acls[undefined]`
+  and answered "Access list undefined removed" - and now asks for the number. `test/no-surplus-word-erase.test.js`
+  pins all six branches (13 cases, 7 red without the change), and the `no` section of `docs/CLI.md` shows the
+  refusals beside the help-key ones #1694 fixed.
+
+- **A spanning-tree command every Catalyst has was answered as a word this console had never heard, and the
+  `no` form's only way out cleared the bridge priority.** `spanning-tree port-priority` is the per-port half of the
+  root-port tie-break - the `Prio.Nbr` column this console already prints is the port ID it writes into - and it was
+  missing from the list of real-but-unmodelled spanning-tree verbs, so it fell through to the unknown-word sentence.
+  Measured on `main` at `62a48870`, the `C2960X-24TS-L` entry: `spanning-tree port-priority 16` at `(config-if)`
+  answered "Unknown spanning-tree sub-command", and `no spanning-tree port-priority` answered with the same unknown
+  word plus the one command that *does* change the election, `no spanning-tree` (which clears the bridge priority -
+  the defect #1501 fixed for `portfast`, one door over). The verb is now admitted, and both forms answer in this
+  console's voice: on a port it names the command, quotes the default a box uses (128) and says nothing was changed;
+  at `(config)#` it names the mode the command belongs to and a port of this device to type, because that is why a
+  box refuses it there. The range is deliberately not stated - the Catalyst books and a CCNP `?` capture agree on
+  0-240 in steps of 16 while the NX-OS book prints 0-224 in steps of 32, and this console serves more than one
+  family, so the default is the only value every book shares. `test/stp-port-priority-refusal.test.js` pins it (24
+  assertions, 15 of them red without the change, including a bridge priority set beforehand that must still read
+  4097 afterwards); `research/stp-port-priority-refusal.md` carries the six sources and what a transcript would
+  settle next, and the `spanning-tree` section in `docs/CLI.md` shows the three answers
+
 - **A refusal that told the operator to type a line the console refuses.** The two-ways sentence for a numeric word
   after a VLAN id printed, for every run of digits, "one id per line: `vlan 30` then `vlan 0`" - and `vlan 0` answers
   "% VLAN id 0 is outside 1-4094", as do 4095 and above and the reserved 1002-1005. The refusal's own advice could not
@@ -1128,7 +1162,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and never mentioned the word it had dropped, and a typo read as a complete answer too. It was the last `show`
   view that dropped a tail: every sibling refuses it through `showNoTail` (#1403, #2097). It now refuses the
   word by name, says what it does print, and points at the `Prefixes` block and `Interfaces` line that answer
-  the narrower question. `test/show-argument-refusal.test.js` gains 13 checks; the two `cli.js:7744` citations
+  the narrower question. `test/show-argument-refusal.test.js` gains 13 checks; the two `cli.js:7784` citations
   in `docs/BGP-POLICY.md` were re-pointed to `_help()` now that the line moved.
 - **`switchport mode` took a second word and obeyed the first one.** Every command reference prints the
   syntax as one keyword choice - `switchport mode {access | dot1q-tunnel | dynamic {auto | desirable} |
