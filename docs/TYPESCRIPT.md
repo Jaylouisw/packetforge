@@ -36,42 +36,62 @@ throwaway-shaped guard code and it is typed; that is the point of it being the f
 
 The ledger. One row per converted file, and the row is added by the commit that does the
 conversion — a file that is not in this table has not been converted, whatever its extension says.
-Line counts are `wc -l` on the converted file, so they include the annotations.
+Line counts are `wc -l` on the converted file, so they include the annotations, and they grow when
+the file does.
 
 | File | Lines | Converted by |
 |---|---|---|
+| `scripts/check-control-bytes.ts` | 110 | `a004642b` (#2477) |
 | `engine/segment.ts` | 233 | `53bee0cf` (#2483) |
+| `scripts/canonical.ts` | 176 | `ec514342` (#2484) |
 | `engine/link.ts` | 243 | `628fc3f5` (#2494) |
 | `engine/lag.ts` | 710 | `0eb0ad3e` (#2504) |
 
-The SHA is the commit in the converting branch; the pull request number is the handle that survives
-the squash merge onto `main`, so cite the number when the commit id has moved on.
+Five conversions, in the order they landed. `scripts/check-control-bytes.ts` is the file the rest
+of this page points at as the shape to copy. `scripts/canonical.ts` brought the syntax guard with
+it: `scripts/syntax-check.js` learned to parse `.ts` in the same commit, because `node --check`
+cannot read an annotation, so the gate that proves every file loads had been skipping each converted
+one. Both of those rows are older than this table — it was written after `engine/lag.ts` and listed
+only the three engine modules.
 
-The first row is also the template: `engine/segment.js` went from 130 lines to 236 in that commit, and
-the net 106 lines it added are the interfaces describing the shapes the walk reads. `#2504` later took
-the file's own copy of `MemberSuspension` out of it — the shape `engine/lag.ts` now declares — which is
-the 233 the row reads today. Nothing was left untyped; the two places a type is written by hand rather
-than inferred are `engine/lag.ts`'s `memberSuspension()` — JavaScript when this row was written, and
-the module row three converts — and `VlanConfig.mode`, which is `string` because the untyped
-`Interface` constructor cannot prove the union `'access' | 'trunk'`.
+Six more `.ts` files were born that way rather than converted — `scripts/check-no-any.ts`,
+`scripts/check-module-paths.ts`, `scripts/github-api.ts` and three `test/*.test.ts` suites — so they
+are not conversions and have no row. They are typechecked because `scripts/**/*.ts` and
+`test/**/*.test.ts` are in `tsconfig.json`'s `include`; `git ls-tree -r --name-only HEAD -- '*.ts'`
+is the whole list either way.
 
-Row two is the shapes rather than the walk: `engine/link.js` went from 139 lines to 243, and the net
-104 are `LinkOptions` (what a saved document is allowed to hand the constructor), `SerializedLink`
-(what `serialize()` writes back, with `label?` and `stateSinceMs?` because both are written only when
-they mean something) and the two `unknown`s — a cable `label` and a `stateSinceMs`, the only two
-values on that boundary a document can put anything into. Both are narrowed by the guards that were
-already there (`labelProblem()`, and `Number()` + `isFinite()`), so the annotations describe the
-rules #1513 and #1323 put in place rather than restating them more weakly.
+The SHA is the commit in the converting branch, and none of the five is on `main`: the squash merge
+is what `git log --follow` finds there. The pull request number is the handle that survives the
+merge, and it outlives the branch, so cite the number when the commit id has moved on.
 
-Row three is the module the two above were already reaching for. `engine/segment.ts` required `./lag`
-without an extension because `lag.js` was still JavaScript, so converting this file would have broken
-that one, in a file no conversion edited, for a reason nobody would connect to the diff -
-`engine/lag.js` went from 542 lines to 710, and the net 168 are the shapes its three jobs share:
-`LagConfig` (what `normalizeLag()` returns and what everything downstream is handed), `MemberPort` and
-`KnownMember` (what `validateLag()` is asked to check, every field of it `unknown` because a saved lab
-supplies it), `LagProblem` and `LagVerdict` (its answer), `MemberSuspension`, and a `NegotiationVerdict`
-that is a discriminated union rather than a boolean beside a maybe-string: a pair that bundles has no
-reason to give, and a pair that does not always has one.
+The `engine/segment.ts` row is also the template: `engine/segment.js` went from 130 lines to 236
+in that commit, and the net 106 lines it added are the interfaces describing the shapes the walk
+reads. `#2504` later took the file's own copy of `MemberSuspension` out of it — the shape
+`engine/lag.ts` now declares — which is the 233 the row reads today. Nothing was left untyped; the
+two places a type is written by hand rather than inferred are `engine/lag.ts`'s
+`memberSuspension()` — JavaScript when this row was written, and the last row converts — and
+`VlanConfig.mode`, which is `string` because the untyped `Interface` constructor cannot prove the
+union `'access' | 'trunk'`.
+
+The `engine/link.ts` row is the shapes rather than the walk: `engine/link.js` went from 139 lines
+to 243, and the net 104 are `LinkOptions` (what a saved document is allowed to hand the
+constructor), `SerializedLink` (what `serialize()` writes back, with `label?` and `stateSinceMs?`
+because both are written only when they mean something) and the two `unknown`s — a cable `label`
+and a `stateSinceMs`, the only two values on that boundary a document can put anything into. Both
+are narrowed by the guards that were already there (`labelProblem()`, and `Number()` +
+`isFinite()`), so the annotations describe the rules #1513 and #1323 put in place rather than
+restating them more weakly.
+
+The `engine/lag.ts` row is the module the two engine rows above were already reaching for.
+`engine/segment.ts` required `./lag` without an extension because `lag.js` was still JavaScript,
+so converting this file would have broken that one, in a file no conversion edited, for a reason
+nobody would connect to the diff - `engine/lag.js` went from 542 lines to 710, and the net 168 are
+the shapes its three jobs share: `LagConfig` (what `normalizeLag()` returns and what everything
+downstream is handed), `MemberPort` and `KnownMember` (what `validateLag()` is asked to check,
+every field of it `unknown` because a saved lab supplies it), `LagProblem` and `LagVerdict` (its
+answer), `MemberSuspension`, and a `NegotiationVerdict` that is a discriminated union rather than
+a boolean beside a maybe-string: a pair that bundles has no reason to give, and a pair that does
+not always has one.
 
 Two values on that boundary are genuinely unknown and are narrowed rather than asserted. One is the
 frame a hash is taken from - a document's own frame record, read through `isObject()` and stringified
@@ -162,7 +182,7 @@ npm run check:no-any     # just the scan for `any`
 | `strict`, `noImplicitAny`, `strictNullChecks` | The point. `strictNullChecks` is where most of the real bugs are: a `Buffer \| undefined` from an index is a crash the type system was told to ignore |
 | `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns` | A dead binding in a converted file is usually a line the conversion did not update |
 | `noEmit: true` | There is no output. `node` is the build |
-| `allowJs: false` | The 770 `.js` files under `engine/`, `server/`, `devices/`, `web/`, `scripts/`, `examples/` and `test/` predate the rule — the tally `node scripts/syntax-check.js` prints at this tree, 770 of the 781 files it parses. `695` of them are in `test/`, and a new suite adds one, so read the number off the command: `git ls-tree -r --name-only HEAD -- engine server devices web scripts examples test | grep -c '\.js$'`. A checker that went red on all of them would be switched off within a week. A file enters the typecheck when it is converted |
+| `allowJs: false` | The `.js` files under `engine/`, `server/`, `devices/`, `web/`, `scripts/`, `examples/` and `test/` predate the rule — they are the JavaScript figure in the line `node scripts/syntax-check.js` prints, and a new suite adds one, so take the count from the run rather than from this page: `git ls-tree -r --name-only HEAD -- engine server devices web scripts examples test \| grep -c '\.js$'`. Nine in ten of them sit in `test/`. A checker that went red on all of them would be switched off within a week. A file enters the typecheck when it is converted |
 | `module: commonjs`, `moduleResolution` defaulted | `package.json` is `"type": "commonjs"`, so a `.ts` file is loaded as CommonJS. The compiler is told the same thing the loader does, which is why `require()` is the right call and `import ... from` is not |
 | `types: ["node"]` | Only `@types/node` may declare globals implicitly: a stray ambient `@types` package is how a typecheck starts passing on types that do not exist |
 | `erasableSyntaxOnly: true` | The runtime erases; it does not transform. `enum`, `namespace` and parameter properties have no erasure and refuse to load (TS1294 at the typecheck instead). This flag is the reason that failure happens on the author's machine rather than on somebody's first run |

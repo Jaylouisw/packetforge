@@ -1,0 +1,135 @@
+{
+  "vendor": "cisco",
+  "model": "C9300-48UN",
+  "label": "Catalyst 9300-48UN",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9300-48UN - 48x 100M/1G/2.5G/5G Multigigabit RJ-45 Cisco UPOE (60 W a port, 645 W budget on the default 1100 W AC supply), network module slot shown with a C9300-NM-8X (8x 10G SFP+), 640 Gbps, StackWise-480.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "5G",
+    "poeOut": true,
+    "poeOutClass": "PoE++",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500,
+      5000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Gi1/1/1",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/2",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/3",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/4",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/5",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/6",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/7",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/8",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "fabric": {
+    "capacityMbps": 640000,
+    "kind": "switching fabric",
+    "note": "640 Gbps switching capacity (1120 Gbps with StackWise-480), 476.19 Mpps forwarding (833.33 Mpps stacked) - data sheet Table 9."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf"
+  ],
+  "notes": [
+    "Port census, speed and switching capacity: Cisco Catalyst 9300 Series data sheet, Table 1 (switch configurations: \"C9300-48UN | 48 port 5Gbps Multigigabit UPOE ports (5G/2.5G/1G/100M) | Modular uplinks | 1100W AC\") and Table 9 (bandwidth specifications: 640 Gbps, 1120 Gbps with stacking, 476.19 Mpps, 833.33 Mpps stacked); the same chassis appears in the Hardware Installation Guide, Product Overview Table 1.",
+    "Port map: data sheet Table 1 \"C9300-48UN | 48 port 5Gbps Multigigabit UPOE ports (5G/2.5G/1G/100M)\"; the architecture white paper says \"48x 100M/1G/2.5G/5G Copper ports\"; the Meraki 9300-M datasheet lists its -M twin as \"48-port 5GbE UPOE switch\". Table 9's 640 Gbps closes as 48x5x2 + 8x10x2, which only works if all 48 downlinks run at 5G.",
+    "Two documents disagree on the 48UXM/48UN PoE budget and this spec follows the data sheet. Data sheet Table 2: 48UXM 490 W and 48UN 645 W on the default PWR-C1-1100WAC-P, rising to 840 W and 995 W with a 350 W secondary. Hardware Installation Guide, Product Overview Table 1, prints the pair the other way round - 48UN 490 W, 48UXM 610 W - and its 610 W matches neither figure. The Meraki 9300-M datasheet's -M twins reproduce the data sheet row for row (48UXM-M 490 W then 840 W; 48UN-M 645 W then 995 W), so two independent documents outvote the HIG, and the same HIG row also gives the 48UN the 36+12 port split that belongs to the 48UXM - the signature of a transposed row rather than a later revision.",
+    "Uplink ceiling: the architecture white paper gives this model a single ASIC pair with optional uplink modules and no 100G uplinks, so the C9300X-NM-2C/4C 100G modules are not offered - data sheet Table 3 marks those two 9300X-only (footnote **).",
+    "Network module slot: data sheet Table 3 lists C9300-NM-4G (4x 1G), C9300-NM-4M (4x Multigigabit), C9300-NM-8X (8x 10G/1G), C9300-NM-2Q (2x 40G) and C9300-NM-2Y (2x 25G/10G/1G), and the text above that table states \"The default switch configuration does not include the network module.\" The eight Gi1/1/1-8 cages here are therefore this spec's stated configuration (a C9300-NM-8X fitted), not a shipped default - the 9300X specs in this catalogue model the empty slot instead. The module's ports carry their own numbering in module 1, and every network module port is line rate.",
+    "Stacking: StackWise-480, 480 Gbps, up to eight members - data sheet Table 5 and the Resiliency section: \"Cisco Catalyst 9300 Series modular uplink models (C9300 SKUs) support a high-speed back-panel stacking bandwidth solution (480 Gbps) with StackWise-480.\" StackPower is supported on the C9300 modular-uplink SKUs only; the 9300X SKUs run StackWise-1T at 1 Tbps, and the data sheet states that a mixed 9300/9300X stack runs at StackWise-480 speeds.",
+    "Power supplies: two field-replaceable PSU slots. PWR-C1-1100WAC-P is the default supply in data sheet Table 1; Table 2 gives the available PoE for that primary and for 350 W / 715 W / 1100 W / 1900 W secondaries. Table 4 lists the supply models (PWR-C1-715WAC-P, PWR-C1-1100WAC-P, PWR-C1-1900WAC-P, PWR-C1-1900WHV-T)."
+  ],
+  "poe": {
+    "budgetW": 645,
+    "standard": "802.3at",
+    "perPortW": 60,
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "note": "645 W on the default PWR-C1-1100WAC-P; 995 W with a 350 W secondary, 1360 W with 715 W, 1745 W with 1100 W, 2545 W with 1900 W (data sheet Table 2). 60 W per port is Cisco UPOE and 48 x 60 = 2880 W is the port ceiling. The HIG prints 490 W for this SKU - see the transposition note."
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "vendor": "cisco",
+  "model": "C9300-24UB",
+  "label": "Catalyst C9300-24UB",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst C9300-24UB - 24x 1G RJ-45 Cisco UPOE (60 W a port, 830 W budget on the default 1100 W AC supply), network module slot shown with a C9300-NM-8X (8x 10G SFP+), 208 Gbps, StackWise-480.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "1G",
+    "poeOut": true,
+    "poeOutClass": "PoE++",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Gi1/1/1",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/2",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/3",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/4",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/5",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/6",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/7",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/8",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "fabric": {
+    "capacityMbps": 208000,
+    "kind": "switching fabric",
+    "note": "208 Gbps switching capacity (688 Gbps with StackWise-480), 154.76 Mpps forwarding (511.90 Mpps stacked) - data sheet Table 9."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf"
+  ],
+  "notes": [
+    "Port census, speed and switching capacity: Cisco Catalyst 9300 Series data sheet, Table 1 (switch configurations: \"C9300-24UB | 24 ports Cisco UPOE, deep buffer | Modular uplinks | 1100W AC\") and Table 9 (bandwidth specifications: 208 Gbps, 688 Gbps with stacking, 154.76 Mpps, 511.90 Mpps stacked); the same chassis appears in the Hardware Installation Guide, Product Overview Table 1.",
+    "PoE arithmetic: data sheet Table 2, row \"C9300-24UB | PWR-C1-1100WAC-P | Default | 830 W\", read against that table's footnote \"* Limited by port number and port rating (e.g., 24 PoE+ 30W ports = 720W)\" and \"** Limited by design\". 24 x 60 W = 1440 W is the port-limited ceiling, so a bigger supply stops buying budget once the ports bind.",
+    "The B suffix is a buffer and scale variant, not a port or power variant: the HIG calls it \"Stackable 24 10/100/1000 Mbps UPOE ports that provide deep buffers and higher scale\" with the same 830 W as the plain C9300-24U, and data sheet Table 9 gives it the same 208 Gbps / 154.76 Mpps. Buffer depth and forwarding scale are not modelled by this catalogue, so the two specs differ only in their notes.",
+    "Network module slot: data sheet Table 3 lists C9300-NM-4G (4x 1G), C9300-NM-4M (4x Multigigabit), C9300-NM-8X (8x 10G/1G), C9300-NM-2Q (2x 40G) and C9300-NM-2Y (2x 25G/10G/1G), and the text above that table states \"The default switch configuration does not include the network module.\" The eight Gi1/1/1-8 cages here are therefore this spec's stated configuration (a C9300-NM-8X fitted), not a shipped default - the 9300X specs in this catalogue model the empty slot instead. The module's ports carry their own numbering in module 1, and every network module port is line rate.",
+    "Stacking: StackWise-480, 480 Gbps, up to eight members - data sheet Table 5 and the Resiliency section: \"Cisco Catalyst 9300 Series modular uplink models (C9300 SKUs) support a high-speed back-panel stacking bandwidth solution (480 Gbps) with StackWise-480.\" StackPower is supported on the C9300 modular-uplink SKUs only; the 9300X SKUs run StackWise-1T at 1 Tbps, and the data sheet states that a mixed 9300/9300X stack runs at StackWise-480 speeds.",
+    "Power supplies: two field-replaceable PSU slots. PWR-C1-1100WAC-P is the default supply in data sheet Table 1; Table 2 gives the available PoE for that primary and for 350 W / 715 W / 1100 W / 1900 W secondaries. Table 4 lists the supply models (PWR-C1-715WAC-P, PWR-C1-1100WAC-P, PWR-C1-1900WAC-P, PWR-C1-1900WHV-T)."
+  ],
+  "poe": {
+    "budgetW": 830,
+    "standard": "802.3at",
+    "perPortW": 60,
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "note": "830 W on the default PWR-C1-1100WAC-P (data sheet Table 2, row \"C9300-24UB | PWR-C1-1100WAC-P | Default | 830 W ...\"). 60 W per port is Cisco UPOE, which rides on 802.3at plus the two spare pairs; the port ceiling is 24 x 60 = 1440 W."
+  }
+}

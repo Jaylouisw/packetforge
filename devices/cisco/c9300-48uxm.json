@@ -1,0 +1,313 @@
+{
+  "vendor": "cisco",
+  "model": "C9300-48UXM",
+  "label": "Catalyst 9300-48UXM",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9300-48UXM - 36x 100M/1G/2.5G RJ-45 (ports 1-36) plus 12x 100M/1G/2.5G/5G/10G Multigigabit (ports 37-48), all 60 W Cisco UPOE (490 W budget on the default 1100 W AC supply), network module slot shown with a C9300-NM-8X (8x 10G SFP+), 580 Gbps, StackWise-480.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 36,
+    "type": "ethernet",
+    "speed": "2.5G",
+    "poeOut": true,
+    "poeOutClass": "PoE++",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Gi1/1/1",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/2",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/3",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/4",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/5",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/6",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/7",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/8",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/37",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/38",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/39",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/40",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/41",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/42",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/43",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/44",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/45",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/46",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/47",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/0/48",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "poeOut": true,
+      "poeOutClass": "PoE++",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "fabric": {
+    "capacityMbps": 580000,
+    "kind": "switching fabric",
+    "note": "580 Gbps switching capacity (1060 Gbps with StackWise-480), 431.54 Mpps forwarding (788.69 Mpps stacked) - data sheet Table 9."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf"
+  ],
+  "notes": [
+    "Port census, speed and switching capacity: Cisco Catalyst 9300 Series data sheet, Table 1 (switch configurations: \"C9300-48UXM | 48 ports Cisco UPOE, 36 ports 100M/1G/2.5G + 12 ports Multigigabit (10G/5G/2.5G/1G/100M), ENERGY STAR certified | Modular uplinks | 1100W AC\") and Table 9 (bandwidth specifications: 580 Gbps, 1060 Gbps with stacking, 431.54 Mpps, 788.69 Mpps stacked); the same chassis appears in the Hardware Installation Guide, Product Overview Table 1.",
+    "Port map: Hardware Installation Guide, Product Overview, Figure 2 \"C9300-48UXM Switch Front Panel\", legend item 5: \"Ports 1-36 of 100 M/1000 M/2.5 GE and ports 37-48 of 100 M/1000 M/2.5 GE/5 GE/10 GE\". The architecture white paper agrees - \"36x 100M/1G/2.5G Copper ports and 12x 100M/1G/2.5G/5G/10G Ethernet Copper ports\" - and so does the Meraki 9300-M datasheet for the -M twin (\"36-port 2.5GbE + 12-port mGbE UPoE switch\"). Table 9's 580 Gbps closes exactly as 36x2.5x2 + 12x10x2 + 8x10x2 (downlinks plus the eight fitted uplinks), which is an independent check that the split is 36 + 12 rather than 48 identical ports.",
+    "Two documents disagree on the 48UXM/48UN PoE budget and this spec follows the data sheet. Data sheet Table 2: 48UXM 490 W and 48UN 645 W on the default PWR-C1-1100WAC-P, rising to 840 W and 995 W with a 350 W secondary. Hardware Installation Guide, Product Overview Table 1, prints the pair the other way round - 48UN 490 W, 48UXM 610 W - and its 610 W matches neither figure. The Meraki 9300-M datasheet's -M twins reproduce the data sheet row for row (48UXM-M 490 W then 840 W; 48UN-M 645 W then 995 W), so two independent documents outvote the HIG, and the same HIG row also gives the 48UN the 36+12 port split that belongs to the 48UXM - the signature of a transposed row rather than a later revision.",
+    "Network module slot: data sheet Table 3 lists C9300-NM-4G (4x 1G), C9300-NM-4M (4x Multigigabit), C9300-NM-8X (8x 10G/1G), C9300-NM-2Q (2x 40G) and C9300-NM-2Y (2x 25G/10G/1G), and the text above that table states \"The default switch configuration does not include the network module.\" The eight Gi1/1/1-8 cages here are therefore this spec's stated configuration (a C9300-NM-8X fitted), not a shipped default - the 9300X specs in this catalogue model the empty slot instead. The module's ports carry their own numbering in module 1, and every network module port is line rate.",
+    "Stacking: StackWise-480, 480 Gbps, up to eight members - data sheet Table 5 and the Resiliency section: \"Cisco Catalyst 9300 Series modular uplink models (C9300 SKUs) support a high-speed back-panel stacking bandwidth solution (480 Gbps) with StackWise-480.\" StackPower is supported on the C9300 modular-uplink SKUs only; the 9300X SKUs run StackWise-1T at 1 Tbps, and the data sheet states that a mixed 9300/9300X stack runs at StackWise-480 speeds.",
+    "Power supplies: two field-replaceable PSU slots. PWR-C1-1100WAC-P is the default supply in data sheet Table 1; Table 2 gives the available PoE for that primary and for 350 W / 715 W / 1100 W / 1900 W secondaries. Table 4 lists the supply models (PWR-C1-715WAC-P, PWR-C1-1100WAC-P, PWR-C1-1900WAC-P, PWR-C1-1900WHV-T)."
+  ],
+  "poe": {
+    "budgetW": 490,
+    "standard": "802.3at",
+    "perPortW": 60,
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "note": "490 W on the default PWR-C1-1100WAC-P; 840 W with a 350 W secondary, 1205 W with 715 W, 1590 W with 1100 W (data sheet Table 2). 60 W per port is Cisco UPOE; 48 x 60 = 2880 W is the port ceiling, so the largest supplies approach but never reach it. The HIG prints 610 W for this SKU - see the transposition note."
+  }
+}
