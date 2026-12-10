@@ -2887,9 +2887,20 @@ Token Ring/FDDI and no Ethernet port can join them — `switchport access vlan 1
 mattered was the allowed list, and it was the one place the console applied the wrong rule
 ([research/trunk-allowed-reserved-vlans.md](../research/trunk-allowed-reserved-vlans.md)).
 
-The word in front of the list is read as a word. A list typed with spaces or with spaced ranges still parses
-(`10, 20` and `40 - 42` are `10,20` and `40-42`), and anything that is neither a verb nor a list is quoted back
-with the forms the command takes:
+The word in front of the list is read as a word. A list typed with a space beside its separator still parses
+(`10, 20` and `40 - 42` are `10,20` and `40-42`), but a space *instead of* a separator is refused rather than
+read across: the console joins the words before the list parser sees them, so `10 20` used to store VLAN 1020,
+`10-20 30` used to store the range `10-2030` - two thousand VLANs nobody named - and `except 10 20` inverted
+1020, each answered with a success receipt. The refusal names the token the words would have become and prints
+the line to type, because the missing comma is a slip an operator can see once it is spelled out:
+
+```
+sw1(config-if)#switchport trunk allowed vlan 10 20
+% switchport trunk allowed vlan "10 20": this console joins the words it is given, and they would have been stored as the single token `1020` - nothing was changed
+  separate the ids with a comma: `switchport trunk allowed vlan 10,20`
+```
+
+Anything that is neither a verb nor a list is quoted back with the forms the command takes:
 
 ```
 sw1(config-if)#switchport trunk allowed vlan banana
@@ -3525,7 +3536,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6081`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6104`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.

@@ -5665,7 +5665,30 @@ class CliSession {
       const verb = String(rest[0] || '').toLowerCase();
       const editing = (verb === 'add' || verb === 'remove');
       const inverting = (verb === 'except');
-      const spec = (editing || inverting ? rest.slice(1) : rest).join('');
+      const listTokens = (editing || inverting ? rest.slice(1) : rest);
+      const spec = listTokens.join('');
+      // Two bare words are not one list. The join above exists for the spellings that are one list with a space
+      // beside the separator (`10, 20`, `40 - 42`), and it also glued words that have no separator at all:
+      // `switchport trunk allowed vlan 10 20` stored the single id 1020 and answered with a success receipt,
+      // `10-20 30` stored the range `10-2030` - two thousand VLANs nobody named - and `except 10 20` inverted
+      // 1020. A missing comma is the operator's slip, and the one thing the console must not do with it is
+      // invent a VLAN: refused before anything is stored, naming the token the words would have become, so the
+      // sentence explains itself and the next line is the line to type. `all`/`none` are single words and take
+      // nothing after them; the branches below answer those shapes.
+      if (listTokens.length > 1) {
+        const firstWord = /^(all|none)$/i.test(String(listTokens[0] || ''));
+        for (let i = 0; !firstWord && i + 1 < listTokens.length; i++) {
+          const prev = String(listTokens[i]);
+          const next = String(listTokens[i + 1]);
+          // A comma or a hyphen beside the space is the separator itself: those spellings stay glued.
+          if (/,$/.test(prev) || /^,/.test(next) || /-$/.test(prev) || /^-/.test(next)) continue;
+          return ['% switchport trunk allowed vlan ' + quotedValue(listTokens.join(' ')) +
+            ': this console joins the words it is given, and they would have been stored as the single token ' +
+            '`' + listTokens.join('') + '` - nothing was changed',
+            '  separate the ids with a comma: `switchport trunk allowed vlan ' +
+            ((editing || inverting) ? verb + ' ' : '') + listTokens.join(',') + '`'];
+        }
+      }
       if (!spec) {
         return [editing || inverting
           ? '% Incomplete command: switchport trunk allowed vlan ' + verb + ' <list>'
