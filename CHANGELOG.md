@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A saved lab read back an access-list entry this console cannot enforce.** `range` and `neq` are refused at
+  the prompt as operators with no match arm, so the parser cannot write one - but a hand-edited or foreign
+  document can carry one, and the load door copied `config.acls` through untouched. The board then showed
+  `access-list 100 permit tcp any any range 80 443` in `show running-config` and `30 permit tcp any any range
+  80 443` in `show access-lists` - a rule the console refuses to type back, so the lab could not be replayed
+  from its own configuration - while `portMatches()` answered `false` for the operator it had no arm for, so
+  the permit permitted nothing and no counter moved. The entry is now dropped and reported in `loadIssues` as
+  `E_ACL_ENTRY_NOT_RESTORED`, naming the list, the sequence number a box prints and the operator; a list every
+  entry of which was refused goes with the `ip access-group` lines that applied it, since an empty list prints
+  no `access-list` line and the binding would name a group nowhere in the file. No verdict moves - an entry with
+  no match arm could never match. test/acl-load-unmodelled-op.test.js (32 checks); docs/ARCHITECTURE.md.
 - **A VLAN name with a space in it was stored as though a box would take one.** `vlan 30 name lab users` stored
   `lab users` and `show vlan` printed it, so the one table an operator holds against a change record carried a
   name no switch holds. The field is a single token in both grammars - `vlan {vlan-id [name vlan-name]}`,

@@ -336,6 +336,18 @@ Every one of those is a **warning**, and the sentence names the cable id and the
 not, and the entry says which. `loadIssues` is the list of things a document said that were not adopted, not a list
 of reasons to refuse the document.
 
+An access-list entry is read the same way, by `restoreAcls()` in `fromJSON()`. The console refuses `range` and
+`neq` as port operators it has no match arm for, so its own parser cannot write one; a hand-edited or foreign
+document can, and such an entry used to be adopted as it stood. `show running-config` then printed
+`access-list 100 permit tcp any any range 80 443` back as configuration - a line the console itself refuses to
+type, the fault the address rule above fixed - while `portMatches()` answered `false` for the operator it had no
+arm for, so the permit permitted nothing and not even a counter moved. The entry is dropped and reported as
+`E_ACL_ENTRY_NOT_RESTORED`, naming the list, the entry's sequence number and the operator. A list left with no
+entries goes with it, and with the `ip access-group` lines that applied it: an empty list prints no
+`access-list` line at all, so the binding left behind would print a group reference with no group under it.
+No verdict moves, because an entry with no match arm could never match; `test/acl-load-unmodelled-op.test.js`
+asserts the door, the report and every field.
+
 A port name in a link is resolved, not string-matched. `cableProblem()` — the pre-check that runs before
 `connect()` — asks the same `ifaceName.resolvePortName()` the console and `connect()` use, so `ether1` on a device
 whose port is `eth1`, a name in the wrong case, and a subinterface spelled through its parent's alias are all the
