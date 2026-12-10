@@ -105,9 +105,14 @@ rather than one 20G port.
 
 - **Fabric services.** No FLOGI/PLOGI, no name server, no zoning, no FC-IP. A lab can cable a SAN
   but not configure one; the simulator's data path is Ethernet/IP.
-- **Optic part numbers above 32G.** `catalogue/optics/transceivers.json` names the 8/10/16/32G
-  modules (DS-SFP-FC8G-SW/LW through DS-SFP-FC32G-SW/LW), so an 8G, 10G, 16G or 32G link quotes
-  the part that goes in each end - 216 of the 304 FC ports in `devices/`. 64G and 128G are still
+- **Optic part numbers above 32G.** `catalogue/optics/transceivers.json` names the 2/4/8/10/16/32G
+  modules (DS-SFP-FC-2G-SW/LW through DS-SFP-FC32G-SW/LW), so a link running at any rate from
+  2.125 to 28.05 Gbit/s quotes the part that goes in each end - 216 of the 304 FC ports in
+  `devices/` declare one of those rates, and the 68 `fc-sfp` ports (the 5800V's 20 device ports,
+  the 9148S's 48) that declare 2G and 4G in `speedCaps` name a module at those rungs too. The 4G
+  row is the one place the quoted reach is not the best MMF column: `engine/media.js` rates
+  `4gfc-sw` at 150 m, which is Cisco's OM2 figure, where the same table reaches 380 m on OM3 - so
+  the catalogue quotes the figure the link validator enforces. 64G and 128G are still
   described by their rate class only: `engine/media.js` rates `64gfc-sw` at 30 m where Cisco's
   datasheet says 70 m on OM3 and 100 m on OM4, and it lists `128gfc-sw` as duplex LC where the
   only module that implements it (DS-SFP-4X32G-SW) is MPO-12, while `128gfc-lw` has no product at

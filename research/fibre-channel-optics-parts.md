@@ -1,9 +1,13 @@
-# Fibre Channel optics: 304 ports, no part numbers
+# Fibre Channel optics: 304 ports and twelve parts
 
 `catalogue/optics/transceivers.json` carried 39 modules and not one of them was Fibre
 Channel, so `docs/FIBRE-CHANNEL.md` had to say it out loud: *"an FC link is described by its
 rate class (SW/LW) rather than a vendor part."* A SAN in this simulator could be cabled and
 could not be ordered.
+
+It now carries twelve FC modules, one SW and one LW per rate from 2G to 32G; the first eight
+came from one change, the four 2G/4G rows from the next (they are the rungs 68 `fc-sfp` ports
+negotiate down to, not rates any port declares as its speed).
 
 ## The census (devices/, 2026-12-10)
 
@@ -21,16 +25,24 @@ Every interface whose connector is an `fc-*` cage, counted from `devices/**/*.js
 | Brocade G720 | `fc-sfpdd` | 64G | 14025, 28050, 57800 | 56 |
 | Cisco MDS 9124V | `fc-sfpdd` | 64G | 8500, 14025, 28050, 57800 | 24 |
 
-**304 ports across 7 models.** This change names 216 of them (8G, 10G, 16G, 32G).
+**304 ports across 7 models.** 216 of them declare 8G, 10G, 16G or 32G, and the 68 `fc-sfp`
+ports - the 5800V's 20 device ports and the 9148S's 48 - declare 2G and 4G in `speedCaps` as
+rungs they can negotiate down to. Twelve modules now name every one of those rates.
 
-## The eight modules
+## The twelve modules
 
-All eight are Cisco, all eight are in the MDS 9000 Family Pluggable Transceivers data sheet
-(updated 2024-06-05), and each reach below is the OM3 figure - the figure `engine/media.js`
-already uses for the same media id, so the inspector and the link validator cannot disagree.
+All twelve are Cisco, all twelve are in the MDS 9000 Family Pluggable Transceivers data sheet
+(updated 2024-06-05), and each reach below is the figure `engine/media.js` already uses for the
+same media id, so the inspector and the link validator cannot disagree - the OM3 column from 8G
+up, and the OM2 column for 4G, which is the one rate where the two columns are not the same
+number (see below).
 
 | Part | Class | Form factor | λ | Reach | Table |
 |---|---|---|---|---|---|
+| DS-SFP-FC-2G-SW | 2GFC-SW | SFP (`fc-sfp`) | 850 nm MMF | 300 m OM2 / 150 m OM1 | Table 4 |
+| DS-SFP-FC-2G-LW | 2GFC-LW | SFP | 1310 nm SMF | 10 km | Table 4 |
+| DS-SFP-FC4G-SW | 4GFC-SW | SFP | 850 nm MMF | 150 m OM2 (380 m OM3, 70 m OM1) | Table 8 |
+| DS-SFP-FC4G-LW | 4GFC-LW | SFP | 1310 nm SMF | 10 km | Table 8 |
 | DS-SFP-FC8G-SW | 8GFC-SW | SFP+ (`fc-sfp`) | 850 nm MMF | 150 m OM3 / 190 m OM4 | Table 12 |
 | DS-SFP-FC8G-LW | 8GFC-LW | SFP+ | 1310 nm SMF | 10 km | Table 12 |
 | DS-SFP-FC10G-SW | 10GFC-SW | SFP+ | 850 nm MMF | 300 m OM3 (82 m OM2, 33 m OM1) | Table 16 |
@@ -47,9 +59,10 @@ Cross-checked against the MDS 9132T hardware installation guide's technical spec
 page, which prints the same 16G and 32G tables:
 <https://www.cisco.com/c/en/us/td/docs/switches/datacenter/mds9000/hw/9132t/cisco_mds9132T_hardware_install_guide/tech_specs.html>
 
-The rate is the part's own class, not the number on the box: 8G = 8.5 Gbit/s (8b/10b),
-10G = 10.518, 16G = 14.025 (64b/66b), 32G = 28.05. `test/optics-catalogue.test.js` pins each
-catalogue row's `speedMbps` to `MEDIA[...].speedMbps` so a "32G" row cannot drift to 32000.
+The rate is the part's own class, not the number on the box: 2G = 2.125 Gbit/s (8b/10b),
+4G = 4.25, 8G = 8.5, 10G = 10.518, 16G = 14.025 (64b/66b), 32G = 28.05.
+`test/optics-catalogue.test.js` pins each catalogue row's `speedMbps` to `MEDIA[...].speedMbps`
+so a "32G" row cannot drift to 32000.
 
 ## Two rates are deliberately left unnamed
 
@@ -78,8 +91,12 @@ OM3, 4 x 32G = 112.2 Gbit/s. Two things in `engine/media.js` do not match it:
 
 ## Still missing after this change
 
-- **2G and 4G modules** (DS-SFP-FC-2G-SW/LW, DS-SFP-FC4G-SW/MR/LW). Both `fc-sfp` and
-  `fc-sfp28` offer the 2gfc/4gfc media as downshift rungs, and the 5800V's ladder starts at
-  2.125 GBd - but no port in `devices/` declares 2G or 4G as its speed, so nothing is
-  unbuyable today.
+- **The 4 km 4G class.** DS-SFP-FC4G-MR is a real third 4G part, but "4GFC-MR" is a reach class
+  of its own and `engine/media.js` has no medium for it, so only the 10 km LW is filable. The
+  four 2G/4G rows that are filable are in the table above.
+- **4G on OM3.** `engine/media.js` rates `4gfc-sw` at 150 m, Cisco's OM2 figure; the same Table 8
+  reaches 380 m on OM3. The catalogue row quotes 150 m because the reach it prints is the reach
+  the validator enforces, and `test/optics-catalogue.test.js` pins that - with the 230 m the row
+  gives away named in the pin, so the next contributor sees a media-table question rather than
+  editing the row to 380 m and failing parity.
 - **64G and 128G**, for the reasons above.

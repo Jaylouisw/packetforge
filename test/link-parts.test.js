@@ -228,6 +228,13 @@ console.log('\nA medium resolves to the parts that implement it:');
     'an 8GFC run resolves to the 8G module, not to an 8Gbit Ethernet one');
   ok((pf.partsForMedia('10gfc-lw')[0] || {}).partNumber === 'DS-SFP-FC10G-LW',
     'and the 10GFC ISL rate resolves to its own part');
+  // 2G and 4G are downshift rungs, not declared speeds: no port in devices/ declares 2G or 4G as
+  // its rate, but 68 fc-sfp ports (the 5800V's 20 device ports, the 9148S's 48) declare those rungs
+  // in speedCaps, so a SAN ISL that negotiates down to 4.25 Gbit/s has to name a part too.
+  ok((pf.partsForMedia('4gfc-sw')[0] || {}).partNumber === 'DS-SFP-FC4G-SW',
+    'a 4GFC shortwave run resolves to the 4G module');
+  ok((pf.partsForMedia('2gfc-lw')[0] || {}).partNumber === 'DS-SFP-FC-2G-LW',
+    'and a 2GFC longwave run to the 10 km 2G part');
   // The ferrule and the rate are what a lab orders against: a 16G module is LC/UPC at 14.025
   // Gbit/s, and the inspector must not print 16 or 16000 for either.
   const fc16 = pf.partsForMedia('16gfc-sw')[0] || {};
