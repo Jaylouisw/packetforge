@@ -6,7 +6,7 @@ console. Steps 1-5 change no output. Steps 6-7 add a knob or a measurement and a
 **needs Jay's approval**.
 
 The console is the product, and its whole read surface is one method. `CliSession._show()` runs from
-`engine/cli.js:4433` to `:5584` - **1,152 lines of a 5,753-line file**, one fifth of the module in a single
+`engine/cli.js:4473` to `:5624` - **1,152 lines of a 5,753-line file**, one fifth of the module in a single
 function, with 49 distinct words compared by `===` inside it and a maximum indentation of 16 spaces
 (`:4995`). Twenty suites are named `show-*.test.js` and 134 files under `test/` name a `show` command, so
 the behaviour is pinned far more tightly than the code is partitioned. Every output fix therefore edits the
@@ -52,8 +52,8 @@ caught only if someone remembers to add it to the test too.
    wants a column width has no shared place to ask.
 4. **Three "not modelled" answers live in this method**, each one field away from an answer the engine
    already computes: `Pri` in `show ip ospf neighbor` is hardcoded to 1 because `ip ospf priority` is not
-   modelled (`cli.js:3889`, `docs/CLI.md:1151-1167`), the PoE budget is reported as "not modelled"
-   (`cli.js:4317`), and `spanning-tree portfast` is refused as unmodelled (`cli.js:917`, `:1054`,
+   modelled (`cli.js:3929`, `docs/CLI.md:1151-1167`), the PoE budget is reported as "not modelled"
+   (`cli.js:4357`), and `spanning-tree portfast` is refused as unmodelled (`cli.js:917`, `:1054`,
    `docs/CLI.md:2236`).
 
 ## Ordered steps
@@ -87,7 +87,7 @@ caught only if someone remembers to add it to the test too.
   edited, in a move PR.
 - **State on `this`.** `_show()` writes one field, `_showAliasFrom` (`:4444`, read in the etherchannel
   branch), so views must receive the session rather than a copied context, or the alias name is lost.
-- **Exports must not move.** `cli.js:5753` exports `CliSession, runCommands, resolvePortName, portKey`;
+- **Exports must not move.** `cli.js:5793` exports `CliSession, runCommands, resolvePortName, portKey`;
   every suite imports through those, so the modules must be reached through `CliSession`.
 - **Net:** the 20 `show-*` suites plus `docs-cli-transcript.test.js`, `show-view-phrase.test.js` and
   `help-completeness.test.js`, then `node scripts/run-tests.js` for the repo-wide answer.

@@ -13,7 +13,7 @@ no writer at all).
 
 ## What exists today
 
-**The status block is real and cited.** `show lldp` prints four lines (`engine/cli.js:5906-5931`) taken from
+**The status block is real and cited.** `show lldp` prints four lines (`engine/cli.js:5946-5971`) taken from
 Cisco's field notice on unknown-protocol drops; `show lldp neighbors` prints the table and
 `Total entries displayed: N` (`:5943-6005`). `test/show-lldp-status.test.js:49-73` pins the block and asserts
 the two views are not the same output.
@@ -46,11 +46,11 @@ printed, never used: one frame per run is not "every 30 seconds".
 
 **Nowhere to keep a setting.** The serialised port document has no `lldp*` field
 (`engine/device.js:1411-1450`), `hydrate()` copies a fixed list (`:1600`), and the running-config printer's
-per-port block (`engine/cli.js:6769` onward) has no line. That is the #1405/#1321 defect class: a field absent
+per-port block (`engine/cli.js:6809` onward) has no line. That is the #1405/#1321 defect class: a field absent
 from all three is dropped on save.
 
 **Documented as missing, three times.** `docs/CLI.md:2447-2453` - *"There is no `lldp run` here and no
-per-port `lldp transmit` / `lldp receive`"*; `engine/cli.js:5917-5923` - *"inventing an `lldp run` would be
+per-port `lldp transmit` / `lldp receive`"*; `engine/cli.js:5957-5963` - *"inventing an `lldp run` would be
 the feature this run is not allowed to add"*; `research/lldp-default-state.md`, section "Smallest honest
 increment", which names the same three changes. `docs/SIMULATION.md:437-442` carries the §5.9 rows, and two
 of its anchors are stale (`:1196-1209`, `:1766-1776`; the code is at `2540` and `3359`).
@@ -89,11 +89,11 @@ Steps 1-4 add command surface and are each marked for approval; step 5 is docs o
    **needs Jay's approval.** **S**
 4. **`show lldp traffic`.** Per-port frames out/in, discarded, errors, ageouts, incremented in
    `announceLldp()` and the receive branch; runtime-only, never serialised. `showNoTail` at
-   `engine/cli.js:5934` gains a sibling. Two of the 15 `show lldp` suites assert the current refusal and
+   `engine/cli.js:5974` gains a sibling. Two of the 15 `show lldp` suites assert the current refusal and
    change here. **needs Jay's approval.** **M**
 5. **Docs and anchors.** §5.9's two anchors to `2540`/`3359`, the `Approximate` row rewritten now that a
    timer exists, `docs/CLI.md:2426-2453` rewritten without "there is no `lldp run` here", `_help()` lines at
-   `engine/cli.js:7067-7068`, and `test/help-completeness.test.js:322`. **S**
+   `engine/cli.js:7107-7108`, and `test/help-completeness.test.js:322`. **S**
 
 ## Risks
 
@@ -132,6 +132,6 @@ premise, not an LLDP setting.
 ## Issues
 
 Closes none of the nine open (all PRs). It removes the three recorded statements of absence at
-`docs/CLI.md:2447`, `engine/cli.js:5917` and `research/lldp-default-state.md`, where the research note
+`docs/CLI.md:2447`, `engine/cli.js:5957` and `research/lldp-default-state.md`, where the research note
 already asks for exactly these changes once the default question is settled - and none of the steps requires
 settling it.

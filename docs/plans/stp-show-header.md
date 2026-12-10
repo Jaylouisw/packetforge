@@ -8,7 +8,7 @@ second rebases the sample.
 
 ## What exists today
 
-**One sentence stands where the block is.** `show spanning-tree` is answered at `engine/cli.js:7979`; every
+**One sentence stands where the block is.** `show spanning-tree` is answered at `engine/cli.js:8019`; every
 tail is refused (`:7981`), so `show spanning-tree vlan 10` is not a view. A router returns early with the
 box's own `No spanning tree instance exists.` (`:8023`). A bridge then prints:
 
@@ -20,7 +20,7 @@ Interface           Role Sts Cost      Prio.Nbr Type
 1/1/1               Desg FWD 4         128.1    P2p
 ```
 
-The second line is `out.push()` at `engine/cli.js:8039-8040`, built from `this.sim.stpResult.root` (`:8030`)
+The second line is `out.push()` at `engine/cli.js:8079-8080`, built from `this.sim.stpResult.root` (`:8070`)
 and `mine` (`:8011-8012`); with no election behind it, `:8042` prints `Bridge priority 32768, root bridge not
 measured (no election has run)`. Measured on a three-switch triangle and on a lone bridge, this build.
 
@@ -34,7 +34,7 @@ throwaway `bridges` array, so `dev.stp` (`:975`) has no address. The root port i
 **Two fields do not exist anywhere.** The root path cost is the Dijkstra `dist` map (`engine/stp.js:231`),
 which is dropped when `runStp()` returns; the Root ID block's `Cost`/`Port` is the one thing a non-root
 cannot be asked for today. And the header's `Port` is a port *index*, which `portOrdinals()`
-(`engine/stp.js:456`) already derives for the table's `Prio.Nbr` cell (`engine/cli.js:8114`).
+(`engine/stp.js:456`) already derives for the table's `Prio.Nbr` cell (`engine/cli.js:8154`).
 
 **The timers are in force but unprintable.** 802.1D's 2 / 20 / 15 s are `engine/convergence.js:30-32`, read
 by `stpTimers()` (`:54-65`) - which returns forward delay and max age but not hello - and nothing can set
@@ -114,7 +114,7 @@ VLAN0001
   (`:166`, `:170`) and `test/no-command-touches-only-what-it-names.test.js:65` match `Bridge priority 4096`
   today. The set receipt ("Bridge priority set to 4096") stays as it is; the block's parenthetical is what
   explains the difference, and a test must pin both numbers in one line.
-* **Keep the unmeasured branches.** `root bridge not measured (no election has run)` (`cli.js:8042`) and the
+* **Keep the unmeasured branches.** `root bridge not measured (no election has run)` (`cli.js:8082`) and the
   router's one line are tested (`test/stp-priority.test.js:173`, `test/stp-no-instance-wording.test.js:56`);
   the Bridge ID block may be printed without an election (the box's identity needs none), but the Root ID
   block must not be invented for it.

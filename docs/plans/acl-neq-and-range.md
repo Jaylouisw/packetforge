@@ -31,8 +31,8 @@ Extended IP access list 100
 | the match function has no arm for them, and returns `false` - not an error | `engine/acl.js:213`; measured on a hand-built entry, `evaluate()` answers `{"action":"deny","implicit":true}`, so a permitted frame would be dropped as "matched nothing" |
 | a box prints both ends of a range through the name table, one at a time | `research/acl-range-and-neq.md:32-48` (`range domain 123`, `range www domain`, `range 137 445`); no new name is needed - 53 and 80 are in `PORT_DISPLAY_NAMES` `engine/acl.js:46-58`, 123 and 443 keep their numbers |
 | the printer rewrites only `eq`, `gt`, `lt` | `spellPorts()` `engine/acl.js:187-199`, regex at `:191`; measured, `spellPorts('permit tcp any any range 80 443')` returns the line unchanged while `eq 80` becomes `eq www` |
-| both printers go through it | table `engine/cli.js:9600`, running-config `engine/cli.js:10683` |
-| counters are keyed by the typed line, not the printed one | `engine/simulator.js:3457-3459` (`entry.line`); the table strips the sequence from that same key, `engine/cli.js:9585` |
+| both printers go through it | table `engine/cli.js:9640`, running-config `engine/cli.js:10723` |
+| counters are keyed by the typed line, not the printed one | `engine/simulator.js:3457-3459` (`entry.line`); the table strips the sequence from that same key, `engine/cli.js:9625` |
 | the library's own contract knows one operand | `cloneEntry()` copies `{ op, value }` only `engine/acl.js:401`; `validateAcl()` refuses any operator outside `PORT_OPS` `:675-681` |
 | the console's docs state the gap as a scope decision | `docs/CLI.md:5928-5941`; `CHANGELOG.md:13-20` |
 | five shapes are pinned as refusals, so the change flips tests rather than deleting them | `test/acl-port-operand-refusal.test.js:54-70`, `:77-101`, `:104-112` |

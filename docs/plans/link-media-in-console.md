@@ -11,10 +11,10 @@ no verdict; step 4 is a wording fix. All four are S.
 | a link carries `mediaId`, `lengthM`, `speedMbps`, `patchCord`, `negotiationFailed`, `state` | `addLink()` `engine/topology.js:677`; `setLinkLength()` `:694-718` |
 | the medium table carries a name, a rated reach, a wavelength and a connector | `MEDIA['10gbase-lr']` `engine/media.js:172` - `10GBASE-LR`, `maxRangeM: 10000`, `1310 nm`, `lc` |
 | validation prices the length against that reach | `W_DISTANCE` `engine/validation.js:870-878`; `W_COPPER_LONGRUN` `:880-886` |
-| what the console prints of a cable | `_links()` `engine/cli.js:6670-6676`: id, `<a> <-> <b>`, state - three of six |
-| what the port block prints | `engine/cli.js:9610-9662`: `<name> (<type>, <speed>), MAC`, status, ip, ipv6, peer, speed/duplex, switchport, counters. No cage, no medium, no length |
+| what the console prints of a cable | `_links()` `engine/cli.js:6710-6716`: id, `<a> <-> <b>`, state - three of six |
+| what the port block prints | `engine/cli.js:9650-9702`: `<name> (<type>, <speed>), MAC`, status, ip, ipv6, peer, speed/duplex, switchport, counters. No cage, no medium, no length |
 | the refusal that promises otherwise | `show interfaces transceiver` answers "The cage and its optics are in `show interfaces <port>`" `engine/cli.js:948` |
-| `links` is the one table here that ignores the file's own cell rule | rule and helper `tableCell()` `engine/cli.js:105-112`, obeyed by the convergence table via `width()` `:6586-6593`; `_links()` uses raw `pad()` with a fixed 59 |
+| `links` is the one table here that ignores the file's own cell rule | rule and helper `tableCell()` `engine/cli.js:105-112`, obeyed by the convergence table via `width()` `:6626-6633`; `_links()` uses raw `pad()` with a fixed 59 |
 | how many sockets this is about | 9,268 optical-cage ports across 1,031 of 2,358 models (every spec expanded through `Topology`); `isOpticalCage()` `engine/media.js:419-422` already answers which |
 
 Measured on two Arista 7280SR-48C6 boxes joined SFP+ to SFP+, `10gbase-lr`, `lengthM: 40000`:

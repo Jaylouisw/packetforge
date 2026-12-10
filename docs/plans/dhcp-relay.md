@@ -36,7 +36,7 @@ pools'`. The rule is `net.ipInSubnet(s.iface.ip, pool.network, pool.mask)` (`:12
 interface*, which is exactly the fact a relay replaces with the gateway address.
 
 **The console has no word for it.** In `(config-if)#`, `ip helper-address 10.99.0.5` answers
-`% Unrecognized interface command: ip helper-address 10.99.0.5` (`engine/cli.js:2343`); the `no` form
+`% Unrecognized interface command: ip helper-address 10.99.0.5` (`engine/cli.js:2382`); the `no` form
 answers the same, and `ip forward-protocol udp 67` is `% Unrecognized config command`. `IFACE_WORDS`
 (`:168`) is a complete table of the 17 first words interface mode accepts, and "helper" appears under none
 of the values of `ip`. So the operator is told the console never heard of the command, not that the model
@@ -49,7 +49,7 @@ another subnet, the ACK would name the router as the server.
 
 **A port cannot carry the setting even if it were typed.** `Device.serialize()` writes a fixed port
 document (`engine/device.js:1405`), `Device.hydrate()` copies a fixed allowlist back (`:1581`), and the
-running-config printer has one line for the address method (`engine/cli.js:6501`). A field that is not in
+running-config printer has one line for the address method (`engine/cli.js:6541`). A field that is not in
 all three is dropped on save, which is the defect #1405 and #1321 were.
 
 **Documented as absent on purpose, twice:** `docs/SIMULATION.md:314-316` (*"DHCP relay (a DISCOVER does not
@@ -64,22 +64,22 @@ accident)"*) and the `segment.js` docstring above.
    (`simulator.js:1277`), and `no-pool` is the only answer it can give today.
 3. **Server identity in the answer** - option 54 would name the pool's gateway (`dhcp.js:207-213`), i.e. the
    router.
-4. **The config surface** - no store, no printer, no persistence for a helper address (`cli.js:6501`,
+4. **The config surface** - no store, no printer, no persistence for a helper address (`cli.js:6541`,
    `device.js:1405`, `:1581`).
-5. **The words** - a generic `Unrecognized` (`cli.js:2343`) instead of a sentence about the model; no entry
+5. **The words** - a generic `Unrecognized` (`cli.js:2382`) instead of a sentence about the model; no entry
    in `_help()` (`:6767`), the advertised list (`test/help-completeness.test.js:99`) or `docs/CLI.md:198`.
 6. **Observability** - the event log can say "relayed" only after step 2 exists; `_dhcpFailures()`
-   (`cli.js:4461`) knows four reasons and would need the new ones.
+   (`cli.js:4501`) knows four reasons and would need the new ones.
 
 ## Ordered steps
 
 | # | Step | Size | Closes |
 |---|---|---|---|
-| 1 | **The setting, with nowhere for it to act yet.** `ip helper-address <addr>` and `no ip helper-address [<addr>]` in interface mode: one branch in `_ifaceMode()`'s `ip` dispatch (beside `ip nat inside`, `cli.js:2071`), a list on the port (`iface.helperAddresses = []`, capped at 16 as IOS does, the 17th refused by name), one line per address in `show running-config` (`cli.js:6501` block), and the field added to `serialize()` (`device.js:1405`) and `hydrate()` (`:1581`). Refuse a non-IPv4 address, `0.0.0.0` and a multicast address with the address-error sentence the rest of the console uses. No behaviour change: nothing reads the list. New `test/ip-helper-address.test.js` (accept, refuse, `no` forms, running-config, save/load roundtrip). | S | - |
+| 1 | **The setting, with nowhere for it to act yet.** `ip helper-address <addr>` and `no ip helper-address [<addr>]` in interface mode: one branch in `_ifaceMode()`'s `ip` dispatch (beside `ip nat inside`, `cli.js:2110`), a list on the port (`iface.helperAddresses = []`, capped at 16 as IOS does, the 17th refused by name), one line per address in `show running-config` (`cli.js:6541` block), and the field added to `serialize()` (`device.js:1405`) and `hydrate()` (`:1581`). Refuse a non-IPv4 address, `0.0.0.0` and a multicast address with the address-error sentence the rest of the console uses. No behaviour change: nothing reads the list. New `test/ip-helper-address.test.js` (accept, refuse, `no` forms, running-config, save/load roundtrip). | S | - |
 | 2 | **The crossing.** In `computeDhcp()`, when the segment walk finds no server (`simulator.js:1256`), walk the same segment for an L3 device whose client-facing port carries a helper; for each helper in sorted order resolve the egress with the device's own route lookup and take the first that reaches a device with a pool. Carry `giaddr` = the relay's receiving port address, and choose the pool by `ipInSubnet(giaddr, pool.network, pool.mask)` instead of the server's own interface (`:1277`). The event gains `relayedBy` and `giaddr`; a helper that resolves nowhere is `reason: 'no-route-to-helper'`, a helper that points back at this device is `reason: 'helper-is-local'` (no loop). **needs Jay's approval.** `engine/segment.js`'s docstring loses its second sentence and gains the rule it now follows. New `test/dhcp-relay.test.js` (the measured lab now ACKs, with the right pool, gateway and server id; the local-server lab is unchanged; the server-with-another-subnet lab still says `no-pool`). | M | - |
 | 3 | **Option 54 names the server, not the router.** Let the caller state the answering server's local address and use it in `serverId()` (`dhcp.js:395-402`) ahead of the gateway fallback, which stays for the same-subnet case. Assert in `test/dhcp.test.js` that an explicitly stated server wins and that an unstated one still falls back (no change for existing pools). | S | - |
-| 4 | **The two new failures get a sentence.** `_dhcpFailureText()` (`cli.js:4476`) and the binding table's "were refused" line already print `detail`; make sure the two new reasons read as English on both the server's and the client's console, and that neither is silently counted as `no-server` again. No new view. | S | - |
-| 5 | **The words on paper.** `docs/SIMULATION.md:314-316`: the relay moves out of the "Absent" row into a Modelled row with the two citations above; `docs/CLI.md:198` gains the command in the interface-mode summary and a short transcript in the DHCP section; `_help()` (`cli.js:6788`) gains the line and `test/help-completeness.test.js:99` gains the entry, so `help` cannot advertise less than the parser takes. | S | - |
+| 4 | **The two new failures get a sentence.** `_dhcpFailureText()` (`cli.js:4516`) and the binding table's "were refused" line already print `detail`; make sure the two new reasons read as English on both the server's and the client's console, and that neither is silently counted as `no-server` again. No new view. | S | - |
+| 5 | **The words on paper.** `docs/SIMULATION.md:314-316`: the relay moves out of the "Absent" row into a Modelled row with the two citations above; `docs/CLI.md:198` gains the command in the interface-mode summary and a short transcript in the DHCP section; `_help()` (`cli.js:6828`) gains the line and `test/help-completeness.test.js:99` gains the entry, so `help` cannot advertise less than the parser takes. | S | - |
 | 6 | **Paste-back.** Add the helper line to the running-config roundtrip fixture (`test/config-roundtrip.test.js`, `test/config-text-to-state.test.js`) so a config that prints is a config that re-reads - the failure mode #1391 and #1405 were. | S | - |
 
 Steps 1, 3 and 6 do not need step 2 to land, and step 2 does not need 3 or 4 to be useful; 1 is the only

@@ -14,14 +14,14 @@ from `docs/plans/capability-vocabulary.md` (which tokens have a reader). This on
 
 | fact | evidence |
 |---|---|
-| the view is an **alias**, not a printer | `SHOW_IP_BARE_ALIASES = { interface: 'interfaces' }` (`engine/cli.js:1006`), applied in `_showIpRedirect()` (`:7266`): a port name or any non-`brief` tail is rewritten to the `interfaces` door (`:7274-7282`) |
+| the view is an **alias**, not a printer | `SHOW_IP_BARE_ALIASES = { interface: 'interfaces' }` (`engine/cli.js:1006`), applied in `_showIpRedirect()` (`:7306`): a port name or any non-`brief` tail is rewritten to the `interfaces` door (`:7314-7322`) |
 | measured, ASR 1001-X with `Gi0/0/0` on 10.0.0.1/24 | `show ip interface Gi0/0/0` answers `Gi0/0/0 (ethernet, 1G), MAC ...` / `status: down (no cable), protocol: down` / `ip: 10.0.0.1/24` / `0 packets input, 0 bytes` — the hardware block, counters and all. No `Internet address is`, no `Broadcast address is`, no MTU, no ACL line |
 | measured, Catalyst2960 | bare `show ip interface` prints one hardware block per data port, the same words |
 | the block a box prints, line by line | `research/show-ip-interface-port-form.md:35-49`: `Internet address is`, `Broadcast address is`, `Address determined by ...`, `MTU is ... bytes`, `Helper address is not set`, `Directed broadcast forwarding is ...`, `Outgoing access list is ..., Inbound access list is ...`, `Proxy ARP is enabled`, `Security level is default`, `Split horizon is enabled`, the ICMP lines |
 | the repo's own verdict on that list | same file, `:47-49`: "This console keeps state for the address, the mask and the ACL bound in each direction; it keeps none for MTU, helper address, directed-broadcast forwarding, proxy ARP, split horizon, ICMP policy, or the switching paths" — the MTU half of that sentence is stale, see the row below |
-| the state four of those lines need already exists | address/mask: `iface.ip`, `iface.mask`; broadcast: `net.broadcastOf()` (`engine/net.js:83`), today called only by `ip address` validation (`engine/cli.js:2745`, `:2789`, `:2796`); MTU: `this.mtu = 1500` (`engine/device.js:126`), read only by `Simulator.pathMtu()`; ACL binding: `dev.aclBindings[iface] = { in, out }` (`engine/cli.js:4892`) |
+| the state four of those lines need already exists | address/mask: `iface.ip`, `iface.mask`; broadcast: `net.broadcastOf()` (`engine/net.js:83`), today called only by `ip address` validation (`engine/cli.js:2785`, `:2829`, `:2836`); MTU: `this.mtu = 1500` (`engine/device.js:126`), read only by `Simulator.pathMtu()`; ACL binding: `dev.aclBindings[iface] = { in, out }` (`engine/cli.js:4932`) |
 | and each is printed somewhere else | MTU: nowhere. ACL binding: only `show running-config` (`:9053-9054`) and from the ACL's own side (`applied IN on Gi0/0`, `:7935`) — never from the port's side |
-| DHCP provenance is stored | `i.dhcp` (`engine/cli.js:8742`) already marks the address `(dhcp)` in the hardware block |
+| DHCP provenance is stored | `i.dhcp` (`engine/cli.js:8782`) already marks the address `(dhcp)` in the hardware block |
 | the words a heading needs exist | `Device.ifaceStatus()` (`engine/device.js:490-493`) returns `up` / `down` / `administratively down` plus `protocol`, and inherits on a subinterface (`:494-511`) |
 | the docs say the block is not modelled | `docs/CLI.md:26` — "since no separate IP-characteristics block is modelled" |
 | the command for a proxy ARP is refused | `ip proxy-arp` and `no ip proxy-arp` answer `% Unrecognized interface command` (measured); `research/proxy-arp-default.md` records the per-family defaults and why nothing moved |
@@ -58,7 +58,7 @@ from `docs/plans/capability-vocabulary.md` (which tokens have a reader). This on
 * **Invented lines are the failure mode this tree punishes.** Helper address, directed-broadcast, split horizon and
   the ICMP policy have no state; printing a plausible default would be indistinguishable from a modelled fact, and
   `show ip interface` is exactly where a reader goes to check.
-* **Console sockets are lines, not interfaces** (`isConsoleLine`, `engine/cli.js:8669`): the bare view must skip
+* **Console sockets are lines, not interfaces** (`isConsoleLine`, `engine/cli.js:8709`): the bare view must skip
   them, as `brief` does, or the block gives an RS-232 socket an IP status.
 
 ## Test strategy

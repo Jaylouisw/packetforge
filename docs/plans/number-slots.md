@@ -18,7 +18,7 @@ no engine, validator or web change.
 | the ACL *definition* has none | `_accessList()` `:5289`, `parseInt(tokens[0], 10)` at `:5292` |
 | the subinterface number is safe by construction | `/^(.+)\.(\d+)$/` at `:2172` cannot capture a non-digit |
 | the route distance is guarded | `/^\d+$/` at `:2528` and `:2641` |
-| 22 `parseInt` calls remain in `cli.js` | four read a typed word with no digit test (`:3584`, `:3690`, `:4719`, `:5292`); the rest sit behind `_vlanIdRefusal`, a digit regex, or a sort comparator |
+| 22 `parseInt` calls remain in `cli.js` | four read a typed word with no digit test (`:3624`, `:3730`, `:4759`, `:5332`); the rest sit behind `_vlanIdRefusal`, a digit regex, or a sort comparator |
 
 Measured, this branch — `Fa0/2` in access VLAN 30 with voice VLAN 40, and a fresh `Gi0/0.10`:
 

@@ -17,9 +17,9 @@ currently labels *Approximate*, not a feature.
   by `wanted.indexOf(ip) !== -1` — a membership test, so the order of `ip name-server` is discarded (`:294-305`).
   It then walks each candidate's `config.dnsZones` **in config order** and returns the first A it finds (`:307-330`),
   hard-coding `'A'` at both `:309` and `:339`.
-- Callers: `ping` and `traceroute` (`engine/cli.js:4256`, `:4591`), and `openFlow()` (`engine/simulator.js:637`).
+- Callers: `ping` and `traceroute` (`engine/cli.js:4296`, `:4631`), and `openFlow()` (`engine/simulator.js:637`).
   `show ip dns` prints zones only — `_showDns()` accepts `zone`/`zones`, anything else falls through to a usage
-  line (`engine/cli.js:4639-4712`).
+  line (`engine/cli.js:4679-4752`).
 - `test/dns.test.js:470-512` and `:523-545` are the **only** callers of the cache and `planQuery`. No engine or
   console path reaches either one.
 
@@ -27,7 +27,7 @@ currently labels *Approximate*, not a feature.
 
 1. **`ip name-server` order is ignored.** Client `pc1` (10.9.0.50) configures `10.9.0.2` then `10.9.0.5`; both
    routers host zone `lab`. `resolveName` returned `10.9.0.5` and `serverIp: 10.9.0.5` — the *second* listed server,
-   because `r1` (10.9.0.5) is earlier in the topology. `_domainServersFor()` (`cli.js:4299`) then prints only
+   because `r1` (10.9.0.5) is earlier in the topology. `_domainServersFor()` (`cli.js:4339`) then prints only
    `(10.9.0.5)`, though its own comment says the addresses are printed "in the order the box would query them".
 2. **A server with no path answers.** A router on an isolated 192.168.9.0/24 segment, with no link and no route
    from the client, still returned `{ok: true, address: '192.168.9.9'}`. Nothing in `resolveName` consults the
@@ -37,7 +37,7 @@ currently labels *Approximate*, not a feature.
    it answers for a name its child zone is authoritative for. `show ip dns` prints both rows under the same name.
 4. **Docs describe a datagram the engine never sends.** `docs/CLI.md:1331` says a device with no `ip name-server`
    "sends the lookup to `255.255.255.255`"; the engine asks any zone-hosting device in the lab
-   (`simulator.js:294-305`), and `_domainServersFor` prints the broadcast address anyway (`cli.js:4303-4305`).
+   (`simulator.js:294-305`), and `_domainServersFor` prints the broadcast address anyway (`cli.js:4343-4345`).
 
 The stale-proof is separate but sits in the same rows: `docs/SIMULATION.md:420` cites `simulator.js:137` and
 `:228-260`, and `:421` cites `:137-156`; `resolveName` is at `:292-370`, so all three pointers land in unrelated code.
@@ -67,7 +67,7 @@ The stale-proof is separate but sits in the same rows: `docs/SIMULATION.md:420` 
    the `reason`. Turns #3 and #1 into one test each; leaves reachability alone.
 4. **M — reachability.** A candidate is only asked if the client has a route to it (`topo` route lookup, the same
    one `ping` uses). Unreachable-and-only option → `SERVFAIL` with a distinct `unreachable-server` status so the
-   console's reason line (`cli.js:4323-4337`) can name it. Keep the any-server fallback for clients with no
+   console's reason line (`cli.js:4363-4377`) can name it. Keep the any-server fallback for clients with no
    `ip name-server` — narrowing that is a separate decision.
 5. **M — wire the cache, on the topology.** `topo.dnsCache`, created lazily the way `flowStateFor()` does it
    (`server/index.js:322-329`) so an API request's `new Simulator(topo)` sees the CLI session's entries; `resolveName`

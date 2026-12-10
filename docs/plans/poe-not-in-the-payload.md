@@ -16,7 +16,7 @@ step 1 publishes a result that already exists, steps 2-3 delete two other copies
 | the state payload publishes every modelled table except PoE | `fullState()` `server/index.js:377-425`: `runtime[d]` carries `mac`, `arpRows`, `lldp`, `routes`, `stp`, `counters`, `dhcpLeases`, and the document carries `flows` and `verdicts` - each added with the comment "the same rows the console prints, from the same place" (#1327, #1329, #1429, #1441) |
 | and PoE is nowhere in it | measured: `grep -c poe server/index.js` is **0**; the same over `server/*.js` is 0 |
 | so the panel re-implements the allocation | `poeSummary()` `web/app.js:2082-2140`, called once per device at `:1700`; it walks ports in order, mirrors the milliwatt accounting, and re-derives the port ceiling at `:2116-2118` (`poeOutDeclared === true && w < 60`) from `poePortCeiling()` `engine/simulator.js:84` |
-| the console already reads the engine's answer | `_showPowerInline()` `engine/cli.js:8674` reads `sim.poe` and nothing else - "no second copy of the allocation rule" (`:8668-8673`) |
+| the console already reads the engine's answer | `_showPowerInline()` `engine/cli.js:8714` reads `sim.poe` and nothing else - "no second copy of the allocation rule" (`:8708-8713`) |
 | the panel measures a run that never happened | measured: with **no `Simulator` ever constructed**, `pf.poeSummary(stateDevice)` returns `{budget: 740, used: 25.5, denied: 0, ports: ['Gi1/0/2 on']}`; the same board's console answers `Not measured (no simulation run): nothing has computed the power budget yet` |
 | the guard exists because the mirror drifted once | `test/poe-agreement.test.js:1-18` - "#1293 ... the panel inventing 12.95 W nobody was drawing"; it fabricates its input from `t.serialize()` (`:104`) because no payload carries PoE |
 | and the mirror is patched by hand at every fix | #2179 (a shut port keeps its watts) changed `engine/simulator.js` only, because the panel had already grown its own `i.enabled` filter; the in-flight #2185 fix touches `web/app.js` for 6 lines beside 9 in `engine/cli.js` |
@@ -26,7 +26,7 @@ step 1 publishes a result that already exists, steps 2-3 delete two other copies
 
 1. **The panel answers a question nothing asked.** Two surfaces disagree about the same board before a packet
    moves: `Not measured` in the console, `Used: 25.5(w)` in the panel. The project already treats that as a rule
-   (`engine/cli.js:8700-8705`, "Not measured and measured zero are different answers").
+   (`engine/cli.js:8740-8745`, "Not measured and measured zero are different answers").
 2. **One rule, two homes, and the drift is paid per fix.** Three of the last four PoE changes had to consider the
    panel separately (#1293's guard, the #2179 filter, #2185's six lines), and nothing fails when the second copy
    is forgotten - which is what #1293 was.
@@ -39,7 +39,7 @@ step 1 publishes a result that already exists, steps 2-3 delete two other copies
 
 | # | step | size | where |
 |---|---|---|---|
-| 1 | **Publish the engine's own table.** In `fullState()`, call `sim.computePoe()` once on the simulator it already builds per read (`:380-382`) and put `poe` in `runtime[d]`: the engine's entry verbatim (`budget`, `used`, `ports[]` with `iface`/`pd`/`draw`/`powered`/`reason`/`requested`). A PSE with no modelled budget publishes `null` - the console's "budget not modelled" branch (`engine/cli.js:8713-8718`) is the same fact - and a device with no PSE ports publishes nothing. | S | `server/index.js:377-425` |
+| 1 | **Publish the engine's own table.** In `fullState()`, call `sim.computePoe()` once on the simulator it already builds per read (`:380-382`) and put `poe` in `runtime[d]`: the engine's entry verbatim (`budget`, `used`, `ports[]` with `iface`/`pd`/`draw`/`powered`/`reason`/`requested`). A PSE with no modelled budget publishes `null` - the console's "budget not modelled" branch (`engine/cli.js:8753-8758`) is the same fact - and a device with no PSE ports publishes nothing. | S | `server/index.js:377-425` |
 | 2 | **The panel becomes a renderer.** `poeSummary(d)` reads `runtime[d].poe` from the state it was handed and returns the shape `deviceHtml()` already consumes (`budget`, `used`, `denied`, `ports[]`), deleting the walk at `:2099-2133` and the ceiling copy at `:2118`. An absent entry makes the panel say `not measured`, the console's word, never `0 W`. | M | `web/app.js:1700-1710`, `:2082-2140` |
 | 3 | **Delete `poeDraw()`**, or point it at `sim.poe` if the inspector truly wants a scalar. Deleting is the honest choice while it has no caller. | S | `engine/device.js:1094-1101` |
 | 4 | **Retire the second implementation in the guard.** `both()` in `test/poe-agreement.test.js` stops fabricating an input: it renders the payload entry and compares it with the vendor expectations already pinned in `test/show-power-inline.test.js`, over the same case list (budget exhaustion, shut PSE port, non-PD peer, unplugged port, budget sweep, and #2185's cable-down case). One new case: a document with no `runtime` renders `not measured`. | S | `test/poe-agreement.test.js:100-126` |

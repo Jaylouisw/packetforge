@@ -12,7 +12,7 @@ Distinct from `docs/plans/capability-vocabulary.md`: that plan decides which cap
 ## What was wrong, measured on `7e89f959` (2026-11-16)
 
 Bindings are one map, `dev.aclBindings[ifaceName][dir]`: initialised at `engine/device.js:318`,
-saved at `:1761`, restored at `:1854`. `ip access-group` writes it at `engine/cli.js:5393-5395`
+saved at `:1761`, restored at `:1854`. `ip access-group` writes it at `engine/cli.js:5433-5435`
 after exactly two checks — the direction is `in|out`, and the list exists. Nothing checked that
 the named interface was one whose traffic is ever tested.
 
@@ -66,7 +66,7 @@ interface, so #1517's transcript cannot be reproduced as written.
    VLAN interface, outbound the subinterface or the port — live in two places and can drift.
    `_aclTargets()` does not exist.
 4. **Console truthfulness.** Not done: `show access-lists` prints `applied IN on <name>` for every
-   key in `dev.aclBindings` (`engine/cli.js:8453-8455`) without asking whether the resolver can
+   key in `dev.aclBindings` (`engine/cli.js:8493-8495`) without asking whether the resolver can
    ever produce that name. The next interface kind that can be bound but never resolved would read
    as applied, and be inert, exactly as this one did.
 5. **Counter check.** Not done: no test reads `dev.aclHits` at all, so "one packet, one hit per

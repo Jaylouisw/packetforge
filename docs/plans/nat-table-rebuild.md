@@ -26,18 +26,18 @@ if (!dev.natTable) { ... table.rules = ((cfg.rules || ...) || []).slice(); ... d
 Nothing else assigns `table.rules` (`grep -rn "table.rules" engine/` has three hits: this one and the two
 readers). So the snapshot is taken at the first packet that needs translating and never refreshed.
 
-**The console edits the config, and reports success.** `_natConfig()` (`engine/cli.js:6123`) validates every rule
+**The console edits the config, and reports success.** `_natConfig()` (`engine/cli.js:6163`) validates every rule
 with `natLib.validateRule()` and writes `config.nat.rules` / `config.nat.pools`; `no ip nat inside source`
 (`:1640-1646`) removes the last rule and prints `NAT rule removed: ip nat inside source ...`.
 
 **Reading is honest, and reads the frozen table.** `show ip nat translations | rules | statistics`
-(`engine/cli.js:6580-6668`) print from `dev.natTable` via `_natTableAt()` (`:1259`). `show running-config`
+(`engine/cli.js:6620-6708`) print from `dev.natTable` via `_natTableAt()` (`:1259`). `show running-config`
 prints pools then rules (`:7875-7882`); a board copies `config.nat` verbatim (`engine/device.js:1694-1695`) and
 restores it (`:1752-1754`).
 
 **The timeouts are a live input with no writer.** `expireTranslations(dev.natTable, cfg.timeouts, ...)` runs on
 every lookup (`engine/simulator.js:4679`) and `show ip nat statistics` prints the five values from
-`natCfg.timeouts` (`engine/cli.js:6655-6663`). No command writes `config.nat.timeouts`; the three ageing tests
+`natCfg.timeouts` (`engine/cli.js:6695-6703`). No command writes `config.nat.timeouts`; the three ageing tests
 set it by hand on the device object (`test/nat-ageing.test.js:129`,
 `test/nat-dns-translation-timeout.test.js:155`, `test/nat-translations-total.test.js:89`).
 
@@ -64,7 +64,7 @@ is `p.dstPort = rule.port` (`:767`).
    simulator counts expired entries into `this._natExpired` (`:4680`); neither is printed anywhere. Pool
    utilisation (addresses in use) is absent from `show ip nat statistics`.
 6. **The help index has no NAT line, config or views**, and the guard cannot see it: `_help()`
-   (`engine/cli.js:8312`) names `show ip dhcp`, `show ip dns`, `show vrrp`, `show ip ospf`, `show ip bgp` and
+   (`engine/cli.js:8352`) names `show ip dhcp`, `show ip dns`, `show vrrp`, `show ip ospf`, `show ip bgp` and
    nothing for NAT; `test/help-completeness.test.js:72-79` derives its vocabulary from `head === '<word>'`, and
    NAT lives under `head === 'ip'` (`:1461`, `:1468`), so a whole feature can be missing with that suite green.
 
@@ -109,7 +109,7 @@ already carries (`research/clear-counters-wording.md`); do not guess it a second
 utilisation as `used/total` per pool from the live entries, and lifetime `Hits`/`Misses` on the table (a counter
 on `natTable`, incremented in `translateOutbound`'s `translate`/`pass` returns). Do **not** add a hits column to
 `show ip nat translations`: the five columns are research-pinned (`research/show-ip-nat-translations-columns.md`)
-and the `verbose` refusal at `engine/cli.js:6597` is deliberate.
+and the `verbose` refusal at `engine/cli.js:6637` is deliberate.
 
 ## Risks
 
@@ -149,7 +149,7 @@ None. The queue is empty of issues; the only open item is PR #2452 (Teltonika Po
 - `ip nat outside source`, `ip nat inside destination`, rotary pools, twice-NAT, hairpinning, ALGs - new
   translation directions, listed **Absent** at `docs/SIMULATION.md:352`. They need Jay's approval and a research
   note before a step exists.
-- `show ip nat translations verbose` - the refusal at `engine/cli.js:6597` is research-pinned and stays.
+- `show ip nat translations verbose` - the refusal at `engine/cli.js:6637` is research-pinned and stays.
 - A hits column in the translation table (breaks the five-column evidence).
 - An HTTP endpoint to read or clear NAT state from the browser; the console is the only client today.
 

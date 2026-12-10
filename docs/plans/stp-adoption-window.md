@@ -12,7 +12,7 @@ window with staggered boots instead. Scope:
 `engine/device.js` (one runtime field), `engine/convergence.js`, `engine/simulator.js`, `docs/CLI.md`,
 `research/stp-root-timers-pace-the-tree.md`, and the suites named under Test strategy. The
 `show spanning-tree` header is **not** touched: it prints the running timers and already reads the root's
-config (`engine/cli.js:8087-8094`), which this plan leaves as it is.
+config (`engine/cli.js:8127-8134`), which this plan leaves as it is.
 
 ## What exists today
 
@@ -25,7 +25,7 @@ start the root's two forward delays at the same instant, usually zero.
 
 **The two numbers that would date it are computed and unused.** `stpTimers()` returns `helloSec` (`:65`) and
 `maxAgeMs` (`:70`); `maxAgeMs` has no production reader at all - the only one is
-`test/stp-timer-lines-source.test.js:111` - and `helloSec` is read only to be printed (`engine/cli.js:8089`).
+`test/stp-timer-lines-source.test.js:111` - and `helloSec` is read only to be printed (`engine/cli.js:8129`).
 The adoption therefore changes exactly one number today: the forward delay.
 
 **A port has one clock.** `stpPortStateAt()` (`:286-296`) asks `atMs >= t.forwardAtMs`; it has no way to say
@@ -38,7 +38,7 @@ honestly"); `:163-177` asserts `40000` for a bridge isolated at 10 s. #1729 land
 step 3 below reverses an assertion that was just argued for - that is the plan's one judgement call.
 
 **The console reports the result without the window.** `converge` prints `ready <ms>` and a `basis` string
-(`engine/cli.js:5621-5655`), the network-change reply prints one instant (`:5721`, from
+(`engine/cli.js:5661-5695`), the network-change reply prints one instant (`:5761`, from
 `simulator.js:556-566`), and neither says a non-root spent its first seconds on its own timers.
 
 **The docs describe the engine before #1722.** `docs/CLI.md:2747` still says the schedule "times each device by
@@ -92,7 +92,7 @@ its own configuration ... (#1722)". False since `stpTimersInForce()` landed.
   it passed; that is the point, but the example labs and any docs sample with a stopped clock must be re-read
   in step 3.
 * **`converge` table geometry.** A longer basis widens the last column only (the widths are data-driven,
-  `engine/cli.js:5644`), but `test/converge-table-geometry.test.js` pins rows and is the place a stray column
+  `engine/cli.js:5684`), but `test/converge-table-geometry.test.js` pins rows and is the place a stray column
   shows up.
 * **`bootedAtMs` is not a command.** No `power on at <ms>` verb is proposed; a lab cannot stagger boots from the
   console, only a test can. Adding that verb is new surface and needs Jay's approval.
