@@ -75,7 +75,8 @@
             "mode": "access",
             "accessVlan": 10,
             "nativeVlan": 1,
-            "allowedVlans": "all"
+            "allowedVlans": "all",
+            "modeSet": true
           },
           "lagId": null,
           "role": null,
@@ -324,7 +325,8 @@
             "allowedVlans": [
               10,
               20
-            ]
+            ],
+            "modeSet": true
           },
           "lagId": null,
           "role": null,
@@ -368,7 +370,8 @@
             "allowedVlans": [
               10,
               20
-            ]
+            ],
+            "modeSet": true
           },
           "lagId": null,
           "role": null,
@@ -453,7 +456,8 @@
             "mode": "access",
             "accessVlan": 10,
             "nativeVlan": 1,
-            "allowedVlans": "all"
+            "allowedVlans": "all",
+            "modeSet": true
           },
           "lagId": null,
           "role": null,
@@ -494,7 +498,8 @@
             "mode": "access",
             "accessVlan": 20,
             "nativeVlan": 1,
-            "allowedVlans": "all"
+            "allowedVlans": "all",
+            "modeSet": true
           },
           "lagId": null,
           "role": null,
@@ -702,7 +707,8 @@
             "allowedVlans": [
               10,
               20
-            ]
+            ],
+            "modeSet": true
           },
           "lagId": null,
           "role": null,
@@ -746,7 +752,8 @@
             "allowedVlans": [
               10,
               20
-            ]
+            ],
+            "modeSet": true
           },
           "lagId": null,
           "role": null,
