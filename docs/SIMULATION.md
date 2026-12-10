@@ -416,7 +416,7 @@ flag - above the frame path and nothing above `_roundTripFor()`: `4344-4383`, `4
 #1991's five. Those five lines sit above every `engine/simulator.js` citation this page makes except that one; then
 #2076 (`faf99198`) put twelve more above the frame path - a net +12 inside `computeStp()`, at
 `engine/simulator.js:1031` - so a number taken from that file is seventeen short of this tree unless it has been
-re-read, and seventeen was the figure then: §4's still carry their older readings. §3.4 was low by 71 on `engine/device.js` - `routeTo()` `1033` -> `1104`, `better()` `1036` -> `1107`, the `bgpRoutes` loop
+re-read, and seventeen was the figure then, and §4's still carried their older readings. §3.4 was low by 71 on `engine/device.js` - `routeTo()` `1033` -> `1104`, `better()` `1036` -> `1107`, the `bgpRoutes` loop
 `1073-1090` -> `1144-1161`, the `ospfRoutes` loop `1092-1107` -> `1163-1178` and `egressFor()` `1207` -> `1278` - a
 shift that is not one commit's: `routeTo()` was already `1097` at `5cfbb406`, where §5.7 was re-measured. Every symbol
 named above is the one the row named before, and no behaviour described in §3.2-§3.4 changed; only the arithmetic.
@@ -426,8 +426,16 @@ outside their own rows: #2179 (`7e5c97b9`) put ten lines in `markTopologyChange(
 there and fifteen in `computePoe()`'s link test - thirty-four, above every `engine/simulator.js` citation from §2.5
 down, and nineteen at `computeStp()`. The three `engine/device.js` cells of §2.5-§2.6 moved by four in the same
 stretch. §2.5, §2.6, §3.2 and §3.3 have been re-read off the symbols on this tree, so the delta is uniform and no
-figure in those cells was reached by adding to the last pass's; §2.3's LAG bullets, §2.4 and §4 still carry the
+figure in those cells was reached by adding to the last pass's; §2.3's LAG bullets, §2.4, §4.1 and §4.3 still carry the
 older readings.
+
+§4.2 has since been re-read on this tree (`125b46b3`): ten of its `engine/simulator.js` figures were nineteen
+short - `_sendRs()` `2646-2662` -> `2665-2681`, `_sendRa()` `2665-2733` -> `2684-2752` (a second cell names the
+same range), `_handleRa()` `2761-2861` -> `2780-2880`, the M refusal `2795-2806` -> `2814-2825`, the
+manual-address refusal `2808-2816` -> `2827-2835`, the prefix filter `2691-2694` -> `2710-2713`,
+`_prefixOnIface()` `2737-2743` -> `2756-2762`, the first-prefix-wins break `2823-2826` -> `2842-2845` and the
+lifetime record `2830-2841` -> `2849-2860` - and the `isL3()` forwarding line was thirty-four short,
+`4018` -> `4052`.
 
 ---
 
@@ -447,13 +455,13 @@ older readings.
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Host sends RS to `ff02::2`; router answers with an RA to `ff02::1`; host splices an EUI-64 identifier onto the advertised prefix. | `engine/simulator.js:2646-2662` (`_sendRs()`), `2665-2733` (`_sendRa()`), `2761-2861` (`_handleRa()`), `engine/ra.js:445-464` (`deriveAddress()`) |
+| **Modelled** | Host sends RS to `ff02::2`; router answers with an RA to `ff02::1`; host splices an EUI-64 identifier onto the advertised prefix. | `engine/simulator.js:2665-2681` (`_sendRs()`), `2684-2752` (`_sendRa()`), `2780-2880` (`_handleRa()`), `engine/ra.js:445-464` (`deriveAddress()`) |
 | **Modelled** | The messages are encoded and decoded as real ICMPv6 octets (RFC 4861 §4.2/§4.6), so a layout mistake cannot hide behind a shared object. | `engine/ra.js:312-338` (`encodeRa()`), `354-415` (`parseRa()`) |
-| **Modelled** | The M (managed) flag makes the host **refuse** to autoconfigure and say why (addresses come from DHCPv6). A manually configured address is never overwritten. | `engine/simulator.js:2795-2806` (the M refusal), `2808-2816` (a manually configured address is left alone) |
-| **Modelled** | A router advertises a prefix only on a link where it holds an address inside that prefix. | `engine/simulator.js:2691-2694` (the filter), `2737-2743` (`_prefixOnIface()`) |
-| **Approximate** | IPv6 routing and advertising are on for every `l3-forward` device whose IPv4 `ip routing` is on. The vendor gates both on `ipv6 unicast-routing`, **disabled by default even on routers**, so a factory box neither forwards nor advertises until that line is typed; the global command is not modelled and the capability stands in for it (`research/ipv6-unicast-routing-default.md`). | `engine/simulator.js:2665-2733` (`_sendRa()`), `4018` (forwarding under `isL3()`), `engine/device.js:786-790` (`isL3()`) |
-| **Approximate** | One global address per interface: the first autonomous prefix wins, the rest are ignored. Real hosts keep one per prefix. | `engine/simulator.js:2823-2826` |
-| **Approximate** | Valid/preferred lifetimes are carried and displayed, never aged. An address never becomes deprecated. | `engine/simulator.js:2830-2841` |
+| **Modelled** | The M (managed) flag makes the host **refuse** to autoconfigure and say why (addresses come from DHCPv6). A manually configured address is never overwritten. | `engine/simulator.js:2814-2825` (the M refusal), `2827-2835` (a manually configured address is left alone) |
+| **Modelled** | A router advertises a prefix only on a link where it holds an address inside that prefix. | `engine/simulator.js:2710-2713` (the filter), `2756-2762` (`_prefixOnIface()`) |
+| **Approximate** | IPv6 routing and advertising are on for every `l3-forward` device whose IPv4 `ip routing` is on. The vendor gates both on `ipv6 unicast-routing`, **disabled by default even on routers**, so a factory box neither forwards nor advertises until that line is typed; the global command is not modelled and the capability stands in for it (`research/ipv6-unicast-routing-default.md`). | `engine/simulator.js:2684-2752` (`_sendRa()`), `4052` (forwarding under `isL3()`), `engine/device.js:786-790` (`isL3()`) |
+| **Approximate** | One global address per interface: the first autonomous prefix wins, the rest are ignored. Real hosts keep one per prefix. | `engine/simulator.js:2842-2845` |
+| **Approximate** | Valid/preferred lifetimes are carried and displayed, never aged. An address never becomes deprecated. | `engine/simulator.js:2849-2860` |
 | **Absent** | DHCPv6, DHCPv6-PD, privacy/temporary addresses, stable-privacy IIDs, RDNSS/DNSSL, RA guard. | — |
 
 ### 4.3 Hop limit and forwarding
