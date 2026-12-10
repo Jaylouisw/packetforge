@@ -1,0 +1,137 @@
+{
+  "vendor": "netgear",
+  "model": "M4350-8X8F",
+  "label": "Netgear M4350-8X8F (XSM4316)",
+  "category": "l3-switch",
+  "description": "Netgear M4350-8X8F - half-width 1U: 8x 100M/1G/2.5G/5G/10G RJ45, 8x 10G SFP+ (1G on ports 9-12 only), no PoE, 320 Gbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 8,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500,
+      5000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "sfp+9",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+10",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+11",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+12",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+13",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "sfp+14",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "sfp+15",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "sfp+16",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "XSM4316"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "https://kb.netgear.com/000066110/NETGEAR-AV-and-IT-Managed-Switches-M4350-Series"
+  ],
+  "fabric": {
+    "capacityMbps": 320000,
+    "kind": "switching fabric",
+    "note": "320,000 Mbps, the vendor's figure for the whole box (Hardware-at-a-Glance, page in notes)."
+  },
+  "notes": "Page 3: half width 220x43.2x400 mm, 320 Gbps, 8 ports 100M;1G;2.5G;5G;10G RJ45, 8 SFP+ at 1G (ports 9-12 only);10G, fixed 240 W, no modular bay. Page 65 prints '-' in both PSE columns, so no PoE is declared. The SFP+ run is split at port 13 because 1G is a ports 9-12 fact, not a whole-block fact. Supply: 1 x fixed 240 W (C14). Census read 2026-12-10 from the M4350 data sheet (hardware pp.2-4, RPS+EPS wattages pp.5-10, PSE capacity p.65) and KB 000066110."
+}

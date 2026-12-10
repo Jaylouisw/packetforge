@@ -1,0 +1,97 @@
+{
+  "vendor": "netgear",
+  "model": "M4350-40F4C",
+  "label": "Netgear M4350-40F4C (XSM4344FC)",
+  "category": "l3-switch",
+  "description": "Netgear M4350-40F4C - 40x 10G SFP+ plus 4x 40G/100G QSFP28, no PoE, 1.6 Tbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "sfp+",
+    "start": 1,
+    "count": 40,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "sfp+",
+    "speedCaps": [
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "qsfp281",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "qsfp282",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "qsfp283",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "qsfp284",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "XSM4344FC"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "https://kb.netgear.com/000066110/NETGEAR-AV-and-IT-Managed-Switches-M4350-Series"
+  ],
+  "fabric": {
+    "capacityMbps": 1600000,
+    "kind": "switching fabric",
+    "note": "1,600,000 Mbps, the vendor's figure for the whole box (Hardware-at-a-Glance, page in notes)."
+  },
+  "notes": "Page 4: 1.6 Tbps, 40 ports 10G SFP+ with no 1G row, so the cages are declared 10G only; 4 QSFP28 at 40G/100G on a fixed 420 W supply with one modular bay. Page 65 prints '-' in both PSE columns. Supply: 1 x fixed 420 W (C14), 1 modular PSU bay. Census read 2026-12-10 from the M4350 data sheet (hardware pp.2-4, RPS+EPS wattages pp.5-10, PSE capacity p.65) and KB 000066110."
+}
