@@ -29,50 +29,46 @@
 #
 # `s` and `c` themselves are thresholds as well as weights: they are never handed to a
 # shard whole while their own cost exceeds a share, and they are the fallback rate for a
-# piece this file does not name. `s` at 155 is 122 suites' worth 18.9 s against a 14.7 s
-# share and `c` at 221 is 70 suites' worth 15.5 s against the same, so both are cut at
-# eight shards, which is what the pieces below are for.
+# piece this file does not name. `s` at 156/187 is 122 suites' worth 19.0/22.8 s against a
+# 14.6/15.2 s share and `c` at 311/330 is 70 suites' worth 21.8/23.1 s against the same, so
+# both are cut at eight shards, which is what the pieces below are for.
 #
-# SIXTH POOL, 2026-12-10: the split was re-cut at the same time as the table, because the
-# pole was not a rate error this time - it was a bucket that no weight could spread.
+# SEVENTH POOL, 2026-12-10: the pieces stop being modelled and start being measured.
 #
-# Pooled over nine green runs on the 697-suite tree - 48543109320, 48542937797,
-# 48540870802, 48540733577, 48539351346, 48539194018, 48561714881, 48562721524 and
-# 48567445784 - both legs, 108 shard-runs, 576 `N suite(s) in S s` lines, sum(wall)/
-# sum(count) per key per leg. Every letter has 54-1092 pooled samples on a leg (c 630, p 459,
-# m 549, s 1092 over the nine runs), so the whole table was refreshed together by one rule
-# rather than picked at; the pieces under `s` were run as units on all nine runs (it was
-# cut at six shards) and are measured the same way.
+# At eight shards every two-character piece under `c` and `s` runs as a unit on every run,
+# so this pool had a wall for all 42 units instead of a least-squares fit for the pieces it
+# had never handed out. Pooled over eight green runs on the 698-suite tree - 48583319309,
+# 48583490937, 48587617109, 48590300215, 48590543737, 48590758573, 48592552704 and
+# 48592745340 - both legs, 128 shard-runs, 672 `N suite(s) in S s` lines, sum(wall)/
+# sum(count) per key per leg by the sixth pool's rule. Nothing structural moved with it:
+# the matrix is still eight a leg for the reason the sixth pool gave - `c` is 21.8/23.1 s of
+# wall as one unit against a 14.6/15.2 s share, so no weight can spread it and the extra
+# boxes are what cut it - and the partition, the per-shard reconciliation, the step bound
+# and the check names are the code they were.
 #
-# What the pool found: at six shards the pole was always the shard carrying `c`, and `c`
-# is where two suites that were added since the fifth pool live -
-# `test/ci-merge-gate.test.js` at 10.9-11.5 s and `test/canonical-urls.test.js` at
-# 5.4-6.8 s. Run 48567445784's `Test (Node 22) shard 1/6` spent 19.4, 4.8, 0.5, 0.4 and
-# 0.3 s in its five units while shard 6 spent 14.3 s; across the nine runs the twelve
-# shards spent 46.5-89.2 s of suite time each under a split these rates predicted flat at
-# 20.0 s. A weight cannot fix that: `c` is 15.5-19.4 s of wall as one unit, so whatever
-# the other buckets weigh, the shard holding it cannot be lighter than `c` plus whatever
-# packs around it.
+# What the measurements said: `ci` costs 1945 ms a suite on Node 22 and 1938 on Node 24,
+# not 1269 and 1324. It holds five suites and one of them is `test/ci-merge-gate.test.js`
+# at 10.9-11.5 s, so the unit's wall is that suite's clock - 9.3-10.0 s on every run - and
+# 1269 ms a suite priced it at 6.4 s. The shard holding `ci` was the pole in six of the
+# eight Node 22 runs and at most a second off it in the other two; on Node 24 it was the
+# pole in four of eight and within 1.8 s in the rest. `p` went the other way, 254 -> 205 on
+# Node 22: `p` is 51 suites and the shard that drew it cost 8.7-8.8 s where the table said
+# 13.0. `st` 208 -> 143 on Node 22, `cf` 68/70 -> 12/12 for one small suite.
 #
-# Sixteen shards spread `c` instead: at eight a share is 14.7 s on Node 22 and 13.6 s on
-# Node 24, both under `c`'s and `s`'s own cost, so both are cut and `ci` - the piece with
-# the 11 s suite - goes to a box of its own. The `c` pieces are the first keys in this
-# file that were never run as units, so their rate is the model the cut is packed by,
-# fitted by least squares over the same 576 measured units:
+# `c` and `s` keep their threshold role and are now the sum of their own pieces over the
+# count, which is what the work costs once it is handed out as units, so both still exceed
+# a 14.6/15.2 s share and both are still cut. The sixth pool's
+# `0.95 x sum/4 + 0.36 x longest + 0.04` formula went with the need for it: nothing in this
+# table is modelled now.
 #
-#     unit wall  =  0.95 x (its suites' wall / 4)  +  0.36 x (its longest suite)  +  0.04
-#
-# which reproduces every measured unit's wall to a mean error of 0.0 s and a standard
-# deviation of 0.65 s (the naive `max(longest, sum/4)` has the same 0.65 s spread but
-# biases the heavy-tailed units by up to 3.3 s, which is exactly `c` and `st`). Each `c` piece's rate is
-# that model on the nine runs' per-suite timings, divided by its suite count.
-#
-# Scored out of sample - each run assigned by a table fitted on the other eight and priced
-# with that run's own measured unit walls - the pole over the nine runs goes from 22.7 s
-# mean / 25.4 s worst on Node 22 and 21.1 / 24.6 on Node 24 to 18.1 / 19.9 and 17.6 /
-# 20.4, better on 16 of the 18 leg-runs; in sample the sixteen shards level at 17.7 and
-# 16.8 s. At six shards the same refitted table only reaches 21.9 / 20.9, which is the
-# floor that bucket imposes: the gain here is the sixteenth box, not the rate.
+# Scored out of sample - each run assigned by a table fitted on the other seven and priced
+# with that run's own measured unit walls - the pole over the eight runs goes from 19.5 s
+# mean / 21.8 s worst on Node 22 and 19.1 / 20.8 on Node 24 to 17.4 / 19.5 and 18.4 / 19.9:
+# better on all eight Node 22 leg-runs, and on six of eight on Node 24 where the two that
+# regress do it by 0.3 s and 1.2 s. In sample the sixteen shards level at 17.1 and 17.6 s
+# of suite time against a 14.6/15.2 s share. What is left is granularity, not rate: `ci` is
+# 9.4 s in one piece and `p` 8.1-8.8 s, and 42 units into eight boxes of 15 s cannot come
+# closer than the largest of them plus what packs beside it.
 #
 # Refresh when the character of a bucket changes - a suite that waits on a clock, a
 # socket or a child process moves in - or when the model has visibly drifted (a shard
@@ -81,49 +77,51 @@
 # compares boxes from two: one bucket's per-suite wall swings 25-30 % between runs on an
 # identical tree, so a table taken from one run encodes that run's noise as the tree's
 # shape. Six runs is the standard; this pool used nine because the tree had grown two
-# suites with clocks in them and the drift was one-directional.
+# shape. Six runs is the standard; the sixth pool used nine because the tree had grown two
+# suites with clocks in them and the drift was one-directional, and the seventh used eight
+# because a piece that had only ever been modelled now ran as a unit on all of them.
 
-a 128 117
-b 244 220
-c 221 230
-d 112 94
-e 110 113
-f 246 203
-g 111 93
-h 169 147
-i 136 124
-j 133 126
-l 167 133
-m 134 130
-n 132 105
-o 103 102
-p 254 215
-q 344 344
-r 187 170
-s 155 150
-t 146 151
-u 128 105
-v 116 107
-w 856 861
-y 256 233
-c1 291 268
-c2 448 407
-c9 274 267
-ca 242 263
-ce 568 583
-cf 68 70
-ch 262 301
-ci 1269 1324
-cl 142 160
-co 159 169
-cr 259 255
-sc 117 117
-se 466 432
-sf 278 244
-sh 123 107
-sk 100 100
-so 233 244
-sp 198 182
-st 208 253
-su 137 148
-sw 122 125
+a    121  133
+b    229  231
+c    311  330
+d    102  111
+e    120   95
+f    194  195
+g    104   92
+h    171  135
+i    125  136
+j    112  121
+l    136  148
+m    137  122
+n    123  127
+o    100   95
+p    205  194
+q    325  325
+r    185  175
+s    156  187
+t    146  138
+u    112  111
+v     92  104
+w    846  854
+y    225  225
+c1   125  156
+c2   238  250
+c9   125  162
+ca   224  259
+ce   450  425
+cf    12   12
+ch   238  245
+ci  1945 1938
+cl   127  125
+co   149  167
+cr   200  262
+sc   125  125
+se   440  460
+sf   225  250
+sh   109  123
+sk   100  100
+so   200  238
+sp   198  192
+st   143  226
+su   129  137
+sw   116  123
