@@ -1,0 +1,177 @@
+{
+  "vendor": "netgear",
+  "model": "M4350-12X12F",
+  "label": "Netgear M4350-12X12F (XSM4324)",
+  "category": "l3-switch",
+  "description": "Netgear M4350-12X12F - half-width 1U: 12x 100M/1G/2.5G/5G/10G RJ45, 12x 10G SFP+ (1G on ports 13-20 only), no PoE, 480 Gbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 12,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500,
+      5000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "sfp+13",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+14",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+15",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+16",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+17",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+18",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+19",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+20",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+21",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "sfp+22",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "sfp+23",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "sfp+24",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "XSM4324"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "https://kb.netgear.com/000066110/NETGEAR-AV-and-IT-Managed-Switches-M4350-Series"
+  ],
+  "fabric": {
+    "capacityMbps": 480000,
+    "kind": "switching fabric",
+    "note": "480,000 Mbps, the vendor's figure for the whole box (Hardware-at-a-Glance, page in notes)."
+  },
+  "notes": "Page 3: half width 220x43.2x400 mm, 480 Gbps, 12 ports 100M;1G;2.5G;5G;10G RJ45, 12 SFP+ at 1G (ports 13-20 only);10G, fixed 240 W. The SFP+ run is split at port 21 for the same reason as the 8X8F: the 1G capability stops at port 20. Page 65 prints '-' in both PSE columns. Supply: 1 x fixed 240 W (C14). Census read 2026-12-10 from the M4350 data sheet (hardware pp.2-4, RPS+EPS wattages pp.5-10, PSE capacity p.65) and KB 000066110."
+}

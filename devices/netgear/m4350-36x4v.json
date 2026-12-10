@@ -1,0 +1,226 @@
+{
+  "vendor": "netgear",
+  "model": "M4350-36X4V",
+  "label": "Netgear M4350-36X4V (XSM4340CV)",
+  "category": "l3-switch",
+  "description": "Netgear M4350-36X4V - 36x 1G/2.5G/5G/10G RJ45 all Ultra90 802.3bt PoE++ (280 W on the internal 750 W supply, 1,760 W with a module), 4x 10G/25G SFP28, 920 Gbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 28,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500,
+      5000,
+      10000
+    ],
+    "poeOut": 90,
+    "poeOutClass": "PoE+++"
+  },
+  "interfaces": [
+    {
+      "name": "port29",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "port30",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "port31",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "port32",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "port33",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "port34",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "port35",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "port36",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "sfp281",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp282",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp283",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp284",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "XSM4340CV"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "https://kb.netgear.com/000066110/NETGEAR-AV-and-IT-Managed-Switches-M4350-Series"
+  ],
+  "fabric": {
+    "capacityMbps": 920000,
+    "kind": "switching fabric",
+    "note": "920,000 Mbps, the vendor's figure for the whole box (Hardware-at-a-Glance, page in notes)."
+  },
+  "poe": {
+    "budgetW": 280,
+    "standard": "802.3bt",
+    "perPortW": 90,
+    "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "note": "280 W as shipped, 1760 W in the largest configuration the data sheet prints; 90 W per port (802.3bt). Supply: 1 x fixed 750 W (C14), 1 modular PSU bay."
+  },
+  "notes": "Page 3: 920 Gbps, 36 ports PoE++ at 100M (ports 1-28 only);1G;2.5G;5G;10G, 4 SFP28 at 10G/25G, 280 W base up to 1,760 W, fixed 750 W with one bay. Page 65: 36 Ultra90 ports. The 100M row is why the copper block is split: ports 1-28 take 100M, ports 29-36 start at 1G, exactly as printed. 36 x 90 W = 3,240 W against 1,760 W with a module (page 73), so the supply binds. Supply: 1 x fixed 750 W (C14), 1 modular PSU bay. Census read 2026-12-10 from the M4350 data sheet (hardware pp.2-4, RPS+EPS wattages pp.5-10, PSE capacity p.65) and KB 000066110."
+}

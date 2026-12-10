@@ -1,0 +1,174 @@
+{
+  "vendor": "netgear",
+  "model": "M4350-32F8V",
+  "label": "Netgear M4350-32F8V (XSM4340FV)",
+  "category": "l3-switch",
+  "description": "Netgear M4350-32F8V - 32x 10G SFP+ (1G on ports 1-28 only) plus 8x 10G/25G SFP28, no PoE, 1.04 Tbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "sfp+",
+    "start": 1,
+    "count": 28,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "sfp+",
+    "speedCaps": [
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "sfp+29",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "sfp+30",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "sfp+31",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "sfp+32",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "sfp2833",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp2834",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp2835",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp2836",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp2837",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp2838",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp2839",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp2840",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "XSM4340FV"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "https://kb.netgear.com/000066110/NETGEAR-AV-and-IT-Managed-Switches-M4350-Series"
+  ],
+  "fabric": {
+    "capacityMbps": 1040000,
+    "kind": "switching fabric",
+    "note": "1,040,000 Mbps, the vendor's figure for the whole box (Hardware-at-a-Glance, page in notes)."
+  },
+  "notes": "Page 4: 1.04 Tbps, 32 SFP+ at 1G (ports 1-28 only);10G, 8 SFP28 at 10G/25G, fixed 420 W with one modular bay. Split at port 29 for the 1G row. Page 65 prints '-' in both PSE columns. Supply: 1 x fixed 420 W (C14), 1 modular PSU bay. Census read 2026-12-10 from the M4350 data sheet (hardware pp.2-4, RPS+EPS wattages pp.5-10, PSE capacity p.65) and KB 000066110."
+}

@@ -1,0 +1,168 @@
+{
+  "vendor": "netgear",
+  "model": "M4350-24M4X4V",
+  "label": "Netgear M4350-24M4X4V (MSM4332)",
+  "category": "l3-switch",
+  "description": "Netgear M4350-24M4X4V - 24x 100M/1G/2.5G RJ45 plus 4x 1G/2.5G/5G/10G RJ45, all 28 Ultra90 802.3bt PoE++ (522 W on the internal 800 W supply, 2,520 W with two modules at 220 V), 4x 10G/25G SFP28, 400 Gbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "2.5G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500
+    ],
+    "poeOut": 90,
+    "poeOutClass": "PoE+++"
+  },
+  "interfaces": [
+    {
+      "name": "port25",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "port26",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "port27",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "port28",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "poeOut": 90,
+      "poeOutClass": "PoE+++"
+    },
+    {
+      "name": "sfp281",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp282",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp283",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp284",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "MSM4332"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "https://kb.netgear.com/000066110/NETGEAR-AV-and-IT-Managed-Switches-M4350-Series"
+  ],
+  "fabric": {
+    "capacityMbps": 400000,
+    "kind": "switching fabric",
+    "note": "400,000 Mbps, the vendor's figure for the whole box (Hardware-at-a-Glance, page in notes)."
+  },
+  "poe": {
+    "budgetW": 522,
+    "standard": "802.3bt",
+    "perPortW": 90,
+    "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "note": "522 W as shipped, 2520 W in the largest configuration the data sheet prints; 90 W per port (802.3bt). Supply: 1 x fixed 800 W (C14), 2 modular PSU bays."
+  },
+  "notes": "Page 2: 400 Gbps, 24 ports PoE++ 100M;1G;2.5G, 4 ports PoE++ 1G;2.5G;5G;10G, 4 SFP28 at 10G/25G, 522 W base up to 2,520 W. Page 65 states the PSE capacity as 28 Ultra90 ports, i.e. 24 + 4, which is how the two copper groups are counted. Page 6: 522 W internal-only, 852 W with an APS600Wv3, 1,972 W with an APS2000Wv2 at 220 V; the 2,520 W ceiling needs 220 V and two large modules, and KB 000066110 prints the same pair. 28 x 90 W = 2,520 W, so the largest configuration is port-limited. Supply: 1 x fixed 800 W (C14), 2 modular PSU bays. Census read 2026-12-10 from the M4350 data sheet (hardware pp.2-4, RPS+EPS wattages pp.5-10, PSE capacity p.65) and KB 000066110."
+}

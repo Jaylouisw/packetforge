@@ -1,0 +1,92 @@
+{
+  "vendor": "netgear",
+  "model": "M4350-8M2V",
+  "label": "Netgear M4350-8M2V (MSM4310)",
+  "category": "l3-switch",
+  "description": "Netgear M4350-8M2V - half-width 1U: 8x 100M/1G/2.5G RJ45 all Ultra90 802.3bt PoE++ (119 W on one APS254W adapter, 551 W on three), 2x 10G/25G SFP28, 140 Gbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 8,
+    "type": "ethernet",
+    "speed": "2.5G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500
+    ],
+    "poeOut": 90,
+    "poeOutClass": "PoE+++"
+  },
+  "interfaces": [
+    {
+      "name": "sfp281",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp282",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "MSM4310"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "https://kb.netgear.com/000066110/NETGEAR-AV-and-IT-Managed-Switches-M4350-Series"
+  ],
+  "fabric": {
+    "capacityMbps": 140000,
+    "kind": "switching fabric",
+    "note": "140,000 Mbps, the vendor's figure for the whole box (Hardware-at-a-Glance, page in notes)."
+  },
+  "poe": {
+    "budgetW": 119,
+    "standard": "802.3bt",
+    "perPortW": 90,
+    "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "note": "119 W as shipped, 551 W in the largest configuration the data sheet prints; 90 W per port (802.3bt). Supply: 1 x external APS254W adapter (C14) included, DC connectors for up to 3 adapters."
+  },
+  "notes": "Page 2: half width 220x43.2x300 mm, 140 Gbps, 8 ports PoE++ at 100M;1G;2.5G (119 W base, up to 551 W), 2 SFP28 at 10G/25G. Page 65: 8 Ultra90 ports. Page 2 footnote *: each 4 x 25G block hangs off one 100G SERDES, so the ports in a block run at one speed (4 x 10G or 4 x 25G, 25G winning once a 25G module is in); this block is only 2 ports wide. In Stacking mode a 25G port runs at 25G only (footnote **). No internal PSU - page 6 gives 119 W with the shipped APS254W, 322 W with two, 551 W with three. Supply: 1 x external APS254W adapter (C14) included, DC connectors for up to 3 adapters. Census read 2026-12-10 from the M4350 data sheet (hardware pp.2-4, RPS+EPS wattages pp.5-10, PSE capacity p.65) and KB 000066110."
+}
