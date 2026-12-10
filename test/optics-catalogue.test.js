@@ -222,6 +222,90 @@ console.log('\nEvery 200G optic a QSFP56 or QSFP-DD cage offers is a part a vend
     'both are listed as fitting a QSFP56 cage (' + optical.transceiversForCage('qsfp56').length + ' parts)');
 }
 
+console.log('\nEvery 50G optic an SFP56 cage offers is a part a vendor sells:');
+{
+  // 50G was the one Ethernet rate the cage table offered and the catalogue did not. CAGE_MEDIA.sfp56
+  // names 50GBASE-SR and 50GBASE-LR, and 8 ports in devices/ sit in that cage with 50000 in
+  // speedCaps - the MikroTik CRS812-8DS-2DQ-2DDQ's SFP56-1..8, a 25/50G port. A 50G link could be
+  // cabled and neither end named, because the catalogue's ladder went 25G then 40G.
+  const mediaModel = require('../engine/media');
+  const offered = mediaModel.CAGE_MEDIA.sfp56(50000) || [];
+  const fibre = offered.filter(function (id) {
+    const m = mediaModel.MEDIA[id];
+    return m && m.family === 'fiber' && Number(m.speedMbps) === 50000;
+  });
+  ok(fibre.indexOf('50gbase-sr') !== -1 && fibre.indexOf('50gbase-lr') !== -1,
+    'the SFP56 cage offers both 50G fibre media (' + fibre.join(', ') + ')');
+
+  const missing = fibre.filter(function (id) {
+    const name = String(mediaModel.MEDIA[id].name).toUpperCase();
+    return !parts.some(function (t) {
+      return Number(t.speedMbps) === 50000 &&
+        String(t.standard || '').toUpperCase().split(/[\s/]/)[0] === name;
+    });
+  });
+  ok(missing.length === 0, 'and each of the ' + fibre.length + ' resolves to a real part' +
+    (missing.length ? ' (none for ' + missing.join(', ') + ')' : ''));
+
+  const sr = parts.filter(function (t) { return t.standard === '50GBASE-SR'; })[0];
+  ok(!!sr, 'the catalogue sells a 50GBASE-SR module' + (sr ? ' (' + sr.partNumber + ')' : ''));
+  ok(!!sr && sr.formFactor === 'sfp56' && Number(sr.reachM) === 100 &&
+    Number(sr.wavelengthNm) === 850 && sr.connector === 'lc' && sr.fiber === 'mmf',
+    'and it is the SFP56 duplex-LC / 850 nm / 100 m shortwave part');
+
+  const lr = parts.filter(function (t) { return t.standard === '50GBASE-LR'; })[0];
+  ok(!!lr, 'the catalogue sells a 50GBASE-LR module' + (lr ? ' (' + lr.partNumber + ')' : ''));
+  // Cisco prints "10/15 km" in Table 3. The row quotes 10 km - the figure engine/media.js enforces
+  // for 50gbase-lr - so the inspector and the link validator cannot disagree about where the run
+  // stops. Same trap as the 4G Fibre Channel row documented below.
+  ok(!!lr && lr.formFactor === 'sfp56' && Number(lr.reachM) === 10000 &&
+    Number(lr.wavelengthNm) === 1310 && lr.fiber === 'smf',
+    'and it is the duplex-LC / 1310 nm / 10 km single-mode part');
+
+  const in56 = optical.transceiversForCage('sfp56').map(function (t) { return t.standard; });
+  ok(in56.indexOf('50GBASE-SR') !== -1 && in56.indexOf('50GBASE-LR') !== -1,
+    'both are listed as fitting an SFP56 cage (' + optical.transceiversForCage('sfp56').length + ' parts)');
+}
+
+console.log('\nEvery fibre medium an Ethernet optical cage offers resolves to a part:');
+{
+  // The per-cage blocks above each pin one rate. This is the whole table at once, because the gaps
+  // arrived one rate at a time - 400G missing, then 200G, then 50G - and each was found by hand
+  // after the fact. A cage that offers a medium with no module behind it lets a lab cable a run,
+  // see it come up, and then find the picker cannot name what is in either end.
+  const mediaModel = require('../engine/media');
+  const CAGES = ['sfp', 'sfp+', 'sfp28', 'sfp56', 'qsfp+', 'qsfp28', 'qsfp56', 'qsfpdd', 'cfp2', 'xfp'];
+  const RATES = [1000, 10000, 25000, 50000, 100000, 200000, 400000];
+  const seen = [];
+  const unresolved = [];
+  CAGES.forEach(function (cage) {
+    const fn = mediaModel.CAGE_MEDIA[cage];
+    if (typeof fn !== 'function') { unresolved.push(cage + ' (no cage table)'); return; }
+    RATES.forEach(function (rate) {
+      (fn(rate) || []).forEach(function (id) {
+        const m = mediaModel.MEDIA[id];
+        if (!m || m.family !== 'fiber') return;
+        if (/^(dac|aoc)-/.test(id)) return;   // a cable assembly, not a transceiver
+        const key = cage + '/' + id;
+        if (seen.indexOf(key) !== -1) return;
+        seen.push(key);
+        const name = String(m.name).toUpperCase();
+        const has = parts.some(function (t) {
+          return Number(t.speedMbps) === Number(m.speedMbps) &&
+            String(t.standard || '').toUpperCase().split(/[\s/]/)[0] === name;
+        });
+        if (!has) unresolved.push(key);
+      });
+    });
+  });
+  ok(seen.length >= 55, 'the ten Ethernet optical cages offer ' + seen.length + ' distinct fibre media');
+  ok(unresolved.length === 0, 'and every one of them resolves to a part somebody sells' +
+    (unresolved.length ? ' (none for ' + unresolved.join(', ') + ')' : ''));
+  // The fc-* cages are the deliberate exclusion: 64G and 128G stay unnamed because engine/media.js
+  // and the datasheet disagree on their reach and their ferrule. That gap is pinned in the Fibre
+  // Channel block below, not hidden here.
+}
+
 console.log('\nEvery Fibre Channel rate a port declares has a module you can order:');
 {
   // 304 ports in devices/ sit in an fc-* cage, and the catalogue sold no Fibre Channel module at

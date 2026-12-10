@@ -924,7 +924,7 @@ pair is refused from the QSFP side. Then add the name rule to `inferCage`
 | `node test/fiber-connectors.test.js` | SC/APC vs SC/UPC refusal, ferrule geometry, PON ports are not copper |
 | `node test/pon-connectors.test.js` | LC/SC connectors on real OLT/ONT specs; unresolved cages are never painted copper |
 | `node test/qsfpdd.test.js` | QSFP-DD cage, 200G/400G optics, downshift to a QSFP28 module |
-| `node test/optics-catalogue.test.js` | Every optical medium is reachable from at least one cage |
+| `node test/optics-catalogue.test.js` | Every optical medium is reachable from at least one cage, and every fibre medium an Ethernet optical cage offers resolves to a real part |
 | `node test/validation.test.js` | Error codes and severities, rule ordering |
 | `npm test` | Everything, in the order CI runs it |
 
