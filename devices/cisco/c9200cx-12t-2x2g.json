@@ -1,0 +1,217 @@
+{
+  "vendor": "cisco",
+  "model": "C9200CX-12T-2X2G",
+  "label": "Catalyst C9200CX-12T-2X2G",
+  "category": "l3-switch",
+  "description": "Cisco C9200CX-12T-2X2G - 12x 1G RJ-45 data downlinks, 2x 1G RJ-45 copper uplinks and 2x 10G SFP+ fixed uplinks, powered either by 802.3bt Class 6 PoE on uplink port 5 or by an 80 W auxiliary adapter, fanless compact, 70 Gbps switching capacity.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "vlan",
+    "lacp",
+    "stp",
+    "poe-pd",
+    "802.3bt"
+  ],
+  "interfaces": [
+    {
+      "name": "Gi1/0/1",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/2",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/3",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/4",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/5",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/6",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/7",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/8",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/9",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/10",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/11",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/12",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/1/1",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/1/2",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "Te1/1/3",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/1/4",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/5",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        1000
+      ],
+      "poeIn": 51
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "fabric": {
+    "capacityMbps": 70000,
+    "kind": "switching fabric",
+    "note": "70 Gbps switching capacity, 52.08 Mpps forwarding - data sheet Table 9, which closes as (12 downlinks + 3x1G uplinks + 2x10G) x 2. Stacking is not available on C9200CX."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html",
+  "notes": [
+    "Port census: data sheet Table 1 - \"12 ports data; 2x 1G copper, 1x 1G CU PD 802.3bt Class 6, 2x 10G SFP+ fixed uplinks; powered by 802.3bt class 6 PoE, optional auxiliary 80W AC or DC power adaptor\" (https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html); the order code adds the count it does not spell out - \"12-port 1G, 2x10G and 3x1G, data\" - which is the 2 copper uplinks plus the PD inlet (https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html, product-number table).",
+    "Switching capacity: 70 Gbps / 52.08 Mpps (data sheet Table 9). The arithmetic is the check: (12x1G + 3x1G uplinks + 2x10G) x 2 = 70 Gbps, and the 3 - not 2 - is the PD inlet counted as a third 1G uplink. The PoE+ twins print 68 Gbps for the same 12 downlinks and 2x10G, differing by exactly that port.",
+    "PD inlet: Gi1/1/5 draws 51 W here - the IEEE PD maximum for Class 6 in the architecture white paper's Table 1 (PoE Conversion: Class 6, Type 3, 60 W host PSE, 51 W IEEE PD max), not a measured system draw (https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/catalyst-9200cx-architecture-wp.html). The inlet is a data uplink and the switch's power feed at once; the white paper: \"Port GigabitEthernet1/1/5 doubles as a copper uplink and 802.3bt Type 3 Class 6 PD port to fully power the switch\". With both the inlet and the adapter connected the adapter wins and the PD port is disabled (installation guide, Auxiliary Power Adapter).",
+    "No PoE out: the 12T is the data-only member - data sheet Table 1 \"12 ports data\", white paper \"C9200CX-12T-2X2G offers data only on all downlink ports\". Its 80 W AC/DC adapters are PWR-ADPT, C9K-80W-ADPT and C9K-ADPT-DC; no 150 W adapter is listed for this SKU.",
+    "Uplink numbering: the fixed bay numbers its fitted ports from 1, copper uplinks first, so Gi1/1/1-2 are the 1G copper uplinks and Te1/1/3-4 the 10G SFP+ cages. Cisco's migration guide Table 4 prints exactly those two names for the 9200CX - GE uplink GigabitEthernet1/1/1, 10-GE uplink TenGigabitEthernet1/1/3 (https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/mg-catalyst-2960cx-3560cx-to-9200cx-series.html). The bay renumbers per SKU: the 8UXG, which fits no copper uplinks, calls its SFP+ Ten 1/1/1 and 1/1/2 (Cisco defect CSCws63399), so the same cage is 1/1/3 here and 1/1/1 there - a cable plan copied between the two names a socket the box does not have. The 12T's third 1G uplink is its PoE inlet at Gi1/1/5, after both copper uplinks and both cages: the architecture white paper - Port GigabitEthernet1/1/5 doubles as a copper uplink and 802.3bt Type 3 Class 6 PD port to fully power the switch (https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/catalyst-9200cx-architecture-wp.html).",
+    "Stacking: not available on any C9200CX model - data sheet, Stacking: \"Stacking not available on C9200CX switches\", and Table 5's stacking column is N/A for every CX row.",
+    "Software and management: Cisco IOS XE, fanless, fixed power supply, no network-module slot; USB micro-Type B console, USB Type A storage port and an SD-card slot on the front panel (https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/hardware/install/b-c9200cx-hig/b-c9200cx-product-overview.html). The platform supports AES-256 MACsec, PTP (IEEE 1588v2) and basic BGP from IOS XE 17.13.1 (https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html)."
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "vendor": "cisco",
+  "model": "C9200CX-8P-2X2G",
+  "label": "Catalyst C9200CX-8P-2X2G",
+  "category": "l3-switch",
+  "description": "Cisco C9200CX-8P-2X2G - 8x 1G RJ-45 PoE+ downlinks, 2x 1G RJ-45 copper uplinks and 2x 10G SFP+ fixed uplinks, 240 W PoE budget on the 315 W internal supply, fanless compact, 60 Gbps switching capacity.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "vlan",
+    "lacp",
+    "stp",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "interfaces": [
+    {
+      "name": "Gi1/0/1",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/2",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/3",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/4",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/5",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/6",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/7",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/8",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/1/1",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/1/2",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "Te1/1/3",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/1/4",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "poe": {
+    "budgetW": 240,
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html",
+    "note": "240 W PoE budget in every power configuration the vendor prints for this SKU - data sheet Table 4 (Available PoE with AC and HVDC power supply) and installation guide Table 2 both list 240 W against the 315 W supply. The per-port ceiling is the 30 W 802.3at PoE+ the data sheet's PoE+ column states."
+  },
+  "fabric": {
+    "capacityMbps": 60000,
+    "kind": "switching fabric",
+    "note": "60 Gbps switching capacity, 44.64 Mpps forwarding - data sheet Table 9. It closes exactly as (downlinks + 2x1G copper uplink + 2x10G SFP+ uplink) x 2, so no port is unaccounted for. Stacking is not available on C9200CX."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html",
+  "notes": [
+    "Port census: Cisco Catalyst 9200 Series data sheet, Table 1 - \"8x1G PoE+ ports; 2x10G SFP+ and 2x1G fixed uplink ports; powered using 315 W AC internal power supply unit; fanless\" (https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html), matching the 9200CX hardware installation guide's Table 1 row (https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/hardware/install/b-c9200cx-hig/b-c9200cx-product-overview.html).",
+    "240 W PoE budget in every power configuration the vendor prints for this SKU - data sheet Table 4 (Available PoE with AC and HVDC power supply) and installation guide Table 2 both list 240 W against the 315 W supply. The per-port ceiling is the 30 W 802.3at PoE+ the data sheet's PoE+ column states.",
+    "Power input: 100-240 VAC autoranging (90-264 VAC), 50/60 Hz - installation guide, Internal Power Supply (https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/hardware/install/b-c9200cx-hig/b-c9200cx-product-overview.html); the HVDC twin is C9200CX-8P-2XGH.",
+    "Uplink numbering: the fixed bay numbers its fitted ports from 1, copper uplinks first, so Gi1/1/1-2 are the 1G copper uplinks and Te1/1/3-4 the 10G SFP+ cages. Cisco's migration guide Table 4 prints exactly those two names for the 9200CX - GE uplink GigabitEthernet1/1/1, 10-GE uplink TenGigabitEthernet1/1/3 (https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/mg-catalyst-2960cx-3560cx-to-9200cx-series.html). The bay renumbers per SKU: the 8UXG, which fits no copper uplinks, calls its SFP+ Ten 1/1/1 and 1/1/2 (Cisco defect CSCws63399), so the same cage is 1/1/3 here and 1/1/1 there - a cable plan copied between the two names a socket the box does not have.",
+    "Stacking: not available on any C9200CX model - data sheet, Stacking: \"Stacking not available on C9200CX switches\", and Table 5's stacking column is N/A for every CX row.",
+    "Software and management: Cisco IOS XE, fanless, fixed power supply, no network-module slot; USB micro-Type B console, USB Type A storage port and an SD-card slot on the front panel (https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/hardware/install/b-c9200cx-hig/b-c9200cx-product-overview.html). The platform supports AES-256 MACsec, PTP (IEEE 1588v2) and basic BGP from IOS XE 17.13.1 (https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html)."
+  ]
+}
