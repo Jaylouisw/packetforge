@@ -1,0 +1,42 @@
+{
+  "vendor": "cisco",
+  "category": "l3-switch",
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "model": "C9500-16X",
+  "label": "Catalyst 9500-16X",
+  "description": "Cisco Catalyst 9500-16X - 16x 1/10G SFP/SFP+ ports, one network-module slot shipped with a blank module, no PoE, 950 W supplies; 480 Gbps and 360 Mpps are the figures with an 8-port module fitted.",
+  "portTemplate": {
+    "prefix": "Te1/0/",
+    "start": 1,
+    "count": 16,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "sfp+",
+    "speedCaps": [
+      1000,
+      10000
+    ]
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b_catalyst_9500_hig/9500_product-overview.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b_catalyst_9500_hig.pdf"
+  ],
+  "notes": [
+    "Port census: data sheet Table 3, row C9500-16X - \"16+8\" ports at 1G and 10G with the footnote \"With uplink module\", 2 ports at 40G; HIG Table 1 prints \"16x10 Gigabit Ethernet SFP/SFP+ ports and 2 power supply slots; supports optional network modules on uplinks ports - 8x10 Gigabit Ethernet (SFP/SFP+) and 2x40 Gigabit Ethernet (QSFP+)\". The switch ships without a module: data sheet \"The default switch configuration does not include the network module\", HIG \"The switch can operate without a network module, but a blank module ... is available\". So the port list is the sixteen downlinks; the module ports are not named here because no Cisco document read prints their interface names.",
+    "Why there is no fabric block: Table 16 prints 480 Gbps and 360 Mpps for this column, and both are the figure with the 10G module fitted - 480 Gbps is 24 x 10G full duplex and 360 Mpps is 24 x 14.88 Mpps at 64-byte frames. A sheet that ships with the slot empty would be claiming a fabric 50 percent wider than its ports, so the capacity is recorded here and left undeclared.",
+    "Network modules: C9500-NM-8X (8x 1/10G SFP/SFP+) and C9500-NM-2Q (2x 40G QSFP+), one slot, hot-swappable, and the blank module must be refitted when no module is present (HIG Table 9 and \"Installing a Network Module\"). Bundle PIDs C9500-16X-2Q-A/-E ship the 2Q module fitted; the base C9500-16X-A/-E do not.",
+    "Power: PWR-C4-950WAC-R or PWR-C4-950WDC-R only - the 650 W, 930 W and 1600 W supplies belong to the high-performance models and do not fit (Table 14, HIG Table 10). Table 13 prints 941 BTU/hr with the 10G module (276 W) and 904 with the 40G module (265 W), and no row for the bare chassis.",
+    "Chassis: 1 RU, 1.73 x 17.5 x 21.52 in (4.39 x 44.45 x 54.66 cm), 23.6 lb (10.7 kg) with two supplies and the fan tray (Table 24); FAN-T4-R, front-to-back (HIG Table 11). Deeper than the three 650 W models because the UADP 2.0 board and its supply bay are the older 12Q/24Q/40X chassis.",
+    "Scale: UADP 2.0 (Table 16), 480 Gbps, 360 Mpps, 64,000 MAC addresses, 64,000 IPv4 indirect routes, 80,000 IPv4 host routes, 32,000 adjacencies in hardware; 16 GB DRAM and 16 GB flash; 4,094 VLAN IDs; 9,198-byte jumbo frames.",
+    "StackWise Virtual is supported (data sheet Table 1), but the SVL ports have to come from the fitted network module - this model has no fixed 100G uplinks."
+  ]
+}

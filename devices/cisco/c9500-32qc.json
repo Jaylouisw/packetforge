@@ -1,0 +1,343 @@
+{
+  "vendor": "cisco",
+  "category": "l3-switch",
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "model": "C9500-32QC",
+  "label": "Catalyst 9500-32QC",
+  "description": "Cisco Catalyst 9500-32QC - 32x 40G QSFP28 cages, the sixteen odd-numbered ones (1-31, the upper row) convertible to 100G by CLI, no PoE, 3.2 Tbps, 1 Bpps, 650 W supplies.",
+  "interfaces": [
+    {
+      "name": "Fo1/0/1",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/2",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/3",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/4",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/5",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/6",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/7",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/8",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/9",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/10",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/11",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/12",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/13",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/14",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/15",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/16",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/17",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/18",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/19",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/20",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/21",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/22",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/23",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/24",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/25",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/26",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/27",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/28",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/29",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/30",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "Fo1/0/31",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Fo1/0/32",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000
+      ]
+    }
+  ],
+  "fabric": {
+    "capacityMbps": 3200000,
+    "kind": "switching fabric",
+    "note": "3.2 Tbps switching capacity and 1 Bpps forwarding (data sheet Table 16). 16 x 100G full duplex is 3.2 Tbps - the 100G-mode figure - which is why the capacity is not 32 x 40G."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b_catalyst_9500_hig/9500_product-overview.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b_catalyst_9500_hig.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-16/configuration_guide/int_hw/b_1716_int_and_hw_9500_cg/configuring_interface_characteristics.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-9/release_notes/ol-17-9-9500/limitations_and_restrictions.html"
+  ],
+  "notes": [
+    "Port census: data sheet Table 3, row C9500-32QC - 32 ports at 40G, 16 at 100G, \"Cisco Catalyst 9500 Series high-performance 32-port 40 Gigabit Ethernet switch with QSFP+\"; HIG Table 1 prints \"32x40G or 16x100G QSFP28 ports and 2 power supply slots\" and HIG Table 3 \"Supports standard 16x100G or 32x40G QSFP28 modules; only the ports in the top row are 100G capable\". The odd-numbered ports are the top row (HIG, Port Mapping: \"The odd-numbered ports are on the upper row and the even-numbered ports on the lower row\"), and the 17.16 interface guide states the rule: \"Insert the 100G QSFP28 module only in the odd-numbered ports (1 to 31) on the upper row.\"",
+    "Which sixteen, and a numbering conflict recorded rather than resolved by force: HIG Table 10 prints \"40G native ports 1-32 / 100G native ports 33-48\", but the same guide worked example configures 100G on FortyGigabitEthernet1/0/15 and the configuration guide calls the port Fo1/0/15 in its 100G transcript. So a port keeps its Fo name and changes rate, and this spec gives the 16 odd ports speedCaps [40000, 100000] and the 16 even ones [40000]. 16 x 100G x 2 = 3.2 Tbps is the capacity Table 16 prints, which is the arithmetic check that the sixteen are the odd ones.",
+    "10G and 1G exist only through a converter, so they are not declared: the 17.16 interface guide port table reads \"40G, 100G with a QSFP transceiver module, and 1G or 10G with CVR-QSFP-SFP10G transceiver module\". A CVR adapter is an accessory plugged into the cage, not a rate the cage negotiates, so speedCaps stops at 40G/100G.",
+    "No breakout: HIG \"Support for Breakout Cables\" - \"breakout cables are supported only on the C9500-32C model\".",
+    "No PoE: no 9500 model has a PoE row, and this chassis carries 32 QSFP28 cages and no copper socket.",
+    "Power: C9K-PWR-650WAC-R, C9K-PWR-650WACL-R or C9K-PWR-930WDC-R only (Table 14, HIG Table 10). The HIG caution is a hardware fact: a single C9K-PWR-650WACL-R in a 24Y4C, 48Y4C or 32QC \"can result in unpredictable operation\" in Europe, so that supply is dual-only there. Table 13 prints 1,815 BTU/hr = 532 W.",
+    "Chassis: 1 RU, 1.73 x 17.5 x 18.0 in (4.39 x 44.45 x 45.72 cm), 21.85 lb (9.91 kg) with two supplies and the fan tray (Table 24); C9K-T1-FANTRAY (HIG Table 11). UADP 3.0, 16 GB DRAM, 16 GB flash."
+  ]
+}

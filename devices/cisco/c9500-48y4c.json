@@ -1,0 +1,91 @@
+{
+  "vendor": "cisco",
+  "category": "l3-switch",
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "model": "C9500-48Y4C",
+  "label": "Catalyst 9500-48Y4C",
+  "description": "Cisco Catalyst 9500-48Y4C - 48x 1/10/25G SFP28 downlinks plus 4x 40/100G QSFP28 fixed uplinks numbered 49-52, no PoE, 3.2 Tbps, 1 Bpps, 650 W supplies.",
+  "portTemplate": {
+    "prefix": "Twe1/0/",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "25G",
+    "connector": "sfp28",
+    "speedCaps": [
+      1000,
+      10000,
+      25000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Hu1/0/49",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/50",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/51",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/52",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "fabric": {
+    "capacityMbps": 3200000,
+    "kind": "switching fabric",
+    "note": "3.2 Tbps switching capacity and 1 Bpps forwarding (data sheet Table 16). 48 x 25G plus 4 x 100G full duplex is 2.4 + 0.8 = 3.2 Tbps, so the four uplinks sit inside the stated fabric rather than beside it."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b_catalyst_9500_hig/9500_product-overview.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b_catalyst_9500_hig.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-9/release_notes/ol-17-9-9500/limitations_and_restrictions.html"
+  ],
+  "notes": [
+    "Port census: data sheet Table 3, row C9500-48Y4C - 48 ports at 1G, 10G and 25G plus 4 at 40G and 100G, \"48-port 1/10/25 Gigabit Ethernet switch with SFP28\"; HIG Table 1 prints \"48x1G/10G/25G SFP28 ports and 2 power supply slots; 4x40G/100G QSFP28 fixed uplink ports\" and HIG Table 3 confirms \"all ports are 25G/10G/1G capable\" with uplinks taking \"4x100G or 4x40G QSFP28 modules\".",
+    "Uplink numbering is 49-52, not 1-4: HIG Table 12 prints \"25G native ports 1-48 / 40G or 100G native ports 49-52\", and the 17.9 release notes print the same range in words - \"Autonegotiation is not supported on HundredGigabitEthernet1/0/49 to HundredGigabitEthernet1/0/52 uplink ports of the C9500-48Y4C models\". The four cages are part of the same port space as the downlinks, so they continue the count.",
+    "No breakout: the HIG clears breakout cables for the C9500-32C only, which is why no port here declares a 4x rate.",
+    "Uplinks do not autonegotiate (17.9 release notes, quoted above), so an SVL or trunk member on 49-52 has to be pinned rather than left auto.",
+    "No PoE: 48 SFP28 cages and 4 QSFP28 cages, and no PoE row on any 9500 sheet.",
+    "Power: C9K-PWR-650WAC-R, C9K-PWR-650WACL-R or C9K-PWR-930WDC-R (Table 14, HIG Table 10); the 650WACL-R is dual-only in Europe per the HIG caution. Table 13 prints 1,856 BTU/hr = 544 W.",
+    "Chassis: 1 RU, 1.73 x 17.5 x 18.0 in (4.39 x 44.45 x 45.72 cm), 21.96 lb (9.96 kg) with two supplies and the fan tray (Table 24); C9K-T1-FANTRAY. UADP 3.0, 16 GB DRAM, 16 GB flash. StackWise Virtual over the 100G uplinks (Table 1); the Cloud OnRamp guide defaults a 48Y4C SVL pair to Hu1/0/49-Hu1/0/50."
+  ]
+}

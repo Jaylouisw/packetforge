@@ -1,0 +1,48 @@
+{
+  "vendor": "cisco",
+  "category": "l3-switch",
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "model": "C9500-32C",
+  "label": "Catalyst 9500-32C",
+  "description": "Cisco Catalyst 9500-32C - 32x 40/100G QSFP28 ports, all nonblocking and all 100G-capable, no PoE, 6.4 Tbps switching capacity, 2 Bpps, 1600 W supplies only.",
+  "portTemplate": {
+    "prefix": "Hu1/0/",
+    "start": 1,
+    "count": 32,
+    "type": "ethernet",
+    "speed": "100G",
+    "connector": "qsfp28",
+    "speedCaps": [
+      40000,
+      100000
+    ]
+  },
+  "fabric": {
+    "capacityMbps": 6400000,
+    "kind": "switching fabric",
+    "note": "6.4 Tbps switching capacity and 2 Bpps forwarding (data sheet Table 16). 32 x 100G full duplex is 6.4 Tbps, so the fabric is exactly the port block and nothing on the sheet is oversubscribed."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b_catalyst_9500_hig/9500_product-overview.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b_catalyst_9500_hig.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-9/release_notes/ol-17-9-9500/limitations_and_restrictions.html"
+  ],
+  "notes": [
+    "Port census: data sheet Table 3, row C9500-32C - 32 ports at 40G and 32 at 100G, described as \"Cisco Catalyst 9500 Series high-performance 32-port 100 Gigabit Ethernet switch with QSFP28\"; HIG Table 1 prints \"32x40G/100G QSFP28 ports and 2 power supply slots\" and HIG Table 3 says \"all ports are 100G/40G capable\". HIG Table 10 numbers them Hu1/0/1-32 under both \"100G native ports\" and \"40G native ports\", so all 32 cages are declared at 100G with 40G allowed.",
+    "Breakout, and the eight ports that do not take it: HIG \"Support for Breakout Cables\" - \"breakout cables are supported only on the C9500-32C model\" and \"Every 4th port ... does not support breakout due to ASIC limitation. Port numbers 4, 8, 12, 16, 20, 24, 28 and 32 do not support breakout.\" 24 x 4 = 96 matches the \"10G port density with breakout cable: 96\" cell of data sheet Table 3. Broken out, a port changes name shape rather than count: Hu1/0/2 becomes Hu1/0/2/1 through Hu1/0/2/4. The spec keeps the native ports; breakout is a cable mode.",
+    "No PoE: no 9500 model has a PoE row (data sheet Table 12, HIG Table 10), and every port here is a QSFP28 cage, so there is no copper socket on the chassis to power.",
+    "Power: data sheet Table 14 and HIG Table 10 clear the 32C only for C9K-PWR-1600WAC-R and C9K-PWR-1600WDC-R - the 650 W and 930 W supplies do not fit this model. Table 13 prints 3,631 BTU/hr, which is 1,064 W at the sheet own \"1000 BTU/hr = 293 W\". Two supply bays, one supply shipped, blank cover in the empty bay.",
+    "Chassis: 1 RU, 1.73 x 17.5 x 21.2 in (4.39 x 44.45 x 53.85 cm), 25.64 lb (11.63 kg) with two supplies and the fan tray (Table 24); C9K-T2-FANTRAY, front-to-back airflow (HIG Table 11).",
+    "Stacking: none in the cable sense. Data sheet Table 1 prints \"Cisco StackWise Virtual: Yes (StackWise Virtual Link)\" for the whole 9500 column, so two chassis join over 100G SVL ports; there is no StackWise-320/1T stack port on this family.",
+    "Silicon: UADP 3.0 (Table 16), the same ASIC as the 32QC, 24Y4C and 48Y4C; 16 GB DRAM and 16 GB flash; 4,094 VLAN IDs."
+  ]
+}

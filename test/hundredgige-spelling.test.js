@@ -54,12 +54,12 @@ console.log('The expansion table, on the name a Catalyst catalogue stores:');
 }
 
 console.log('');
-console.log('On a Catalyst 9500, whose four 100G cages the catalogue stores as Hu1/0/1-4:');
+console.log('On a Catalyst 9500, whose four 100G cages the catalogue stores as Hu1/0/25-28:');
 {
   const env = open('C9500-24Y4C', 'sw1');
   const lines = env.say('show ip interface brief');
-  const row = lines.filter(function (l) { return /^HundredGigE1\/0\/1\s/.test(l); })[0];
-  ok(!!row, 'the 100G port has a row spelled HundredGigE1/0/1', lines.filter(function (l) { return /Hu1\/0\/1/.test(l); })[0]);
+  const row = lines.filter(function (l) { return /^HundredGigE1\/0\/25\s/.test(l); })[0];
+  ok(!!row, 'the 100G port has a row spelled HundredGigE1/0/25', lines.filter(function (l) { return /Hu1\/0\/25/.test(l); })[0]);
   ok(row && row.indexOf('unassigned') === 23,
     'and the address cell starts in the vendor header\'s 23rd column', row && String(row.indexOf('unassigned')));
   ok(!lines.some(function (l) { return /HundredGigabitEthernet/.test(l); }),
@@ -68,8 +68,8 @@ console.log('On a Catalyst 9500, whose four 100G cages the catalogue stores as H
     'the 25G rows are untouched beside it');
 
   const run = env.say('show running-config');
-  ok(run.indexOf('interface HundredGigE1/0/1') !== -1,
-    'the stanza header reads interface HundredGigE1/0/1', run.filter(function (l) { return /interface.*1\/0\/1$/.test(l); })[0]);
+  ok(run.indexOf('interface HundredGigE1/0/25') !== -1,
+    'the stanza header reads interface HundredGigE1/0/25', run.filter(function (l) { return /interface.*1\/0\/25$/.test(l); })[0]);
   ok(!run.some(function (l) { return /HundredGigabitEthernet/.test(l); }),
     'and the file has no HundredGigabitEthernet in it');
 }
@@ -77,19 +77,19 @@ console.log('On a Catalyst 9500, whose four 100G cages the catalogue stores as H
 console.log('');
 console.log('Every spelling of the port still reaches it:');
 {
-  const forms = ['HundredGigE1/0/1', 'hundredgige 1/0/1', 'HundredGigabitEthernet1/0/1', 'Hu1/0/1', 'hu 1/0/1'];
+  const forms = ['HundredGigE1/0/25', 'hundredgige 1/0/25', 'HundredGigabitEthernet1/0/25', 'Hu1/0/25', 'hu 1/0/25'];
   for (const f of forms) {
     const env = open('C9500-24Y4C', 'sw1');
     env.say('enable'); env.say('configure terminal');
     const out = env.say('interface ' + f);
     ok(!out.some(function (l) { return /not found/i.test(l); }), '`interface ' + f + '` opens the port', out.join(' | '));
     env.say('description hundred');
-    ok(env.say('show running-config').indexOf('interface HundredGigE1/0/1') !== -1,
-      'and the edit lands in the HundredGigE1/0/1 stanza');
+    ok(env.say('show running-config').indexOf('interface HundredGigE1/0/25') !== -1,
+      'and the edit lands in the HundredGigE1/0/25 stanza');
   }
   const env = open('C9500-24Y4C', 'sw1');
-  ok(env.d.interfaces.has('Hu1/0/1') && !env.d.interfaces.has('HundredGigE1/0/1'),
-    'the stored key is still the panel name Hu1/0/1');
+  ok(env.d.interfaces.has('Hu1/0/25') && !env.d.interfaces.has('HundredGigE1/0/25'),
+    'the stored key is still the panel name Hu1/0/25');
 }
 
 console.log('');

@@ -3,7 +3,7 @@
   "model": "C9500-24Y4C",
   "label": "Catalyst 9500-24Y4C",
   "category": "l3-switch",
-  "description": "Cisco Catalyst 9500 high-performance - 24x 1/10/25G SFP28 downlinks plus 4x 40/100G QSFP28 fixed uplinks.",
+  "description": "Cisco Catalyst 9500-24Y4C - 24x 1/10/25G SFP28 downlinks plus 4x 40/100G QSFP28 fixed uplinks numbered 25-28, no PoE, 3.2 Tbps, 1 Bpps, 650 W supplies.",
   "capabilities": [
     "l2-forward",
     "l3-forward",
@@ -15,30 +15,76 @@
     "count": 24,
     "type": "ethernet",
     "speed": "25G",
-    "connector": "sfp28"
+    "connector": "sfp28",
+    "speedCaps": [
+      1000,
+      10000,
+      25000
+    ]
   },
   "interfaces": [
     {
-      "name": "Hu1/0/1",
+      "name": "Hu1/0/25",
       "type": "ethernet",
-      "speed": "100G"
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
-      "name": "Hu1/0/2",
+      "name": "Hu1/0/26",
       "type": "ethernet",
-      "speed": "100G"
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
-      "name": "Hu1/0/3",
+      "name": "Hu1/0/27",
       "type": "ethernet",
-      "speed": "100G"
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     },
     {
-      "name": "Hu1/0/4",
+      "name": "Hu1/0/28",
       "type": "ethernet",
-      "speed": "100G"
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
     }
   ],
   "icon": "switch",
-  "color": "#0ea5e9"
+  "color": "#0ea5e9",
+  "fabric": {
+    "capacityMbps": 3200000,
+    "kind": "switching fabric",
+    "note": "3.2 Tbps switching capacity and 1 Bpps forwarding (data sheet Table 16). 24 x 25G plus 4 x 100G full duplex is 1.2 + 0.8 = 2.0 Tbps of port, so the stated fabric covers the port block with headroom rather than being derived from it."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b_catalyst_9500_hig/9500_product-overview.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b_catalyst_9500_hig.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-9/release_notes/ol-17-9-9500/limitations_and_restrictions.html"
+  ],
+  "notes": [
+    "Uplink numbering corrected to 25-28: this spec used to store the four 100G cages as Hu1/0/1-4, which is where a 25G downlink lives. HIG Table 11 prints \"25G native ports 1-24 / 40G or 100G native ports 25-28\", and the 17.9 release notes print the range in words - \"Autonegotiation is not supported on HundredGigabitEthernet1/0/25 to HundredGigabitEthernet1/0/28 uplink ports of the C9500-24Y4C models\". The uplinks are not a separate module, so they continue the downlink count instead of restarting at 1.",
+    "Port census: data sheet Table 3, row C9500-24Y4C - 24 ports at 1G, 10G and 25G plus 4 at 40G and 100G, \"24-port 1/10/25 Gigabit Ethernet switch with SFP28\"; HIG Table 1 prints \"24x1G/10G/25G SFP28 ports and 2 power supply slots; 4x40G/100G QSFP28 fixed uplink ports\" and HIG Table 3 confirms \"all ports are 25G/10G/1G capable\" with uplinks taking \"4x100G or 4x40G QSFP+ modules\".",
+    "No breakout: the HIG clears breakout cables for the C9500-32C only, so no port here declares a 4x rate.",
+    "No PoE: no 9500 model has a PoE row, and this chassis has 24 SFP28 cages and 4 QSFP28 cages with no copper socket.",
+    "Power: C9K-PWR-650WAC-R, C9K-PWR-650WACL-R or C9K-PWR-930WDC-R (Table 14, HIG Table 10); the 650WACL-R is dual-only in Europe per the HIG caution. Table 13 prints 1,454 BTU/hr = 426 W - the lowest of the five 9500 models.",
+    "Chassis: 1 RU, 1.73 x 17.5 x 18.0 in (4.39 x 44.45 x 45.72 cm), 20.99 lb (9.52 kg) with two supplies and the fan tray (Table 24); C9K-T1-FANTRAY. UADP 3.0, 16 GB DRAM, 16 GB flash. StackWise Virtual over the 100G uplinks (data sheet Table 1)."
+  ]
 }
