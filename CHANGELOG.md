@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A quoted VLAN name was told what a box does with it, and that is the one thing nobody has measured.**
+  `vlan 30 name "VLAN 10"` is refused as two words by this console, and the refusal borrowed the sentence the
+  unquoted shape earned: "a box takes one word here, and refuses the line at `10"`". The capture behind that
+  sentence (`Switch(config-vlan)#Name VLAN 10`, caret under the `10`) is for an unquoted name;
+  `research/vlan-name-space.md` records that whether a box strips, keeps or refuses quotes is unsettled, so the
+  console was speaking for the box about the one question it cannot answer - and the word it named (`10"`) was an
+  artifact of its own whitespace split, the trailing quote not being part of what was typed. Measured on `main` at
+  `8c503a06`: the quoted shape now says what *this console* does ("this console takes one word here and keeps the
+  quotes as characters") and points at the open question; the unquoted shape keeps the measured sentence
+  byte-for-byte, and an apostrophe inside a word (`vlan 31 name lab's users`) still takes it, so the discriminator
+  is a quote that opens a word, not a quote character anywhere. `test/vlan-name-is-one-word.test.js` pins all of it
+  (4 assertions red without the change).
+
 - **A merged `Fixes #N` closed nothing on GitHub, and four documents said it did.** `CONTRIBUTING.md`,
   `docs/agents/issue-tracker.md` and `docs/CI.md` all taught the same mechanism - a pull request body
   containing `Fixes #N` closes the issue when it merges into the default branch - and that is why the
