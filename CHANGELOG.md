@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Two spellings of one static-route mask made two routes, and the `no` form could not find either.** A mask is
+  taken dotted or as a prefix length (`test/address-rule.test.js` pins the second spelling), and the duplicate
+  check compared the two as *strings*, so `ip route 10.9.0.0 24 10.0.0.254` after
+  `ip route 10.9.0.0 255.255.255.0 10.0.0.254` stored a second row for a route already in the table - the same
+  `S 10.9.0.0/24` row twice in `show ip route`, the same line twice in `running-config`, one route losing to
+  itself. The removal match compared the same way, so `no ip route 10.9.0.0 255.255.255.0 10.0.0.254` answered
+  `% Route not found` about the row typed as `... 24 ...`, and `no ip route 10.9.0.0 255.255.0.0 10.0.0.254`
+  about the row stored from `ip route 10.9.5.0 255.255.0.0 10.0.0.254`. Measured on `main` at `4d607f13`, an ASR
+  1001-X. One predicate now compares a prefix by value - the mask as a mask (`net.maskToInt()`), the network as
+  a network (`net.networkOf()`) - and both the duplicate check and the `no` form use it; a mask that does not
+  parse at all still falls back to the typed text, so nothing new is accepted. Five cases added to
+  `test/static-route-duplicate.test.js` (35 cases, 10 red without the change), and `docs/CLI.md` names the two
+  spellings beside the rest of the duplicate rule.
+
 - **The last two `no` lines that dropped a word erased the object anyway.** #2262 fixed six erase branches and
   missed `no ip route` and `no ip nat pool`: the router branch kept the one next hop and the one distance it could
   use and skipped every other token, then filtered the table, so `no ip route 10.0.0.0 255.0.0.0 192.168.1.1
