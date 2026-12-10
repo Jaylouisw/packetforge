@@ -1,0 +1,121 @@
+{
+  "vendor": "cisco",
+  "model": "C9300-48T",
+  "label": "Catalyst 9300-48T",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9300-48T - 48x 1G RJ-45 data, no PoE, network module slot shown with a C9300-NM-8X (8x 10G SFP+) fitted, 256 Gbps, 190.47 Mpps, StackWise-480.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Gi1/1/1",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/2",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/3",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/4",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/5",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/6",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/7",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    },
+    {
+      "name": "Gi1/1/8",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "fabric": {
+    "capacityMbps": 256000,
+    "kind": "switching fabric",
+    "note": "256 Gbps switching capacity (736 Gbps with StackWise-480), 190.47 Mpps forwarding (547.62 Mpps stacked) - data sheet Table 9."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf"
+  ],
+  "notes": [
+    "Port census, speed and switching capacity: Cisco Catalyst 9300 Series data sheet, Table 1 (switch configurations: \"C9300-48T | 48 ports data | Modular uplinks | 350W AC\") and Table 9 (bandwidth specifications: 256 Gbps, 736 Gbps with stacking, 190.47 Mpps, 547.62 Mpps stacked); the same chassis appears in the Hardware Installation Guide, Product Overview Table 1.",
+    "No PoE on this SKU: data sheet Table 2 row \"C9300-48T | PWR-C1-350WAC-P*** | Default | No PoE\", every secondary column also \"No PoE\"; footnote *** adds \"Upgrade options for 715W and 1100W PSUs are available\", so a bigger supply can be fitted but no port can source power.",
+    "Network module slot: data sheet Table 3 lists C9300-NM-4G (4x 1G), C9300-NM-4M (4x Multigigabit), C9300-NM-8X (8x 10G/1G), C9300-NM-2Q (2x 40G) and C9300-NM-2Y (2x 25G/10G/1G), and the text above that table states \"The default switch configuration does not include the network module.\" The eight Gi1/1/1-8 cages here are therefore this spec's stated configuration (a C9300-NM-8X fitted), not a shipped default - the 9300X specs in this catalogue model the empty slot instead. The module's ports carry their own numbering in module 1, and every network module port is line rate.",
+    "Stacking: StackWise-480, 480 Gbps, up to eight members - data sheet Table 5 and the Resiliency section: \"Cisco Catalyst 9300 Series modular uplink models (C9300 SKUs) support a high-speed back-panel stacking bandwidth solution (480 Gbps) with StackWise-480.\" StackPower is supported on the C9300 modular-uplink SKUs only; the 9300X SKUs run StackWise-1T at 1 Tbps, and the data sheet states that a mixed 9300/9300X stack runs at StackWise-480 speeds.",
+    "Power supplies: two field-replaceable PSU slots. PWR-C1-350WAC-P is the default supply in data sheet Table 1; Table 2 gives the available PoE for that primary and for 350 W / 715 W / 1100 W / 1900 W secondaries. Table 4 lists the supply models (PWR-C1-715WAC-P, PWR-C1-1100WAC-P, PWR-C1-1900WAC-P, PWR-C1-1900WHV-T).",
+    "Downlinks are 10/100/1000BASE-T on RJ-45 - hardware installation guide, \"10/100/1000 Ports\": \"The 10/100/1000 ports use RJ-45 connectors with Ethernet pinouts\" - which is the ladder recorded here."
+  ]
+}
