@@ -2368,6 +2368,14 @@ class CliSession {
         // one of them). The line is short, not wrong, and a box answers `% Incomplete command.` - the
         // sentence this console already speaks for `no ip dhcp pool <name>` (#2276).
         if (!name) return ['% Incomplete command: no ip nat pool <name> (nothing was removed)'];
+        // A word after the name was dropped and the pool erased (#2285): the pool is <name> <start> <end> netmask
+        // <mask> - five words that end with the mask (docs/CLI.md, the NAT list) - and the removal names the pool in
+        // one, so anything past it has no slot. Read before the lookup, so `no ip nat pool P9 flurbish` is an answer
+        // about the line rather than a report that P9 is missing.
+        if (tokens.length > 5) {
+          return [this._noSurplusLine('no ip nat pool', 'the pool name', tokens.slice(5).join(' '),
+            'pool ' + name + ' was not removed')];
+        }
         if (!nat.pools || !nat.pools[name]) {
           return ['% No NAT pool called "' + name + '"' +
             (nat.pools && Object.keys(nat.pools).length ? ' (configured: ' + Object.keys(nat.pools).join(', ') + ')' : '')];
@@ -3162,9 +3170,22 @@ class CliSession {
           gw = null;
         }
       }
+      // The line has four slots after `route` - prefix, mask, one next hop, one distance - and the removal reads
+      // them the way the positive form does, either order included. This loop used to keep the words it could use
+      // and skip everything else, so `no ip route 10.0.0.0 255.0.0.0 192.168.1.1 flurbish` filtered the table and
+      // answered `Route removed` over a word nobody read (#2285, the branch #2262 left behind). A word that fits no
+      // slot - a third address, a second distance, anything else - is a syntax error on a box, so nothing moves;
+      // the check sits before the filter for the same reason the sibling branches read their word before the lookup.
+      const surplus = [];
       for (const tok of tokens.slice(6)) {
         if (gw === null && net.isIp(tok)) { gw = tok; continue; }
         if (distance === null && /^\d+$/.test(tok)) { distance = Number(tok); continue; }
+        surplus.push(tok);
+      }
+      if (surplus.length) {
+        return [this._noSurplusLine('no ip route',
+          'a prefix, a mask, one next hop or port (both, in either order) and one optional distance',
+          surplus.join(' '), 'no route was removed')];
       }
       const before = this.device.config.routes.length;
       this.device.config.routes = this.device.config.routes.filter(function (r) {

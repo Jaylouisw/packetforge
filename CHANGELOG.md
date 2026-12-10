@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The last two `no` lines that dropped a word erased the object anyway.** #2262 fixed six erase branches and
+  missed `no ip route` and `no ip nat pool`: the router branch kept the one next hop and the one distance it could
+  use and skipped every other token, then filtered the table, so `no ip route 10.0.0.0 255.0.0.0 192.168.1.1
+  flurbish` answered `Route removed`; the NAT branch read the name and dropped the rest, so `no ip nat pool P1
+  flurbish` erased a pool a rule can still draw from. Measured on `main` at `239f0f2d`, a Cisco 2811 (both in the
+  plain and the fully specified `... Fa0/0 10.0.0.254 200` order). Both forms take a fixed number of slots -
+  a prefix, a mask, one next hop or port in either order and one optional distance, or the pool name alone - so a
+  third address, a second distance or the pool's own mask is a syntax error and nothing moves; the word is read
+  before the table is filtered and before the pool lookup, so `no ip nat pool P9 flurbish` is an answer about the
+  line rather than a report that P9 is missing. `no ip nat inside source` keeps the words after `source` on
+  purpose: that form is a rule line, pinned by `test/positional-config-tail.test.js`. Three cases added to
+  `test/no-surplus-word-erase.test.js` (16 cases, 3 red without the change), and `docs/CLI.md` shows the two
+  refusals beside the six.
+
 - **Two `no` lines named an object with no name, and a third read no word at all.** `no interface` and `no ip nat
   pool` take an operand, and with none typed the branch looked the empty string up and printed the lookup's failure
   as the answer: `% Interface not found: ` - a sentence ending in a space - and `% No NAT pool called "" (configured:
