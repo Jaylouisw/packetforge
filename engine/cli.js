@@ -2389,6 +2389,12 @@ class CliSession {
       const stpLib = require('./stp');
       return ['Bridge priority cleared (was ' + was + '), back to the default ' + stpLib.STP_DEFAULT_PRIORITY];
     } else if (head === 'no' && tokens[1] === 'hostname') {
+      // `no hostname flurbish` cleared the name (#2262): the word past the verb was dropped and the erase ran.
+      const surplusHostname = tokens.slice(2).join(' ');
+      if (surplusHostname) {
+        return ['% `no hostname` takes no argument: it clears the name (the word "' + surplusHostname +
+          '" was not used' + this._hostnameUnchangedTail() + ')'];
+      }
       // `hostname` was a one-way door: the console accepted it, `show running-config` printed it, and there
       // was no way to take it back short of rewriting the device. A backup you cannot edit back is half a
       // backup.
@@ -2408,6 +2414,12 @@ class CliSession {
       const bad = this._vlanIdRefusal(tokens[2], 'a VLAN id');
       if (bad) return [bad];
       const id = parseInt(tokens[2], 10);
+      // `no vlan 30 flurbish` removed VLAN 30 (#2262): one token read, the rest dropped. Read before the
+      // lookup, because a parser reads the whole line before it runs any of it.
+      const surplusVlan = tokens.slice(3).join(' ');
+      if (surplusVlan) {
+        return [this._noSurplusLine('no vlan', 'one VLAN id', surplusVlan, 'VLAN ' + id + ' was not removed')];
+      }
       // `no vlan 1` answered "% VLAN 1 does not exist" - about the one VLAN that certainly does: the one
       // `show vlan` lists before anybody configures anything, and the one every access port starts in. Real
       // switches refuse the command outright, because the default VLAN is created at initialisation and
@@ -2556,7 +2568,20 @@ class CliSession {
     } else if (head === 'access-list') {
       out.push.apply(out, this._accessList(tokens.slice(1)));
     } else if (head === 'no' && tokens[1] === 'access-list') {
+      // `no access-list` with no operand at all deleted `config.acls[undefined]` and answered "Access list
+      // undefined removed" - a JavaScript value printed as a list's name, with a receipt for work it did not do.
+      // `no access-list 101 flurbish` answered "Access list 101 removed" whether or not there was one, and took
+      // the list off the port it was applied to (#2262).
       const n = tokens[2];
+      if (!n) return ['% Incomplete command: no access-list <number> (nothing was removed)'];
+      // Read before the lookup, the way every surplus word here is read: the line is parsed whole, so this is an
+      // answer about the line and not a claim that list 101 exists. "was not removed" rather than "is still
+      // here" - the list may never have been written, and a refusal that asserts it exists is a lie of its own.
+      const surplusAcl = tokens.slice(3).join(' ');
+      if (surplusAcl) {
+        return [this._noSurplusLine('no access-list', 'one number or name', surplusAcl,
+          'access list ' + n + ' was not removed')];
+      }
       if (this.device.config.acls) delete this.device.config.acls[n];
       // A removed list takes its counters with it: leaving them behind would report traffic against a rule
       // that no longer exists, the moment a list of the same number is written again.
@@ -2639,6 +2664,11 @@ class CliSession {
     } else if (head === 'no' && tokens[1] === 'ip' && tokens[2] === 'dhcp' && tokens[3] === 'pool') {
       const name = tokens[4];
       if (!name) return ['% Incomplete command: no ip dhcp pool <name>'];
+      // The set form refuses a surplus word (`ip dhcp pool P1 flurbish`, #2032); the erase form dropped it (#2262).
+      const surplusPool = tokens.slice(5).join(' ');
+      if (surplusPool) {
+        return [this._noSurplusLine('no ip dhcp pool', 'the pool name', surplusPool, 'pool ' + name + ' was not removed')];
+      }
       const pools = this.device.config.dhcpPools || [];
       const idx = pools.findIndex(function (p) { return p.name === name; });
       if (idx === -1) return ['% No DHCP pool named ' + name];
@@ -2649,6 +2679,11 @@ class CliSession {
       const dnsLib = require('./dns');
       const apex = tokens[3];
       if (!apex) return ['% Usage: no dns zone <name>'];
+      // `no dns zone example.com flurbish` removed the zone and every record in it (#2262).
+      const surplusZone = tokens.slice(4).join(' ');
+      if (surplusZone) {
+        return [this._noSurplusLine('no dns zone', 'the zone name', surplusZone, 'zone ' + apex + ' was not removed')];
+      }
       const key = dnsLib.normalizeName(apex);
       const zones = this.device.config.dnsZones || [];
       const idx = zones.findIndex(function (x) { return dnsLib.normalizeName(x.name) === key; });
@@ -2668,6 +2703,12 @@ class CliSession {
           (scionLib2.isCore(this.device.config.scionAs) ? ' (core AS)' : ''));
       }
     } else if (head === 'no' && tokens[1] === 'scion') {
+      // `no scion flurbish` dropped the AS and said "SCION membership removed" (#2262).
+      const surplusScion = tokens.slice(2).join(' ');
+      if (surplusScion) {
+        return ['% `no scion` takes no argument: it removes the SCION membership this box holds (the word "' +
+          surplusScion + '" was not used, and the membership is unchanged)'];
+      }
       this.device.config.scionAs = null;
       out.push('SCION membership removed');
     } else if (head === 'ipv6' && tokens[1] === 'route') {
@@ -11289,6 +11330,19 @@ class CliSession {
       '  router bgp <as> | neighbor <ip> remote-as <as>         (config mode)',
       '  show ip bgp [summary]              neighbours, their state, and the prefixes installed'
     ];
+  }
+
+  // A `no` line reads the tokens it needs and the branch used to drop the rest, so the object named before a
+  // surplus word was erased and the receipt looked exactly like the one the right line prints: `no vlan 30
+  // flurbish` removed VLAN 30, `no access-list 101 flurbish` removed a list a port had applied, `no hostname
+  // flurbish` cleared the name (#2262). IOS parses a whole line before it executes any of it, so the surplus
+  // word is a syntax error and nothing moves - the caret lands under it, as it does under the `10` of
+  // `Name VLAN 10` (research/vlan-name-space.md). The `no` forms that read their whole argument already say so
+  // (`no ip default-gateway 10.0.0.254 flurbish`, `no spanning-tree priority flurbish`), and so do the set
+  // forms of two of these objects (`ip dhcp pool P1 flurbish`, #2032; `vlan 30 20`, #2260).
+  _noSurplusLine(form, what, extra, tail) {
+    return '% ' + form + ' takes ' + what + ' and nothing after it: the word "' + extra +
+      '" was not used, and ' + tail;
   }
 }
 

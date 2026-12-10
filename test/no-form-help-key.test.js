@@ -10,7 +10,8 @@
 // position). Here the key comes last and the damage is done by the words before it - `no vlan 42` is a complete,
 // destructive line on its own - so a check in the value position cannot help. The refusal runs before any `no`
 // branch acts, and is written in the words of the branch it stopped, so it answers the question the operator was
-// asking. A `?` inside a longer word (`no vlan 42 name lab?1`) is not the key and is left alone.
+// asking. A `?` inside a longer word (`no vlan 42 name lab?1`) is not the key: the line falls to the branch it
+// names, which refuses the words past the id (#2262) - so it changes nothing either, for a different reason.
 const path = require('path');
 const { Topology, Simulator } = require('../engine');
 const cli = require('../engine/cli');
@@ -220,9 +221,14 @@ section('7. only a whole token is the key: `no vlan 42 name lab?1` is not a keyp
   e.say('vlan 42 name lab');
   const said = e.say('no vlan 42 name lab?1');
   ok(!/help key/.test(said), 'the line is not refused as a keypress', said);
-  ok(/VLAN 42 removed/.test(said), 'it runs the branch it names, as before', said);
-  ok(!/^\s*42\s/m.test(((e.run('show vlan').output) || []).join('\n')),
-    'and the VLAN is gone, because that is what `no vlan 42` says');
+  // The words after the id are not the key - and they are not nothing, either. This case used to assert that
+  // the line removed VLAN 42 "because that is what `no vlan 42` says": the branch read one token and dropped
+  // the rest, so a whole phrase of junk after the id erased the VLAN. A box reads the whole line before it runs
+  // any of it, and refuses this one at the caret under `name` (#2262), so the branch is named and nothing moves.
+  ok(/and nothing after it/.test(said), 'it is refused as a line with words past the id, not run as `no vlan 42`', said);
+  const rows = ((e.run('show vlan').output) || []).join(String.fromCharCode(10)).split(String.fromCharCode(10));
+  ok(rows.some(function (l) { return l.indexOf('42') === 0 && l.indexOf('lab') !== -1; }),
+    'and VLAN 42 is still there, still called lab', rows.join(' | '));
 }
 
 section('8. a bare `no ?` is the one line where the key is a question, and it changes nothing');
