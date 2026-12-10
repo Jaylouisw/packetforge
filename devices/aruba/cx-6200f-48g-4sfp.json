@@ -2,6 +2,11 @@
   "vendor": "aruba",
   "model": "CX 6200F 48G 4SFP+",
   "label": "Aruba CX 6200F 48G 4SFP+ (JL726A)",
+  "aliases": [
+    "JL726A",
+    "JL726B",
+    "S0M88A"
+  ],
   "category": "l3-switch",
   "description": "Aruba CX 6200F 48G 4SFP+ - 48x 1G RJ45 plus 4x 1/10G SFP+ uplinks. Stackable L3 access switch.",
   "capabilities": [
@@ -68,5 +73,9 @@
   "icon": "switch",
   "color": "#f59e0b",
   "sourceUrl": "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
-  "notes": "HPE Aruba Networking CX 6200 Switch Series QuickSpecs, Technical Specifications, JL726A: \"48x ports 10/100/1000BASE-T Ports 4x 1/10G SFP ports\". The pair is one uplink group, not two kinds of port: every one of the four cages takes a 1G SFP as well as a 10G SFP+/DAC, so 1/1/49 through 1/1/52 each carry speedCaps [1000,10000]. Only 1/1/49 carried 1000 before this, and \"speed 1000\" on the other three answered \"% \" + s.interfaces[1].name + \" does not support 1G - it supports 10G\" - the residue of a partial edit, not a vendor distinction. The access ports stay 10/100/1000BASE-T ([10,100,1000]). The product page repeats the same uplink group as \"4x 1/10G SFP ports\". sources: https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html ; https://buy.hpe.com/us/en/networking/switches/fixed-port-l3-managed-ethernet-switches/hpe-aruba-networking-cx-6200f-48g-4sfp-switch/p/jl726a (both read 2026-12-08)."
+  "notes": "HPE Aruba Networking CX 6200 Switch Series QuickSpecs, Technical Specifications, JL726A: \"48x ports 10/100/1000BASE-T Ports 4x 1/10G SFP ports\". The pair is one uplink group, not two kinds of port: every one of the four cages takes a 1G SFP as well as a 10G SFP+/DAC, so 1/1/49 through 1/1/52 each carry speedCaps [1000,10000]. Only 1/1/49 carried 1000 before this, and \"speed 1000\" on the other three answered \"% 1/1/50 does not support 1G - it supports 10G\" - the residue of a partial edit, not a vendor distinction. The access ports stay 10/100/1000BASE-T ([10,100,1000]). The product page repeats the same uplink group as \"4x 1/10G SFP ports\". SKU aliases: JL726A is the Aruba-branded part, JL726B the HPE-branded re-release of the same panel, and S0M88A its TAA-compliant twin - the CX 6200F \"Start Here\" guide (6200F-EN.pdf, February 2025) prints them as one row per box in its \"Applicable products\" table (\"JL726B\" | \"S0M88A\") and describes S0M88A in its regulatory table as \"HPE Aruba Networking CX 6200F 48G 4SFP+ TAA-compliant Switch\". That table also prints S0G15A beside this row, but the same table calls S0G15A a \"48G 4SFP TAA-compliant Switch\" with no plus and the Installation Guide footnote gives it 4p 1G SFP ports, so the older TAA part belongs to the 4SFP spec (S0M81A-S0M85A) and the TAA column is list order, not a wiring statement. None of the three SKUs was searchable before this pass: the spec had no alias list at all, so typing JL726B or S0M88A matched nothing. sources: https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html ; https://buy.hpe.com/us/en/networking/switches/fixed-port-l3-managed-ethernet-switches/hpe-aruba-networking-cx-6200f-48g-4sfp-switch/p/jl726a (both read 2026-12-08).",
+  "sources": [
+    "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+    "https://arubanetworking.hpe.com/techdocs/hardware/switches/6200fm/SHG/6200F/6200F-EN.pdf"
+  ]
 }
