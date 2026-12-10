@@ -118,16 +118,20 @@ answers `% Unrecognized interface command: media-type rj45`.
 
 ## How many specs carry it
 
-Counted over `devices/**/*.json` in this worktree: **49 specs declare combo halves**, **292 half
-entries** (146 pairs), across **18 vendors**; **47 of the 49** are CLI-bearing, so the printed names
-reach a console. The second half's name is the first half's plus a suffix in nearly every spec: `-sfp`
-on 140 halves, `-SFP` on 2 (`netgate`), and 4 where the vendor really does name the two front ends
-differently (`fortinet` `wan1`/`sfp1`, `wan2`/`sfp2`).
+Counted over `devices/**/*.json` in this worktree: **50 specs declare combo halves**, **300 half
+entries** (150 pairs), across **19 vendors**; **48 of the 50** are CLI-bearing, so the printed names
+reach a console. The second half's name is the first half's plus a suffix on nearly every pair: `-sfp`
+on 140 of the 150, `-SFP` on 2 (`netgate`), and 8 where the vendor really does name the two front ends
+differently (`fortinet` `wan1`/`sfp1`, `wan2`/`sfp2`; `netgear` `port25`/`sfp+25` through
+`port28`/`sfp+28`).
 
-It was 39 specs when this was first counted, and the ten that landed since all follow the same
+It was 39 specs when this was first counted. Ten of the eleven that landed since follow the same
 convention, so the defect is unchanged and only its bill is bigger: the six 2930M one-slot panels
 (#2057) declare four pairs each, and four 8-port 2530 panels - `2530-8`, `2530-8G`, `2530-8G-PoE+`
-and `2530-8-PoE+ Internal PS` (#2067) - two each, every one of them `n` and `n-sfp`.
+and `2530-8-PoE+ Internal PS` (#2067) - two each, every one of them `n` and `n-sfp`. The eleventh,
+the Netgear M4350-24F4X (#2230), is the first that does not: its four dual-personality positions
+are `port25`-`port28`, and the cage half of each is `sfp+25`-`sfp+28`, a name that is neither `n`
+nor `n-sfp`.
 
 The six Cisco specs are `C1000-8P-2G-L` and `C1000-8FP-2G-L` (two pairs each), `C1300-8FP-2G`,
 `C1300-8P-E-2G` and `C1300-8T-E-2G` (two pairs each) and the `ISR 4331` (three pairs: `Gi0/0/0`-`2`
@@ -152,7 +156,7 @@ different blast radii:
    as a silently half-configured port.
 3. **Model the vendor's object.** One interface with a `media` state and a per-front-end PHY override,
    `media-type` on the CLI, the panel drawing two connectors for one port. This is the honest model
-   and the largest change: 49 specs, the cable rules, the panel, the round-trip test, and every test
+   and the largest change: 50 specs, the cable rules, the panel, the round-trip test, and every test
    that counts rows.
 
 Choosing between 2 and 3 is what "one interface with dual front ends" costs here, and it is a design
@@ -179,7 +183,7 @@ alone would put a tidy table over an L2 split that is the more damaging of the t
 
 ## What changed
 
-* This note - the vendor sentence, the measured defect, the census of 49 specs, and the three options.
+* This note - the vendor sentence, the measured defect, the census of 50 specs, and the three options.
 * `docs/CONNECTORS.md` §4.5: a caution that the second half's name is printed verbatim by the console
   and is **not** a vendor name on the Cisco specs, pointing here, so an operator reading `Gi1/0/9-sfp`
   does not go looking for it on the box.
@@ -315,7 +319,7 @@ Twelve rows and twelve `interface ` stanzas for a ten-position chassis, against 
   `docs/plans/show-interfaces-status.md`.
 * **Still open, unchanged:** what `show interfaces GigabitEthernet1/0/9` prints (`Media type is ...`)
   with an empty cage and with an optic fitted; whether speed/duplex are per front end; and whether any
-  non-Cisco vendor in the 49-spec census really exposes two names. Nothing in the captures above
+  non-Cisco vendor in the 50-spec census really exposes two names. Nothing in the captures above
   speaks to those.
 * **Still a model choice, not a wording fix:** the three options in "Why nothing was changed this run"
   stand, and the first is now measurably more expensive than it looked - `-sfp` appears in 102 test
