@@ -1,0 +1,115 @@
+{
+  "vendor": "edgecore",
+  "model": "AS5835-54X",
+  "label": "AS5835-54X (DCS201) 10G open switch",
+  "aliases": [
+    "DCS201"
+  ],
+  "category": "switch",
+  "description": "Edgecore AS5835-54X (sold as DCS201) 1RU open-network 10G top-of-rack switch: 48x 1/10G SFP+ downlinks, 6x 40/100G QSFP28 uplinks (4x10G/25G breakout on at most two of the six at a time), 1.08 Tbps switching capacity (2.16 Tbps full duplex), one 100/1000BASE-T RJ-45 management port and an RJ-45 serial console. No PoE. ONIE only.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 0,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "sfp+",
+    "speedCaps": [
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet48",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet52",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet56",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet60",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet64",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet68",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "mgmt0",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "sourceUrl": "https://www.edge-core.com/product/dcs201/",
+  "sources": [
+    "https://www.edge-core.com/product/dcs201/",
+    "https://www.edge-core.com/download/dcs201-as5835-54x-ds-r06/?wpdmdl=965",
+    "https://raw.githubusercontent.com/sonic-net/sonic-buildimage/master/device/accton/x86_64-accton_as5835_54x-r0/Accton-AS5835-54X/port_config.ini"
+  ],
+  "fabric": {
+    "capacityMbps": 1080000,
+    "kind": "switching fabric",
+    "note": "Datasheet R09 prints \"Switching Capacity: 1.08 Tbps (2.16 Tbps) full duplex\", which is the one-directional aggregate of the port rates (48 x 10G + 6 x 100G = 1.08 Tbps); the parenthesised 2.16 Tbps counts both directions. Forwarding rate 964.28 Mpps in R09, where the earlier R03 printed 2.16 Tbps / 1 Bpps - the same silicon, quoted the other way round."
+  },
+  "notes": "Census from the DCS201/AS5835-54X datasheet (EC-DS 2025-082, revision R09, 2025-11-24), read 2026-12-10: \"48 x SFP+ each supporting 1/10 GbE\" and \"6 x QSFP28 each supporting 40/100 GbE or 4 x 10/25 GbE\", i.e. 54 data ports, plus \"1 x RJ-45 serial console\", \"1 x RJ-45 100/1000BASE-T management\" and a USB Type A storage port that is not a network interface and is not modelled. No PoE anywhere. Port names are the platform's own, not panel arithmetic: Accton-AS5835-54X/port_config.ini prints Ethernet0-Ethernet47 for the 48 SFP+ (alias tenGigE1-tenGigE48, lanes 1-24 and then 53-76 - the run jumps at the ASIC's second half, which is why port 25 is not lane 25) and then Ethernet48, Ethernet52, Ethernet56, Ethernet60, Ethernet64 and Ethernet68 for the six 100G cages (alias hundredGigE49-hundredGigE54, lanes 37-40, 29-32, 33-36, 49-52, 45-48, 41-44). The names run four apart because each cage is a four-lane port; the sixth cage is Ethernet68, not Ethernet53, and a test pins that. Breakout is recorded, not modelled: the QSFP28 cages take 4 x 10/25G DAC or fibre breakout, but the datasheet states the limit in its own words - \"only two QSFP28 ports can support breakout modes at the same time. Ports 49 to 51 and 52 to 54 can only have one port in breakout mode. Currently, the default ports are 51 and 54\" - so each cage is declared once, flat, at 100G with [40000, 100000], rather than inventing 24 sub-ports of which only eight can be lit at once. Other figures, recorded rather than smoothed: the 10G ports also take 1G (\"1000BASE-T/SX/LX\") yet \"in 1 GbE mode auto-negotiation is not supported due to the PHY-less design\", and the supported-transceiver list (10GBASE-RJ45, 10G-DAC/AOC, 40GBASE-SR4/LR4, 40G-DAC/AOC, 100GBASE-SR4/CWDM4/LR4, 100G-DAC/AOC) names no 1G optic even though the feature bullet does; both are in this spec. Maximum power 356 W from two hot-swappable 400 W AC PSU FRUs (YM-1401ABR/ACR) or two -48 VDC supplies, inputs 100-240 VAC and -36 to -75 VDC in R09 (R03 printed -48 to -72 VDC). The product page's download slug still ends \"ds-r06\" while the PDF served from it is revision R09; R09 also raises the m.2 storage from 32 GB to 64 GB. Silicon Broadcom BCM56771 Trident 3, Intel Atom C3558 4-core 2.2 GHz, 8 GB x 2 DDR4 SO-DIMM, 16 MB x 2 SPI, 32 MB packet buffer, 9K jumbo, 32K/288K MAC, 4K VLANs, 4K ECMP groups, 4+1 redundant hot-swappable fans, 44.25 x 47.33 x 4.395 cm, 8.815 kg with both PSUs, 0-40 C, front-to-back and back-to-front airflow SKUs. Ships as bare metal with ONIE only; the product page lists BISDN Linux, CapGemini SDvAS, CGS COS, IP Infusion OcNOS, Open Network Linux, Pica8 PicOS, Pluribus Netvisor ONE and SONiC as software the buyer installs. Sources: https://www.edge-core.com/product/dcs201/, https://www.edge-core.com/download/dcs201-as5835-54x-ds-r06/?wpdmdl=965, https://raw.githubusercontent.com/sonic-net/sonic-buildimage/master/device/accton/x86_64-accton_as5835_54x-r0/Accton-AS5835-54X/port_config.ini."
+}
