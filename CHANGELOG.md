@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`hostname` took a name holding a character no host label has, in silence, though a box complains and then
+  takes it.** `hostname r1!` renamed the box to `r1!` and printed nothing, and so did a whole
+  `<SCRIPT>alert("Hello_Cisco")</SCRIPT>`. Every IOS and IOS XE `hostname` reference publishes the ARPANET label
+  rule - "They must start with a letter, end with a letter or digit, and have as interior characters only
+  letters, digits, and hyphens" - and answers a breach with one sentence, `% Hostname contains one or more
+  illegal characters.`, after which the name is taken anyway: the reference says so of the numeric case ("the
+  name will be accepted after an error is returned") and prints the same sentence for `hostname \99`, and three
+  sightings show the rest. A Cisco 1803 on 12.4(20)T renamed itself to `<SCRIPT>alert("Hello_Cisco")</SCRIPT>`
+  and printed `<SCRIPT>alert("Hello(config)#`; a Catalyst 2960 took `thank_you_Leo_Laohoo!` after its own
+  wording of the complaint (`%Warning!` then `Hostname should contain at least one alphabet or '-' or '_'
+  character`), which is the 15.x switch sentence and the reason the underscore is not a character this console
+  complains about. This console warned about the all-numeric shape alone, so the one breach class the vendor
+  documents twice was the class most operator typos fell into. It now warns about any character outside letters,
+  digits, the hyphen and the underscore as well, and still stores the name whole - no truncation at the
+  offending character, because the 1803's prompt keeps `<` where the 2960's post drops `!`, so the two cuts are
+  the posts' and not the box's. A multi-word name stays silent whatever it carries, since a box's answer to a
+  space is still uncaptured (research/hostname-multi-word.md). What stays open - a leading digit, a leading or
+  trailing hyphen, the 15.x wording itself - is listed with the capture that would settle each in
+  research/hostname-illegal-characters.md. test/hostname-illegal-characters.test.js (59 checks, 15 new);
+  test/config-roundtrip.test.js now seeds a legal name for the 43 models whose model string carries a `+` - 42
+  MikroTik, one Ubiquiti `U6+` - the same fixture-not-rule call it already makes for the four names past 63
+  characters; docs/CLI.md.
+
 - **A quoted VLAN name was told what a box does with it, and that is the one thing nobody has measured.**
   `vlan 30 name "VLAN 10"` is refused as two words by this console, and the refusal borrowed the sentence the
   unquoted shape earned: "a box takes one word here, and refuses the line at `10"`". The capture behind that

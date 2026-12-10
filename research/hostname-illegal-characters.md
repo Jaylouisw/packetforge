@@ -4,12 +4,13 @@
 host names) and shows one name that breaks it. Does the box refuse the name, warn about it, or warn
 *and rename anyway* - and does it keep the name?
 
-**Verdict: it warns and renames anyway, and only the all-numeric case is documented that far.** The line
-is `% Hostname contains one or more illegal characters.`, and the prompt that follows carries the name it
+**Verdict: it warns and renames anyway, and two breach classes are now witnessed that far.** The line is
+`% Hostname contains one or more illegal characters.`, and the prompt that follows carries the name it
 just complained about. This console renamed in total silence - the one behaviour no IOS sample shows - and
-now prints the vendor's sentence before taking the name. Every other breach shape (leading digit,
-underscore, trailing dot, interior space, length) is left alone, because no document found shows the
-outcome and the catalogue's own default names breach the rule.
+prints the vendor's sentence before taking the name, for an all-digit name and for a name holding a
+character a host label has no room for. The remaining shapes (leading digit, underscore, leading or
+trailing hyphen, interior space, length) are still left alone, because no sighting shows their outcome
+and the catalogue's own default names breach the rule.
 
 ## What the vendor publishes
 
@@ -38,46 +39,82 @@ outcome and the catalogue's own default names breach the rule.
   catalogue here defaults to a vendor model string, which is a fact about this repository, not about a
   device. That asymmetry is what makes the next section necessary.
 
-## Why only the numeric case is modelled
+## Why the numeric case was modelled first, and what widened it
 
-The published rule is broader than the published *outcome*. Only one breach gets the second half of the
-story - the name being taken anyway - and it is the numeric one. The `\99` sample proves the message fires
-for a special character but stops before the prompt. So the console warns exactly where a transcript
-exists and stays silent everywhere else.
+The published rule is broader than the published *outcome*. When this note was written, only one breach
+had the second half of the story - the name being taken anyway - and it was the numeric one. The `\99`
+sample proved the message fires for a special character but stopped before the prompt. So the console
+warned exactly where a transcript existed and stayed silent everywhere else.
 
-The second reason is mechanical and was found by running the change rather than by reading it: the
-catalogue's default device names are vendor model strings, and many of them breach the rule -
-`ZenWiFi ET8` (space), `FRITZ!Box 7590` (`!` and space), `7280R3-48YC8` (leading digit). Since
-`show running-config` prints `hostname <name>` and `test/config-roundtrip.test.js` replays all 2198
-models' configs back and asserts no complaint, a whole-rule check warned on every replay of every such
-device. A box's own config never contains a flagged name because its default is `Router`/`switch`;
-this repository's is a model string, so the wider check would have made a warning storm out of a
-correct configuration. That is evidence about the model, not a get-out: the narrower check is the
-honest one anyway, and the wider question is open below.
+Two sightings since then close that class:
+
+| Source | Shows |
+| --- | --- |
+| [packetlevel.ch, "% Hostname contains one or more illegal characters."](https://www.packetlevel.ch/html/cisco/ciscohostname.html) | A Cisco 1803 on 12.4(20)T, full session and web-UI screenshots: `evil-router(config)#hostname <SCRIPT>alert("Hello_Cisco")</SCRIPT>` -> `% Hostname contains one or more illegal characters.` -> `<SCRIPT>alert("Hello(config)#`. The **prompt carries the name**, so a non-numeric breach is accepted, and the name is not cut at the first character the rule dislikes: `<`, `>`, `"`, `(` and `)` all survive into the prompt. |
+| [Cisco Community, "Catalyst 2960 bootloader error"](https://community.cisco.com/t5/switching/catalyst-2960-bootloader-error/td-p/4990350) | A Catalyst 2960 on IOS 15.x: `Switch(config)#hostname thank_you_Leo_Laohoo!` -> `%Warning!` / `Hostname should contain at least one alphabet or '-' or '_' character` -> `thank_you_Leo_Laohoo(config)#`, then `%CNS-3-WARNING: CNS ID not changed: bad hostname`. Same outcome (name taken), **different sentence**, and the sentence names the underscore among the characters a name is expected to carry. |
+| [Cisco Learning Network, "Hostname length"](https://learningnetwork.cisco.com/s/question/0D53i00000KsyjTCAR/hostname-length) | The same 15.x switch wording on another device: `Switch(config)#Hostname Why?Why?Why?` -> `%Warning!` / `Hostname should contain at least one alphabet or '-' or '_' character` -> `Why?Why?Why?(config)#`. |
+| [GNS3 issue #3524](https://github.com/GNS3/gns3-gui/issues/3524) | "Underscores in Cisco IOS are perfectly valid (see screenshots above)", with the rule quoted in the same thread - the corroboration for treating `_` as a character a label may hold. |
+
+The two sentences are not the same sentence, and that is the one thing this note cannot settle from
+here: the router/IOS XE reference wording is `% Hostname contains one or more illegal characters.`, and
+the 15.x Catalyst wording is the `%Warning!` pair. Both images take the name. The console prints the
+reference's sentence, because the reference is the only source that also *documents* the rule it is
+complaining about, and records the switch wording here rather than guessing which models would say it.
+
+The mechanical reason the first pass was narrow still stands and had to be handled rather than ignored:
+the catalogue's default device names are vendor model strings, and many breach the rule - `ZenWiFi ET8`
+(space), `FRITZ!Box 7590` (`!` and space), `7280R3-48YC8` (leading digit). `show running-config` prints
+`hostname <name>` and `test/config-roundtrip.test.js` replays every model's config back and asserts no
+complaint, so a wider check warned on every replay of such a device. Two decisions keep that away:
+a name containing a space is still never warned about (a box's answer to a space is uncaptured - open
+question 3), and the 43 models whose model string carries a `+` (42 MikroTik, one Ubiquiti `U6+`) now get a
+legal seeded name in that sweep, the same fixture-not-rule call it already makes for the four names past
+63 characters.
 
 ## Open questions, and what would settle them
 
-1. **Is any non-numeric breach also accepted after the warning?** `hostname r1_r2`, `hostname 9r1`,
-   `hostname r1.` - the console is silent. One console capture of the prompt (or a `show
-   running-config`) after `hostname \99` on any IOS 12.4/15.x/17.x box would settle the class.
+1. ~~**Is any non-numeric breach also accepted after the warning?**~~ *Answered after this note was
+   written*: yes. The 1803 capture takes `<SCRIPT>alert("Hello_Cisco")</SCRIPT>` after the line, and the
+   two 15.x switch captures take `thank_you_Leo_Laohoo!` and `Why?Why?Why?` after their own wording of it.
+   The console now warns for a character outside letters, digits, the hyphen and the underscore, and takes
+   the name whole. What a capture would still settle is whether the name is stored verbatim or cut at the
+   offending character: the two forum prompts look cut (`<SCRIPT>alert("Hello` and
+   `thank_you_Leo_Laohoo`), but the 1803 keeps `<`, `>`, `"`, `(` and `)` where the 2960 post loses `!`, so
+   the cuts are not one rule - they read as the posts' trimming, and the console stores the name whole.
 2. **What happens past 63 characters?** *Answered after this note was written*: a transcript of the
    boundary shows the 64-character name **refused**, in the sentence `% Hostname must have more than 1
    character and must not exceed the maximum 63 character length.`, with the old name still in the prompt.
    The console now refuses at that ceiling - `research/hostname-length-limit.md` carries the sources, the
    change and the half of that sentence (the lower bound) that no capture settles.
 3. **What a real box does with a multi-word name** (`hostname core switch 1`). Not documented anywhere
-   found. The console keeps every word (#19/#21) and stays silent; nothing here changes that.
+   found. The console keeps every word (#19/#21) and stays silent, even when the name also carries an
+   illegal character - the space question decides first, because it is the one that changes the shape of
+   the line.
 4. **Whether the warning repeats on re-typing the same name.** The console warns every time, because the
    check is on the name and not on a transition. No sample of a repeated entry exists.
 5. **Platforms that word it differently.** Catalyst 1200/1300 and ASA publish the rule with no error text;
-   a box from either lineage may say something else entirely, or nothing.
+   the IOS 15.x Catalyst switch sentence is `%Warning!` / `Hostname should contain at least one alphabet or
+   '-' or '_' character` (two captures), where the router and IOS XE references say `% Hostname contains
+   one or more illegal characters.` Both take the name. Which images say which is not modelled: a capture
+   per family would settle it, and the `%Warning!` pair is the shape to look for.
+6. **The leading digit and the leading or trailing hyphen.** `hostname 9r1` and `hostname -edge` break the
+   published rule ("must start with a letter") and print nothing here. No capture shows either being typed;
+   one would settle whether the box complains, and in which words.
 
 ## What changed
 
-* `engine/cli.js`: `hostnameIsAllNumeric(name)`, and the `hostname` handler pushes the vendor's sentence
-  *before* it stores the name, then stores it exactly as before - no early return, nothing skipped.
-* `test/hostname-illegal-characters.test.js`: 45 checks - the exact line and the resulting `123(config)#`
-  prompt, the name reaching `show running-config`, the line printed once and before the name is taken,
-  a second identical rename warning again, four other breach shapes staying silent, four catalogue-style
-  names staying silent, six legal names printing nothing, and `no hostname` restoring without a warning.
-* `docs/CLI.md` and `CHANGELOG.md`: the before/after transcripts and the scope of what is modelled.
+*First pass (the numeric case only).* `engine/cli.js`: `hostnameIsAllNumeric(name)`, and the `hostname`
+handler pushed the vendor's sentence *before* storing the name, then stored it exactly as before - no
+early return, nothing skipped. `test/hostname-illegal-characters.test.js` (45 checks) pinned the line, the
+prompt, the running-config and the silence of every uncaptured shape.
+
+*Second pass (this one).* `engine/cli.js`: `hostnameHasIllegalCharacter(name)` - a character outside
+letters, digits, the hyphen and the underscore - and `hostnameWarningLine(name)`, which returns the
+sentence for either class and *null* for a name containing a space, so the multi-word question is decided
+first and stays silent. The handler now asks that one function instead of the numeric test.
+`test/hostname-illegal-characters.test.js` grew to 59 checks: the seven character-bearing names above
+(each printed once, each stored whole), the multi-word name that carries `!` and stays silent, and the
+untouched silent list (leading digit, underscore, leading hyphen). `test/config-roundtrip.test.js` seeds a
+legal name for the 43 models whose model string carries a `+` (42 MikroTik, one Ubiquiti `U6+`) - the same
+fixture-not-rule call it already made for the four names past 63 characters. `docs/CLI.md` and `CHANGELOG.md` carry the
+before/after and the scope.

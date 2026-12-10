@@ -2139,14 +2139,16 @@ class CliSession {
       // merely comments on it.
       const tooLong = hostnameLengthRefusal(name, this.device.config.hostname || this.device.name);
       if (tooLong) return tooLong;
-      // The name is all digits: a real box prints `% Hostname contains one or more illegal
-      // characters.` and then takes the name anyway - "the name will be accepted after an error is
-      // returned", and its own transcript's prompt reads `123(config)#`. This console renamed in
-      // silence, so an operator got no word that the name breaks a rule a real box enforces. The
-      // sentence is the vendor's verbatim (full stop included) rather than the house `% Warning:`
-      // prefix, because recognising the line is the point. It is a warning, not a refusal: no early
-      // return, nothing below is skipped, and the name is stored exactly as it was before.
-      if (hostnameIsAllNumeric(name)) out.push('% Hostname contains one or more illegal characters.');
+      // The name breaks the host-label rule in a shape a box complains about and then takes anyway -
+      // all digits, or a character a label has no room for - so a real box prints
+      // `% Hostname contains one or more illegal characters.` and goes on: "the name will be accepted
+      // after an error is returned", and every transcript's prompt carries the name. This console
+      // renamed in silence, so an operator got no word that the name breaks a rule a real box
+      // enforces. The sentence is the vendor's verbatim (full stop included) rather than the house
+      // `% Warning:` prefix, because recognising the line is the point. It is a warning, not a
+      // refusal: no early return, nothing below is skipped, and the name is stored exactly as before.
+      const warned = hostnameWarningLine(name);
+      if (warned) out.push(warned);
       if (!this.device.config.hostname) this.device.nameBeforeHostname = this.device.name;
       this.device.config.hostname = name;
       // device.name is what the UI renders: the canvas label, the inspector header, the
@@ -11289,14 +11291,52 @@ function reservationDraft(name) {
 // accepted after an error is returned" - with a transcript: `hostname 123` prints
 // `% Hostname contains one or more illegal characters.` and the prompt becomes `123(config)#`.
 //
-// Only that case is warned about here. The reference shows the same line for `hostname \99` but
-// never shows the prompt that follows, and says nothing at all about a leading digit, an underscore,
-// a trailing dot, a name past 63 characters or an interior space - and half the catalogue's own
-// default names (vendor model strings like "ZenWiFi ET8", "FRITZ!Box 7590") breach the rule, so
-// guessing at the rest would put a warning on every replayed running-config. research/
-// hostname-illegal-characters.md lists each of those open questions.
+// Two breach shapes get that line here, and both are witnessed:
+//
+//   1. all digits, above - the vendor transcript.
+//   2. a character a host label has no room for, meaning anything outside letters, digits, the
+//      hyphen and the underscore. The reference prints the same sentence for `hostname \99`; three
+//      captures show the prompt afterwards, and all three carry the name:
+//
+//        evil-router(config)#hostname <SCRIPT>alert("Hello_Cisco")</SCRIPT>
+//        % Hostname contains one or more illegal characters.
+//        <SCRIPT>alert("Hello(config)#
+//          packetlevel.ch, "% Hostname contains one or more illegal characters." - a Cisco 1803 on
+//          12.4(20)T, with the session and the web UI screenshotted.
+//        Switch(config)#hostname thank_you_Leo_Laohoo!
+//        %Warning!
+//        Hostname should contain at least one alphabet or '-' or '_' character
+//        thank_you_Leo_Laohoo(config)#
+//          Cisco Community, "Catalyst 2960 bootloader error" - the IOS 15.x switch wording, which
+//          names the underscore among the characters a name is expected to carry. The router
+//          wording above is the one printed here.
+//
+// The underscore and the hyphen are therefore characters a label may hold: the switch's own sentence
+// allows both, and the GNS3 thread chasing the same rule reports underscores as valid in IOS. What
+// stays silent, and stays open, is every shape no sighting covers: a leading digit, a leading or
+// trailing hyphen, a space, and a name past 63 characters (a refusal, below). Half
+// the catalogue's default names are vendor model strings ("ZenWiFi ET8", "FRITZ!Box 7590") that
+// breach the rule, so guessing at the rest would put a warning on every replayed running-config.
+// research/hostname-illegal-characters.md lists each open question.
 function hostnameIsAllNumeric(name) {
   return /^[0-9]+$/.test(name);
+}
+
+// A character a host label has no room for. The underscore is let through because the IOS 15.x
+// switch sentence names it beside the hyphen, and no capture shows a box complaining about one.
+function hostnameHasIllegalCharacter(name) {
+  return /[^A-Za-z0-9_-]/.test(name);
+}
+
+// The advisory line, or null. A space is never warned about: `hostname core switch 1` is this
+// console's deliberate leniency, and a box's answer to it is not captured (research/hostname-multi-
+// word.md), so the multi-word shape stays untouched whatever else it carries.
+function hostnameWarningLine(name) {
+  if (/\s/.test(name)) return null;
+  if (hostnameIsAllNumeric(name) || hostnameHasIllegalCharacter(name)) {
+    return '% Hostname contains one or more illegal characters.';
+  }
+  return null;
 }
 
 // The 63-character ceiling, and the box's own sentence for breaking it.
