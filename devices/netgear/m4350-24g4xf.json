@@ -1,0 +1,111 @@
+{
+  "vendor": "netgear",
+  "model": "M4350-24G4XF",
+  "label": "Netgear M4350-24G4XF (GSM4328)",
+  "category": "l3-switch",
+  "description": "24x 100M/1G RJ45 all 802.3at PoE+ (648 W on the internal 880 W supply), 4x 1G/10G SFP+ uplinks, 128 Gbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": 30,
+    "poeOutClass": "PoE+"
+  },
+  "interfaces": [
+    {
+      "name": "sfp+1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+2",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+3",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+4",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "GSM4328"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "https://kb.netgear.com/000066110/NETGEAR-AV-and-IT-Managed-Switches-M4350-Series"
+  ],
+  "fabric": {
+    "capacityMbps": 128000,
+    "kind": "switching fabric",
+    "note": "128,000 Mbps, the vendor's figure for the whole box (Hardware-at-a-Glance, page in notes)."
+  },
+  "poe": {
+    "budgetW": 648,
+    "standard": "802.3at",
+    "perPortW": 30,
+    "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "note": "648 W as shipped, 720 W in the largest configuration the data sheet prints; 30 W per port (802.3at). Supply: 1 x fixed 880 W (C14), 1 modular PSU bay."
+  },
+  "notes": "Page 2: 24 ports PoE+ 10M;100M;1G (648 W base, up to 720 W) and 4 SFP+ at 1G/10G; fabric 128 Gbps. Page 65 puts the PSE capacity at 24 PoE+ (802.3at) and no Ultra90 port - KB 000066110 calls the same 24 ports PoE++, which that PSE table contradicts, so the data sheet is followed. 24 x 30 W = 720 W, which is the up-to figure a module in the single bay reaches. Supply: 1 x fixed 880 W (C14), 1 modular PSU bay. Census read 2026-12-10 from the M4350 data sheet (hardware pp.2-4, RPS+EPS wattages pp.5-10, PSE capacity p.65) and KB 000066110."
+}

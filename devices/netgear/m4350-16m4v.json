@@ -1,0 +1,112 @@
+{
+  "vendor": "netgear",
+  "model": "M4350-16M4V",
+  "label": "Netgear M4350-16M4V (MSM4320)",
+  "category": "l3-switch",
+  "description": "Netgear M4350-16M4V - 16x 100M/1G/2.5G RJ45 all Ultra90 802.3bt PoE++ (8 front etherCON, 8 rear RJ45; 530 W on one of the two 800 W supplies, 1,130 W on both), 4x 10G/25G SFP28 in the pre-installed APM414V card, 280 Gbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 16,
+    "type": "ethernet",
+    "speed": "2.5G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      2500
+    ],
+    "poeOut": 90,
+    "poeOutClass": "PoE+++"
+  },
+  "interfaces": [
+    {
+      "name": "sfp281",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp282",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp283",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "sfp284",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "MSM4320"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "https://kb.netgear.com/000066110/NETGEAR-AV-and-IT-Managed-Switches-M4350-Series"
+  ],
+  "fabric": {
+    "capacityMbps": 280000,
+    "kind": "switching fabric",
+    "note": "280,000 Mbps, the vendor's figure for the whole box (Hardware-at-a-Glance, page in notes)."
+  },
+  "poe": {
+    "budgetW": 530,
+    "standard": "802.3bt",
+    "perPortW": 90,
+    "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "note": "530 W as shipped, 1130 W in the largest configuration the data sheet prints; 90 W per port (802.3bt). Supply: 2 x fixed 800 W (powerCON) with C14 cord adapters."
+  },
+  "notes": "Page 2: 280 Gbps, 16 ports PoE++ incl. 8 etherCON at 100M;1G;2.5G (530 W base, up to 1,130 W), 2 x fixed 800 W supplies with powerCON inlets and C14 cord adapters, 440x43.2x432 mm. Page 65: 16 Ultra90 ports. The eight etherCON sockets are on the front and the eight plain RJ45s on the rear edge; etherCON is an RJ45 in a rugged shell, so every one is modelled as rj45. The 4 x 10G/25G ports come from interface card APM414V, which ships pre-installed in the single card slot - the alternatives are APM414C (4x 10GBASE-T), APM414SD and APM414LD (2x opticalCON QUAD for 4x MMF / SMF transceivers), so the slot is a card, not a bare cage bank. Page 6 budget: 530 W on one 800 W supply, 1,130 W with both connected. Supply: 2 x fixed 800 W (powerCON) with C14 cord adapters. Census read 2026-12-10 from the M4350 data sheet (hardware pp.2-4, RPS+EPS wattages pp.5-10, PSE capacity p.65) and KB 000066110."
+}

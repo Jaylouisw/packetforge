@@ -1,0 +1,169 @@
+{
+  "vendor": "netgear",
+  "model": "M4350-24F4X",
+  "label": "Netgear M4350-24F4X (MSM4328F)",
+  "category": "l3-switch",
+  "description": "Netgear M4350-24F4X - 24x 1G/2.5G SFP plus 4 dual-personality positions wired as a 100M-10G RJ45 socket or a 1G/10G SFP+ cage, no PoE, 200 Gbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "sfp",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "2.5G",
+    "connector": "sfp",
+    "speedCaps": [
+      1000,
+      2500
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "port25",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "comboWith": "sfp+25",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "port26",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "comboWith": "sfp+26",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "port27",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "comboWith": "sfp+27",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "port28",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000,
+        10000
+      ],
+      "comboWith": "sfp+28",
+      "comboRole": "rj45"
+    },
+    {
+      "name": "sfp+25",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ],
+      "comboWith": "port25",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "sfp+26",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ],
+      "comboWith": "port26",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "sfp+27",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ],
+      "comboWith": "port27",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "sfp+28",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ],
+      "comboWith": "port28",
+      "comboRole": "sfp"
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "MSM4328F"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "https://kb.netgear.com/000066110/NETGEAR-AV-and-IT-Managed-Switches-M4350-Series"
+  ],
+  "fabric": {
+    "capacityMbps": 200000,
+    "kind": "switching fabric",
+    "note": "200 Gbps = 24 x 2.5G SFP plus 4 x 10G counted once. Each SFP+ cage shares its position with a 10GBASE-T socket, so the sfp+* half is excluded from the offered total; cabling both halves of one position is not possible.",
+    "excludes": [
+      "sfp+*"
+    ]
+  },
+  "notes": "Page 2: 200 Gbps, 24 ports 1G;2.5G SFP, 4 ports 100M;1G;2.5G;5G;10G RJ45 combo with the 4 x SFP+, and 4 ports 1G;10G SFP+ combo with the 4 x 10GBASE-T, fixed 240 W, one modular bay. 200 Gbps is 24 x 2.5G plus 4 x 10G counted once, which holds only if the combo halves are alternatives - so each RJ45 socket is paired with its SFP+ cage through comboWith/comboRole, and the fabric excludes the sfp+* half from the offered total rather than billing both ends of one cage (the same excludes rule the Huawei shelves use for their line side). No PoE: page 65 prints '-' in both PSE columns, so the 10G copper half carries no poeOut. Supply: 1 x fixed 240 W (C14), 1 modular PSU bay. Census read 2026-12-10 from the M4350 data sheet (hardware pp.2-4, RPS+EPS wattages pp.5-10, PSE capacity p.65) and KB 000066110."
+}

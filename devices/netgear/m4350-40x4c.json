@@ -1,0 +1,113 @@
+{
+  "vendor": "netgear",
+  "model": "M4350-40X4C",
+  "label": "Netgear M4350-40X4C (XSM4344C)",
+  "category": "l3-switch",
+  "description": "Netgear M4350-40X4C - 40x 1G/2.5G/5G/10G RJ45 all Ultra90 802.3bt PoE++ (196 W on the internal 750 W supply, 1,676 W with a module), 4x 40G/100G QSFP28, 1.6 Tbps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 40,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "rj45",
+    "speedCaps": [
+      1000,
+      2500,
+      5000,
+      10000
+    ],
+    "poeOut": 90,
+    "poeOutClass": "PoE+++"
+  },
+  "interfaces": [
+    {
+      "name": "qsfp281",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "qsfp282",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "qsfp283",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "qsfp284",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "XSM4344C"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "https://kb.netgear.com/000066110/NETGEAR-AV-and-IT-Managed-Switches-M4350-Series"
+  ],
+  "fabric": {
+    "capacityMbps": 1600000,
+    "kind": "switching fabric",
+    "note": "1,600,000 Mbps, the vendor's figure for the whole box (Hardware-at-a-Glance, page in notes)."
+  },
+  "poe": {
+    "budgetW": 196,
+    "standard": "802.3bt",
+    "perPortW": 90,
+    "sourceUrl": "https://www.downloads.netgear.com/files/GDC/M4350/M4350_Datasheet.pdf",
+    "note": "196 W as shipped, 1676 W in the largest configuration the data sheet prints; 90 W per port (802.3bt). Supply: 1 x fixed 750 W (C14), 1 modular PSU bay."
+  },
+  "notes": "Page 4: 1.6 Tbps, 40 ports PoE++ 1G;2.5G;5G;10G, 4 QSFP28 at 40G/100G, 196 W base up to 1,676 W, fixed 750 W with one bay. Page 65: 40 Ultra90 ports. In Stacking mode a 100G port runs at 100G only (footnote **). 40 x 90 W = 3,600 W against 1,676 W, so the supply binds well before the port class does. Supply: 1 x fixed 750 W (C14), 1 modular PSU bay. Census read 2026-12-10 from the M4350 data sheet (hardware pp.2-4, RPS+EPS wattages pp.5-10, PSE capacity p.65) and KB 000066110."
+}
