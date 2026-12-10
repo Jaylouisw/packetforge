@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The retry a moved base gets had no test, though the commit that added it said it had four.** #2255 taught
+  the merge gate to read `mergeable_state` again after `GraphQL: Base branch was modified. Review and try the
+  merge again.` and reopened the `MERGE_ATTEMPTS` retry the comment above the merge call describes; its message
+  asserted the behaviour was pinned in `test/ci-merge-gate.test.js` — "base moved once then clean -> merged, 2
+  merge calls, exit 0 (was 1 call, exit 1, comment on the pull request)" — while the diff was `ci.yml` only and
+  the harness held no case naming `base_moved` (13 cases, 14 with #2238's scope case). A regression there
+  restores the fault #2249 reported: a head whose test legs were all green reddened by a base that moved under
+  the call. The four cases now exist and each drives the extracted step against the stub `gh`: moved once then
+  `clean` -> 2 merge calls, exit 0, nothing posted; moved then `behind` -> the update path, one `update-branch`
+  and one `ci.yml` dispatch, exit 0; moved then `dirty` -> one retry that meets the conflict, 2 merge calls,
+  exit 1 with the reason on the pull request; moving on all three attempts -> 3 merge calls, exit 1. Measured
+  against `7dd29e51^`'s `ci.yml`: 4 of 18 red there, 18 of 18 green on `main` (`test/ci-merge-gate.test.js`,
+  18 cases), and `docs/CI.md`'s red-job table gains the row that names the four answers.
+
 - **Two spellings of one static-route mask made two routes, and the `no` form could not find either.** A mask is
   taken dotted or as a prefix length (`test/address-rule.test.js` pins the second spelling), and the duplicate
   check compared the two as *strings*, so `ip route 10.9.0.0 24 10.0.0.254` after

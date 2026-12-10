@@ -118,9 +118,14 @@ const STUB = [
   '          *) echo "X Pull request #${NUMBER} is not mergeable: Auto-merge is not allowed" >&2; exit 1 ;;',
   '        esac ;;',
   '      *)',
+  '        n=0; [ -f "$GH_LOG.merges" ] && n=$(cat "$GH_LOG.merges")',
+  '        n=$((n + 1)); echo "$n" > "$GH_LOG.merges"',
   '        case "${FAKE_SQUASH:-ok}" in',
   '          ok) echo squashed; exit 0 ;;',
   '          behind) echo "X Pull request #${NUMBER} is not mergeable: the head branch is not up to date with the base branch" >&2; exit 1 ;;',
+  '          basemoved) echo "GraphQL: Base branch was modified. Review and try the merge again." >&2; exit 1 ;;',
+  '          basemoved-once) if [ "$n" -eq 1 ]; then echo "GraphQL: Base branch was modified. Review and try the merge again." >&2; exit 1; fi; echo squashed; exit 0 ;;',
+  '          basemoved-conflict) if [ "$n" -eq 1 ]; then echo "GraphQL: Base branch was modified. Review and try the merge again." >&2; exit 1; fi; echo "X Pull request #${NUMBER} is not mergeable: merge conflict" >&2; exit 1 ;;',
   '          *) echo "X Pull request #${NUMBER} is not mergeable: merge conflict" >&2; exit 1 ;;',
   '        esac ;;',
   '    esac ;;',
@@ -129,7 +134,9 @@ const STUB = [
   '    case "$cmd" in',
   '      *"--jq .state"*) echo "${FAKE_STATE:-open}" ;;',
   '      *"--jq .head.sha"*) echo "${FAKE_HEAD:-$HEAD_SHA}" ;;',
-  '      *mergeable_state*) echo "${FAKE_DRAFT:-false},${FAKE_MERGE_STATE:-clean}" ;;',
+  '      *draft*mergeable_state*) echo "${FAKE_DRAFT:-false},${FAKE_MERGE_STATE:-clean}" ;;',
+  '      *mergeable_state*)',
+  '        if [ -n "${FAKE_MERGE_STATE_2:-}" ]; then echo "$FAKE_MERGE_STATE_2"; else echo "${FAKE_MERGE_STATE:-clean}"; fi ;;',
   '      *) echo "{}" ;;',
   '    esac; exit 0 ;;',
   '  *) echo "fake gh: unhandled: $cmd" >&2; exit 97 ;;',
@@ -168,6 +175,7 @@ function runStep(env) {
       FAKE_SQUASH: 'ok',
       GITHUB_HEAD_REF: 'fix/1127-1732',
       DISPATCHED: 'false',
+      MERGE_RETRY_SECONDS: '0',
       GH_TOKEN: 'stub'
     }, env)
   });
@@ -304,4 +312,61 @@ test('a dispatched run does not update the branch a second time', { skip: !HAVE_
   assert.notStrictEqual(r.status, 0, 'the second update is a person\'s decision\n' + r.out);
   assert.strictEqual(calls(r, /update-branch/).length, 0, r.out);
   assert.match(r.out, /PF_AUTOMERGE_TOKEN/, 'the refusal has to name the way out: ' + r.out);
+});
+
+// #2249 / #2255: `GraphQL: Base branch was modified. Review and try the merge again.` is the
+// forge's optimistic check on the base, not a verdict on the change. #2255 gave it a predicate
+// (`base_moved`) and reopened the retry the comment above the merge call describes - and its
+// commit message said four cases pinned it, while the diff was `ci.yml` only and this file was
+// still at 13. These are those four: the state is read again after the refusal, and the answer
+// to that second read is what decides. Without them a regression in `base_moved` reintroduces
+// exactly the fault it fixes - a green head reddened by a base that moved under the call - and
+// nothing here fails.
+test('a base that moved under the merge is read again, and a still-clean head is merged', { skip: !HAVE_BASH }, () => {
+  // The measured instance (#2248, run 48497597122): every check green, the merge answered
+  // `Base branch was modified`, main had advanced one second earlier, and the same call
+  // succeeded on the retry. One refusal, one comment on the pull request, exit 1 - for a
+  // change that was already on main.
+  const r = runStep({ FAKE_SQUASH: 'basemoved-once' });
+  assert.strictEqual(r.status, 0, 'a base that moved is not a refusal of the change: ' + r.out);
+  assert.strictEqual(calls(r, /pr merge/).length, 2,
+    'the merge must be asked again after the state is re-read\n' + r.out + '\nCALLS:\n' + r.calls);
+  assert.strictEqual(calls(r, /pr comment/).length, 0,
+    'nothing goes on the pull request for a merge that went through\n' + r.out);
+  assert.match(r.out, /merged 6d6a0ec4/, 'the log has to report the merge it made: ' + r.out);
+  assert.match(r.out, /still clean against main/, 'and name why it asked again: ' + r.out);
+});
+
+test('a base that moved and left the head behind goes down the update path', { skip: !HAVE_BASH }, () => {
+  // The second read says `behind`: the base is not only locked, it has moved past this head.
+  // That is the update path, not a retry - a fresh base, a new head, a run that verifies it.
+  const r = runStep({ FAKE_SQUASH: 'basemoved-once', FAKE_MERGE_STATE_2: 'behind' });
+  assert.strictEqual(r.status, 0, 'updating the branch is progress: ' + r.out);
+  assert.match(r.out, /is behind main now/, 'the step has to say the base moved past the head: ' + r.out);
+  assert.strictEqual(calls(r, /update-branch/).length, 1, 'and update it\n' + r.out);
+  assert.strictEqual(calls(r, /workflow run ci\.yml/).length, 1,
+    'the new head needs its own run\n' + r.out);
+  assert.strictEqual(calls(r, /pr comment/).length, 0, 'no comment for a branch it fixed: ' + r.out);
+});
+
+test('a base that moved and now conflicts is a verdict, and goes red with the reason', { skip: !HAVE_BASH }, () => {
+  // The second read says `dirty`: the retry is honest to make, and the conflict it meets is a
+  // verdict. What must not happen is the conflict being read as the lock and retried forever.
+  const r = runStep({ FAKE_SQUASH: 'basemoved-conflict', FAKE_MERGE_STATE_2: 'dirty' });
+  assert.notStrictEqual(r.status, 0, "a conflict is a person's problem, not a green tick\n" + r.out);
+  assert.match(r.out, /now conflicts with 6d6a0ec4/, 'the step has to name the conflict it found: ' + r.out);
+  assert.strictEqual(calls(r, /pr merge/).length, 2,
+    'one retry against the new base, then the refusal is final\n' + r.out + '\nCALLS:\n' + r.calls);
+  assert.strictEqual(calls(r, /pr comment/).length, 1, 'the reason still goes on the pull request\n' + r.out);
+  assert.strictEqual(calls(r, /update-branch/).length, 0,
+    'a conflicting head cannot be updated, so it must not be tried\n' + r.out);
+});
+
+test('a base that keeps moving is refused after MERGE_ATTEMPTS, not retried forever', { skip: !HAVE_BASH }, () => {
+  const r = runStep({ FAKE_SQUASH: 'basemoved' });
+  assert.notStrictEqual(r.status, 0, 'a merge that never happened is not a green tick\n' + r.out);
+  assert.strictEqual(calls(r, /pr merge/).length, 3,
+    'three attempts and no more (MERGE_ATTEMPTS defaults to 3)\n' + r.out + '\nCALLS:\n' + r.calls);
+  assert.strictEqual(calls(r, /pr comment/).length, 1, 'and the last refusal goes on the pull request\n' + r.out);
+  assert.match(r.out, /asked again/, r.out);
 });
