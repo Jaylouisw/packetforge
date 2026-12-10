@@ -285,30 +285,31 @@ above it, and `1281` until ten more landed above it - and not `1115`, which is a
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | A **passive tap** (`category: tap` with no capabilities, or `passive: true`) passes frames between its network ports unchanged and duplicates them to monitor ports - a port counts as a monitor when its name begins `mon`/`monitor`, there is no monitor flag in the spec. A frame arriving on a monitor port is refused (`tap-inject-refused`, `simulator.js:3953`) — a tap is not a hub. | `engine/simulator.js:3942-3967`, `engine/device.js:745-750` (`isPassiveTap()`; `isTap()` at `745`) |
-| **Modelled** | A **passive splitter** (`category: splitter`) replicates to every other leg, unchanged, in both directions. No learning, no lookup, no VLAN rewrite. | `engine/simulator.js:3969-3979`, `engine/device.js:740` (`isSplitter()`) |
-| **Modelled** | Neither can learn: the MAC-learning step explicitly skips them, so a tap cannot be credited with a table it could not hold. | `engine/simulator.js:3848` (`!isSplitter() && !isPassiveTap()`) |
+| **Modelled** | A **passive tap** (`category: tap` with no capabilities, or `passive: true`) passes frames between its network ports unchanged and duplicates them to monitor ports - a port counts as a monitor when its name begins `mon`/`monitor`, there is no monitor flag in the spec. A frame arriving on a monitor port is refused (`tap-inject-refused`, `simulator.js:3987`) — a tap is not a hub. | `engine/simulator.js:3976-4001`, `engine/device.js:749-754` (`isPassiveTap()`; `isTap()` at `749`) |
+| **Modelled** | A **passive splitter** (`category: splitter`) replicates to every other leg, unchanged, in both directions. No learning, no lookup, no VLAN rewrite. | `engine/simulator.js:4003-4013`, `engine/device.js:744` (`isSplitter()`) |
+| **Modelled** | Neither can learn: the MAC-learning step explicitly skips them, so a tap cannot be credited with a table it could not hold. | `engine/simulator.js:3882` (`!dev.isSplitter() && !dev.isPassiveTap()`) |
 | **Approximate** | SFP-based taps (the active/aggregating kind) are treated as passive if the spec says so; there is no aggregation port, no timestamping, no oversubscription. | — |
 
 ### 2.6 Bridge groups
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Ports in the same `bridgeGroup` (e.g. `lan`) are treated as one L3 surface: an address configured on any member answers ARP/ICMP arriving on any other member, and the reply leaves by the port that asked. | `engine/device.js:594-637` (`ownsIpOn()`, the group rule at `635`), `engine/simulator.js:4379-4380` (the ARP reply leaves by the port that asked), `engine/simulator.js:4424` (the same for an echo) |
-| **Approximate** | A router's LAN sockets also enforce role separation: a LAN address is not reachable from the WAN port. | `engine/device.js:616` |
-| **Absent** | **Bridging between bridge-group members.** A frame not addressed to the device is dropped (`not addressed to this device`) — it is not switched to another port in the group. Two PCs on a router's `lan2` and `lan3` cannot talk to each other unless the router routes between subnets, or the device also has `l2-forward`. This surprises people; it is the single most common misreading of the feature. | `engine/simulator.js:4006` |
+| **Modelled** | Ports in the same `bridgeGroup` (e.g. `lan`) are treated as one L3 surface: an address configured on any member answers ARP/ICMP arriving on any other member, and the reply leaves by the port that asked. | `engine/device.js:598-658` (`ownsIpOn()`, the group rule at `639-640`), `engine/simulator.js:4413-4414` (the ARP reply leaves by the port that asked), `engine/simulator.js:4458` (the same for an echo) |
+| **Approximate** | A router's LAN sockets also enforce role separation: a LAN address is not reachable from the WAN port. | `engine/device.js:620` |
+| **Absent** | **Bridging between bridge-group members.** A frame not addressed to the device is dropped (`not addressed to this device`) — it is not switched to another port in the group. Two PCs on a router's `lan2` and `lan3` cannot talk to each other unless the router routes between subnets, or the device also has `l2-forward`. This surprises people; it is the single most common misreading of the feature. | `engine/simulator.js:4040` |
 
 Both tables were first re-read off the tree at `32112e6d`, and again at `148efcb4`. All four `engine/simulator.js`
 cells of §2.5 were stale by the same 389 lines then, and it took nine commits to get there: they were measured
 before the OSPF adjacency pair (#1646, #1652), and the frame path grew above the tap by 40, then 8, 15, 150, 66,
 34, 11, 15 and 50 - so no single delta recovers them, and a number certified here has to be read off the symbol.
-The tap is `3942-3967`, its `tap-inject-refused` emit `3953`, the splitter branch `3969-3979` and the
-learning skip `3848`. The two `engine/device.js` cells moved by nineteen (`isSplitter()` `740`, `isTap()`
-`745`, `isPassiveTap()` `746-750`).
+The tap is `3976-4001`, its `tap-inject-refused` emit `3987`, the splitter branch `4003-4013` and the
+learning skip `3882`. The three `engine/device.js` cells moved by nineteen when this note was written
+(`isSplitter()` `740`, `isTap()` `745`, `isPassiveTap()` `746-750`) and by four more since: `744`, `749`,
+`750-754`.
 §2.6's cells had not moved together at all: `2036` and `2064` dated from when the reply picked its port inside
-`_handleArp` alone, which is now `4379-4380`, with the echo half at `4424`; the group rule is the `if` at `635`
-inside `ownsIpOn()`, whose body opens at `594`, not at `261`; role separation is `616`, and the `not addressed to
-this device` drop `4006`. Each row still names the symbol it named before, and no behaviour described above changed.
+`_handleArp` alone, which is now `4413-4414`, with the echo half at `4458`; the group rule is the `if` at `639-640`
+inside `ownsIpOn()`, whose body opens at `598`, not at `261`; role separation is `620`, and the `not addressed to
+this device` drop `4040`. Each row still names the symbol it named before, and no behaviour described above changed.
 
 They moved once more, all by the same five: #1991 added five lines to the OSPF neighbour row inside
 `computeOspf()`, above the frame path - each symbol sat five lines further down than the note first recorded it.
@@ -343,8 +344,8 @@ Two different questions, and the forwarding path has to ask the first one first:
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | ARP request floods the VLAN; only the owner replies, out of the port that asked (or the subinterface that owns the address). | `engine/simulator.js:4361-4400` (`_handleArp()`; the frame is offered to it at `3998` and flooded by `_forwardL2()` at `4000`) |
-| **Modelled** | Replies populate the cache, and pending packets for that next hop are flushed in order. | `engine/simulator.js:4398` (the `_flushPending()` call; defined at `3530`) |
+| **Modelled** | ARP request floods the VLAN; only the owner replies, out of the port that asked (or the subinterface that owns the address). | `engine/simulator.js:4395-4434` (`_handleArp()`; the frame is offered to `_tryProcessL3()` at `4032`, which dispatches to it at `4048`, and flooded by `_forwardL2()` at `4034`) |
+| **Modelled** | Replies populate the cache, and pending packets for that next hop are flushed in order. | `engine/simulator.js:4432` (the `_flushPending()` call; defined at `3564`) |
 | **Modelled** | A request for an address nobody owns is simply unanswered, so the ping times out — the correct symptom, arrived at honestly. | — |
 | **Modelled** | A reply stamps the entry with the instant it was heard. Past `ARP_AGE_MS` (4 h, the IOS default `arp timeout`) the lookup answers nothing, so the frame is ARP'd for instead of being sent to a neighbour that has moved, and the entry is swept from the cache and from the port it was learned on. Using an entry does not reset its age: a cache hit is not hearing from the neighbour. | `engine/device.js` `arpLookup()`, `ageArps()`, `learnArp()` |
 | **Absent** | Gratuitous ARP, proxy ARP (it is *not* one default: on by default on the IOS/IOS XE enterprise families, off on NX-OS and IOS XR, and flipped off on the IE3x00 at 26.2.1 - [research/proxy-arp-default.md](../research/proxy-arp-default.md)), ARP inspection (DAI), static ARP entries, duplicate-address detection. | — |
@@ -353,7 +354,7 @@ Two different questions, and the forwarding path has to ask the first one first:
 
 | Verdict | Behaviour | Where |
 |---|---|---|
-| **Modelled** | Echo request → echo reply, with sequence numbers, per-reply success and a computed round trip. | `engine/simulator.js:3432-3469` (`_sendIcmp()`), `engine/simulator.js:4409-4432` (the echo reply in `_handleLocalIp()`), `engine/simulator.js:474` (`_roundTripFor()`) |
+| **Modelled** | Echo request → echo reply, with sequence numbers, per-reply success and a computed round trip. | `engine/simulator.js:3466-3503` (`_sendIcmp()`), `engine/simulator.js:4443-4466` (the echo reply in `_handleLocalIp()`), `engine/simulator.js:474` (`_roundTripFor()`) |
 | **Modelled** | TTL starts at 64, decrements per router, and an expiry sends **ICMP type 11 (time exceeded, code 0)** back to the sender from the router's address on the ingress side. | `engine/simulator.js` `_forwardL3`, `_icmpErrorTo` |
 | **Modelled** | A router with no route to the destination sends **ICMP type 3 (destination unreachable, code 0)** instead of dropping silently. | `engine/simulator.js` `_icmpErrorTo` |
 | **Modelled** | An ICMP error is never sent about an ICMP error, and never to a broadcast source — the guard that stops a routing loop becoming a packet storm. | `engine/simulator.js` `_icmpErrorTo` |
@@ -407,19 +408,26 @@ redistribute" row cites the banner and now carries `2341`; the bullet above carr
 behaviour is unchanged; only the arithmetic.
 
 The rest of this section's coordinates were older still. §3.2 and §3.3 named `engine/simulator.js:2003-2029` and
-`2031-2090`, which is the OSPF route installation inside `computeOspf()`: `_handleArp()` is `4361-4400`, and the
-echo half of `_handleLocalIp()` is `4409-4432`, with `_sendIcmp()` at `3432-3469` and `_roundTripFor()` at `474`.
+`2031-2090`, which is the OSPF route installation inside `computeOspf()`: `_handleArp()` is `4395-4434`, and the
+echo half of `_handleLocalIp()` is `4443-4466`, with `_sendIcmp()` at `3466-3503` and `_roundTripFor()` at `474`.
 All four but `474` were five lower before #1991 (`114cbd2a`) put five lines - the point-to-point neighbour's `Pri`
 flag - above the frame path and nothing above `_roundTripFor()`: `4344-4383`, `4392-4415` and `3415-3452` are
 `a976e298`'s, the tree those cells were first re-read on, and they held from `a976e298` until `faf99198`, plus
 #1991's five. Those five lines sit above every `engine/simulator.js` citation this page makes except that one; then
 #2076 (`faf99198`) put twelve more above the frame path - a net +12 inside `computeStp()`, at
 `engine/simulator.js:1031` - so a number taken from that file is seventeen short of this tree unless it has been
-re-read, and the numbers above are `148efcb4`'s: §2.5, §2.6, §3.2 and §3.3 were re-read there, while §4's still
-carry their older readings. §3.4 was low by 71 on `engine/device.js` - `routeTo()` `1033` -> `1104`, `better()` `1036` -> `1107`, the `bgpRoutes` loop
+re-read, and seventeen was the figure then: §4's still carry their older readings. §3.4 was low by 71 on `engine/device.js` - `routeTo()` `1033` -> `1104`, `better()` `1036` -> `1107`, the `bgpRoutes` loop
 `1073-1090` -> `1144-1161`, the `ospfRoutes` loop `1092-1107` -> `1163-1178` and `egressFor()` `1207` -> `1278` - a
 shift that is not one commit's: `routeTo()` was already `1097` at `5cfbb406`, where §5.7 was re-measured. Every symbol
 named above is the one the row named before, and no behaviour described in §3.2-§3.4 changed; only the arithmetic.
+
+Seventeen stopped being the figure. Two PoE commits landed above the whole of this block without re-reading a cell
+outside their own rows: #2179 (`7e5c97b9`) put ten lines in `markTopologyChange()` and #2190 (`81931512`) nine more
+there and fifteen in `computePoe()`'s link test - thirty-four, above every `engine/simulator.js` citation from §2.5
+down, and nineteen at `computeStp()`. The three `engine/device.js` cells of §2.5-§2.6 moved by four in the same
+stretch. §2.5, §2.6, §3.2 and §3.3 have been re-read off the symbols on this tree, so the delta is uniform and no
+figure in those cells was reached by adding to the last pass's; §2.3's LAG bullets, §2.4 and §4 still carry the
+older readings.
 
 ---
 
