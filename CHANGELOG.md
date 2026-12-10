@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A numeric word after the id became a VLAN's name, and the line that name printed could not be typed back.**
+  `vlan <id> <name>` is this console's one-line form - it has no vlan sub-mode, so a saved config has to replay that
+  way - which makes a word that is only digits the one shape that reads two ways. Measured on `main` at `4f2455c5`, a
+  generic L2 switch: `vlan 10 20` answered "VLAN 10 created (name: 20)" and stored it, so two ids typed side by side
+  made one VLAN carrying the other id as its name, with a success receipt; on a VLAN that already existed the same line
+  renamed it (`VLAN 10 renamed (name: 20, was sales)`). The spellings either side of it are honest - `vlan 10,20` and
+  `vlan 10-20` both answer "VLAN list ... is not modelled ... this console takes one id per line" - so the space
+  spelling was the only one that half-worked, silently. It is now refused before anything is stored, naming both
+  readings and printing both lines that work: one id per line, and the keyword form for a name that is a number. The
+  printer follows, because a VLAN 10 *called* "20" prints as `vlan 10 20` - the exact line just refused - and a VLAN
+  called `name` printed `vlan 30 name`, which the parser answers "% Incomplete command", so a saved config carrying it
+  could not be replayed at all. Both now print behind the keyword (`vlan 10 name 20`), which the parser takes; every
+  other name prints as it did. `test/vlan-numeric-second-word.test.js` pins it (15 assertions red without the change);
+  the VLAN table row and the `vlan` section in `docs/CLI.md` say which names carry the keyword and why.
+
 - **Two VLAN ids typed side by side became one larger id, and the receipt said the trunk allowed it.**
   `switchport trunk allowed vlan` joins the words it is given back into one list, which is what makes the
   ordinary spellings parse - `10, 20` with a space after the comma and `40 - 42` with a space around the hyphen

@@ -441,7 +441,7 @@ takes back.
 |---|---|
 | hostname | `hostname <name>` |
 | interfaces | `interface <name>` block: description, `speed`, `duplex`, `clock rate <bps>` (a serial DCE), `encapsulation dot1q <vlan> [native]` (a subinterface), `ip address`, switchport VLAN/trunk, `channel-group`, `ip access-group`, `ip nat inside` / `ip nat outside`, `shutdown`, `vrrp <vrid> …`. A console or aux socket gets **no** block: a box writes its settings under `line con 0` / `line aux 0`, not as an interface |
-| VLAN table | `vlan <id>`, or `vlan <id> <text>` with the name on the same line, and the name only when it is not the one a switch makes up for itself (`VLANxxxx`, zero-padded, and `default` for VLAN 1) - a file omits every value the box would have chosen, which is the rule stated below with the bridge priority as its one exception. VLAN 1 therefore writes no line at all, and a name typed as `VLAN0030` is dropped exactly as a generated one is. `<text>` is one word: a box's field is `name vlan-name`, so a name with a space in it is refused and never reaches the file (`research/vlan-name-space.md`). No `name` keyword is printed: `name` is a VLAN sub-mode command this console does not have, so the one-line form is the only one its parser takes back (`research/running-config-vlan-default-name.md`) |
+| VLAN table | `vlan <id>`, or `vlan <id> <text>` with the name on the same line, and the name only when it is not the one a switch makes up for itself (`VLANxxxx`, zero-padded, and `default` for VLAN 1) - a file omits every value the box would have chosen, which is the rule stated below with the bridge priority as its one exception. VLAN 1 therefore writes no line at all, and a name typed as `VLAN0030` is dropped exactly as a generated one is. `<text>` is one word: a box's field is `name vlan-name`, so a name with a space in it is refused and never reaches the file (`research/vlan-name-space.md`). No `name` keyword is printed for an ordinary name: `name` is a VLAN sub-mode command this console does not have, so the one-line form is the only one its parser takes back (`research/running-config-vlan-default-name.md`). Two names are the exception, because the bare form cannot be read back for them: a name that is all digits prints as `vlan <id> name <digits>` (as a bare second word it reads as another VLAN id and is refused), and so does a VLAN actually called `name` (bare, it is the keyword with no value) |
 | DHCP pools | `ip dhcp pool <name>` block: network, range, default-router, dns-server, excluded-address, lease, `host <addr> <mac>` |
 | DNS zones | `dns zone <apex>` followed by `dns add <name> <type> <value>` |
 | ACLs | `access-list <id> <rule>` |
@@ -3536,7 +3536,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6104`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6118`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5066,7 +5066,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3368`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3382`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3358-3444`:
 
 ```
@@ -5365,6 +5365,20 @@ VLAN 20 created (name: name lab)      <- and every screen that lists names showe
 ```
 
 Now the keyword is read as a keyword, so `vlan 20 name lab`, `vlan 20 lab` and `vlan 20` mean what they say (`lab`, `lab`, `VLAN0020`); a name is one word, so a second word is refused rather than stored (below); `vlan 40 name-lab` is not eaten because the word only counts in front; and `vlan 20 name` with no text is refused as incomplete without writing anything.
+
+A word that is only digits is the one shape where that one-line form reads two ways, and it is now refused instead of
+guessed at - the same fault #2246 fixed on `switchport trunk allowed vlan`, where two ids were glued into one:
+
+```
+sw1(config)#vlan 10 20
+% `vlan 10 20` reads two ways: VLAN 10 named "20" (the one-line form this console prints), or two ids - nothing was changed
+  one id per line: `vlan 10` then `vlan 20`; a name that is a number is `vlan 10 name 20`
+```
+
+The neighbouring spellings of two ids are refused as well - `vlan 10,20` and `vlan 10-20` are a list and a range, which
+this console does not model. A numeric name is still reachable behind the keyword, and `show running-config` prints it
+that way, so the line it writes reads back as the VLAN it describes; the same is true of a VLAN called `name`, whose bare
+form would be the keyword with no value.
 
 There is no vlan sub-mode in this model, so IOS's two-line form meets a hint instead of a bare refusal:
 
