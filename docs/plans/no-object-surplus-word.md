@@ -1,102 +1,105 @@
-# Plan: `no <object> <surplus word>` reads nothing after the object and erases it anyway
+# Plan: `no <object> <surplus word>` - what shipped, and the two doors the gate never reached
 
-Status: forward plan, no code. Measured on `19922045`, 2026-12-10, on a `C2960X-24TS-L` and an `ISR 4331`
-driven through `CliSession`. Closes **#2262**. Distinct from `docs/plans/no-form-receipts.md` (what a `no`
-line that moved nothing *says*), `docs/plans/undo-granularity.md` (what a `no` *does* to the container that
-holds a setting) and `docs/plans/word-after-a-value.md` (the word after a value on the **set** side): this is
-the word after the operand on the **erase** side, where what is lost is the object itself.
+Status: forward plan, no code. Covers **#2285** (the successor of #2262, fixed in #2273, and of #2276's
+missing-operand half, #2279). Measured on `a797d3a6`, 2026-12-10, on an `ISR 4331` via `CliSession`.
+Distinct from `docs/plans/no-form-receipts.md` (what a `no` line that moved nothing *says*),
+`docs/plans/undo-granularity.md` (what a `no` does to the container) and `docs/plans/word-after-a-value.md`
+(the word after a value on the **set** side). This is the word after the operand on the **erase** side.
 
-Measured today, six lines, six receipts shaped exactly like the right ones, and nothing on screen about the
-word:
+## What shipped
+
+`_noSurplusLine(form, what, extra, tail)` (`engine/cli.js:11406`) is called from four branches - `no vlan`
+`:2469`, `no access-list` `:2635`, `no ip dhcp pool` `:2723`, `no dns zone` `:2738` - and `no hostname`
+`:2443` / `no scion` `:2762` / `no ospf` `:2959` use the "takes no argument" shape. `test/no-surplus-word-erase.test.js`
+(222 lines, 14 cases) pins the refusal, the object surviving it, and the right line still acting; `no access-list`
+with no operand is `% Incomplete command` rather than `Access list undefined removed`.
+
+Two doors were missed, and they are still open on `a797d3a6`:
 
 ```
-sw1(config)#no vlan 30 flurbish             -> VLAN 30 removed
-sw1(config)#no hostname flurbish            -> Hostname cleared (device is now Catalyst 2960X-24TS-L-d1)
-sw1(config)#no access-list 101 flurbish     -> Access list 101 removed   (the list bound to Fa0/0 went too)
-r1(config)#no ip dhcp pool LAN flurbish     -> DHCP pool LAN removed
-r1(config)#no dns zone example.com flurbish -> DNS zone example.com removed
-r1(config)#no scion flurbish                -> SCION membership removed
+r1(config)#ip route 10.0.0.0 255.0.0.0 192.168.1.1
+r1(config)#no ip route 10.0.0.0 255.0.0.0 192.168.1.1 flurbish   -> Route removed      (routes: 1 -> 0)
+r1(config)#ip route 10.9.0.0 255.255.0.0 Fa0/0 10.0.0.254 200
+r1(config)#no ip route 10.9.0.0 255.255.0.0 Fa0/0 10.0.0.254 200 flurbish
+                                                                  -> Route removed      (fully specified order)
+r1(config)#ip nat pool P1 10.0.0.1 10.0.0.10 netmask 255.255.255.0
+r1(config)#no ip nat pool P1 flurbish                             -> NAT pool "P1" removed  (pools: 0)
 ```
 
-## What exists today
+## Why these two
 
 | fact | evidence |
 |---|---|
-| a pre-branch gate per mode is already the house pattern, for the `?` key | `_noHelpKeyRefusal()` `engine/cli.js:1881`, called before any branch at `:2047` (config), `:3444` (interface), `:6695` (DHCP pool) |
-| the `no` grammar is a table, longest match wins, 41 rows, and a row knows its **syntax** but not its **length** | `NO_FORMS` `engine/cli.js:1368-1421`; `noFormFor()` `:1425`; rows carry `syntax`, `effect`, `undo` only |
-| one surplus-word sentence, one function, eight call sites | `unexpectedWord()` `:99`, which prints `% Unexpected word "w": <form> has no slot for it; nothing was changed` |
-| the nearest erase door already refuses it | `no router bgp <as> flurbish` answers through `:2742` with that function; measured |
-| the other sentence in use names what still holds, and is written per branch | `no spanning-tree priority` `:2379`, `ip dhcp pool` `:2627`, `no channel-group` `:5964`, `ipv6 route` (`docs/CLI.md:1041`) |
-| the rule is stated, and promised to be measured | `docs/CLI.md:5492` ("A word the console does not know is never swallowed"), `:5554` (the sweep "runs the whole sweep as a guard") |
-| the sweep's table has 28 rows and **not one erase door** | `test/no-command-swallows-a-word.test.js` `TAIL` `:191-249`; it covers `speed`, `duplex`, `switchport mode`, `channel-group`, the pool body lines, `spanning-tree priority` |
-| the sweep rereads its own size out of the page and fails on a mismatch | `test/no-command-swallows-a-word.test.js:280-294` |
-| one suite per door is the pattern already used | `test/no-shutdown-surplus-word.test.js`, `test/no-description-surplus-word.test.js`, `test/ipv6-route-surplus-word.test.js` |
-| `no vlan <id> name <text>` is accepted today and pinned | `docs/CLI.md:5859`, `test/no-form-help-key.test.js:215-225` (`no vlan 42 name lab?1` answers `VLAN 42 removed`) |
-| a missing operand answers with the value it used as a name | `no access-list` answers `Access list undefined removed`; `engine/cli.js:2598-2610` reads `tokens[2]` and checks nothing |
-| and one door answers with a trailing space | `no interface` answers `% Interface not found: `, `:2541` |
-| two more object doors have the same hole | `no ip nat pool P1 flurbish` answers `NAT pool "P1" removed` (`:2330-2336`); `no ip route ... flurbish` answers `Route removed` (`:3061-3074`) |
+| the gate is **opt-in per branch**, so it cannot see a branch that never calls it | `_noSurplusLine` `:11406`, four call sites; no call from `:3142` or `:2362` |
+| the form table knows a row's *syntax* and not its *length*, so nothing can ask "how many tokens does this take" | `NO_FORMS` `:1372-1421` (`syntax`, `effect`, `undo`); `noFormFor()` `:1431` |
+| `no ip nat pool` reads the name and looks it up with the rest untouched | `const name = tokens[4]` `:2365`, lookup `:2371`, `delete nat.pools[name]` `:2379` |
+| `no ip route` **cannot** use a token count: its tail is port, hop and distance in either order, distance optional | `for (const tok of tokens.slice(6))` `:3165` accepts an IP or `/^\d+$/` and **drops everything else** |
+| the positive form already speaks the three sentences a bad tail needs | `:3046-3070`: `no interface called "x"`, `a route takes one next hop`, `administrative distance must be 1-255` |
+| and the erase side skips the range check the set side keeps | `no ip route 10.7.0.0 255.255.0.0 192.168.1.9 9999` -> `% Route not found`; the set form refuses `9999` at `:3057` |
+| the sweep's table has 25 refuse rows and **no erase door** | `test/no-command-swallows-a-word.test.js` `TAIL` `:204-249`; its size is read back from `docs/CLI.md:5599` |
+| `no ip nat pool P9 flurbish` answers a membership question about a line fault | measured: `% No NAT pool called "P9"`, while `no ip dhcp pool P9 flurbish` refuses the line first at `:2723` |
 
-## What is missing, ranked
+## Ranked gaps
 
-1. **The surplus word on the six erase doors.** A box parses the whole line before running any of it, so the
-   word must be read *before* the lookup: `no vlan 77 flurbish` is a syntax error about `flurbish`, not a
-   report that VLAN 77 is missing.
-2. **The missing operand.** `no access-list` with no number deletes `acls[undefined]` and says so.
-3. **The length of a form is not in the table.** Nothing can enforce (1) while `NO_FORMS` says what a line
-   *looks like* and not how many tokens it *takes*.
-4. **The sweep does not cover the erase side**, so the next such door lands silently.
-5. **The page never prints the rule for erase doors**, only for the values beside them.
+1. **`no ip route` drops the word** - the destructive one: the route is gone and the receipt is the right one's.
+2. **`no ip nat pool <name> <word>` erases the pool** - and with a wrong name it reports a missing pool rather
+   than the line, so the operator retypes the line instead of the word.
+3. **The erase side is absent from the sweep**, so the third such door lands silently.
+4. **The distance slot on the erase side is unvalidated** - `9999` is answered as an absent route.
+5. **`docs/CLI.md:713` and `:3087-3093` describe both forms without saying a tail is refused.**
 
 ## Steps
 
-**1. `takes` on five rows, one gate, one suite - S.** Add `takes: <max tokens>` to the `hostname`, `vlan`,
-`access-list`, `ip dhcp pool` and `dns zone` rows, and a `_noSurplusLine(tokens, mode)` beside
-`_noHelpKeyRefusal()` (`:1881-1898`), called on the line after it at `:2012`. It fires only on a row that carries
-`takes`, so the other 36 rows are untouched, and it refuses through `unexpectedWord(word, form.syntax)` - the
-function the neighbouring erase door already uses - so the console keeps one sentence for one fault rather
-than a seventh (`docs/CLI.md:5057`). Two exceptions go in the rows, not in the gate: `no vlan <id> [name
-<text>]`, whose tail is free text and is pinned by `no-form-help-key.test.js:215-225`, and any head the table
-does not know. Tests: new `test/no-surplus-word-erase.test.js`, one case per door, each asserting the word is
-quoted, the success receipt is absent and the object survives; plus a case that the right line still acts,
-and one that `no vlan 42 name lab` still removes. **Decision for Jay:** if the `takes ... and nothing after
-it` shape is preferred over `unexpectedWord`, extend that one function with an optional state clause instead
-of writing six sentences.
+**1. One route-tail reader, two doors - M.** Extract the slot loop at `:3046-3070` into
+`_readRouteTail(tokens, from, prefix)` returning `{iface, gw, distance}` or the sentence, and call it from both
+`ip route` and `no ip route`. The erase door then refuses `flurbish` in the positive form's own words (it names
+the slot) rather than `_noSurplusLine`'s count sentence - a route's tail is not a count, which is exactly why a
+count-based gate could not be applied here. Keep `no ip route <dest> <mask>` (no hop) removing that prefix's
+routes: measured, `no ip route 10.0.0.0 255.0.0.0` -> `Route removed`, and `docs/CLI.md:713` spells the optional
+slots. Tests: `test/no-surplus-word-erase.test.js` gains two cases (bare and fully specified, asserting the route
+survives and `show ip route` still prints it), plus a case that the correct line still removes it.
 
-**2. `no scion` - S.** The same gate with `takes: 2`. The console publishes the erase form as taking nothing
-(`engine/cli.js:11292`, `scion <isd-as> | no scion`), so this step is the console agreeing with its own index.
+**2. `no ip nat pool`: refuse before the lookup - S.** Read `tokens.slice(5)` first and answer through
+`_noSurplusLine('no ip nat pool', 'the pool name', surplus, 'pool ' + name + ' was not removed')`, ahead of the
+`:2371` lookup and the `:2375` in-use check - the order `no ip dhcp pool` already keeps (`:2718-2723`). Then
+`no ip nat pool P9 flurbish` is an answer about the line, not `% No NAT pool called "P9"`. Tests: one case with
+the pool present and one with it absent, both asserting the pools map is untouched (measured today: the pool with
+its name is gone in the first case).
 
-**3. The missing operand - S.** `no access-list` returns `% Incomplete command: no access-list <number>`
-before the delete, and `no interface` with no name returns `% Incomplete command: no interface <name>`
-instead of `% Interface not found: `. Two lines, two cases in the same suite, both measured above.
+**3. Two rows in the sweep - S.** Add `no ip route ... WORD` and `no ip nat pool P1 WORD` to `TAIL` (setup
+creating the route and the pool), `class: 'refuse'`, which makes the table the only place a future erase door is
+measured without a new file. Two numbers move with them: the hardcoded `refuseRows.length === 25` assertion, and
+nothing on the page - `docs/CLI.md:5599` quotes `CASES` (the sweep's families, `:80`) and the `ok()` tally, which
+a `TAIL` row does not touch. This is the row pair that would have caught both doors.
 
-**4. The last two object doors - M.** `no ip nat pool <name>` is a fixed tail (`takes: 4`). `no ip route
-<prefix> <mask> <next-hop|iface> [distance]` needs a rule rather than a count: `:3061-3067` already reads a
-trailing bare number as administrative distance and an address as the gateway, so the surplus is exactly the
-word that is neither - refuse it and leave the two modelled slots alone. Land both as one PR: it is the same
-`extra` check on the same kind of branch.
+**4. The distance slot on the erase side - S.** Reuse the set form's check so `no ip route ... 9999` refuses with
+`administrative distance 9999 must be 1-255 (the default is 1)` instead of `% Route not found`; a second number
+past the distance is refused by the same reader. Step 1 gives this for free - keep it as its own PR only if the
+reader extraction slips.
 
-**5. The sweep and the page - S.** Three rows in `TAIL` (`no vlan`, `no access-list`, `no dns zone`), a
-section in `docs/CLI.md` beside `:5793` carrying the six measured lines and their refusals, and the counts at
-`:5554` updated in the same commit - the suite reads that sentence back and goes red otherwise.
+**5. The two page rows - S, docs only.** `docs/CLI.md:713` (`no ip route`) and `:3087-3093` (`no ip nat pool`)
+state that a word past the last slot is refused, nothing is removed, with the sentence as typed.
 
-## Risks and test strategy
+## Risks
 
-- **Blast radius is the whole risk.** The gate runs on every config-mode `no` line, so one wrong `takes`
-  refuses working commands. Mitigate with a table-driven case that every `NO_FORMS` row carrying `takes`
-  still accepts its own minimal line, and by adding the field to six rows only until step 4 has its tests.
-- **Order matters twice:** the `?` gate stays first (114 checks in `no-form-help-key.test.js`), and the
-  surplus gate runs before any lookup, or `no vlan 77 flurbish` reports a missing VLAN instead of a syntax
-  error.
-- **`no interface` cannot be gated by count** - its name is the whole rest of the line, spaces included
-  (`docs/CLI.md`: Ubiquiti's `Port 1`, and the comment at `:2578-2582`) - so that door stays out of the table.
-- **Replay:** no printer emits a surplus word, so `test/config-roundtrip.test.js` should not move; run it
-  anyway, it is the cheapest detector of a gate that widened too far.
-- **Test strategy:** the new suite is 13 cases with 7 red before the fix (six doors plus `undefined`); the
-  full run adds `npm run syntax` and `npm test`'s audits, and no step touches `tsconfig` or the workflows.
+- **The wildcard removal is documented behaviour.** `no ip route <dest> <mask>` removing that prefix's routes
+  must survive step 1; a reader that demands a hop would break `docs/CLI.md:713` and the "delete one route by
+  its words" rule the surrounding comments defend.
+- **`no ip nat inside source <words>` keeps its words on purpose** - `test/positional-config-tail.test.js:151`
+  pins that a rule line after `source` reaches the rule handler, so step 2 sits inside the `rest[0] === 'pool'`
+  arm only.
+- **Free-text tails must not be caught**: `no vlan <id> name <text>` is pinned by
+  `test/no-form-help-key.test.js:216-225`, and step 3 adds rows to a table whose free-text exceptions are
+  written down next to the refusals on purpose.
+- **Ordering against "not found".** Refusing before the lookup means a nonexistent pool gets the syntax answer,
+  as a box does - it parses the whole line before executing any of it.
 
-## What this leaves out
+## Deliberately left out
 
-`no vlan 2-1024` and `no vlan 10,20` (the list form, `_vlanListRefusal()`, `docs/plans/vlan-list-argument.md`),
-`no interface range` (its own refusal, `:2535-2537`), any change to what a `no` line *does*, and any
-forwarding, engine or workflow edit. No open issue other than **#2262** is about this: #2217 is the set-side
-VLAN name space, #2202 the ACL operands, #2119 branch hygiene, and #2249 was fixed in #2255.
+`no ip route <dest> <mask> flurbish` - a junk **next hop in the fifth slot** answers `% Route not found` and
+leaves the route alone: a wrong value reported as a missing object, truthful about the table and a separate
+question from a surplus word. `no ip nat inside source` rule *matching* (a rule form, not a tail). The VLAN list
+form (`no vlan 2-1024`, own plan) and anything about what a `no` *does*. No engine, test or workflow edit in this
+plan's own stream.
+
+Closes **#2285**; nothing else in the open queue is in scope here.
