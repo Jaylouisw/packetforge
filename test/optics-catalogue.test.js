@@ -236,6 +236,10 @@ console.log('\nEvery Fibre Channel rate a port declares has a module you can ord
   ok(fc.length >= 8, 'the catalogue carries Fibre Channel modules (' + fc.length + ')');
 
   const want = [
+    ['2GFC-SW', 'DS-SFP-FC-2G-SW', 'fc-sfp', 850, 300],
+    ['2GFC-LW', 'DS-SFP-FC-2G-LW', 'fc-sfp', 1310, 10000],
+    ['4GFC-SW', 'DS-SFP-FC4G-SW', 'fc-sfp', 850, 150],
+    ['4GFC-LW', 'DS-SFP-FC4G-LW', 'fc-sfp', 1310, 10000],
     ['8GFC-SW', 'DS-SFP-FC8G-SW', 'fc-sfp', 850, 150],
     ['8GFC-LW', 'DS-SFP-FC8G-LW', 'fc-sfp', 1310, 10000],
     ['10GFC-SW', 'DS-SFP-FC10G-SW', 'fc-sfp', 850, 300],
@@ -290,6 +294,16 @@ console.log('\nEvery Fibre Channel rate a port declares has a module you can ord
     optical.transceiversForCage('fc-sfp28').length >= 2,
     'the FC cages can list what fits them (' + optical.transceiversForCage('fc-sfp').length +
     ' in fc-sfp, ' + optical.transceiversForCage('fc-sfp28').length + ' in fc-sfp28)');
+
+  // 4G is the one named rate where the datasheet's best MMF column is longer than the figure the
+  // validator enforces. Cisco's Table 8 rates DS-SFP-FC4G-SW at 380 m on OM3 (150 m on OM2, 70 m on
+  // OM1), and engine/media.js caps 4gfc-sw at 150 m - the OM2 column. The row quotes 150 m so the
+  // inspector and the validator cannot disagree, and this pin keeps the 230 m it gives away in
+  // view: writing 380 m into the catalogue would fail here rather than hand a lab a reach the link
+  // check refuses at 151 m.
+  const sw4 = parts.filter(function (t) { return t.standard === '4GFC-SW'; })[0] || {};
+  ok(Number(sw4.reachM) === 150 && Number(mediaModel.mediaById('4gfc-sw').maxRangeM) === 150,
+    'the 4G row quotes the 150 m the validator enforces, though the datasheet reaches 380 m on OM3');
 
   // Two rates in devices/ are deliberately still unnamed, and this pins that as a known gap
   // rather than an oversight, so the next contributor does not "fix" it by inventing a row:

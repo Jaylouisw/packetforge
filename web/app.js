@@ -2316,12 +2316,20 @@
     'SFP-10G-BXU1|sfp+|10GBASE-BX10-U|10000|10000|LC/UPC|1270',
     'SFP-10G-BXD1|sfp+|10GBASE-BX10-D|10000|10000|LC/UPC|1330',
     'SFP-10GBaseT-SR|sfp+|10GBASE-T|10000|30|RJ45|',
-    // Fibre Channel. The rate on an FC part is not the number in its name - 8G runs at 8.5
-    // GBd, 10G at 10.518, 16G at 14.025 and 32G at 28.05 - and the catalogue held no FC module
-    // at all, so every FC link in devices/ (216 ports: the QLogic 5800V's 8G/10G ISL ports, the
-    // MDS 9148S's 16G, and the three 32G switches) could be cabled and neither end named.
-    // The reaches are Cisco's OM3 figures, which are the figures engine/media.js already uses
-    // for the same media id, so the inspector and the link validator cannot disagree.
+    // Fibre Channel. The rate on an FC part is not the number in its name - 2G runs at 2.125
+    // GBd, 4G at 4.25, 8G at 8.5, 10G at 10.518, 16G at 14.025 and 32G at 28.05 - and the
+    // catalogue held no FC module at all, so every FC link in devices/ (216 ports: the QLogic
+    // 5800V's 8G/10G ISL ports, the MDS 9148S's 16G, and the three 32G switches) could be
+    // cabled and neither end named. 2G and 4G are downshift rungs rather than declared speeds:
+    // the 5800V's 20 device ports and the 9148S's 48 list both in speedCaps, so an ISL that
+    // negotiates down to 4.25 Gbit/s has a part in each end as well.
+    // The reaches are the figures engine/media.js already uses for the same media id, so the
+    // inspector and the link validator cannot disagree: the OM3 column from 8G up, and the OM2
+    // column for 4G (150 m, where the datasheet's OM3 figure is 380 m).
+    'DS-SFP-FC-2G-SW|fc-sfp|2GFC-SW|2125|300|LC/UPC|850',
+    'DS-SFP-FC-2G-LW|fc-sfp|2GFC-LW|2125|10000|LC/UPC|1310',
+    'DS-SFP-FC4G-SW|fc-sfp|4GFC-SW|4250|150|LC/UPC|850',
+    'DS-SFP-FC4G-LW|fc-sfp|4GFC-LW|4250|10000|LC/UPC|1310',
     'DS-SFP-FC8G-SW|fc-sfp|8GFC-SW|8500|150|LC/UPC|850',
     'DS-SFP-FC8G-LW|fc-sfp|8GFC-LW|8500|10000|LC/UPC|1310',
     'DS-SFP-FC10G-SW|fc-sfp|10GFC-SW|10519|300|LC/UPC|850',
