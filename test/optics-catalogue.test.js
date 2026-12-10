@@ -95,5 +95,36 @@ console.log('\nThe built-in design table is the worst case, not the best:');
     'and 1:2 is above the ideal 3.01 dB');
 }
 
+console.log('\nEvery 1G optic an SFP cage offers is a part a vendor sells:');
+{
+  // The cage table says an SFP slot takes 1000BASE-SX/LX/EX/ZX and both BiDi halves, so a
+  // spec that leaves the module unstated offers all six. If the parts catalogue has no
+  // module for one of them the picker offers a medium with nothing to put in it: the run
+  // can be cabled, then cannot be named. 1000BASE-EX was in exactly that state - 3,516
+  // ports across 545 models advertised it and the catalogue sold no 40 km 1G part.
+  const mediaModel = require('../engine/media');
+  const offered = mediaModel.CAGE_MEDIA.sfp(1000) || [];
+  const fibre = offered.filter(function (id) {
+    const m = mediaModel.MEDIA[id];
+    return m && m.family === 'fiber' && Number(m.speedMbps) === 1000;
+  });
+  ok(fibre.indexOf('1000base-ex') !== -1, 'the SFP cage offers 1000BASE-EX');
+
+  const missing = fibre.filter(function (id) {
+    const name = String(mediaModel.MEDIA[id].name).toUpperCase();
+    return !parts.some(function (t) {
+      return Number(t.speedMbps) === 1000 &&
+        String(t.standard || '').toUpperCase().split(/[\s/]/)[0] === name;
+    });
+  });
+  ok(missing.length === 0, 'and each of the ' + fibre.length + ' resolves to a real part' +
+    (missing.length ? ' (none for ' + missing.join(', ') + ')' : ''));
+
+  const ex = parts.filter(function (t) { return t.standard === '1000BASE-EX'; })[0];
+  ok(!!ex, 'the catalogue sells a 1000BASE-EX module' + (ex ? ' (' + ex.partNumber + ')' : ''));
+  ok(!!ex && Number(ex.reachM) === 40000 && Number(ex.wavelengthNm) === 1310,
+    'and it is the 1310 nm / 40 km part, not a 10 km LX under another name');
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
