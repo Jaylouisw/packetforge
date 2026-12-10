@@ -2286,6 +2286,11 @@
     'QSFP-100G-SR4-S|qsfp28|100GBASE-SR4|100000|100|MPO/UPC|850',
     'QSFP28-LR4-100G|qsfp28|100GBASE-LR4|100000|10000|LC/UPC|1310',
     'QSFP28-IR4-100G|qsfp28|100GBASE-CWDM4|100000|2000|LC/UPC|1310',
+    // SFP56 50G. The sfp56 cage table offers 50GBASE-SR and 50GBASE-LR and the shelf had no part
+    // at 50G, so the 8 SFP56 ports in devices/ (MikroTik CRS812, 25G/50G) could be cabled at 50G and
+    // neither end named. Both are Cisco 50GBASE SFP56 modules, dual-rate 25/50GBASE, duplex LC/UPC.
+    'SFP-50G-SR-S|sfp56|50GBASE-SR|50000|100|LC/UPC|850',
+    'SFP-50G-LR-S|sfp56|50GBASE-LR|50000|10000|LC/UPC|1310',
     // QSFP56 200G. The 200G cages offer 200GBASE-DR4 and 200GBASE-FR4, and 2,662 ports across
     // 27 models sit behind a cage that offers one of them - the rung between 100G and 400G was
     // the one the picker could not name. DR4 is a single-vendor part (no tier-1 200G DR4 exists)
