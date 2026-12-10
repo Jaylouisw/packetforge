@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Two VLAN ids typed side by side became one larger id, and the receipt said the trunk allowed it.**
+  `switchport trunk allowed vlan` joins the words it is given back into one list, which is what makes the
+  ordinary spellings parse - `10, 20` with a space after the comma and `40 - 42` with a space around the hyphen
+  are one list each. With no separator at all the same join invented a VLAN. Measured on `main` at `307aa4d8`,
+  a generic L2 switch: `switchport trunk allowed vlan 10 20` answered "Trunk on Fa0/1 allows VLANs 1020" and
+  stored it, `switchport trunk allowed vlan 10-20 30` answered "allows VLANs 10-2030" - a range of two
+  thousand VLANs nobody named - and `except 10 20` inverted 1020. Three success receipts for three lines that
+  ask for 10 and 20. The missing comma is the operator's slip; the console's part is not to read across it.
+  Now two bare words are refused before anything is stored, in this console's own voice, naming the token the
+  words would have become and printing the line to type - "separate the ids with a comma" then
+  `switchport trunk allowed vlan 10,20` - with the verb carried into `add` and `except`; `all 10` and the
+  spellings that do carry a separator are untouched. `test/trunk-allowed-vlan-two-words.test.js` pins it
+  (15 assertions red without the change); `docs/CLI.md` says what a space beside a separator does and what a
+  space instead of one does.
+
 - **`hostname` took a name holding a character no host label has, in silence, though a box complains and then
   takes it.** `hostname r1!` renamed the box to `r1!` and printed nothing, and so did a whole
   `<SCRIPT>alert("Hello_Cisco")</SCRIPT>`. Every IOS and IOS XE `hostname` reference publishes the ARPANET label
