@@ -2169,6 +2169,20 @@ class CliSession {
       // "name lab", which is a VLAN called "name lab" on every screen that lists names (#1493).
       const rest = tokens.slice(2);
       const usedKeyword = !!rest.length && rest[0].toLowerCase() === 'name';
+      // A word that is nothing but digits is the one shape where this console's one-line form reads two ways,
+      // and it read the wrong one without saying so: `vlan 10 20` created VLAN 10 *named* "20" and answered
+      // with a success receipt, so two ids typed side by side made one VLAN and a name nobody meant. The
+      // spellings either side of it are honest about the gap - `vlan 10,20` and `vlan 10-20` both answer
+      // "% VLAN list ... is not modelled ... this console takes one id per line" - and this is the same fault
+      // #2246 fixed one command over, on `switchport trunk allowed vlan`. The name is still reachable, behind
+      // the keyword the grammar puts it behind, and the sentence prints both lines so the next keystroke is
+      // unambiguous. Nothing is stored, so a VLAN that already exists keeps the name it had.
+      if (!usedKeyword && rest.length === 1 && /^[0-9]+$/.test(String(rest[0]))) {
+        return ['% `vlan ' + id + ' ' + String(rest[0]) + '` reads two ways: VLAN ' + id + ' named "' +
+          String(rest[0]) + '" (the one-line form this console prints), or two ids - nothing was changed',
+          '  one id per line: `vlan ' + id + '` then `vlan ' + String(rest[0]) + '`; a name that is a number ' +
+          'is `vlan ' + id + ' name ' + String(rest[0]) + '`'];
+      }
       const text = (usedKeyword ? rest.slice(1) : rest).join(' ').trim();
       if (usedKeyword && !text) {
         return ['% Incomplete command: name the VLAN with `vlan ' + id + ' name <text>`'];
@@ -10762,7 +10776,17 @@ class CliSession {
         // saved config can be replayed in, and that round trip is what these lines are for.
         const generatedName = (Number(id) === vlanLib.VLAN_DEFAULT)
           ? 'default' : 'VLAN' + String(id).padStart(4, '0');
-        out.push('vlan ' + id + ((v.name && v.name !== generatedName) ? ' ' + v.name : ''));
+        // The line printed here has to be the line that rebuilds the VLAN - that is the whole reason the name
+        // sits on the same line (`docs/CLI.md`, the VLAN table row). Two names cannot be read back from the
+        // bare form: a name of digits is the shape the `vlan <id> <digits>` refusal above turns away, because
+        // it reads as a second id, and the name `name` is the keyword with no value, which the parser answers
+        // "% Incomplete command" - a saved config carrying `vlan 30 name` could not be replayed at all.
+        // Both print behind the keyword, which the parser takes (`vlan 10 name 20` stores the name 20), and
+        // which no other name gets, so every other line comes out byte-for-byte as it was.
+        const printed = (v.name && v.name !== generatedName) ? String(v.name) : null;
+        const keyword = printed !== null &&
+          (/^[0-9]+$/.test(printed) || printed.toLowerCase() === 'name');
+        out.push('vlan ' + id + (printed === null ? '' : (keyword ? ' name ' : ' ') + printed));
       }
       // The access lists, for the same reason: a port's binding is printed inside its interface block.
       // The lines come out in the order the box wrote them, not the order they were typed: IOS rewrites a
