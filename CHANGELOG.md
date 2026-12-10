@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Two `no` lines named an object with no name, and a third read no word at all.** `no interface` and `no ip nat
+  pool` take an operand, and with none typed the branch looked the empty string up and printed the lookup's failure
+  as the answer: `% Interface not found: ` - a sentence ending in a space - and `% No NAT pool called "" (configured:
+  P1)`, which lists the pools it does hold as though one had been named. Measured on `main` at `30934e7d`, a
+  `generic-router` and a `generic-switch`; a box looks nothing up without an argument and answers `% Incomplete
+  command.`, the sentence this console already prints for `no ip dhcp pool <name>`. `no ospf` was the branch #2262
+  left behind: it read no word at all, so `no ospf flurbish` and `no ospf 5` disabled the process with the receipt
+  of the right line, and `no ospf` printed "OSPF disabled" on a router where OSPF had never been configured - a
+  receipt for work that did not happen, on the one branch that could have looked at `config.ospf` first. Both now
+  say how much the line takes, quote the word that was not used, and leave the state alone;
+  `test/no-bare-operand-and-ospf-word.test.js` pins the four refusals, the process surviving them, and the two
+  correct lines beside them (10 cases, 8 red without the change).
+
 - **A word after the object on a `no` line was never read, and the object named before it was erased anyway.**
   Six erase branches read the operand they needed and dropped the rest, so `no vlan 30 flurbish` removed VLAN 30,
   `no access-list 101 flurbish` removed a list Fa0/0 had applied in, `no hostname flurbish` cleared the name,
