@@ -732,11 +732,14 @@ socket was declared. `poeInDeclared` — step 1 of [plans/poe-pd-inference.md](p
 The class is a record, not a rule. `derivePortHardware()` (`engine/media.js`) builds a port's `hardware`
 from `poeOut`, `poeIn`, the cage and the speed caps and **drops** `poeOutClass`, so the string never
 reaches a view: it is what the datasheet said about this port, and its vocabulary is the catalogue's
-rather than a validator's. It is wider than the four standards today - 269 ports declare `PoE+++`
-(`devices/ubiquiti/ecs-24-poe.json`), 125 across 50 specs declare `passive`
+rather than a validator's. It is wider than the four standards today, and the census is one grep:
+`grep -rho '"poeOutClass": *"[^"]*"' devices --include=*.json | sort | uniq -c` answers 2,908
+`PoE+`, 555 `PoE++`, 295 `PoE+++` (`devices/ubiquiti/usw-pro-xg-48-poe.json` and `ecs-48-poe.json`
+spell 48 each, `devices/ubiquiti/ecs-24-poe.json` 24), 128 across 53 specs `passive`
 (`devices/ubiquiti/uisp-r.json` spells 8, `devices/ubiquiti/es-16xp.json` 16, and the eight MikroTik
-SXT-R rows one pass-through each, `devices/mikrotik/rbsxtr.json` among them), and 36 write the
-parenthesised `PoE+ (802.3at)` (`devices/ruckus/icx-7150-48zp.json` spells 32, its 1G PoE+ half).
+SXT-R rows one pass-through each, `devices/mikrotik/rbsxtr.json` among them), 90 plain `PoE`, and 36
+write the parenthesised `PoE+ (802.3at)` (`devices/ruckus/icx-7150-48zp.json` spells 32, its 1G PoE+
+half).
 Spelling a passive port `PoE` is not a cosmetic slip: 802.3af is a
 negotiated 48 V standard and a 24 V passive port does not speak it, which is the pair of faults
 `test/uisp-r-poe.test.js` and `test/ep-s16-poe.test.js` were written for. Seven of those ports
