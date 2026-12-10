@@ -266,13 +266,13 @@ added. The largest vendors and categories by model count, in descending order:
 |---|---:|---|---|---:|
 | Ubiquiti | 367 | | switch | 494 |
 | MikroTik | 362 | | router | 388 |
-| Huawei | 103 | | L3 switch | 375 |
-| Aruba | 105 | | wireless | 216 |
-| Cisco | 95 | | point-to-point | 216 |
+| Aruba | 105 | | L3 switch | 375 |
+| Huawei | 103 | | point-to-point | 216 |
+| Cisco | 95 | | wireless | 216 |
 | Teltonika | 88 | | IoT | 125 |
-| Peplink | 59 | | ONT | 120 |
-| TP-Link | 57 | | | |
-| NETGEAR | 83 | | | |
+| NETGEAR | 83 | | ONT | 120 |
+| Peplink | 59 | |  |  |
+| TP-Link | 57 | |  |  |
 
 The authoritative list is not this page — it is the directory. `GET /api/catalog` returns
 every spec the running server has loaded, with the category groupings the palette uses,
