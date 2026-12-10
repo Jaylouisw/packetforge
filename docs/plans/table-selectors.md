@@ -21,6 +21,12 @@ full `show vlan` prints, since the brief table carries no MTU), a bare selector 
 show vlan id <vlan-id>`, and the pointer names `VLAN`, `Name` or the media table as the selector asks. Still no
 selector prints: steps 1-4 below are untouched.*
 
+*2026-12-10 (`research/mac-table-vlan-filter-reserved-rows.md`): step 3's clause "reserved rows stay out" was
+an assumption, and it is only half true. One IOS XE 17.3 box's `show mac address-table vlan 1010` excludes the
+twenty-one CPU rows and their count (total 3); one classic-IOS 2960's `vlan 3` prints the twenty under `All`
+and counts them (total 23). The clause now says which witness supports it and points at the note. Nothing else
+here moved.*
+
 This console's documented rule for a word a table cannot use is `docs/CLI.md:199`: the word is refused,
 *"and where a narrower question has an answer, the refusal names the command that gives it"*. The rule is
 sound, and the three tables below cannot follow it, because the narrower question has no command here at
@@ -93,7 +99,11 @@ and `show vlan mtu <id>` is refused as a form (#2229) rather than silently answe
 parser at `:7944` to the vendor's three criteria, in any order; `only` becomes a predicate rather than a port
 name so `:7989` still has one filter, and `(no entry learned ...)` `:7993` gains the two spellings it needs. A
 MAC in any of the three spellings goes through `macSpelling()` as the DHCP filter does at `:5640`. Counts stay
-"for this criterion" `:8009`; reserved rows stay out `:7979`.
+"for this criterion" `:8009`. Reserved rows: **unsettled, not "out"** — the current `interface` filter
+drops them at `:7979`, but the vendor's `vlan` filter disagrees with itself across images, and
+`research/mac-table-vlan-filter-reserved-rows.md` records both witnesses (IOS XE excludes the block and its
+total; classic IOS prints it under `All` and counts it). Step 3 must pick a rule per image family, or one rule
+and say which family it is right for.
 
 **4. `show arp <address>` and the `show ip arp <address>` alias - S - needs Jay's approval.** Filter the
 six-column table at `:7821` by an address checked with `net.isIp()` - a MAC is not an address, and gets
