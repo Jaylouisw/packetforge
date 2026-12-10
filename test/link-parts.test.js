@@ -202,6 +202,14 @@ console.log('\nA medium resolves to the parts that implement it:');
   ok(pf.partsForMedia('10gbase-lr4').length === 0,
     'but 10GBASE-LR is not offered for a 10GBASE-LR4 run');
 
+  // 400G is on the same resolver: the QSFP-DD cage offers 400GBASE-DR4/FR4, and a link that
+  // declares one must resolve to the module that implements it - otherwise the inspector
+  // shows the standard and an empty part box for the fastest port on the board.
+  ok(pf.partsForMedia('400gbase-dr4')[0].partNumber === 'QDD-400G-DR4-S',
+    'a 400GBASE-DR4 run resolves to the QSFP-DD DR4 module');
+  ok(pf.partsForMedia('400gbase-fr4')[0].partNumber === 'QDD-400G-FR4-S',
+    'and a 400GBASE-FR4 run to the duplex-LC FR4 module');
+
   // A medium nothing implements must come back empty, not with a neighbour's part.
   const none = ['docsis-31', 'moca-25', 'vdsl2-17a', 'adsl2plus', 'homeplug-av2',
     'wireless-ptp-60', '8p8c-console', '10base-t'];
