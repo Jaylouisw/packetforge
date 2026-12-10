@@ -3525,7 +3525,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6064`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6079`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5055,7 +5055,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3351`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3366`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3358-3444`:
 
 ```
@@ -5410,8 +5410,19 @@ is the same field and the same answer. No caret line is printed: this console an
 rather than the vendor's parser line (the policy at the top of `engine/cli.js`), and the one thing the sentence has
 to carry is which word stopped the line. What is *not* settled is a **quoted** name - one comment on that thread
 says `name "VLAN 10"` works on some images - so the quotes are treated as ordinary characters and
-`vlan 30 name "VLAN 10"` is refused as two words; `research/vlan-name-space.md` records the gap and what would
-close it.
+`vlan 30 name "VLAN 10"` is refused as two words. That shape gets a sentence of its own, because the measured one
+would speak for the box:
+
+```
+sw1(config)#vlan 30 name "VLAN 10"
+% VLAN name '"VLAN 10"' is 2 words: this console takes one word here and keeps the quotes as characters - nothing was changed
+  whether a box strips a quoted name is unsettled (research/vlan-name-space.md); a VLAN name is 1-32 characters and one word: `vlan 30 name <word>`
+```
+
+It said a box "takes one word here, and refuses the line at" `10"` for that line: a claim about exactly the
+question `research/vlan-name-space.md` leaves open, and the word it named was one this console's whitespace split
+made - the trailing quote is not part of what was typed. An apostrophe *inside* a word (`vlan 31 name lab's users`)
+is not a quoted name and keeps the measured sentence, which is the capture with the caret under the `10`.
 
 ### `do show vlan` rejected the command it was given
 

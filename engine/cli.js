@@ -2214,6 +2214,21 @@ class CliSession {
       // research/vlan-name-space.md has the capture, and the one shape it leaves open (a quoted name).
       const words = text.split(/\s+/).filter(Boolean);
       if (words.length > 1) {
+        // A quote that opens a word is the one shape the capture leaves open. One comment on the thread says
+        // `name "VLAN 10"` works on some images, and no transcript shows whether a box strips those quotes, keeps
+        // them, or refuses the line - so this sentence must not speak for the box. It did: for
+        // `vlan 30 name "VLAN 10"` it said "a box takes one word here, and refuses the line at `10"`", which is a
+        // claim about a shape `research/vlan-name-space.md` records as unsettled, and the word it named was one
+        // this console's whitespace split made - the trailing quote is not part of the word that was typed.
+        // Unquoted words keep the measured sentence: the capture is `Switch(config-vlan)#Name VLAN 10` with the
+        // caret under the `10`.
+        const quotedShape = words.some(function (w) { return /^["']/.test(w); });
+        if (quotedShape) {
+          return ['% VLAN name ' + quotedValue(text) + ' is ' + words.length + ' words: this console takes one ' +
+            'word here and keeps the quotes as characters - nothing was changed',
+            '  whether a box strips a quoted name is unsettled (research/vlan-name-space.md); a VLAN name is ' +
+            '1-' + vlanLib.VLAN_NAME_MAX + ' characters and one word: `vlan ' + id + ' name <word>`'];
+        }
         return ['% VLAN name ' + quotedValue(text) + ' is ' + words.length + ' words: a box takes one word ' +
           'here, and refuses the line at ' + quotedValue(words[1]) + ' - nothing was changed',
           '  a VLAN name is 1-' + vlanLib.VLAN_NAME_MAX + ' characters and one word: `vlan ' + id +
