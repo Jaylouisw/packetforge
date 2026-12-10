@@ -142,36 +142,75 @@
 # out. `s` stays 211 in both columns for the reason above - a threshold and a fallback,
 # not a weight. Refresh both columns together, from the same runs, by the same rule.
 #
-a 138 137
-b 229 224
-c 214 212
-d 125 113
+# A FOURTH POOL: the 2026-12-10 re-pool, when `p` on Node 24 was costing the pole.
+#
+# The third column was fitted on six runs from before it shipped, and the Node 24 leg
+# disagreed with it on the first two runs that read it: `p` measured 253 and 257 ms a
+# suite against the 169 written there. Pooled again over the six runs 48442095803,
+# 48442525716, 48446046165, 48450523434, 48454536683 and 48454748931 (both legs, 72
+# shards, 384 `N suite(s) in S s` lines, sum(wall)/sum(count) as above, 686 suites a
+# leg), `p` is 201 ms on Node 24 - 306 samples over six runs, 159-253 within a run - and
+# 207 on Node 22 against the 232 here. `st` moved the other way and further: 239 on Node
+# 24 against 308, 279 on Node 22 against 247, so the over-charge landed on the leg that
+# did not need it.
+#
+# That is the pole. Per shard's own suite time on Node 24, `p w t e g sf` measured 23.9,
+# 16.9, 16.9, 22.2, 17.1 and 23.6 s where the table predicts 18.6, and `p` alone was 12.9
+# of the 23.9 and 12.4 of the 23.6 against the 8.6 a 169 ms rate reads its 51 suites as.
+# `c f j` measured 17.1-17.2 in four of those runs and 23.5 and 21.2 in the two where `c`
+# itself spiked to 18.2 and 16.5 - box noise, not a rate: `c`'s 420 samples pool to 215
+# against the 212 here.
+#
+# Scored out of sample, the way that is not the table marking its own homework (each run's
+# two legs assigned by a table fitted on the *other five* and priced with that run's own
+# unit walls): the pole goes 21.0 s mean and 23.6 s worst to 19.6 s and 21.8 s, better on
+# 11 of the 12 leg-runs. Node 24 improves on all six - 23.6 -> 20.0, 16.9 -> 15.6, 21.6 ->
+# 20.6, 22.9 -> 21.7, 17.1 -> 15.7, 23.3 -> 19.9 - and Node 22 on five of six, 17.3 ->
+# 18.9 being what the other five pay. In sample the twelve shards level at 18.8-19.0 s on
+# Node 22 and 17.3-17.5 on Node 24.
+#
+# Every unit with 72 pooled samples in a leg was refreshed together by the rule above;
+# every unit under it keeps the rate it had - `e` at 69, `sw` 42, `w` 36, `sp` 30,
+# `g`/`j`/`su` 18, `sc` 12, and `q`/`y`/`sf`/`so`/`sk` at 6 each. `s` stays 211 in both
+# columns for the reason it always did: a threshold and a fallback, not a weight. Besides
+# `p` and `st`, what moved by a tenth or more: `f` 224/170 -> 244/182, `v` 95/98 ->
+# 119/83, `u` 115/111 -> 128/96, `n` 128/128 -> 111/101, `i` 126/128 -> 118/105, `o`
+# 112/110 -> 96/92, `t` 157/141 -> 135/132, `sh` 133/121 -> 126/101, `a` 138/137 ->
+# 123/118. Most of those sit on the Node 24 leg, which ran about 10 % under the third
+# column on all 19 of its well-sampled units but `p`; a level shift is not what the split
+# reads - packing the buckets and cutting an over-share bucket are both scale-free - the
+# ratios between buckets are, and `p` was the one ratio pointing the wrong way.
+#
+a 123 118
+b 231 215
+c 212 215
+d 119 109
 e 103 103
-f 224 170
+f 244 182
 g 89 89
-h 132 125
-i 126 128
+h 139 116
+i 118 105
 j 225 225
-l 139 147
-m 125 133
-n 128 128
-o 112 110
-p 232 169
+l 142 128
+m 123 120
+n 111 101
+o 96 92
+p 207 201
 q 258 258
-r 181 162
+r 160 167
 s 211 211
-t 157 141
-u 115 111
-v 95 98
+t 135 132
+u 128 96
+v 119 83
 w 838 838
 y 233 233
 sc 108 108
-se 456 456
+se 450 429
 sf 225 225
-sh 133 121
+sh 126 101
 sk 100 100
 so 217 217
 sp 172 172
-st 247 308
+st 279 239
 su 128 128
 sw 113 113
