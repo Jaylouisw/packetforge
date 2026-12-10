@@ -19,8 +19,8 @@ refusal honest instead of false. What is still missing is the acting.
 |---|---|
 | the two global doors refuse a list in one sentence, before the per-id check | `_vlanListRefusal()` `engine/cli.js:1844-1849`; called `:2146` (`vlan`), `:2347` (`no vlan`) |
 | the refusal fires on `/^[0-9]+([-,][0-9]+)+$/` and ignores the rest of the line | `vlan 10-12 extra` measured: same sentence, no mention of `extra` |
-| the whole per-id body is inline in the `vlan` branch - id checks, `name` keyword, default VLAN, help key, one-word rule, 32-char limit, held-rename, receipt | `:2145-2250`; `_vlanIdRefusal()` `:1813`, reserved sentence `:2216` |
-| the `no vlan` body is inline too, with four per-id verdicts and three carriers | `:2346-2470`: `%Default VLAN 1/1002-1005 may not be deleted.`, `does not exist`, staged-reference refusal, trunk/access receipts |
+| the whole per-id body is inline in the `vlan` branch - id checks, `name` keyword, default VLAN, help key, one-word rule, 32-char limit, held-rename, receipt | `:2145-2241`; `_vlanIdRefusal()` `:1813`; the reserved sentence is `engine/vlan.js:240`, printed by `_vlanRefusal()` `:1890` |
+| the `no vlan` body is inline too, with four per-id verdicts and three carriers | `:2346-2472`: `%Default VLAN 1/1002-1005 may not be deleted.`, `does not exist`, staged-reference refusal, trunk/access receipts |
 | a list parser already exists, already enforces lesser-first and 1-4094, already expands `10-12,20` | `parseVlanList()` `engine/vlan.js:133`; measured: `20-10` -> "runs backwards: give the lower id first (10-20)", `4090-4095` -> "outside 1-4094" |
 | and is already the trunk door's parser, with the media defaults kept | `:5673` `parseVlanList(spec, { keepReserved: true })` |
 | typing the ids one per line already produces the receipts a batch would need | measured `vlan 10`/`11`/`12` -> `VLAN 10 created (name: VLAN0010)` x3; `show running-config` -> `vlan 10`,`vlan 11`,`vlan 12` |
@@ -42,27 +42,27 @@ line ending `nothing was changed`; `no vlan 10,20` the same ending `nothing was 
 
 ## Ordered steps
 
-1. **S - `vlan <list>`.** Extract the per-id body of `:2145-2250` into one method (`_createVlan(id, text)`) that
+1. **S - `vlan <list>`.** Extract the per-id body of `:2145-2241` into one method (`_createVlan(id, text)`) that
    returns its lines, then let the branch parse the argument with `parseVlanList(spec, { keepReserved: true })` -
    shape only - and run each id through it in ascending order. Per-id policy stays where it is, so
    `vlan 1002-1005` answers the reserved sentence four times rather than one sentence about a list, and
    `vlan 1-3` creates 11 and 12 while 1 answers "already exists". Rewrite `test/vlan-list-argument.test.js`'s
    create half; `vlan 10-12 name lab` keeps today's refusal until step 3. Volume: no cap yet (step 4).
-2. **M - `no vlan <list>`.** Same extraction over `:2346-2470` (`_deleteVlan(id)`), then the loop. The four
+2. **M - `no vlan <list>`.** Same extraction over `:2346-2472` (`_deleteVlan(id)`), then the loop. The four
    protected ids print `%Default VLAN n may not be deleted.` one line each, matching the transcript; the
    staged-reference refusal and the trunk/access receipts stay per id. Absent ids are the one open choice: today's
    `does not exist` per id would print 1,000 lines for `no vlan 2000-3000` on a fresh switch, and a box is silent -
    propose one summary line (`N ids had no VLAN and were left alone`), flagged for Jay in the PR.
 3. **S - the tail.** `vlan <list> name <text>` refused: one name is one id's field, and the console cannot apply it
    to a range without inventing a sub-mode. Also refuse a surplus word after the list (`vlan 10-12 extra`), in the
-   shape `no switchport voice vlan` already uses (`docs/CLI.md:1971`). **Needs Jay's approval** on both sentences.
+   shape `no switchport voice vlan` already uses (`docs/CLI.md:1967`). **Needs Jay's approval** on both sentences.
 4. **S - volume.** Cap the per-id receipts (proposal: 50 lines then `... and N more ids`), the way `list()` at
-   `:2441` already truncates a port run. Decide together with step 2's summary. Docs + a change note.
+   `:2450` already truncates a port run. Decide together with step 2's summary. Docs + a change note.
 
 ## Risks and tests
 
-- **The per-id extraction is the risk, not the loop.** Every message in `:2145-2470` is pinned by name; move the
-  body without editing a string, and let the existing `vlan*.test.js` suites (nine files) prove the single-id door
+- **The per-id extraction is the risk, not the loop.** Every message in `:2145-2472` is pinned by name; move the
+  body without editing a string, and let the existing `vlan*.test.js` suites (eleven files) prove the single-id door
   unchanged before any list test is written.
 - **Ordering is ascending, not as typed**: `parseVlanList` sorts, so `vlan 20,10` creates 10 then 20. That is this
   console's own receipt order; the box prints nothing. Record it rather than fight it.
