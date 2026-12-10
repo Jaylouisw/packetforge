@@ -1,0 +1,34 @@
+{
+  "vendor": "cisco",
+  "model": "C9300X-12Y",
+  "label": "Catalyst 9300X-12Y",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9300X - 12x 1/10/25G SFP28 downlinks, no PoE, modular uplink slot empty as shipped, 1,000 Gbps switching capacity, 744.04 Mpps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "portTemplate": {
+    "prefix": "Twe1/0/",
+    "start": 1,
+    "count": 12,
+    "type": "ethernet",
+    "speed": "25G",
+    "connector": "sfp28",
+    "speedCaps": [
+      1000,
+      10000,
+      25000
+    ]
+  },
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf"
+  ],
+  "notes": "Census read 2026-12-10 from the Catalyst 9300 Series data sheet Table 2 (switch configurations), Table 3 (network modules), Table 4 (power supply models / available PoE), Tables 8-9 (performance and bandwidth), and the Hardware Installation Guide Product Overview Table 3. Every 9300X model is a modular-uplink chassis and the data sheet states the default switch configuration does not include the network module, so the port list here is the switch as it ships, with no uplink ports. The four 9300X modules are C9300X-NM-8M (8x 10G/1G multigigabit), C9300X-NM-8Y (8x 25G/10G/1G), C9300X-NM-2C (2x 100G/40G) and C9300X-NM-4C (4x 100G/40G); the 4C is cleared only for the 48HX, 48TX and 24Y, and a C9300X-NM-xx in a 48HXN is limited in port count (the 9300X-M data sheet prints that limit as ports 1-6 of an 8Y, ports 7-8 permanently disabled). 9300X modules do not fit C9300 models and C9300 modules do not fit 9300X models. Stacking is StackWise-1T at 1 Tbps, eight members; StackPower+ is supported. 12Y: data sheet Table 2 lists 12 ports 25G/10G/1G SFP28 with default supply PWR-C1-715WAC-P, and Table 4 prints No PoE against every secondary supply, so there is no PoE block and no poe-pse. Table 9: 1,000 Gbps switching capacity, 2,000 Gbps with stacking, 744.04 Mpps (1488 Mpps stacked). Architecture paper: 1xUADP 2.0sec, all ports on one ASIC/core, uplink ceiling 2x 100G, 32 MB packet buffer on the 12-port fiber SKU. Port naming follows the Catalyst 9500 precedent already in this catalogue (TwentyFiveGigE abbreviated Twe), because Cisco writes the SFP28 downlinks of a 9300X fiber model as TwentyFiveGigE1/0/n."
+}
