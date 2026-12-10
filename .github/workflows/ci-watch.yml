@@ -152,37 +152,46 @@ jobs:
             # keeps this from dispatching a second matrix over a queue that is merely busy: a
             # run younger than this counts as in flight and is left alone.
             QUEUE_GRACE="${QUEUE_GRACE:-1800}"
-            total=0
-            verified=""       # a run that is executing now, or one that reported a verdict
-            was_dispatched=0  # this head already had a dispatch of its own
-            dead=""
-            while IFS=$'\t' read -r event status conclusion created; do
-              [ -n "${event:-}" ] || continue
-              total=$((total + 1))
-              [ "$event" = "workflow_dispatch" ] && was_dispatched=1
-              case "$status" in
-                completed)
-                  case "$conclusion" in
-                    # A run that never produced a job: held for an approval nobody gives, or
-                    # a definition that failed to start. Neither puts a check on the commit,
-                    # so neither is a run this sweep can stand down on.
-                    action_required|startup_failure|stale)
-                      dead="${dead}${event}:${conclusion} " ;;
-                    *)
-                      verified="a run that reported ${conclusion}" ;;
-                  esac ;;
-                queued|requested|pending|waiting|in_progress)
-                  started=$(date -u -d "${created:-1970-01-01T00:00:00Z}" +%s 2>/dev/null || echo "$now")
-                  age=$((now - started))
-                  if [ "$age" -le "$QUEUE_GRACE" ]; then
-                    verified="a run that is ${status}, ${age}s in"
-                  else
-                    dead="${dead}${event}:${status}/${age}s "
-                  fi ;;
-                *)
-                  verified="a run that is ${status}" ;;
-              esac
-            done <<< "$runs"
+            # What one head's ci.yml runs add up to: whether one of them is a run that will
+            # produce a check (`verified`), whether this head has already had a dispatch of
+            # its own, and what the rest of them were. A function rather than a loop in the
+            # step because the question is asked twice - at the head's turn, and again just
+            # before a dispatch is spent (`SETTLE_SECONDS`) - and both answers have to be read
+            # the same way.
+            classify_runs() {   # stdin: `event<TAB>status<TAB>conclusion<TAB>created_at`
+              total=0
+              verified=""       # a run that is executing now, or one that reported a verdict
+              was_dispatched=0  # this head already had a dispatch of its own
+              dead=""
+              while IFS=$'\t' read -r event status conclusion created; do
+                [ -n "${event:-}" ] || continue
+                total=$((total + 1))
+                [ "$event" = "workflow_dispatch" ] && was_dispatched=1
+                case "$status" in
+                  completed)
+                    case "$conclusion" in
+                      # A run that never produced a job: held for an approval nobody gives, or
+                      # a definition that failed to start. Neither puts a check on the commit,
+                      # so neither is a run this sweep can stand down on.
+                      action_required|startup_failure|stale)
+                        dead="${dead}${event}:${conclusion} " ;;
+                      *)
+                        verified="a run that reported ${conclusion}" ;;
+                    esac ;;
+                  queued|requested|pending|waiting|in_progress)
+                    started=$(date -u -d "${created:-1970-01-01T00:00:00Z}" +%s 2>/dev/null || echo "$now")
+                    age=$((now - started))
+                    if [ "$age" -le "$QUEUE_GRACE" ]; then
+                      verified="a run that is ${status}, ${age}s in"
+                    else
+                      dead="${dead}${event}:${status}/${age}s "
+                    fi ;;
+                  *)
+                    verified="a run that is ${status}" ;;
+                esac
+              done
+            }
+            classify_runs <<< "$runs"
 
             if [ -n "$verified" ]; then
               echo "#${number}: ${sha} has ${verified} - nothing to do"
@@ -204,6 +213,45 @@ jobs:
             if [ "$dispatched" -ge "$max_dispatches" ]; then
               echo "::warning title=CI watch::#${number}: ${sha} has no run that ever produced a check, and the ${max_dispatches} dispatches this sweep may spend are spent - it is looked at again on the next fire"
               continue
+            fi
+            # A run can be created in the seconds between this sweep's read and its dispatch,
+            # and a dispatch over it spends a second full matrix on a commit that already has
+            # one. #2230 is the measurement: fire 48470491268 read d69cf953b at 04:14:5x,
+            # answered "no CI run at all", and dispatched 48470503307 at 04:14:55 - while the
+            # pull request's own run 48470502237 had been created at 04:14:54. Sixteen jobs
+            # twice over, and the same five check names twice on one commit. That head was
+            # seconds old: the push, the pull request and the run that answers both land
+            # inside the window, so no read of the head can see the run the push has just
+            # made.
+            #
+            # 5 s, then the same read again. A head that has a run now is the head this sweep
+            # is looking for, and nothing is spent on it; one that still has none has been
+            # stuck since it was pushed, and 5 s changed nothing about it. The cost is paid on
+            # the dispatch path only - at most `max_dispatches` times a fire, in a job that has
+            # ten minutes and has dispatched twice in its history.
+            SETTLE_SECONDS="${SETTLE_SECONDS:-5}"
+            sleep "$SETTLE_SECONDS"
+            settle_rc=0
+            # Bounded like every other read here: a call that stalls is a job that dies at its
+            # ten-minute kill without saying what it was doing.
+            settled=$(read_bound gh api "repos/${REPO}/actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=30" \
+                        --jq '[.workflow_runs[] | [.event, .status, (.conclusion // "-"), .created_at] | @tsv] | .[]' \
+                        2>"$dir/settled.err") || settle_rc=$?
+            if [ "$settle_rc" -ne 0 ]; then
+              # A failed read is not evidence that no run was made, so nothing is dispatched:
+              # the next fire asks the same question about a head that will still be there.
+              echo "::warning title=CI watch::#${number}: ${sha} had no run that produced a check (${why}), and the read taken ${SETTLE_SECONDS} s later failed (exit ${settle_rc}) - a run may have been created since, so nothing is dispatched over a head this sweep cannot see: $(tr '\n' ' ' < "$dir/settled.err" 2>/dev/null | cut -c1-200)"
+              continue
+            fi
+            classify_runs <<< "$settled"
+            if [ -n "$verified" ]; then
+              echo "#${number}: ${sha} has ${verified} ${SETTLE_SECONDS} s after this sweep read it - the run was created while the sweep was working, so nothing is dispatched over it"
+              continue
+            fi
+            if [ -z "$dead" ]; then
+              why="it has no CI run at all"
+            else
+              why="its ${total} ci.yml run(s) never produced a check (${dead% })"
             fi
             if timeout --signal=TERM --kill-after=5 30 gh workflow run ci.yml --repo "$REPO" --ref "$branch" 2>"$dir/dispatch.err"; then
               dispatched=$((dispatched + 1))
