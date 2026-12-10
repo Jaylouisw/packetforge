@@ -2315,7 +2315,21 @@
     'SFP-10G-LR-eKit|sfp+|10GBASE-LR|10000|10000|LC/UPC|1310',
     'SFP-10G-BXU1|sfp+|10GBASE-BX10-U|10000|10000|LC/UPC|1270',
     'SFP-10G-BXD1|sfp+|10GBASE-BX10-D|10000|10000|LC/UPC|1330',
-    'SFP-10GBaseT-SR|sfp+|10GBASE-T|10000|30|RJ45|'
+    'SFP-10GBaseT-SR|sfp+|10GBASE-T|10000|30|RJ45|',
+    // Fibre Channel. The rate on an FC part is not the number in its name - 8G runs at 8.5
+    // GBd, 10G at 10.518, 16G at 14.025 and 32G at 28.05 - and the catalogue held no FC module
+    // at all, so every FC link in devices/ (216 ports: the QLogic 5800V's 8G/10G ISL ports, the
+    // MDS 9148S's 16G, and the three 32G switches) could be cabled and neither end named.
+    // The reaches are Cisco's OM3 figures, which are the figures engine/media.js already uses
+    // for the same media id, so the inspector and the link validator cannot disagree.
+    'DS-SFP-FC8G-SW|fc-sfp|8GFC-SW|8500|150|LC/UPC|850',
+    'DS-SFP-FC8G-LW|fc-sfp|8GFC-LW|8500|10000|LC/UPC|1310',
+    'DS-SFP-FC10G-SW|fc-sfp|10GFC-SW|10519|300|LC/UPC|850',
+    'DS-SFP-FC10G-LW|fc-sfp|10GFC-LW|10519|10000|LC/UPC|1310',
+    'DS-SFP-FC16G-SW|fc-sfp|16GFC-SW|14025|100|LC/UPC|850',
+    'DS-SFP-FC16G-LW|fc-sfp|16GFC-LW|14025|10000|LC/UPC|1310',
+    'DS-SFP-FC32G-SW|fc-sfp28|32GFC-SW|28050|70|LC/UPC|850',
+    'DS-SFP-FC32G-LW|fc-sfp28|32GFC-LW|28050|10000|LC/UPC|1310'
   ];
 
   // "10GBASE-ER/EW (CWDM)" -> "10gbase-er": the first token is the medium the part
