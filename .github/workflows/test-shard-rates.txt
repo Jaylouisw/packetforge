@@ -181,36 +181,76 @@
 # reads - packing the buckets and cutting an over-share bucket are both scale-free - the
 # ratios between buckets are, and `p` was the one ratio pointing the wrong way.
 #
-a 123 118
-b 231 215
-c 212 215
-d 119 109
-e 103 103
-f 244 182
+# A FIFTH POOL: the 2026-12-10 re-pool, when the model had drifted in both directions.
+#
+# Fourth pool's table was fitted on 686 suites; the tree is 695 now and the split was
+# visibly out of step with its own prediction in every shard log. Pooled again over the six
+# runs 48543109320, 48542937797, 48540870802, 48540733577, 48539351346 and 48539194018
+# (both legs, 72 shards, 384 `N suite(s) in S s` lines, sum(wall)/sum(count) as above, 695
+# suites a leg), the under-charge had moved onto the shards that carry `p`, `h`, `i` and
+# `n`: `p` 207 -> 243 on Node 22 (306 samples), `h` 139 -> 174, `i` 118 -> 139, `n` 111 ->
+# 139, `l` 142 -> 172, and on Node 24 `f` 182 -> 219 and `p` 201 -> 211. `st` had gone the
+# other way and further, 279 -> 209 on Node 22 (174 samples) while Node 24 read it at 275
+# against the 239 there, so the over-charge was on the leg that did not need it.
+#
+# That is the pole, and it was the whole pole. On run 48543109320 the shard holding
+# `p f n sw sk` spent 14.2, 5.6, 5.1, 1.1 and 0.1 s - 26.1 s of suite time against a
+# predicted 19.1 - while the shard holding `c t sp so` spent 13.9, 2.8, 0.8 and 0.2, 17.7 s
+# against the same 19.2. `p`'s 51 suites at 278 ms a suite are 14.2 s where the 207 written
+# here reads them as 10.6, and `f`'s 18 at 311 are 5.6 where 244 reads 4.4. Per shard's own
+# suite time over those six runs the twelve shards ran 13.4-26.1 s; the table they were
+# split by predicted 19.1-19.2 and 17.6-17.7, a 0.1 s spread over a real 10 s one.
+#
+# Scored out of sample, the way that is not the table marking its own homework (each run's
+# two legs assigned by a table fitted on the *other five* and priced with that run's own
+# unit walls): the pole goes 23.3 s mean and 26.1 s worst to 21.9 s and 23.7 s, better on
+# 10 of the 12 leg-runs - 48543109320 26.1 -> 21.2, 48539351346 25.3 -> 23.4 and 25.3 ->
+# 22.8, 48540870802 24.4 -> 22.1, 48539194018 24.6 -> 21.6, 48542937797's Node 24 24.3 ->
+# 22.7 - and the two that pay are 48542937797's Node 22, 23.3 -> 23.7, and 48540733577's,
+# 22.6 -> 23.6. In sample the twelve shards level at 19.8-20.4 s on Node 22 and 18.7-18.9
+# on Node 24.
+#
+# Every unit with 72 pooled samples in a leg was refreshed together by the rule above;
+# every unit under it keeps the rate it had - `e` and `se` at 72 are the last refreshed,
+# and `sw` 42, `w` 36, `sp` 30, `g`/`j`/`su` 18, `sc` 12 and `q`/`y`/`sf`/`so`/`sk` at 6
+# keep theirs, which is why `q` is still 258 though it measured 350 and 333: one suite, six
+# boxes. `s` stays 211 in both columns for the reason it always did - a threshold and a
+# fallback, not a weight; 111 suites at 211 is 23.4 s against a 20.6 s share, so it is
+# still cut. Besides the six named above, what moved by a tenth or more: `a` 123/118 ->
+# 128/114, `b` 231/215 -> 246/217, `c` 212/215 -> 218/229, `m` 123/120 -> 130/135, `u`
+# 128/96 -> 133/109, `v` 119/83 -> 112/106, `d` 119/109 -> 113/95, `sh` 126/101 -> 122/102,
+# `t` 135/132 -> 143/150, `o` 96/92 -> 102/104. Refresh both columns together, from the same
+# runs, by the same rule.
+a 128 114
+b 246 217
+c 218 229
+d 113 95
+e 110 111
+f 262 219
 g 89 89
-h 139 116
-i 118 105
+h 174 152
+i 139 130
 j 225 225
-l 142 128
-m 123 120
-n 111 101
-o 96 92
-p 207 201
+l 172 119
+m 130 135
+n 139 102
+o 102 104
+p 243 211
 q 258 258
-r 160 167
+r 174 167
 s 211 211
-t 135 132
-u 128 96
-v 119 83
+t 143 150
+u 133 109
+v 112 106
 w 838 838
 y 233 233
 sc 108 108
-se 450 429
+se 467 432
 sf 225 225
-sh 126 101
+sh 122 102
 sk 100 100
 so 217 217
 sp 172 172
-st 279 239
+st 209 275
 su 128 128
 sw 113 113
