@@ -3124,9 +3124,8 @@ class CliSession {
       if (sameRoute) {
         // The prefix as the table spells it, not as it was typed: the line that hit an existing row may
         // carry host bits (`ip route 10.9.5.0 255.255.0.0`), and the answer has to name the route it found.
-        let shown = String(dest);
-        try { shown = net.intToIp(net.networkOf(dest, mask)); } catch (err) { /* keep the typed text */ }
-        return ['Route ' + shown + '/' + net.prefixOf(mask) +
+        const shown = routePrefixLabel(dest, mask);
+        return ['Route ' + shown +
           (gw ? ' via ' + gw + (iface ? ' ' + iface : '') : (iface ? ' out ' + iface : ' on-link')) +
           (distance !== null ? ' (distance ' + distance + ')' : '') +
           ' is already configured: nothing was added'];
@@ -3155,6 +3154,15 @@ class CliSession {
       let gw = tokens[5] || null;
       let iface = null;
       let distance = null;
+      let distanceWord = null;
+      // The next-hop slot held whatever word was typed there, and a word fitting neither slot became the gateway
+      // to look for: `no ip route 10.9.0.0 255.255.0.0 flurbish` filtered the table for a next hop called
+      // "flurbish", matched nothing, and answered `% Route not found` about a route that was still installed -
+      // the table's sentence for a mistyped word, sending the operator to `show ip route` instead of to the word
+      // (#2298). The positive form has refused this line since the port/gateway split
+      // (`% 10.9.0.0/16: "flurbish" is neither a next-hop address nor an interface on ...`), and a `no` line
+      // repeats the words that made the route, so it says the same thing. Read before the filter, as every other
+      // erase door reads its words before its lookup.
       if (gw) {
         const asPort = resolvePortName(this.device, gw);
         if (asPort) {
@@ -3162,7 +3170,11 @@ class CliSession {
           gw = null;
         } else if (/^\d+$/.test(gw)) {
           distance = Number(gw);
+          distanceWord = gw;
           gw = null;
+        } else if (!net.isIp(gw)) {
+          return ['% ' + routePrefixLabel(dest, mask) + ': "' + gw + '" is neither a next-hop address ' +
+            'nor an interface on ' + this.device.name];
         }
       }
       // The line has four slots after `route` - prefix, mask, one next hop, one distance - and the removal reads
@@ -3174,13 +3186,22 @@ class CliSession {
       const surplus = [];
       for (const tok of tokens.slice(6)) {
         if (gw === null && net.isIp(tok)) { gw = tok; continue; }
-        if (distance === null && /^\d+$/.test(tok)) { distance = Number(tok); continue; }
+        if (distance === null && /^\d+$/.test(tok)) { distance = Number(tok); distanceWord = tok; continue; }
         surplus.push(tok);
       }
       if (surplus.length) {
         return [this._noSurplusLine('no ip route',
           'a prefix, a mask, one next hop or port (both, in either order) and one optional distance',
           surplus.join(' '), 'no route was removed')];
+      }
+      // A distance is 1-255 in either slot - the vendor's `[distance]` is "- administrative distance (1-255)",
+      // default 1 (Cisco IOS IP Routing: Protocol-Independent Command Reference, `ip route`), and the positive
+      // form has refused a number outside it since #1495. This branch took the number and filtered the table with
+      // it, so `no ip route 10.9.0.0 255.255.0.0 9999` answered `% Route not found` about a route that was still
+      // there: the same wrong value reported as a missing object, from the other slot (#2298).
+      if (distance !== null && !(distance >= 1 && distance <= 255)) {
+        return ['% ' + routePrefixLabel(dest, mask) + ': administrative distance ' + distanceWord +
+          ' must be 1-255 (the default is 1)'];
       }
       const before = this.device.config.routes.length;
       this.device.config.routes = this.device.config.routes.filter(function (r) {
@@ -11442,6 +11463,18 @@ function samePrefix(destA, maskA, destB, maskB) {
     return net.networkOf(destA, maskA) === net.networkOf(destB, maskB);
   } catch (err) {
     return String(destA) === String(destB) && String(maskA) === String(maskB);
+  }
+}
+
+// The prefix as the table spells it - host bits cleared, mask as a length - with the words as typed as the
+// fallback. A refusal on a removal line has to name the route the operator meant, and the line may carry a mask
+// that will not parse (`no ip route 10.9.0.0 flur 10.0.0.1`); `prefixOf` throws on that, so the fallback is what
+// keeps the sentence printable instead of crashing the session.
+function routePrefixLabel(dest, mask) {
+  try {
+    return net.intToIp(net.networkOf(dest, mask)) + '/' + net.prefixOf(mask);
+  } catch (err) {
+    return String(dest) + '/' + String(mask);
   }
 }
 

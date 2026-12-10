@@ -96,10 +96,12 @@ state that a word past the last slot is refused, nothing is removed, with the se
 
 ## Deliberately left out
 
-`no ip route <dest> <mask> flurbish` - a junk **next hop in the fifth slot** answers `% Route not found` and
-leaves the route alone: a wrong value reported as a missing object, truthful about the table and a separate
-question from a surplus word. `no ip nat inside source` rule *matching* (a rule form, not a tail). The VLAN list
-form (`no vlan 2-1024`, own plan) and anything about what a `no` *does*. No engine, test or workflow edit in this
-plan's own stream.
+`no ip nat inside source` rule *matching* (a rule form, not a tail). The VLAN list form (`no vlan 2-1024`, own
+plan) and anything about what a `no` *does*. No engine, test or workflow edit in this plan's own stream.
+
+The junk **next hop in the fifth slot** - `no ip route <dest> <mask> flurbish`, which answered `% Route not
+found` and left the route alone - was written down here as a separate question from a surplus word, and it has
+since been taken up on its own as **#2298**: the word is now refused in the add form's sentence, and the distance
+is held to 1-255 in either slot. `test/no-ip-route-bad-next-hop.test.js` holds it.
 
 Closes **#2285**; nothing else in the open queue is in scope here.

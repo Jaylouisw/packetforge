@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`no ip route` reported a mistyped word as a missing route.** The next-hop slot kept whatever stood in it, so
+  a word the grammar has no slot for became the gateway to look for and the branch answered with the table's
+  sentence; the distance was taken and filtered for without a range check. Measured on `main` at `87eff68e`, a
+  Cisco 2811: with `ip route 10.9.0.0 255.255.0.0 10.0.0.1` installed, `no ip route 10.9.0.0 255.255.0.0
+  flurbish` and `no ip route 10.9.0.0 255.255.0.0 9999` both answered `% Route not found` about a route that was
+  still in the table - a wrong value reported as a missing object, which sends the operator to `show ip route`
+  instead of to the word they mistyped. The add form has refused the first line since the port/gateway split, and
+  a `no` line repeats the words that made the route, so the removal now answers in the same sentence
+  (`% 10.9.0.0/16: "flurbish" is neither a next-hop address nor an interface on ...`), and a distance outside
+  1-255 is refused in whichever slot it stands (`% 10.9.0.0/16: administrative distance 9999 must be 1-255 (the
+  default is 1)`) - both before the table filter, as every other erase door reads its words before its lookup.
+  Everything the line is for still works: a prefix and mask alone, a floating static by its own distance, and a
+  bare number in the next-hop slot as a distance. Twenty assertions in `test/no-ip-route-bad-next-hop.test.js`,
+  8 red without the change; `docs/CLI.md` shows the two refusals and the table row names them.
+
 - **Two spellings of one static-route mask made two routes, and the `no` form could not find either.** A mask is
   taken dotted or as a prefix length (`test/address-rule.test.js` pins the second spelling), and the duplicate
   check compared the two as *strings*, so `ip route 10.9.0.0 24 10.0.0.254` after
