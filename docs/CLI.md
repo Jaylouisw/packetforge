@@ -22,7 +22,7 @@ Modes and their prompts:
 | `enable` | enter enable mode |
 | `configure terminal` | enter config mode, answering with the box's one-line greeting; abbreviable word by word, down to what is still unique - `config t` is accepted, `con` is refused as ambiguous (`configure` / `converge`), and a bare `configure` is `% Incomplete command` |
 | `show version` | vendor, model, category, capabilities |
-| `show ip interface brief` | interface IP / status table (status = whether the port can carry a frame), one row per **data** port, one per subinterface directly under the port it rides on (`GigabitEthernet0/0/0`, then `GigabitEthernet0/0/0.10`, before the next socket - `research/interface-brief-subinterface-order.md`), and one per EtherChannel bundle (`Port-channel1`, `unassigned YES unset`, `up` only when a member is in it); a console or aux socket is a line, not an interface, and has no row (`research/console-is-a-line-not-an-interface.md`) |
+| `show ip interface brief` | interface IP / status table (status = whether the port can carry a frame), one row per **data** port, one per subinterface directly under the port it rides on (`GigabitEthernet0/0/0`, then `GigabitEthernet0/0/0.10`, before the next socket - `research/interface-brief-subinterface-order.md`), and one per EtherChannel bundle (`Port-channel1`, `unassigned YES unset`, `up` only when a member is in it); a console or aux socket is a line, not an interface, and has no row (`research/console-is-a-line-not-an-interface.md`); a port name narrows it to the header and that port's one row, in the documented order `show ip interface <port> brief` or the other (`research/show-ip-interface-brief-port-form.md`) |
 | `show ip interface [<port>]` | the per-port detail block `show interfaces` prints, for one port when a port is named - the box's IP view (`show ip interface [type number] [brief]`) is this console's interface view, since no separate IP-characteristics block is modelled; `brief` keeps its own table (`research/show-ip-interface-port-form.md`) |
 | `show ip route` | routing table: connected, static, OSPF, BGP, and the default - or `Gateway of last resort is not set` when there is none; a protocol name after it (`show ip route static`) prints the same table narrowed to one source; a box that does not route prints `Default gateway is ...` over the host/redirect cache instead |
 | `show arp` | ARP cache: the neighbours it has heard, with an age and the port each was heard on and whether that port can still carry a frame, plus a local row (age `-`) for every interface holding an IPv4 address |
@@ -238,17 +238,21 @@ so `show ip route bgp` on a box running no BGP prints the legend and the gateway
 carries the captures.
 
 The same for `show arp <address>`, `show vlan <id>`, `show spanning-tree <port>`, `show lldp neighbors <port>`,
-`show ip interface brief <port>`, `show running-config interface <port>`, `show etherchannel <word>`,
+`show running-config interface <port>`, `show etherchannel <word>`,
 `show vrrp <group>`, `show version <x>`, `show ip bgp <word>` and `show ip bgp summary <word>`. Where a narrower
 question has an answer, the refusal names the command that gives it:
 
 ```
-sw1#show ip interface brief Gi1/0/1
-% show ip interface brief does not take "Gi1/0/1": every interface is listed - use `show interfaces Gi1/0/1` for one port
-
 sw1#show running-config interface Gi1/0/1
 % show running-config does not take "interface Gi1/0/1": the whole configuration is printed - use `show interfaces Gi1/0/1` for one port's state
 ```
+
+`show ip interface brief <port>` used to be on that list and is not any more: the view documents the argument -
+`show ip interface [type number] [brief]`, "If you specify an optional interface type, information for that
+specific interface is displayed" (Cisco IOS Interface and Hardware Component Command Reference, p. 11) - so a port
+name answers the table's header and that port's one row, in either order, and only a word that names no port on the
+box is refused (`% No interface Gi1/0/1x on ...`). `research/show-ip-interface-brief-port-form.md` records what is
+still inferred there: that the header stays when one port is named.
 
 A **view** a box has and this console does not print is refused as a view, never as a word the command lacks,
 and the views it does print are named - the distinction `show spanning-tree` keeps for `detail`, `vlan <id>` and
@@ -3521,7 +3525,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6052`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6064`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5051,7 +5055,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3339`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3351`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3358-3444`:
 
 ```
@@ -5227,14 +5231,14 @@ network converges again. See [LINK-STATE.md](LINK-STATE.md).
 
 A row here is a promise an operator relies on before they ever open the app. `test/docs-show-commands.test.js` reads
 this file, splits the alternatives (`show vlan [brief] | spanning-tree`), fills the placeholders with real values from
-a real lab, and types each form at a router and a switch — 109 forms, 218 commands today, including the
+a real lab, and types each form at a router and a switch — 110 forms, 220 commands today, including the
 `show ?` and `show ipv6 ?` examples in the section on the help key and the six uppercase spellings of views that the
 case rule made legal (`show ip ROUTE` and its five siblings), each typed as a form of its own — and fails on the
 three answers that mean the documentation and the parser disagree: `% Invalid show command`, `% Unrecognized …`, or a throw.
 
 A *legitimate* refusal is not a failure, and the distinction is the whole point: a box with no OSPF configured has no
 `show ip ospf` to give and says so in a sentence (`% OSPF is not enabled (use "ospf router-id <ip>" in config mode)`),
-which means this page is right and the box is the wrong one to ask. 138 of the 218 answers are refusals of
+which means this page is right and the box is the wrong one to ask. 136 of the 220 answers are refusals of
 that kind today, and none of them complains about the command itself. All three numbers are printed by the guard on
 every run, and compared with this sentence by `test/docs-show-commands.test.js`, so they are a reading of it
 rather than a memory of it.

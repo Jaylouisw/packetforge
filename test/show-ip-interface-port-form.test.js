@@ -83,9 +83,18 @@ ok(/^Interface\s+IP-Address\s+OK\?\s+Method\s+Status\s+Protocol/.test(brief[0]),
   'show ip interface brief is still the one-line-per-port table', brief[0]);
 ok(brief.join('\n').indexOf('status:') === -1,
   'the brief table is not the detail block', brief[1]);
-const briefPort = r.cli.run('show ip interface brief ' + eth.name).output.join('\n');
-ok(briefPort.indexOf('% show ip interface brief does not take') === 0,
-  'show ip interface brief <port> keeps its own refusal, naming its own command', briefPort);
+// A port narrows the brief table to one row: the vendor syntax is `show ip interface [type number] [brief]` and
+// the reference says the argument picks one interface (Cisco IOS Interface and Hardware Component Command
+// Reference, `show ip interface`, p. 11). This suite pinned the opposite - "does not take" - until that citation
+// was read against it; test/show-ip-interface-brief-port-form.test.js pins the answer in full.
+const briefPort = r.cli.run('show ip interface brief ' + eth.name).output;
+ok(/^Interface\s+IP-Address\s+OK\?\s+Method\s+Status\s+Protocol/.test(briefPort[0]),
+  'show ip interface brief <port> answers under the table header', briefPort[0]);
+ok(briefPort.length === 2, 'with one row under it and nothing else', String(briefPort.length));
+ok(briefPort[1].indexOf('10.0.0.1') !== -1 && /YES +manual/.test(briefPort[1]),
+  'the row is the one for that port', briefPort[1]);
+ok(r.cli.run('show ip interface brief ' + eth.name).output.join(String.fromCharCode(10)) !== r.cli.run('show ip interface brief').output.join(String.fromCharCode(10)),
+  'and it is not the whole table');
 
 // A tail word after the port is answered by the detail view, in its own words.
 const tail = r.cli.run('show ip interface ' + eth.name + ' counters').output.join('\n');

@@ -893,6 +893,18 @@ function briefMethod(iface) {
   return 'unset';
 }
 
+// One row of the brief table. Both answers build a row through this function - the whole table below, and the
+// single-port answer `show ip interface <port> brief` - so one port cannot read two ways depending on which
+// spelling asked about it. The three facts are the address, the method the address came by (briefMethod) and the
+// pair of states `dev.ifaceStatus()` derives, which is why the topology has to be passed in: it is the only thing
+// that knows a cable is missing.
+function briefRow(dev, topo, iface) {
+  // Status is whether the port can carry a frame, not merely whether someone shut it (#1237).
+  const link = dev.ifaceStatus(iface, topo);
+  return briefLine([ifaceName.briefName(iface.name), iface.ip || 'unassigned', 'YES', briefMethod(iface),
+    link.status, link.protocol]);
+}
+
 // A subinterface is printed immediately after the port it rides on, in **both** tables that list interfaces.
 //
 // `show interfaces` has walked its list that way since subinterfaces were added to it - the child block follows
@@ -8960,6 +8972,15 @@ class CliSession {
     if (bareAlias && rest.length === 1) return { rewrite: [bareAlias] };
     if (bareAlias) {
       const next = String(rest[1] === undefined || rest[1] === null ? '' : rest[1]).toLowerCase();
+      // `show ip interface <port> brief` is the vendor's own order - the syntax is `show ip interface
+      // [type number] [brief]`, port *then* keyword (Cisco IOS Interface and Hardware Component Command
+      // Reference, `show ip interface`, ir-cr-book ir-s5, p. 11) - and it reaches the brief door, which now
+      // answers one port. Before, the pair was handed to `show interfaces <port> brief`, whose answer was
+      // `% ... has no "show interfaces <port> brief"`: a refusal to a spelling the box documents.
+      const lastWord = rest.length === 3 ? String(rest[2]).trim().toLowerCase() : '';
+      if (next !== 'brief' && rest.length === 3 && (lastWord === 'brief' || shortenedKeyword(lastWord, 'brief'))) {
+        return { rewrite: ['ip', 'interface', 'brief', rest[1]] };
+      }
       // `brief` is the other view and keeps its door. Anything else - a port name, a tail word after one, or the
       // index key - is answered by the detail view in its own words, the way `show ip arp <address>` already is.
       if (next !== 'brief') return { rewrite: [bareAlias].concat(rest.slice(1)) };
@@ -9181,16 +9202,34 @@ class CliSession {
       }
     } else if (what === 'ip' && kw[1] === 'interface' && kw[2] === 'brief') {
       if (tokens.length > 3) {
+        // A port narrows the table to one row, and this door refused every tail word - `show ip interface brief
+        // Fa0/1` answered "every interface is listed", `GigabitEthernet0/1` included, with the hint to go and
+        // read `show interfaces` instead. The vendor syntax is `show ip interface [type number] [brief]` and the
+        // usage section is explicit about what the argument does: "If you specify an optional interface type,
+        // information for that specific interface is displayed. If you specify no optional arguments,
+        // information on all the interfaces is displayed" (Cisco IOS Interface and Hardware Component Command
+        // Reference, `show ip interface`, ir-cr-book / ir-s5, "show interfaces vlan mapping through show scp",
+        // p. 11; https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/interface/command/ir-cr-book/ir-s5.pdf). So
+        // the tail is a port, not a mistake - the same word `show interfaces <port>` takes.
+        //
+        // The header is printed with the row, not a bare line: the narrowed answer is this table with one row in
+        // it, and every published capture of the view opens with the six column headings. That the heading stays
+        // when one port is named is the one part of this answer that is inferred rather than witnessed - no
+        // transcript in hand types the argument - and research/show-ip-interface-brief-port-form.md says what
+        // would settle it.
+        //
+        // A word that names no port on this box keeps the refusal it already had, in the sentence every other
+        // view uses for a name that is not a socket here (`% No interface ZZZNOPE on ...`) rather than the
+        // "does not take an argument" claim this branch used to make about a documented one.
         const want = tokens.slice(3).join(' ');
-        // The pointer may only carry a port when the words name one this box has. It was built from whatever was
-        // typed, so `show ip interface brief ZZZNOPE` advised `show interfaces ZZZNOPE` - a command whose own
-        // answer is `% No interface ZZZNOPE on ...`, i.e. a refusal that ends in a second wrong answer. A word
-        // that is not a port leaves the `<port>` placeholder the mac-address-table refusal already uses, so the
-        // sentence teaches the shape of the command instead of inventing a spelling of it.
         const known = resolvePortName(dev, want);
-        const port = known && dev.interfaces.get(known) ? want : '<port>';
-        return showNoTail('show ip interface brief', tokens.slice(3), 'every interface is listed',
-          'use `show interfaces ' + port + '` for one port');
+        const one = known ? dev.interfaces.get(known) : null;
+        // A console or aux socket is a line, not an interface, and the table above prints no row for one
+        // (research/console-is-a-line-not-an-interface.md); asking for its row by name gets the same answer.
+        if (!one || isConsoleLine(one)) return ['% No interface ' + want + ' on ' + dev.name];
+        out.push(briefLine(BRIEF_COLUMNS.map(function (c) { return c.head; })));
+        out.push(briefRow(dev, this.topo, one));
+        return out;
       }
       out.push(briefLine(BRIEF_COLUMNS.map(function (c) { return c.head; })));
       // A console or aux socket is a line, not an interface, and a box's own table has no row for one: Cisco's
@@ -9205,15 +9244,11 @@ class CliSession {
       const listed = orderWithChildren([...dev.interfaces.values()]
         .filter(function (x) { return !isConsoleLine(x); }));
       for (const i of listed) {
-        // The IP-Address cell is the bare dotted quad. IOS's own samples never print the mask here - the
-        // field list defines the column as "IP address assigned to the interface" - and a reader comparing a
-        // simulator's table against a box's would find a string the box cannot produce (research note:
-        // research/interface-brief-address-cell.md). The mask is still printed where a box prints it:
-        // `show interfaces` ("ip: 10.0.0.1/24") and `show running-config` ("ip address 10.0.0.1 255.255.255.0").
-        const ip = i.ip || 'unassigned';
-        // Status is whether the port can carry a frame, not merely whether someone shut it (#1237).
-        // The topology has to be passed in: it is the only thing that knows a cable is missing.
-        const link = dev.ifaceStatus(i, this.topo);
+        // briefRow() builds the row: the IP-Address cell is the bare dotted quad. IOS's own samples never print
+        // the mask here - the field list defines the column as "IP address assigned to the interface" - and a
+        // reader comparing a simulator's table against a box's would find a string the box cannot produce
+        // (research note: research/interface-brief-address-cell.md). The mask is still printed where a box prints
+        // it: `show interfaces` ("ip: 10.0.0.1/24") and `show running-config` ("ip address 10.0.0.1 255.255.255.0").
         // Method names where the address came from, and `unset` is an answer: a port with no address has no
         // method, so printing `manual` beside `unassigned` claims a configuration nobody typed. Cisco's field
         // list includes `unset - Unset`, and its sample output pairs `unassigned  YES unset  ...`.
@@ -9227,8 +9262,7 @@ class CliSession {
         // running-config that says `TenGigabitEthernet1/1/1`
         // (research/interface-brief-type-abbreviation.md). The stored name stays the panel's short
         // spelling; only the printed cell changes, so a name typed from this row still resolves.
-        out.push(briefLine([ifaceName.briefName(i.name), ip, 'YES', briefMethod(i),
-          link.status, link.protocol]));
+        out.push(briefRow(dev, this.topo, i));
       }
       // An EtherChannel is an interface, and a box lists it here beside the ports that make it up: every
       // published capture of this table taken on a switch with a bundle carries the row

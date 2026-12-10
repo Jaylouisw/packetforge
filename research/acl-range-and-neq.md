@@ -136,7 +136,7 @@ cannot express.
    than treated as an unexpected token.
 2. matching: `portMatches` gains `neq` (port !== value) and an inclusive `range` arm.
 3. printers: `spellPorts` gains a `range` rule that rewrites both words, and `neq` joins its alternation; the
-   config printer (`engine/cli.js:10668`) and the table (`engine/cli.js:9590`) then need no change of their own.
+   config printer (`engine/cli.js:10702`) and the table (`engine/cli.js:9624`) then need no change of their own.
 4. the in-console help text and the list of operators.
 
 That is a new operator in an existing grammar, a new match arm, and two new words on a printed table: a feature

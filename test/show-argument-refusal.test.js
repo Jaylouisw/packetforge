@@ -86,7 +86,6 @@ const REFUSALS = [
   ['r1', 'show ip route 192.0.2.0/24', 'show ip route', '192.0.2.0/24'],
   ['r1', 'show ip route 10.0.0.0 255.255.255.0', 'show ip route', '10.0.0.0 255.255.255.0'],
   ['r1', 'show arp 10.0.0.2', 'show arp', '10.0.0.2'],
-  ['r1', 'show ip interface brief ' + RP, 'show ip interface brief', RP],
   ['sw1', 'show running-config interface ' + swPorts[0], 'show running-config', 'interface ' + swPorts[0]],
   ['sw1', 'show vlan 999', 'show vlan', '999'],
   ['sw1', 'show vlan brief extra', 'show vlan brief', 'extra'],
@@ -138,25 +137,21 @@ console.log('');
 console.log('');
 console.log('A refusal that names a command names one this box can run, and promises nothing it did not print');
 {
-  // `show ip interface brief <word>` built its pointer out of the word it had just rejected, so a typo came back
-  // as advice to run the typo:
-  //
-  //   r1#show ip interface brief ZZZNOPE
-  //   % show ip interface brief does not take "ZZZNOPE": every interface is listed - use `show interfaces ZZZNOPE` for one port
-  //
-  // and that command answers `% No interface ZZZNOPE on ...`. The refusal is right, the sentence after the dash is
-  // a second wrong answer, and on a box where the typed words happen to be two ports the advice names a line that
-  // is not a port either. The pointer may only carry a port when the words name one.
+  // `show ip interface brief <word>` used to answer every tail word with `does not take "<word>": every
+  // interface is listed`, and that claim was wrong about the vendor: the view's syntax is `show ip interface
+  // [type number] [brief]`, and the reference says "If you specify an optional interface type, information for
+  // that specific interface is displayed" (Cisco IOS Interface and Hardware Component Command Reference, `show
+  // ip interface`, p. 11). So a port name is answered now - the same row the table prints for that port - and
+  // only a word that names no port here is refused, in the sentence every other view uses for a name that is
+  // not a socket on this box. test/show-ip-interface-brief-port-form.test.js pins that answer; the refusal half
+  // is pinned here.
   const typo = show('r1', 'show ip interface brief ZZZNOPE');
-  ok(typo.indexOf('ZZZNOPE`') === -1, 'a word that is not a port is not offered back as one', typo);
-  ok(/`show interfaces <port>`/.test(typo), 'the pointer keeps the placeholder the mac refusal uses', typo);
+  ok(isRefusal(typo), 'a word that is not a port is still refused', typo);
+  ok(/^% No interface ZZZNOPE on /.test(typo), 'naming the word as it was typed', typo);
+  ok(typo.split('\n').length === 1, 'one line, and no table beside it', String(typo.split('\n').length));
   const realPort = show('r1', 'show ip interface brief ' + RP);
-  const pointer = (realPort.match(/`(show interfaces [^`]*)`/) || [])[1];
-  ok(pointer === 'show interfaces ' + RP, 'a port the box has is still named in the pointer', realPort);
-  if (pointer) {
-    const answered = show('r1', pointer);
-    ok(!/^% No interface /.test(answered), 'and the command it names answers: ' + pointer, answered.split('\n')[0]);
-  }
+  ok(!isRefusal(realPort), 'a port the box has answers the brief row, not a refusal', realPort.split('\n')[0]);
+  ok(/^Interface\s+IP-Address/.test(realPort), 'under the table header', realPort.split('\n')[0]);
 
   // `show ip route <prefix>` refused the prefix and then said to read "the row for the prefix in the table below"
   // - one line, and no table below it. The advice has to be a command, not a place the operator cannot look.
