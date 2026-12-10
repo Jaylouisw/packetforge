@@ -68,6 +68,23 @@
     "note": "~70 km, 21 dB optical link budget; 10 dB attenuator needed if span loss < 8 dB"
   },
   {
+    "partNumber": "GLC-EX-SMD",
+    "vendor": "cisco",
+    "formFactor": "sfp",
+    "connector": "lc",
+    "polish": "upc",
+    "wavelengthNm": 1310,
+    "reachM": 40000,
+    "fiber": "smf",
+    "speedMbps": 1000,
+    "biDi": false,
+    "pairWavelengthNm": null,
+    "cwdmChannel": null,
+    "standard": "1000BASE-EX",
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/gigabit-ethernet-gbic-sfp-modules/datasheet-c78-366584.html",
+    "note": "40 km on G.652 SMF, 18 dB optical link budget; a 5 dB inline attenuator is required for back-to-back connectivity"
+  },
+  {
     "partNumber": "SFP-10G-SR",
     "vendor": "cisco",
     "formFactor": "sfp+",
