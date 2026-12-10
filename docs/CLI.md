@@ -6006,8 +6006,8 @@ name is refused too, and no capture in hand shows it: the transcript's author te
 name is still taken here. [research/hostname-length-limit.md](../research/hostname-length-limit.md) records
 that gap, the CAT6500 report of a 12-character *prompt* field that is a different fact, and the printer
 question the ceiling exposed (an unrenamed device prints its model-string name as the `hostname` line, which is
-why the sweep seeds a legal name wherever a model's own name is longer than a box holds - 64 models at this
-tree, with a 65th (a Fire TV Stick 4K Max) that has no Ethernet port to sweep - in `test/config-roundtrip.test.js`).
+why the sweep seeds a legal name wherever a model's own name is longer than a box holds - 69 models at this
+tree, with a 70th (a Fire TV Stick 4K Max) that has no Ethernet port to sweep - in `test/config-roundtrip.test.js`).
 
 `test/hostname-length-limit.test.js` pins 25 checks: the 63-character name taken whole, 64 refused with both
 lines and every piece of state unchanged, a 200-character name refused with its own count, a 64-digit name
@@ -6021,7 +6021,7 @@ room for (seven names, each taken whole rather than cut at the offending charact
 still silent because the space question is open), the three breach shapes no sighting covers staying
 silent as written down, four catalogue-style names staying silent (the round-trip guard,
 `test/config-roundtrip.test.js`, replays every catalogue model with an Ethernet port to seed a config on -
-2,382 at this tree, and the guard prints the count it ran - and asserts no complaint), six legal names
+2,389 at this tree, and the guard prints the count it ran - and asserts no complaint), six legal names
 printing nothing, and `no hostname` restoring the default without a warning.
 
 A rule's **port operand is printed by the platform's name for that port**, not as the word that was typed:
