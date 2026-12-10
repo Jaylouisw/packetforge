@@ -126,8 +126,11 @@ console.log('`show ip interface br` is `show ip interface brief`:');
   ok(port.length > 1 && /Gi0\/0 \(ethernet/.test(port[0]), '`show ip interface Gi0/0` is still the port block', port.slice(0, 1).join(' | '));
   const nope = say(rtr, 'show ip interface ZZZNOPE');
   ok(nope.length === 1 && /^% No interface ZZZNOPE/.test(nope[0]), 'and an unknown name still gets the no-such-port sentence', nope.join(' | '));
+  // A word that is not a port is still refused, but no longer with "does not take": the view documents the
+  // argument (`show ip interface [type number] [brief]`), so the sentence is the one every other view uses for a
+  // name that is not a socket here - research/show-ip-interface-brief-port-form.md.
   const junk = say(rtr, 'show ip interface brief ZZZNOPE');
-  ok(/^% show ip interface brief does not take "ZZZNOPE"/.test(junk[0]), 'a word after `brief` is still refused', junk[0]);
+  ok(junk.length === 1 && /^% No interface ZZZNOPE on /.test(junk[0]), 'a word after `brief` is still refused', junk[0]);
 }
 
 console.log('');

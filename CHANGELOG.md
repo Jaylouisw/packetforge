@@ -25,6 +25,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   table-selectors.md's work and still needs Jay's approval. test/show-table-narrowing-refusal.test.js (64
   checks, 15 of them new); docs/CLI.md; docs/plans/table-selectors.md.
 
+- **`show ip interface brief <port>` was refused, though the view documents the argument.** `show ip interface brief
+  Fa0/1` answered `does not take "Fa0/1": every interface is listed`, a spelled-out `GigabitEthernet0/1` included,
+  and the documented pair `show ip interface Fa0/1 brief` was handed to the detail view, which answered that it has
+  no `show interfaces Fa0/1 brief` - two refusals of spellings the vendor documents. The view's syntax is
+  `show ip interface [type number] [brief]`, and its usage section says what the argument does: "If you specify an
+  optional interface type, information for that specific interface is displayed. If you specify no optional
+  arguments, information on all the interfaces is displayed" (Cisco IOS Interface and Hardware Component Command
+  Reference, `show ip interface`, p. 11). A port this box has now answers the table's header and that port's one
+  row - byte-identical to the row the full table prints, because both are built by one `briefRow()` - in either
+  order and through the shortened spellings; a console or aux socket has no row and is refused as absent; any other
+  word gets `% No interface <word> on <box>`, the sentence every other view uses for a name that is not a socket
+  here, instead of a claim about the vendor's syntax. The bare table is unchanged. What is inferred rather than
+  witnessed (that the header stays when one port is named, and whether a box takes the keyword first) is recorded
+  in research/show-ip-interface-brief-port-form.md. test/show-ip-interface-brief-port-form.test.js (31 checks);
+  test/show-ip-interface-port-form.test.js and test/show-argument-refusal.test.js had pinned the old refusal and now
+  pin the citation; docs/CLI.md, docs/ARCHITECTURE.md.
+
 - **A saved lab read back an access-list entry whose port was not a port number.** #2223 stopped restoring an
   entry with a port *operator* this console has no match arm for (`range`, `neq`), but the check stopped reading at
   the operator: `portMatches()` also answers `false` for a value that is not a whole number in 0-65535, so a

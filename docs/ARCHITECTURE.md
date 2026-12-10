@@ -1358,6 +1358,7 @@ The console answers them now, and the way it does is the point:
 | `show ip arp`, `show ip access-lists`, `show ip vrrp` | **rewritten** to `show arp`, `show access-lists`, `show vrrp` — same door, so the two spellings cannot drift apart |
 | `show ip interface` (bare) | rewritten to `show interfaces` |
 | `show ip interface brief` | **not** rewritten: it is a view of its own and keeps its own door |
+| `show ip interface <port> brief` | **rewritten** to `show ip interface brief <port>`: the vendor syntax is port-then-keyword, and the brief door answers one port (research/show-ip-interface-brief-port-form.md) |
 | `show ip arp <address>` | rewritten with its argument, so the reader gets the useful refusal that says the whole cache is listed |
 | `show ip protocols`, `show ip traffic` | no equivalent here, so the refusal names the commands that do answer the question |
 | `show ip`, `show ip ?` | the list of what `show ip` can be followed by, ending at `help` |

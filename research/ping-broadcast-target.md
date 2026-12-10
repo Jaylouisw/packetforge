@@ -116,7 +116,7 @@ Each of those four failures is a true statement about the code and a false one a
 
 Underneath, `ping()` (`engine/simulator.js:596`) is structurally a one-echo/one-reply exchange: it sends one echo per
 sequence, then picks **the first** `icmpReplies` entry matching `(dst, id, seq)` and stores one object per sequence.
-`_pingReplyLines()` (`engine/cli.js:4444`) renders that array as one character per sequence and one rate. There is no
+`_pingReplyLines()` (`engine/cli.js:4456`) renders that array as one character per sequence and one rate. There is no
 place in the model to put three answers to one request, which is why a wording fix is not available here. The L2 half
 already exists - `_forwardL2()` floods to `ff:ff:ff:ff:ff:ff` for ARP and DHCP exactly as it would need to for an echo -
 so the missing piece is the ICMP/report layer, not the switching layer.
