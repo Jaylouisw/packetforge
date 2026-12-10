@@ -86,5 +86,7 @@ HPE's own label says "2p 1G Base-T ports" and the store page lists the PoE count
 * **Per-slot PoE on the 740 W chassis.** It is a fixed 950 W supply, so there is no second figure to
   publish; the 6200M two-supply question does not arise on this row.
 * **The 4SFP (non-plus) 6200F rows** (S0M81A-S0M85A and the S0G1xA TAA twins) are 1G SFP uplink
-  variants already visible in Table 5; they are not modelled yet, and they are a different uplink
-  group again (four 1G SFP cages), not aliases of the four SFP+ rows.
+  variants already visible in Table 5; they are a different uplink group again (four 1G SFP cages),
+  not aliases of the four SFP+ rows. **Modelled 2026-12-10** - see
+  `research/aruba-cx-6200f-1g-sfp-family.md`, which also moved S0G17A off the JL728A alias list: the
+  Installation Guide says that SKU has 4p 1G SFP ports, i.e. it is this 1G-SFP panel's TAA twin.
