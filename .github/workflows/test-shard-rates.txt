@@ -109,36 +109,69 @@
 # the parent cut (111 suites at 211 is 23.4 s against a 17.5 s share) and the fallback for
 # a piece this file does not name, not a weight any shard is given.
 #
-a 125
-b 233
-c 220
-d 111
-e 103
-f 173
-g 89
-h 129
-i 125
-j 225
-l 135
-m 136
-n 113
-o 90
-p 202
-q 258
-r 168
-s 211
-t 125
-u 100
-v 87
-w 838
-y 233
-sc 108
-se 449
-sf 225
-sh 114
-sk 100
-so 217
-sp 172
-st 272
-su 128
-sw 113
+# A THIRD COLUMN: one table per runtime leg, measured 2026-12-10.
+#
+# Until now both legs read the same weight for a bucket, which is only right if the two
+# runtimes scale every bucket the same way. They do not. Pooled over the six runs
+# 48417275650, 48428127800, 48428609697, 48432593944, 48434470903 and 48437805541 (both
+# legs, 72 shards, 384 `N suite(s) in S s` lines, sum(wall)/sum(count) exactly as above),
+# `p` costs 232 ms a suite on Node 22 and 169 on Node 24 and `f` 224 against 170, while
+# `st` is the other way round - 247 against 308. One number for both legs therefore
+# over-charges `p` and `f` on the Node 24 leg (its 51 `p` suites at 232 read as 11.8 s
+# when that leg spends 8.6) and under-charges them on Node 22, so the shard that draws
+# `p f` is the pole on one leg and merely average on the other.
+#
+# So column 2 is the Node 22 rate and column 3 the Node 24 rate, and `ci.yml` reads the
+# column for the leg it is running: `matrix.node` 22 -> 2, anything else -> 3, and a row
+# with no third field falls back to column 2, so a stale copy of this file cannot zero a
+# weight. Nothing else changed - the units, the cut of an over-share bucket, the greedy
+# placement and the `s` threshold are the same, and both legs still run all 683 suites.
+#
+# What it bought, scored the one way that is not the table marking its own homework (each
+# run's two legs assigned by a table fitted on the *other five* runs and priced with that
+# run's own measured unit walls): the pole over the twelve shards goes 24.2 s mean and
+# 26.1 s worst to 22.6 s mean and 23.3 s worst, better on all six runs (48417275650
+# 23.3 -> 23.0, 48428127800 24.0 -> 22.1, 48428609697 24.4 -> 22.4, 48432593944
+# 24.4 -> 22.5, 48434470903 22.9 -> 22.0, 48437805541 26.1 -> 23.3), and on each leg
+# alone: Node 22 23.8 -> 22.4 mean, Node 24 21.9 -> 20.7.
+#
+# A bucket with fewer than 72 pooled samples in a leg (two a suite, twelve suites a leg -
+# `g`'s 3, `j`'s 3, `q`/`y`/`sf`/`so`/`sk` at 1, `sc`'s 2, `su`'s 3, `sp`'s 5, `sw`'s 6)
+# keeps the shared rate it had: those differences (`g` 111 against 83, `y` 283 against
+# 233) are one or two suites on one box, which is the noise this file exists to average
+# out. `s` stays 211 in both columns for the reason above - a threshold and a fallback,
+# not a weight. Refresh both columns together, from the same runs, by the same rule.
+#
+a 138 137
+b 229 224
+c 214 212
+d 125 113
+e 103 103
+f 224 170
+g 89 89
+h 132 125
+i 126 128
+j 225 225
+l 139 147
+m 125 133
+n 128 128
+o 112 110
+p 232 169
+q 258 258
+r 181 162
+s 211 211
+t 157 141
+u 115 111
+v 95 98
+w 838 838
+y 233 233
+sc 108 108
+se 456 456
+sf 225 225
+sh 133 121
+sk 100 100
+so 217 217
+sp 172 172
+st 247 308
+su 128 128
+sw 113 113
