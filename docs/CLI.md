@@ -423,7 +423,7 @@ takes back.
 |---|---|
 | hostname | `hostname <name>` |
 | interfaces | `interface <name>` block: description, `speed`, `duplex`, `clock rate <bps>` (a serial DCE), `encapsulation dot1q <vlan> [native]` (a subinterface), `ip address`, switchport VLAN/trunk, `channel-group`, `ip access-group`, `ip nat inside` / `ip nat outside`, `shutdown`, `vrrp <vrid> …`. A console or aux socket gets **no** block: a box writes its settings under `line con 0` / `line aux 0`, not as an interface |
-| VLAN table | `vlan <id>`, or `vlan <id> <text>` with the name on the same line, and the name only when it is not the one a switch makes up for itself (`VLANxxxx`, zero-padded, and `default` for VLAN 1) - a file omits every value the box would have chosen, which is the rule stated below with the bridge priority as its one exception. VLAN 1 therefore writes no line at all, and a name typed as `VLAN0030` is dropped exactly as a generated one is. No `name` keyword is printed: `name` is a VLAN sub-mode command this console does not have, so the one-line form is the only one its parser takes back (`research/running-config-vlan-default-name.md`) |
+| VLAN table | `vlan <id>`, or `vlan <id> <text>` with the name on the same line, and the name only when it is not the one a switch makes up for itself (`VLANxxxx`, zero-padded, and `default` for VLAN 1) - a file omits every value the box would have chosen, which is the rule stated below with the bridge priority as its one exception. VLAN 1 therefore writes no line at all, and a name typed as `VLAN0030` is dropped exactly as a generated one is. `<text>` is one word: a box's field is `name vlan-name`, so a name with a space in it is refused and never reaches the file (`research/vlan-name-space.md`). No `name` keyword is printed: `name` is a VLAN sub-mode command this console does not have, so the one-line form is the only one its parser takes back (`research/running-config-vlan-default-name.md`) |
 | DHCP pools | `ip dhcp pool <name>` block: network, range, default-router, dns-server, excluded-address, lease, `host <addr> <mac>` |
 | DNS zones | `dns zone <apex>` followed by `dns add <name> <type> <value>` |
 | ACLs | `access-list <id> <rule>` |
@@ -3507,7 +3507,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6033`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6052`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5037,7 +5037,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3320`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3339`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3358-3444`:
 
 ```
@@ -5335,7 +5335,7 @@ sw1(config)#vlan 20 name lab
 VLAN 20 created (name: name lab)      <- and every screen that lists names showed it
 ```
 
-Now the keyword is read as a keyword, so `vlan 20 name lab`, `vlan 20 lab` and `vlan 20` mean what they say (`lab`, `lab`, `VLAN0020`); a two-word name still survives whole; `vlan 40 name-lab` is not eaten because the word only counts in front; and `vlan 20 name` with no text is refused as incomplete without writing anything.
+Now the keyword is read as a keyword, so `vlan 20 name lab`, `vlan 20 lab` and `vlan 20` mean what they say (`lab`, `lab`, `VLAN0020`); a name is one word, so a second word is refused rather than stored (below); `vlan 40 name-lab` is not eaten because the word only counts in front; and `vlan 20 name` with no text is refused as incomplete without writing anything.
 
 There is no vlan sub-mode in this model, so IOS's two-line form meets a hint instead of a bare refusal:
 
@@ -5369,6 +5369,31 @@ otherwise, this command does nothing" (VLAN Command Reference, Cisco IOS XE Rele
 is *not* the vendor's is the wording: a box prints nothing for either case, because there is no receipt for a
 no-op, so `already exists` and `renamed` are this console's sentences, in the shape the static-route bullet
 above uses for a line typed twice.
+
+A name is **one word**, and a second one is not a longer name:
+
+```
+sw1(config)#vlan 30 name lab users
+% VLAN name "lab users" is 2 words: a box takes one word here, and refuses the line at "users" - nothing was changed
+  a VLAN name is 1-32 characters and one word: `vlan 30 name <word>`
+```
+
+Both grammars spell the operand as a single token - `vlan {vlan-id [name vlan-name]}`, "vlan-name - Specifies the
+VLAN name. (range: 1-32 characters)", and the sub-mode `name string`, "a unique name ... (Length: 1-32 characters)"
+(Catalyst 1300 CLI Guide, VLAN Commands; the VLAN table's own `name` operand, "an ASCII string from 1 to 32
+characters", Catalyst 2960-X 15.2(3)E VLAN Command Reference) - and a box's parser stops at the second word:
+`Switch(config-vlan)#Name VLAN 10` answers `% Invalid input detected at '^' marker.` with the caret under the `10`,
+not under `Name`
+([Network Engineering Stack Exchange #53767](https://networkengineering.stackexchange.com/questions/53767/naming-a-vlan-with-a-space-in-name)),
+and the answers to it are `name VLAN_10`. This console joined every word after the id, so it stored and printed a
+name no box holds; the sentence now names the whole typed name, counts its words, names the word the line stops at,
+and says nothing was written - no creation, no rename, no receipt. `vlan 30 lab users` (the keyword-less spelling)
+is the same field and the same answer. No caret line is printed: this console answers with sentences of its own
+rather than the vendor's parser line (the policy at the top of `engine/cli.js`), and the one thing the sentence has
+to carry is which word stopped the line. What is *not* settled is a **quoted** name - one comment on that thread
+says `name "VLAN 10"` works on some images - so the quotes are treated as ordinary characters and
+`vlan 30 name "VLAN 10"` is refused as two words; `research/vlan-name-space.md` records the gap and what would
+close it.
 
 ### `do show vlan` rejected the command it was given
 
