@@ -7,6 +7,9 @@ const ifaceName = require('./iface-name');
 const net = require('./net');
 // The lease state's one JSON shape lives with the module that owns the lease state (#1465).
 const dhcpLib = require('./dhcp');
+// An access-list entry a document states is either kept or explained, and the rule for which is the matcher's
+// (`aclEntryProblem`), not the loader's (#2202).
+const aclLib = require('./acl');
 
 // Expand a device spec's interfaces into a flat list.
 //
@@ -72,6 +75,83 @@ function documentStampProblem(doc) {
     }
   }
   return '';
+}
+
+// Every restored access-list entry is kept or explained (#2202, at the load door).
+//
+// The prompt refuses `range` and `neq` - the two IOS port operators this console has no match arm for - so its
+// own parser cannot write an entry carrying one. A hand-edited or foreign document can, and this loader copied
+// `config.acls` through untouched, which produced the worst of both readings at once: `show running-config`
+// printed `permit tcp any any range 80 443` back as configuration - a line the console itself refuses to type,
+// so the lab could not be replayed from its own config, the fault #1413 fixed for an address - while
+// `portMatches()` answered `false` for the operator it had no arm for, so the permit permitted nothing and not
+// even a counter moved.
+//
+// The entry is dropped and the document is told, like an address no port can have. What a packet does is
+// unchanged: an entry with no match arm could never match, so dropping it moves no verdict.
+//
+// A list left with no entries goes with it, and with the `ip access-group` lines that applied it. An empty list
+// prints no `access-list` line at all, so a binding left behind would print `ip access-group 100 in` under an
+// interface with no group anywhere in the file - a configuration that cannot be typed back either.
+function restoreAcls(dev) {
+  const issues = [];
+  const lists = dev.config && dev.config.acls;
+  if (!lists || typeof lists !== 'object' || Array.isArray(lists)) return issues;
+  for (const key of Object.keys(lists)) {
+    const entries = lists[key];
+    if (!Array.isArray(entries)) continue;
+    const kept = [];
+    const refused = [];
+    entries.forEach(function (entry, index) {
+      const problem = aclLib.aclEntryProblem(entry);
+      if (!problem) { kept.push(entry); return; }
+      const seq = Number(entry && entry.sequence);
+      refused.push('entry ' + (Number.isFinite(seq) && seq > 0 ? seq : (index + 1) * 10) +
+        ' (' + problem.message + ')');
+    });
+    if (!refused.length) continue;
+    const where = 'access list ' + key + ' of ' + dev.id + ': ' + refused.join(', ');
+    if (kept.length) {
+      lists[key] = kept;
+      issues.push({
+        severity: 'warning', code: 'E_ACL_ENTRY_NOT_RESTORED', device: dev.id,
+        message: where + ' - not restored, because it would be printed as a rule no packet can match' +
+          '; the list keeps ' + kept.length + ' of its ' + entries.length + ' entries'
+      });
+    } else {
+      delete lists[key];
+      const wasApplied = unbindAcl(dev, key);
+      issues.push({
+        severity: 'warning', code: 'E_ACL_ENTRY_NOT_RESTORED', device: dev.id,
+        message: where + ' - not restored, because it would be printed as a rule no packet can match' +
+          '; and the list held nothing else, so it was dropped' +
+          (wasApplied.length
+            ? ', together with the `ip access-group ' + key + '` on ' + wasApplied.join(', ') +
+              '; that interface filters nothing now'
+            : '')
+      });
+    }
+  }
+  return issues;
+}
+
+// Drop every binding that points at `key`, and answer the interfaces it was applied to.
+function unbindAcl(dev, key) {
+  const names = [];
+  const bindings = dev.aclBindings;
+  if (!bindings || typeof bindings !== 'object' || Array.isArray(bindings)) return names;
+  for (const iface of Object.keys(bindings)) {
+    const bind = bindings[iface];
+    if (!bind || typeof bind !== 'object') continue;
+    let touched = false;
+    for (const dir of Object.keys(bind)) {
+      if (String(bind[dir]) === String(key)) { delete bind[dir]; touched = true; }
+    }
+    if (!touched) continue;
+    names.push(iface);
+    if (!Object.keys(bind).length) delete bindings[iface];
+  }
+  return names;
 }
 
 function cableProblem(link, topo) {
@@ -878,6 +958,12 @@ addDevice(spec, id) {
         const issue = restoreAddress(iface);
         if (issue) topo.loadIssues.push(issue);
       }
+    }
+
+    // An access-list entry this build cannot enforce is dropped and explained, like an address no port can
+    // have. The entry would otherwise be printed back by `show running-config` as a rule no packet can match.
+    for (const dev of topo.devices.values()) {
+      for (const issue of restoreAcls(dev)) topo.loadIssues.push(issue);
     }
 
     // Assign MACs: the ones the document states are kept, and anything it left unsaid is numbered, so the board is

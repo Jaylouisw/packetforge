@@ -211,6 +211,26 @@ function portMatches(spec, pkt) {
   return false;
 }
 
+// The one fault a restored entry can carry that no packet survives: a port operand with no match arm.
+//
+// `portMatches()` answers `false` for an operator it has no arm for, so a permit entry carrying one permits
+// nothing - and no counter moves to say so. The prompt refuses both operators that can put an entry in this
+// state (`range` and `neq`, #2202), so only a hand-edited or foreign document can carry one; the load door asks
+// this before it adopts one, rather than printing a rule back that it cannot enforce (topology.js).
+function aclEntryProblem(entry) {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+  const port = entry.port;
+  if (!port || typeof port !== 'object' || Array.isArray(port)) return null;
+  const op = port.op === undefined || port.op === null ? '' : String(port.op);
+  if (PORT_OPS.indexOf(op) !== -1) return null;
+  return {
+    code: 'E_PORT_OP',
+    op: op,
+    message: 'port operator "' + op + '" is not modelled - this console matches one destination port with ' +
+      'eq, gt or lt, so no packet can match the entry as written'
+  };
+}
+
 // ---------------------------------------------------------------------------
 // parsing
 // ---------------------------------------------------------------------------
@@ -699,5 +719,6 @@ module.exports = {
   numberedEntries,
   displayBody,
   displayPortName,
-  spellPorts
+  spellPorts,
+  aclEntryProblem
 };
