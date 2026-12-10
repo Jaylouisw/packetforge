@@ -277,12 +277,26 @@ sw1#show access-lists 101
 % show access-lists 101 has no per-list form here: a box prints one list by its number or name, and this console prints every list - `show access-lists` prints them all, each block headed by its number
 
 sw1#show vlan id 20
-% show vlan id 20 has no per-VLAN form here: a box prints one VLAN by its id, and this console prints every VLAN - `show vlan` prints them all, and the Id column is the VLAN number
+% show vlan id 20 has no per-VLAN form here: a box prints one VLAN by its id, and this console prints every VLAN - `show vlan` prints them all, and the VLAN column holds the id
+
+sw1#show vlan mtu 20
+% show vlan mtu 20 has no per-VLAN form here: a box prints one VLAN's MTU by its id; this console prints every VLAN - the MTU is in the media table the full `show vlan` prints, and `show vlan brief` carries no such field
+
+sw1#show vlan id
+% Incomplete command: show vlan id <vlan-id> - `show vlan` prints every VLAN
 ```
 
 `show access-lists 101` answered `does not take "101"` and `show vlan id 20` answered `does not take "id 20"`, the
 sentence `show etherchannel 1` used to answer before that number became a filter - and the fault named there: a
-refusal that teaches an operator their box lacks a word it has. Only a selector moves; a tail no box takes keeps
+refusal that teaches an operator their box lacks a word it has. `show vlan mtu 20` answered `does not take
+"mtu 20"` long after `id` and `name` moved, though `mtu vlan-id` is the fourth spelling on the same vendor syntax
+line, and a selector typed with no operand - `show vlan id` - answered the same way, saying the command does not
+take a word whose *operand* was what it lacked; that shape is now `% Incomplete command`.
+
+The column a refusal points at has to be one the table prints. `show vlan`'s header is `VLAN Name Status Ports`,
+and these sentences used to end `the Id column is the VLAN number` - an index to a column that is not on the page,
+in a console whose refusals exist to save the reader from hunting through 52 rows. Each sentence now names the
+column that holds the answer, or the view that prints it when the brief table has no such column. Only a selector moves; a tail no box takes keeps
 `does not take`, as `show vlan 999` (the vendor's syntax is `id 999`), `show vlan brief 20` and
 `show access-lists 101 extra` do. Printing the selected rows is `docs/plans/table-selectors.md`'s work and waits
 on Jay's approval there; these tables still print every row.

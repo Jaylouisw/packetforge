@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`show vlan` refused two shapes of its own selectors as words the command lacks, and pointed at a column it
+  does not print.** `show vlan mtu 20` answered `% show vlan does not take "mtu 20": every VLAN is listed - the Id
+  column is the VLAN number`, though `mtu vlan-id` is the fourth spelling on the vendor's own syntax line -
+  `show vlan {brief | id vlan-id | name vlan-name | mtu vlan-id}` - which this console already quotes to itself,
+  so the sentence taught an operator their box lacks a selector it has (#2209 named exactly that fault, and `id`
+  and `name` had moved while `mtu` did not). A selector with no operand was the same sentence: `show vlan id` said
+  the command does not take `id`, when the id was what the line lacked. And every one of these sentences ended
+  `the Id column is the VLAN number` - `show vlan`'s header is `VLAN Name Status Ports`, so the pointer named a
+  column that is not on the page. All three now answer honestly: one operand is refused as a form naming the
+  column that holds the answer (`VLAN` for an id, `Name` for a name) or, for `mtu`, the media table the full
+  `show vlan` prints since the brief table carries no MTU; a bare selector answers
+  `% Incomplete command: show vlan id <vlan-id>` in this console's shape for a missing operand; and the generic
+  path points at the `VLAN` column. Nothing starts printing - `show vlan id <n>` is still docs/plans/
+  table-selectors.md's work and still needs Jay's approval. test/show-table-narrowing-refusal.test.js (64
+  checks, 15 of them new); docs/CLI.md; docs/plans/table-selectors.md.
+
 - **A saved lab read back an access-list entry whose port was not a port number.** #2223 stopped restoring an
   entry with a port *operator* this console has no match arm for (`range`, `neq`), but the check stopped reading at
   the operator: `portMatches()` also answers `false` for a value that is not a whole number in 0-65535, so a

@@ -12,6 +12,15 @@ now name the form (`% show vlan id 20 has no per-VLAN form here: ...`). Nothing 
 selectors prints yet, so every measurement and step below stands, and step 5 no longer has to explain the old
 sentence.*
 
+*2026-12-10 (#2229): three more shapes of that same sentence were still wrong. `show vlan mtu 20` answered
+`does not take "mtu 20"` although `mtu vlan-id` is the fourth spelling on the syntax line quoted above; a selector
+with no operand (`show vlan id`) answered the same way, saying the command lacked a word whose operand was what
+it lacked; and every one of these sentences ended `the Id column is the VLAN number`, a column `show vlan` has
+not got - its header is `VLAN Name Status Ports`. `mtu` now gets the form sentence (naming the media table the
+full `show vlan` prints, since the brief table carries no MTU), a bare selector answers `% Incomplete command:
+show vlan id <vlan-id>`, and the pointer names `VLAN`, `Name` or the media table as the selector asks. Still no
+selector prints: steps 1-4 below are untouched.*
+
 This console's documented rule for a word a table cannot use is `docs/CLI.md:199`: the word is refused,
 *"and where a narrower question has an answer, the refusal names the command that gives it"*. The rule is
 sound, and the three tables below cannot follow it, because the narrower question has no command here at
@@ -21,9 +30,11 @@ Measured today on an Aruba 2530-48 with two hosts (one frame each way, VLAN 20 n
 
 ```
 sw1# show vlan id 20
-% show vlan does not take "id 20": every VLAN is listed - the Id column is the VLAN number
+% show vlan id 20 has no per-VLAN form here: a box prints one VLAN by its id, and this console prints every VLAN - `show vlan` prints them all, and the VLAN column holds the id
 sw1# show vlan name SALES
-% show vlan does not take "name SALES": every VLAN is listed - the Id column is the VLAN number
+% show vlan name SALES has no per-VLAN form here: a box prints one VLAN by its name, and this console prints every VLAN - `show vlan` prints them all, and the Name column holds the name
+sw1# show vlan mtu 20
+% show vlan mtu 20 has no per-VLAN form here: a box prints one VLAN's MTU by its id; this console prints every VLAN - the MTU is in the media table the full `show vlan` prints, and `show vlan brief` carries no such field
 sw1# show mac address-table vlan 20
 % show mac address-table does not take "vlan 20": use `show mac address-table interface <port>` for one port
 sw1# show mac address-table address 02:00:00:00:02:00
@@ -36,7 +47,7 @@ sw1# show arp 10.0.0.3
 
 | fact | evidence |
 |---|---|
-| the VLAN table takes `brief` and nothing else | `shortenedKeyword()` `engine/cli.js:431`, used at `:7391`; every other tail falls to the refusal at `:7392-7398`, which is reached by `id`, `name` and `mtu` alike |
+| the VLAN table takes `brief` and nothing else | `shortenedKeyword()` `engine/cli.js:431`, used in the `vlan` arm; every other tail is refused there, and `id`, `name` and `mtu` are refused as the vendor's own selectors (`perVlanFormRefusal()`, #2209/#2229), each naming the column or view that holds the answer |
 | `brief` takes no id either | `:7396-7398` - `show vlan brief 20` is `% show vlan brief does not take "20": every VLAN is listed` |
 | one MAC-table criterion is implemented, and only one | tail parser `:7944-7957` accepts `interface`/`int` and refuses everything else at `:7948-7949`; the filter itself is `:7989` |
 | the MAC table's closing line already speaks the language of a criterion | `Total Mac Addresses for this criterion: N` `:8009`; reserved CPU rows are dropped from any filtered view `:7979`, and an empty filter says `(no entry learned on <port>)` `:7993` |
@@ -49,8 +60,8 @@ sw1# show arp 10.0.0.3
 
 ## What is missing, ranked
 
-1. **`show vlan id <n>`.** The most-asked membership question there is, and the refusal's advice ("the Id
-   column is the VLAN number") is an index, not an answer: the port list is the whole point of the view.
+1. **`show vlan id <n>`.** The most-asked membership question there is, and the refusal's advice ("the `VLAN`
+   column holds the id") is an index, not an answer: the port list is the whole point of the view.
 2. **`show mac address-table vlan <n>` and `address <mac>`.** The vendor's syntax is
    `show mac address-table [address <mac>] [interface <intf>] [vlan <id>]`; one of the three works, and the
    closing "for this criterion" line implies the other two do.
@@ -75,7 +86,8 @@ multi-VLAN table already does (`:7423-7427`).
 
 **2. `show vlan name <name>` - S - needs Jay's approval.** Same arm and renderer. The lookup is
 case-insensitive over `dev.config.vlans`; an unknown name is refused with the name typed, not with the table.
-No `mtu <id>`: the MTU lives in the media table this console prints only in the full view.
+No `mtu <id>` in this plan: the MTU lives in the media table this console prints only in the full view,
+and `show vlan mtu <id>` is refused as a form (#2229) rather than silently answered with the whole table.
 
 **3. `show mac address-table vlan <n>` and `address <mac>` - S - needs Jay's approval.** Extend the tail
 parser at `:7944` to the vendor's three criteria, in any order; `only` becomes a predicate rather than a port
