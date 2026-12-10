@@ -259,14 +259,14 @@ entry it returns is either a device with at least one named port or an error tha
 
 ## What is in the catalogue
 
-**2,525 models across 258 vendors**, and it grows every time somebody's hardware is
+**2,529 models across 258 vendors**, and it grows every time somebody's hardware is
 added. The largest vendors and categories by model count, in descending order:
 
 | vendor | models | | category | models |
 |---|---:|---|---|---:|
 | Ubiquiti | 367 | | switch | 494 |
 | MikroTik | 362 | | router | 388 |
-| Huawei | 103 | | L3 switch | 362 |
+| Huawei | 103 | | L3 switch | 366 |
 | Aruba | 100 | | wireless | 216 |
 | Cisco | 95 | | point-to-point | 216 |
 | Teltonika | 88 | | IoT | 125 |
