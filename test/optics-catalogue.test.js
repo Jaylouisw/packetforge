@@ -126,5 +126,48 @@ console.log('\nEvery 1G optic an SFP cage offers is a part a vendor sells:');
     'and it is the 1310 nm / 40 km part, not a 10 km LX under another name');
 }
 
+console.log('\nEvery 400G optic a QSFP-DD cage offers is a part a vendor sells:');
+{
+  // The 1G block above pins the bottom of the range; this pins the top. `CAGE_MEDIA.qsfpdd`
+  // names 400GBASE-DR4 and 400GBASE-FR4, and 2,690 ports across 27 models in devices/ run at 400G
+  // on that cage - Arista 7800R3 line cards, Huawei NetEngine 8000, Nvidia QM9700, Dell, 
+  // Celestica and Edgecore switches. The
+  // catalogue sold nothing above 100G, so both ends of a 400G run could be cabled and neither
+  // could be named: the inspector answered with a standard and an empty part.
+  const mediaModel = require('../engine/media');
+  const offered = mediaModel.CAGE_MEDIA.qsfpdd(400000) || [];
+  const fibre = offered.filter(function (id) {
+    const m = mediaModel.MEDIA[id];
+    return m && m.family === 'fiber' && Number(m.speedMbps) === 400000;
+  });
+  ok(fibre.indexOf('400gbase-dr4') !== -1 && fibre.indexOf('400gbase-fr4') !== -1,
+    'the QSFP-DD cage offers both 400G fibre media (' + fibre.join(', ') + ')');
+
+  const missing = fibre.filter(function (id) {
+    const name = String(mediaModel.MEDIA[id].name).toUpperCase();
+    return !parts.some(function (t) {
+      return Number(t.speedMbps) === 400000 &&
+        String(t.standard || '').toUpperCase().split(/[\s/]/)[0] === name;
+    });
+  });
+  ok(missing.length === 0, 'and each of the ' + fibre.length + ' resolves to a real part' +
+    (missing.length ? ' (none for ' + missing.join(', ') + ')' : ''));
+
+  const dr4 = parts.filter(function (t) { return t.standard === '400GBASE-DR4'; })[0];
+  ok(!!dr4, 'the catalogue sells a 400GBASE-DR4 module' + (dr4 ? ' (' + dr4.partNumber + ')' : ''));
+  // Parallel 400G-DR4 is MPO-12 *APC*; its flat-ferrule neighbours (SR4, SR4.2) are UPC. A
+  // catalogue that wrote "mpo" and stopped would let an APC module be quoted against a UPC trunk.
+  ok(!!dr4 && Number(dr4.reachM) === 500 && Number(dr4.wavelengthNm) === 1310 && dr4.polish === 'apc',
+    'and it is the MPO-12 APC / 1310 nm / 500 m part');
+
+  const fr4 = parts.filter(function (t) { return t.standard === '400GBASE-FR4'; })[0];
+  ok(!!fr4, 'the catalogue sells a 400GBASE-FR4 module' + (fr4 ? ' (' + fr4.partNumber + ')' : ''));
+  ok(!!fr4 && Number(fr4.reachM) === 2000 && fr4.connector === 'lc' && fr4.fiber === 'smf',
+    'and it is the duplex-LC / 2 km single-mode part');
+
+  ok(optical.transceiversForCage('qsfpdd').length >= 2,
+    'both are listed as fitting a QSFP-DD cage (' + optical.transceiversForCage('qsfpdd').length + ' parts)');
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

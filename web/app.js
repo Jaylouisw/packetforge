@@ -2286,6 +2286,12 @@
     'QSFP-100G-SR4-S|qsfp28|100GBASE-SR4|100000|100|MPO/UPC|850',
     'QSFP28-LR4-100G|qsfp28|100GBASE-LR4|100000|10000|LC/UPC|1310',
     'QSFP28-IR4-100G|qsfp28|100GBASE-CWDM4|100000|2000|LC/UPC|1310',
+    // QSFP-DD 400G. The cage table offers 400GBASE-DR4 and 400GBASE-FR4 and 2,690 ports
+    // across 27 models run at 400G on that cage; these are the two modules Cisco publishes for
+    // them, so a 400G link can name what is in each end. DR4 is MPO-12 and APC - the ferrule
+    // is part of the part, not a detail of the trunk.
+    'QDD-400G-DR4-S|qsfpdd|400GBASE-DR4|400000|500|MPO/APC|1310',
+    'QDD-400G-FR4-S|qsfpdd|400GBASE-FR4|400000|2000|LC/UPC|1310',
     'GSFP-43-20C|sfp|GPON OLT Class C+ (ITU-T G.984.2)|2488|20000|SC/UPC|1490',
     'XGS-SFP-52-20N2I|sfp+|XGS-PON OLT Class N2 (ITU-T G.9807.1)|9953|20000|SC/UPC|1577',
     'GSFP-34-20B-I|sfp|GPON ONU Class B+ (ITU-T G.984.2)|2488|20000|SC/UPC|1310',
