@@ -1,0 +1,327 @@
+{
+  "vendor": "dell",
+  "model": "N3024F",
+  "label": "Dell PowerSwitch N3024F",
+  "category": "l3-switch",
+  "description": "Dell PowerSwitch N3024F - 24x 1G SFP fibre access ports (1000BASE-SX/LX or 100BASE-FX), 2x 10G SFP+ uplinks and 2x 1G RJ45 combo ports, expansion bay empty, 212 Gbps stated fabric, full L3, no PoE.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "interfaces": [
+    {
+      "name": "Gi1/0/1",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/2",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/3",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/4",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/5",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/6",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/7",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/8",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/9",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/10",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/11",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/12",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/13",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/14",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/15",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/16",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/17",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/18",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/19",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/20",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/21",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/22",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/23",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/24",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/25",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/26",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "Te1/0/1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/0/2",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "aliases": [
+    "PowerSwitch N3024F",
+    "Dell Networking N3024F"
+  ],
+  "sourceUrl": "https://dl.dell.com/manuals/common/Networking_NxxUG_en-us.pdf",
+  "sources": [
+    "https://dl.dell.com/manuals/common/Networking_NxxUG_en-us.pdf",
+    "https://i.dell.com/sites/doccontent/shared-content/data-sheets/en/Documents/Dell-Networking-Campus-Quick-Reference-Guide.pdf",
+    "http://www.sws.cz/prod_img/dell/networking/dell-networking-n3000-series-spec-sheet.pdf"
+  ],
+  "fabric": {
+    "capacityMbps": 212000,
+    "kind": "switching fabric",
+    "note": "212,000 Mbps, the 212 Gbps full-duplex figure the spec sheet prints for N3024/N3024F/N3024P. As on the copper model it is 2.3x the port sum (24x1G + 2x10G + 2x1G = 46 Gbit/s), so it is recorded and never used to infer ports. The same figures appear in Dell's own Campus Networking Quick Reference: the N3000 row prints switch capacity 212/260/212/212/260 Gbps and forwarding 158/193/158/158/193 Mpps for N3024/N3048/N3024F/N3024P/N3048P."
+  },
+  "notes": "The fibre-first member of the family. User guide p.148: \"The Dell EMC Networking N3024F front panel provides 24 Gigabit Ethernet 100BASE-FX/1000BASE-X SFP ports plus two 1000BASE-T combo ports\"; and \"The combo ports are SFP on the Dell EMC Networking N3000 Series and 1000BASE-T on the Dell EMC Networking N3024F switch\" - so on this model the combo pair is copper while the 24 access positions are cages. Spec sheet p.2: \"N3024F: 24x 1000-SX (up to 500m distance) or 1000-LX (up to 10km distance) SFP GbE ports, 2x SFP+ ports, 2x GbE combo media ports, 1x hot swap expansion module bay, 1x 200W PSU included\" - the sheet names only the 1G optics while the guide also lists 100BASE-FX, which is why speedCaps carries 100 and 1000. The figure caption on p.146 mislabels these 24 positions \"10/100/1000BASE-T Ports\"; the body text and the SKU line both say SFP, and the body text is what is modelled. The two combo positions are modelled as separate 1G positions beside the access block: the Dell SKU listing counts them apart from the 24 or 48 (spec sheet p.2), while the user guide says a combo port \"automatically selects the active media\" (p.148) - which front-panel position it shadows is printed nowhere, and the stated 212/260 Gbps fabric does not decompose to say (see the fabric note). No comboWith pairing is claimed, so a lab may cable a combo position and every access port at once: that is the gap, not a reading. Expansion bay empty; rear stacking ports and USB socket not modelled. Port names: Gi1/0/1-24 (cages), Gi1/0/25-26 (copper combo), Te1/0/1-2 (SFP+) - this catalogue's numbering, since the guide prints no index for either pair. Read 2026-12-10. The SKU line (port split, expansion bay, shipped PSU) is quoted from Dell's 2013 N3000 series spec sheet, which Dell no longer serves at a stable URL; the copy read here is the reseller mirror in `sources` (file Dell_Networking_N3000_Series_spec_sheet.pdf, November 2013, version 1.0). The user guide and the campus quick reference are Dell-hosted."
+}
