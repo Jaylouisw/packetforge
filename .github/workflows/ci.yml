@@ -1175,10 +1175,11 @@ jobs:
       # events in that window answer `__typename: PullRequest`, and every issue close is a
       # person's (docs/CI.md, *The close the platform does not make*).
       #
-      # Untested, and cheap to test: a scope the merge does not read is a scope nothing uses.
-      # The first `Fixes #N` merge after this line either closes its issue or does not, and
-      # the answer is read back from the issue's own timeline. Until it does, a run that
-      # merges closes the issue itself - the docs say so in the same place.
+      # Answered, and the scope is what was missing: with this line, the first merge to carry it
+      # (#2238, 05:47:32) closed its issue #2237 two seconds later - `github-actions[bot]`, with a
+      # commit id, on the issue's own timeline - which is the first platform close this repository
+      # has had. Without it, 33 keyword merges left 33 issues open. Removing the line is what makes
+      # that stop, which is what test/ci-merge-gate.test.js fails on.
       issues: write
     env:
       # A merge performed with the run's own GITHUB_TOKEN does not start the `push` run on
