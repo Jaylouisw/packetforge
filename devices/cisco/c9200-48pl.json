@@ -1,0 +1,106 @@
+{
+  "vendor": "cisco",
+  "model": "C9200-48PL",
+  "label": "Catalyst 9200-48PL",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9200-48PL - 48x 1G RJ-45 all PoE+-capable at a partial budget (30 W a port), network module slot shown with a C9200-NM-4X (4x 1G/10G SFP+) fitted, 176 Gbps switching capacity, StackWise-160.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "vlan",
+    "lacp",
+    "stp",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": true,
+    "poeOutClass": "PoE+"
+  },
+  "interfaces": [
+    {
+      "name": "Te1/1/1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/1/2",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/1/3",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/1/4",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "fabric": {
+    "capacityMbps": 176000,
+    "kind": "switching fabric",
+    "note": "176 Gbps switching capacity (336 Gbps with StackWise-160 stacking), 130.95 Mpps forwarding (250 Mpps stacked) - data sheet Table 9."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/hardware/install/b-c9200-hig/product_overview.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/software/release/17-14/configuration_guide/int_hw/b_1714_int_and_hw_9200_cg/configuring_interface_characteristics.html"
+  ],
+  "notes": [
+    "Port census, PoE totals and power supplies: Cisco Catalyst 9200 Series data sheet, Table 2 (switch configurations: \"C9200-48PL | 48 Ports partial PoE+ | Modular uplink options | PWR-C6-600WAC | FRU redundant\") and Table 4 (PoE+ power with primary and secondary power supplies); per-model chassis description and StackWise-160 in the Catalyst 9200 Hardware Installation Guide, Table 2 (\"Stackable 48x1G PoE+ ports; 4x1G and 4x10G network modules for uplink ports; 2 power supply slots; 2 field-replaceable fans; supports StackWise-160\").",
+    "Network module slot: data sheet Table 3 names C9200-NM-4G (4x 1G), C9200-NM-4X (4x 1G/10G), C9200-NM-2Y (2x 25G) and C9200-NM-2Q (2x 40G), plus C9200-NM-BLANK (\"No network module\"). A chassis ships with the blank unless a module is ordered, so the four Te1/1/1-4 cages here are this spec's stated configuration, not a shipped default; the 2Y and 2Q are supported only on the PXG models (Table 3, footnote 1), so they are not offered on this SKU. Ports sit in module 1 with their own numbering, the rule the 9200 interface guide states: \"uplink ports are 1 ... if the device has 24 10/100/1000 ports, the SFP module ports are GigabitEthernet1/1/1 through GigabitEthernet1/1/4 or TenGigabitEthernet1/1/1 through TenGigabitEthernet1/1/4.\"",
+    "Stacking: StackWise-160, 160 Gbps, C9200-STACK-KIT, up to 8 members, and only with \"Other C9200 models with same license level\" (data sheet Table 5) - a modular C9200 does not stack with a fixed C9200L (StackWise-80) or with any other Catalyst switching series.",
+    "Power supplies: the data sheet prints PWR-C6-600WAC as the default; the hardware installation guide's power supply matrix accepts either the PWR-C5-125WAC/600WAC/1KWAC or the PWR-C6 equivalent on this chassis, and the PWR-C6-715WDC= DC supply is also listed (485 W single). Two supply slots, field-replaceable fans.",
+    "Console and management: USB mini-Type B console plus the RJ-45 console, one 10/100/1000BASE-T RJ-45 Ethernet management port (a VRF interface), USB Type A storage ports and a blue beacon/UID button on the front panel (Hardware Installation Guide, \"Front Panel Components\" and \"Ethernet Management Port\"). The management port is not modelled as a switch port, the same choice every other Catalyst spec in this catalogue makes.",
+    "Software: Cisco IOS XE Release 16.9.2 or later (data sheet). Layer 3: 14,000 IPv4 routes (10,000 direct, 4,000 indirect), 4,000 IPv4 routing entries, 2,000 IPv6, 512 SVIs, 4 GB DRAM / 4 GB flash, 6 MB packet buffer on the Gigabit models (data sheet Tables 8-9).",
+    "Not modelled: the two multigigabit modular SKUs, C9200-24PXG (8 mGig + 16x 1G) and C9200-48PXG (8 mGig + 40x 1G). Neither the data sheet nor the hardware installation guide states which front-panel positions carry the eight mGig ports, so placing them would be a guess dressed as a census."
+  ],
+  "poe": {
+    "budgetW": 370,
+    "standard": "802.3at",
+    "perPortW": 30,
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9200-series-switches/nb-06-cat9200-ser-data-sheet-cte-en.html",
+    "note": "370 W PoE+ with the single default PWR-C6-600WAC; 740 W with a second supply of the same type (data sheet Table 4). Partial PoE model: all ports source PoE+, but the default 600 W supply cannot feed 48 x 30 W at once."
+  }
+}
