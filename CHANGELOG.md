@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`no ip route` and `no ip nat pool` dropped the word after the object and erased it anyway.**
+  The last two doors of the sweep #2262 began: `no ip route 10.9.0.0 255.255.0.0 10.1.1.9 flurbish` answered
+  `Route removed` and took the route with it, and `no ip nat pool P1 flurbish` answered `NAT pool "P1"
+  removed`. Measured on `main` at `964aff88`, a 2811. The pool's tail is a name, so a further word now gets
+  the erase-door sentence (`% no ip nat pool takes the pool name and nothing after it: the word "flurbish" was
+  not used, and pool P1 was not removed`), read before the lookup, so a pool that does not exist is answered
+  about the line rather than with `% No NAT pool called`. The route's tail is a grammar, not a count - the
+  vendor's `no ip route prefix mask {ip-address | interface-type interface-number [ip-address]} [distance]`
+  takes one next hop, one interface and one distance in either order - so both doors now read it with one
+  function (`_readRouteTail`) and the erase side refuses in the positive form's own words: `no interface
+  called "flurbish"`, `a route takes one next hop, and 10.1.1.9 is already it`, `administrative distance 9999
+  must be 1-255 (the default is 1)`. That last sentence is new to the erase side: `no ip route ... 9999` used to
+  answer `% Route not found` for a distance no row can hold. A word in the gateway slot was compared against the
+  table as a gateway and answered `% Route not found`; it is now a refusal about the line.
+  `test/no-route-and-pool-surplus-word.test.js` holds thirteen cases (40 checks, eight red without the change),
+  and `docs/CLI.md` carries the two transcripts beside the surplus-word section #2262 added. The edit moved
+  `engine/cli.js` by -15 lines below the route branch, which re-pointed the four anchors in
+  `docs/BGP-POLICY.md`, the rate/duplex row in `docs/SIMULATION.md` and the `channel-group` citation in
+  `docs/CLI.md` - the three suites that pin those numbers (`doc-citations`, `doc-citation-pairs`,
+  `doc-etherchannel-citations`) were green again after the re-point.
+
 - **Two `no` lines named an object with no name, and a third read no word at all.** `no interface` and `no ip nat
   pool` take an operand, and with none typed the branch looked the empty string up and printed the lookup's failure
   as the answer: `% Interface not found: ` - a sentence ending in a space - and `% No NAT pool called "" (configured:

@@ -3587,7 +3587,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6238`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6223`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5910,6 +5910,36 @@ refusal that asserted it exists would be a lie of its own.
 and answered `Access list undefined removed`, printing a JavaScript value as a list's name. It now asks for the
 number. `test/no-surplus-word-erase.test.js` holds the checks - one per erase branch, the `undefined` receipt, the
 four correct lines still working, the missing list, and the help key keeping its own refusal - and seven of them
+failed before the fix.
+
+
+Two more object doors carried the same hole past that sweep. `no ip route` read a port, an address and a
+distance out of the words after the mask and dropped whatever else was there, and `no ip nat pool` read the
+name and dropped the rest - both erased the object they named and printed the receipt of the right line:
+
+```
+r1(config)#ip route 10.9.0.0 255.255.0.0 10.1.1.9
+r1(config)#no ip route 10.9.0.0 255.255.0.0 10.1.1.9 flurbish
+% 10.9.0.0/16: no interface called "flurbish"
+r1(config)#ip nat pool P1 1.1.1.1 1.1.1.2 netmask 255.255.255.0
+r1(config)#no ip nat pool P1 flurbish
+% no ip nat pool takes the pool name and nothing after it: the word "flurbish" was not used, and pool P1 was
+  not removed
+```
+
+The two doors answer differently because their tails are different shapes. A pool's tail is a name, so a
+further word is a surplus and gets the one erase-door sentence above. A route's tail is a grammar, not a count -
+the vendor's `no ip route prefix mask {ip-address | interface-type interface-number [ip-address]}
+[distance]` takes one next hop, one interface and one distance in either order - so both doors read it with
+one function and the erase side refuses in the positive form's own words: `no interface called "flurbish"`,
+`a route takes one next hop, and 10.1.1.9 is already it`, `administrative distance 9999 must be 1-255 (the
+default is 1)`. A word in the gateway slot used to be compared against the table as a gateway (and answered
+`% Route not found`); it is a syntax error about the line, and the sentence names the slot it cannot fill.
+The erase side's distance slot inherits the set side's 1-255 range with it, so `no ip route ... 9999` is a
+refusal rather than a report that no such route exists.
+`test/no-route-and-pool-surplus-word.test.js` holds the thirteen cases - both doors, the three argument
+shapes that do remove a route, the floating route and its distance, the short `no ip route <prefix>` line
+that the table can still judge, both positive tails, and the help key - 40 checks, and eight of the cases
 failed before the fix.
 
 

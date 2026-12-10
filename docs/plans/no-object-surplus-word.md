@@ -1,7 +1,8 @@
 # Plan: `no <object> <surplus word>` - what shipped, and the two doors the gate never reached
 
-Status: forward plan, no code. Covers **#2285** (the successor of #2262, fixed in #2273, and of #2276's
-missing-operand half, #2279). Measured on `a797d3a6`, 2026-12-10, on an `ISR 4331` via `CliSession`.
+Status: steps 1, 2 and 4 are code (`_readRouteTail()`, the pool refusal before the lookup, the erase-side
+distance range); steps 3 (two rows in the sweep) and 5 (the two page rows) are still open. Covers **#2285**
+(the successor of #2262, fixed in #2273, and of #2276's missing-operand half, #2279). Measured on `a797d3a6`, 2026-12-10, on an `ISR 4331` via `CliSession`.
 Distinct from `docs/plans/no-form-receipts.md` (what a `no` line that moved nothing *says*),
 `docs/plans/undo-granularity.md` (what a `no` does to the container) and `docs/plans/word-after-a-value.md`
 (the word after a value on the **set** side). This is the word after the operand on the **erase** side.
@@ -14,7 +15,7 @@ Distinct from `docs/plans/no-form-receipts.md` (what a `no` line that moved noth
 (222 lines, 14 cases) pins the refusal, the object surviving it, and the right line still acting; `no access-list`
 with no operand is `% Incomplete command` rather than `Access list undefined removed`.
 
-Two doors were missed, and they are still open on `a797d3a6`:
+Two doors were missed, and this plan was written against them:
 
 ```
 r1(config)#ip route 10.0.0.0 255.0.0.0 192.168.1.1
@@ -25,6 +26,15 @@ r1(config)#no ip route 10.9.0.0 255.255.0.0 Fa0/0 10.0.0.254 200 flurbish
 r1(config)#ip nat pool P1 10.0.0.1 10.0.0.10 netmask 255.255.255.0
 r1(config)#no ip nat pool P1 flurbish                             -> NAT pool "P1" removed  (pools: 0)
 ```
+
+Both are closed now, and none of those six lines prints a receipt any more. `ip route` and `no ip route` read
+their tail with one function, `_readRouteTail()`, so the erase door refuses a word the grammar has no slot
+for in the positive form's own sentences - `no interface called "flurbish"`, `a route takes one next hop, and
+10.1.1.9 is already it`, `administrative distance 9999 must be 1-255 (the default is 1)` - and the erase side
+keeps the set side's range check. `no ip nat pool` reads `tokens.slice(5)` before the lookup and answers
+through `_noSurplusLine()`, so a pool that does not exist is answered about the line rather than with `% No
+NAT pool called`. `test/no-route-and-pool-surplus-word.test.js` holds thirteen cases (40 checks, eight red
+before the change).
 
 ## Why these two
 

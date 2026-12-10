@@ -2368,6 +2368,14 @@ class CliSession {
         // one of them). The line is short, not wrong, and a box answers `% Incomplete command.` - the
         // sentence this console already speaks for `no ip dhcp pool <name>` (#2276).
         if (!name) return ['% Incomplete command: no ip nat pool <name> (nothing was removed)'];
+        // A word after the pool name was dropped and the pool erased anyway. The name is the whole tail from
+        // the vendor's `no ip nat pool name`, so a further word is a syntax error: the line is read whole
+        // and refused before the lookup, in the sentence the other erase doors speak (#2262, #2279).
+        const poolTail = tokens.slice(5).join(' ');
+        if (poolTail) {
+          return [this._noSurplusLine('no ip nat pool', 'the pool name', poolTail,
+            'pool ' + name + ' was not removed')];
+        }
         if (!nat.pools || !nat.pools[name]) {
           return ['% No NAT pool called "' + name + '"' +
             (nat.pools && Object.keys(nat.pools).length ? ' (configured: ' + Object.keys(nat.pools).join(', ') + ')' : '')];
@@ -3036,38 +3044,16 @@ class CliSession {
       // (https://itexamanswers.net/6-1-2-lab-investigate-static-routes-answers.html) - was refused with
       // `no interface called "10.1.2.2"`. An address in this position is the next hop, once the interface has
       // been named and no next hop has; a second one is refused rather than replacing the first.
-      for (const tok of tokens.slice(5)) {
-        const asPort = resolvePortName(this.device, tok);
-        if (asPort) {
-          if (iface) return ['% ' + dest + '/' + net.prefixOf(mask) + ': ' + iface +
-            ' is an interface, so it cannot also be followed by ' + tok];
-          iface = asPort;
-          continue;
-        }
-        if (net.isIp(tok)) {
-          if (gw) return ['% ' + dest + '/' + net.prefixOf(mask) + ': a route takes one next hop, and ' +
-            gw + ' is already it'];
-          gw = tok;
-          continue;
-        }
-        if (distance === null && /^\d+$/.test(tok)) {
-          const n = Number(tok);
-          if (!(n >= 1 && n <= 255)) {
-            return ['% ' + dest + '/' + net.prefixOf(mask) + ': administrative distance ' + tok +
-              ' must be 1-255 (the default is 1)'];
-          }
-          distance = n;
-          continue;
-        }
-        // A word in this position is a port name that did not resolve - the commonest way to get here is a
-        // typo in the interface form - so it keeps the sentence that names the misspelling. Only a second
-        // number is something else, and that says what it is.
-        if (/^\d+$/.test(tok)) {
-          return ['% ' + dest + '/' + net.prefixOf(mask) + ': unexpected "' + tok +
-            '" - a route takes one administrative distance, and it must be 1-255'];
-        }
-        return ['% ' + dest + '/' + net.prefixOf(mask) + ': no interface called "' + tok + '"'];
-      }
+      // The tail is the same grammar on both doors - one interface, one next hop, one distance, in either
+      // order - so one function reads it (`_readRouteTail`). The erase door below calls the same reader, which
+      // is what makes a word it has no slot for a refusal about the word rather than a `Route removed`
+      // receipt for a route that is gone (#2285).
+      const tail = { iface: iface, gw: gw, distance: null };
+      const tailRefusal = this._readRouteTail(tokens.slice(5), dest + '/' + net.prefixOf(mask), tail);
+      if (tailRefusal) return [tailRefusal];
+      iface = tail.iface;
+      gw = tail.gw;
+      distance = tail.distance;
       // A next hop must be another box. An address this router itself holds is not a next hop, and IOS
       // refuses the line at config time instead of installing a route that can only point back at the box
       // that typed it. Three raw console pastes show the sentence, all three with no space after the `%`, no
@@ -3148,24 +3134,23 @@ class CliSession {
       // fifth slot used to be stored as a *gateway*, so `no ip route 10.9.0.0 255.255.0.0 Gi0/0/1` matched no
       // row (every directly connected route has `gw: null`) and answered `% Route not found` for a route that
       // was in the table; and the vendor's fully specified order was not read at all.
+      // The words after the mask are the positive form's slots - one interface, one next hop, one distance,
+      // in either order - and they are read by the same function, so a word the grammar has no slot for is
+      // refused in the positive form's own sentence instead of being dropped while the route is erased:
+      // `no ip route 10.9.0.0 255.255.0.0 10.1.1.9 flurbish` printed `Route removed` and took the route with
+      // it (#2285).
       const dest = tokens[3], mask = tokens[4];
-      let gw = tokens[5] || null;
+      let gw = null;
       let iface = null;
       let distance = null;
-      if (gw) {
-        const asPort = resolvePortName(this.device, gw);
-        if (asPort) {
-          iface = asPort;
-          gw = null;
-        } else if (/^\d+$/.test(gw)) {
-          distance = Number(gw);
-          gw = null;
-        }
-      }
-      for (const tok of tokens.slice(6)) {
-        if (gw === null && net.isIp(tok)) { gw = tok; continue; }
-        if (distance === null && /^\d+$/.test(tok)) { distance = Number(tok); continue; }
-      }
+      const tail = { iface: null, gw: null, distance: null };
+      const tailPrefix = (dest && mask && net.isContiguousMask(mask))
+        ? dest + '/' + net.prefixOf(mask) : String(dest || '');
+      const tailRefusal = this._readRouteTail(tokens.slice(5), tailPrefix, tail);
+      if (tailRefusal) return [tailRefusal];
+      gw = tail.gw;
+      iface = tail.iface;
+      distance = tail.distance;
       const before = this.device.config.routes.length;
       this.device.config.routes = this.device.config.routes.filter(function (r) {
         const rowDistance = (Number.isFinite(Number(r.distance)) && Number(r.distance) >= 1)
@@ -11403,6 +11388,42 @@ class CliSession {
   // `Name VLAN 10` (research/vlan-name-space.md). The `no` forms that read their whole argument already say so
   // (`no ip default-gateway 10.0.0.254 flurbish`, `no spanning-tree priority flurbish`), and so do the set
   // forms of two of these objects (`ip dhcp pool P1 flurbish`, #2032; `vlan 30 20`, #2260).
+  // The words after the prefix and mask, on both `ip route` and `no ip route`: one interface, one next hop,
+  // one distance, in either order the parser takes them. `state` is mutated in place; a word the grammar has
+  // no slot for is returned as the sentence, so neither door can drop one - the erase door used to, and took
+  // the route with it (#2285).
+  _readRouteTail(words, prefix, state) {
+    for (const tok of words) {
+      const asPort = resolvePortName(this.device, tok);
+      if (asPort) {
+        if (state.iface) return '% ' + prefix + ': ' + state.iface + ' is an interface, so it cannot also be followed by ' + tok;
+        state.iface = asPort;
+        continue;
+      }
+      if (net.isIp(tok)) {
+        if (state.gw) return '% ' + prefix + ': a route takes one next hop, and ' + state.gw + ' is already it';
+        state.gw = tok;
+        continue;
+      }
+      if (state.distance === null && /^\d+$/.test(tok)) {
+        const n = Number(tok);
+        if (!(n >= 1 && n <= 255)) {
+          return '% ' + prefix + ': administrative distance ' + tok + ' must be 1-255 (the default is 1)';
+        }
+        state.distance = n;
+        continue;
+      }
+      // A word in this position is a port name that did not resolve - the commonest way to get here is a
+      // typo in the interface form - so it keeps the sentence that names the misspelling. Only a second
+      // number is something else, and that says what it is.
+      if (/^\d+$/.test(tok)) {
+        return '% ' + prefix + ': unexpected "' + tok + '" - a route takes one administrative distance, and it must be 1-255';
+      }
+      return '% ' + prefix + ': no interface called "' + tok + '"';
+    }
+    return null;
+  }
+
   _noSurplusLine(form, what, extra, tail) {
     return '% ' + form + ' takes ' + what + ' and nothing after it: the word "' + extra +
       '" was not used, and ' + tail;
