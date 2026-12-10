@@ -636,6 +636,21 @@ jobs:
           # rather than `NR == FNR`, because the fallback file is empty and `NR == FNR` would
           # swallow every row of the counts file as if it were a rate.
           rates=".github/workflows/test-shard-rates.txt"
+          # Which column of the rate table this leg reads. The two legs do not scale a
+          # bucket the same way - pooled over the six runs the table header names, `p` is
+          # 232 ms a suite on Node 22 against 169 on Node 24 and `f` 224 against 170, and
+          # `st` the other way round at 247 against 308 - so one weight shared by both
+          # legs puts the shard that draws `p f` at the pole of one leg and merely
+          # average on the other. Column 2 is Node 22, column 3 every other leg; the awk
+          # below falls back to column 2 for a row without a third field, so an older
+          # copy of this table reads exactly as it did instead of charging every bucket
+          # nothing. Measured out of sample over those six runs: the pole over the twelve
+          # shards goes 24.2 s mean / 26.1 s worst -> 22.6 s / 23.3 s, better on all six.
+          case "${{ matrix.node }}" in
+            22) rate_col=2 ;;
+            *)  rate_col=3 ;;
+          esac
+          echo "rates: ${rates} column ${rate_col} (Node ${{ matrix.node }})"
           if [ -f "$rates" ]; then
             tr -d '\r' < "$rates" > "$dir/rates.txt"
           else
@@ -649,7 +664,7 @@ jobs:
           # when a one-character bucket cannot be placed anywhere small enough.
           awk '{ n=$0; sub(/^test\//, "", n); print substr(n, 1, 2) }' "$all" \
             | sort | uniq -c | sort -k1,1nr -k2,2 > "$dir/prefixes.txt"
-          awk 'FILENAME == ARGV[1] { sub(/^#.*/, ""); if (NF) rate[$1] = $2; next }
+          awk -v col="${rate_col}" 'FILENAME == ARGV[1] { sub(/^#.*/, ""); if (NF) rate[$1] = (col <= NF) ? $col : $2; next }
                { r = ($2 in rate) ? rate[$2] : 134; print $1, $1 * r, $2 }' \
             "$dir/rates.txt" "$dir/counts.txt" | sort -k2,2nr -k3,3 > "$dir/buckets.txt"
           # A *unit* is what one shard hands the runner: a bucket, or - when that bucket is
@@ -668,8 +683,8 @@ jobs:
           # that in the table - where a rate belongs.
           total=$(awk '{ s += $2 } END { print s + 0 }' "$dir/buckets.txt")
           share=$((total / SHARDS))
-          awk -v share="${share}" '
-            FILENAME == ARGV[1] { sub(/^#.*/, ""); if (NF) rate[$1] = $2; next }
+          awk -v share="${share}" -v col="${rate_col}" '
+            FILENAME == ARGV[1] { sub(/^#.*/, ""); if (NF) rate[$1] = (col <= NF) ? $col : $2; next }
             FILENAME == ARGV[2] { cnt[$2] = $1; next }
             { w = $2; k = $3
               if (length(k) == 1 && w > share) {
