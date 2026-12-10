@@ -1,0 +1,237 @@
+{
+  "vendor": "aruba",
+  "model": "CX 6200F 12G CL4 PoE 2G/2SFP+",
+  "label": "HPE Aruba Networking CX 6200F 12G Class 4 PoE 2G/2SFP+ 139W (R8Q72A)",
+  "aliases": [
+    "R8Q72A",
+    "R8V13A"
+  ],
+  "category": "l3-switch",
+  "description": "HPE Aruba Networking CX 6200F 12G Class 4 PoE 2G/2SFP+ 139W (R8Q72A) - 12x 1G Class 4 PoE RJ45 (1/1/1-1/1/12, 30 W each, 139 W fixed supply), 2x plain 1G RJ45 (1/1/13-1/1/14) and 2x 1/10G SFP+ cages (1/1/15-1/1/16). Fanless AOS-CX L3 access switch, VSF stackable.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "interfaces": [
+    {
+      "name": "1/1/1",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/2",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/3",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/4",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/5",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/6",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/7",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/8",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/9",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/10",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/11",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/12",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 30,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "1/1/13",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 0
+    },
+    {
+      "name": "1/1/14",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 0
+    },
+    {
+      "name": "1/1/15",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "1/1/16",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "poe": {
+    "budgetW": 139,
+    "sourceUrl": "https://buy.hpe.com/us/en/networking/switches/fixed-port-l3-managed-ethernet-switches/hpe-aruba-networking-cx-6200f-12g-class4-poe-2sfp-139w-switch/p/r8q72a",
+    "note": "R8Q72A: \"Fixed power supply / Up to 139W of Class 4 PoE Power\" on 12 CL4 PoE ports \"supporting up to 30W per port\". Only ports 1/1/1-1/1/12 are PSE ports - the 2x 1G Base-T pair (1/1/13-1/1/14) is not on the PoE side of the panel. 12 x 15.4 W (Class 3) = 184.8 W of offered load against 139 W, so a fully Class-3-loaded box is supply-limited, not port-limited; that is the published figure, not a slip."
+  },
+  "sourceUrl": "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+  "notes": "HPE Aruba Networking CX 6200 Switch Series QuickSpecs (a00059762enw), Configuration: \"HPE Aruba Networking CX 6200F 12G Class4 PoE 2G/2SFP+ 139W Switch R8Q72A\". HPE Store product page for R8Q72A: \"12x 10/100/1000BASE-T Class 4 PoE ports, supporting up to 30W per port / 2x 1/10G SFP ports; PHY-less / 2x 1 GbE ports\", differentiator \"12 Gigabit ports 2x 1G Ports + 2x 10G SFP+ Uplinks 139W PoE budget Fixed hardware\", power supply \"Fixed power supply (Up to 139W of Class 4 PoE Power)\". Installation and Getting Started Guide, Figure 14 / Table 16 (\"Switch and port LEDs for 6200F switches: ... 12G Class4 PoE 2G/2SFP+ 139W switch (R8Q72A)\") labels the panel in three groups: \"1 12p 1G Base-T Class4 PoE ports\", \"2 2p 1G Base-T ports\", \"3 2p 10G SFP+ ports\" - the order the port numbers follow. AOS-CX numbers a fixed switch member/slot/port with slot always 1 and the port number equal to the physical port (VSF Guide, \"Identifying switch ports and interfaces\"), and the same guide lists the reserved auto-stacking interfaces as \"12-port switch models: 13 and 14\" with \"6200 R8Q72A, R8V13A 13, 14\", which places the two plain 1G copper ports at 1/1/13-1/1/14 between the 12 PoE ports and the cages. The 2x SFP+ group is \"1/10G\" (product page), so both cages carry speedCaps [1000, 10000]; the 1G copper pair is 10/100/1000BASE-T and does not do PoE, so those two carry poeOut 0 - the catalogue convention for an RJ45 that is not a PSE port on a PoE switch, not a guessed 802.3af default. The Guide Table 5 prints this row as \"2 (CL4 PoE) / 2\", which contradicts its own Figure 14 label (12p CL4 PoE) and the model name; the 12-port count is the one HPE states twice elsewhere and the one modelled here. The TAA twin R8V13A is the same hardware with a different order code, so it is an alias. Console, USB, OOBM and the Bluetooth adapter are not modelled as traffic ports. sources: https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html ; https://buy.hpe.com/us/en/networking/switches/fixed-port-l3-managed-ethernet-switches/hpe-aruba-networking-cx-6200f-12g-class4-poe-2sfp-139w-switch/p/r8q72a ; https://arubanetworking.hpe.com/techdocs/hardware/switches/6200/IGSG/Aruba_6200_IGSG.pdf ; https://arubanetworking.hpe.com/techdocs/AOS-CX/10.17/PDF/vsf.pdf",
+  "sources": [
+    "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+    "https://buy.hpe.com/us/en/networking/switches/fixed-port-l3-managed-ethernet-switches/hpe-aruba-networking-cx-6200f-12g-class4-poe-2sfp-139w-switch/p/r8q72a",
+    "https://arubanetworking.hpe.com/techdocs/hardware/switches/6200/IGSG/Aruba_6200_IGSG.pdf",
+    "https://arubanetworking.hpe.com/techdocs/AOS-CX/10.17/PDF/vsf.pdf"
+  ]
+}

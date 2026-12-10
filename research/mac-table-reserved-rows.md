@@ -133,7 +133,8 @@ IOS-shaped answer for a catalogue of 2,357 models — and it is recorded here ra
   difference. Deciding whether the panel should draw it too is a payload question, not a CLI one.
 * **`show mac address-table static`, `dynamic`, `vlan`, `count` and `address`** are still refused or unbuilt, and
   the reserved block is what those views disagree about most (the `static` view shows it, `dynamic` shows none of
-  it, `count` shows it in no VLAN). Each is its own question.
+  it, `count` shows it in no VLAN). Each is its own question; the `vlan` filter's half has since been
+  measured on two images that disagree — `research/mac-table-vlan-filter-reserved-rows.md`.
 * **Capacity.** A real box's table has a size, and the reserved rows consume twenty of it; nothing here models a
   full table or `show mac address-table count`'s free space.
 
