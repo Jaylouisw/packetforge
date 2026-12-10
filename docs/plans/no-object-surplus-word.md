@@ -22,7 +22,7 @@ r1(config)#no scion flurbish                -> SCION membership removed
 
 | fact | evidence |
 |---|---|
-| a pre-branch gate per mode is already the house pattern, for the `?` key | `_noHelpKeyRefusal()` `engine/cli.js:1881`, called before any branch at `:2012` (config), `:3404` (interface), `:6655` (DHCP pool) |
+| a pre-branch gate per mode is already the house pattern, for the `?` key | `_noHelpKeyRefusal()` `engine/cli.js:1881`, called before any branch at `:2047` (config), `:3444` (interface), `:6695` (DHCP pool) |
 | the `no` grammar is a table, longest match wins, 41 rows, and a row knows its **syntax** but not its **length** | `NO_FORMS` `engine/cli.js:1368-1421`; `noFormFor()` `:1425`; rows carry `syntax`, `effect`, `undo` only |
 | one surplus-word sentence, one function, eight call sites | `unexpectedWord()` `:99`, which prints `% Unexpected word "w": <form> has no slot for it; nothing was changed` |
 | the nearest erase door already refuses it | `no router bgp <as> flurbish` answers through `:2742` with that function; measured |
@@ -32,7 +32,7 @@ r1(config)#no scion flurbish                -> SCION membership removed
 | the sweep rereads its own size out of the page and fails on a mismatch | `test/no-command-swallows-a-word.test.js:280-294` |
 | one suite per door is the pattern already used | `test/no-shutdown-surplus-word.test.js`, `test/no-description-surplus-word.test.js`, `test/ipv6-route-surplus-word.test.js` |
 | `no vlan <id> name <text>` is accepted today and pinned | `docs/CLI.md:5859`, `test/no-form-help-key.test.js:215-225` (`no vlan 42 name lab?1` answers `VLAN 42 removed`) |
-| a missing operand answers with the value it used as a name | `no access-list` answers `Access list undefined removed`; `engine/cli.js:2558-2570` reads `tokens[2]` and checks nothing |
+| a missing operand answers with the value it used as a name | `no access-list` answers `Access list undefined removed`; `engine/cli.js:2598-2610` reads `tokens[2]` and checks nothing |
 | and one door answers with a trailing space | `no interface` answers `% Interface not found: `, `:2541` |
 | two more object doors have the same hole | `no ip nat pool P1 flurbish` answers `NAT pool "P1" removed` (`:2330-2336`); `no ip route ... flurbish` answers `Route removed` (`:3061-3074`) |
 
@@ -63,7 +63,7 @@ it` shape is preferred over `unexpectedWord`, extend that one function with an o
 of writing six sentences.
 
 **2. `no scion` - S.** The same gate with `takes: 2`. The console publishes the erase form as taking nothing
-(`engine/cli.js:11252`, `scion <isd-as> | no scion`), so this step is the console agreeing with its own index.
+(`engine/cli.js:11292`, `scion <isd-as> | no scion`), so this step is the console agreeing with its own index.
 
 **3. The missing operand - S.** `no access-list` returns `% Incomplete command: no access-list <number>`
 before the delete, and `no interface` with no name returns `% Incomplete command: no interface <name>`

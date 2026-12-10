@@ -21,13 +21,13 @@ pool line with a stray word stops the pool serving, and the operator is told abo
 | the sweep's first-word table, 34 rows | `test/no-command-swallows-a-word.test.js` `CASES` `:79-116` |
 | the word-after-a-value table: **eight** rows at plan time, covering only `speed`, `duplex`, `switchport mode` | `TAIL` `:191-203`, asserted `:211` - 26 rows today, see the step 1 change note |
 | the rule for an acceptable refusal is already coded | `NAMES_CAPABILITY` / `LISTS_ALTERNATIVES` `:85-86` |
-| the sentence this plan copies already exists, on the `no` side of one of the same handlers | `% no channel-group takes the group number and nothing after it: the word "..." was not used, and nothing was changed` `engine/cli.js:5589-5595` |
+| the sentence this plan copies already exists, on the `no` side of one of the same handlers | `% no channel-group takes the group number and nothing after it: the word "..." was not used, and nothing was changed` `engine/cli.js:5629-5635` |
 | DHCP pool sub-mode's seven value lines | `network` `:6253`, `default-router` `:6276`, `dns-server` `:6279`, `range` `:6282`, `excluded-address` `:6286`, `lease` `:6292`, `host` `:6321` |
 | `dns-server` joins every token; `excluded-address` concatenates every token | `:6281` `pool.dns = tokens.slice(1).join(' ')`; `:6290` `const addrs = tokens.slice(from).filter(Boolean)` |
 | `lease` keeps only the tokens that are numbers | `:6315` - so `lease 1 2 3 4` drops the fourth number too |
 | an invalid pool is skipped in silence by the data path | `engine/simulator.js:1423` `if (!check.ok) continue;` |
 | and the client is told the *other* fault | `:1439` `reason: 'no-pool'`, detail "the address of 10.0.0.1 is in none of the server pools" - which `docs/SIMULATION.md:474` defines as "a server is present, but its own address is in none of its pools" |
-| the console already has the honest sentence for the same pool | `engine/cli.js:7314` `% this pool is not serving yet: <why>` |
+| the console already has the honest sentence for the same pool | `engine/cli.js:7354` `% this pool is not serving yet: <why>` |
 | the validator already names the fault | `engine/dhcp.js:512` `E_DHCP_BAD_DNS` |
 
 ## Measured
@@ -61,7 +61,7 @@ The rest of the measurement, each line run on the device kind that owns it, with
 | `range 10.0.0.10 10.0.0.20 flurbish` | `:6284` | range stored |
 | `lease 1 flurbish` | `:6292` | `leaseSec: "86400"` |
 | `host 10.0.0.5 00:11:22:33:44:55 flurbish` | `:6345` | reservation stored |
-| `ip dhcp pool P1 flurbish` | `engine/cli.js:2383` | pool created |
+| `ip dhcp pool P1 flurbish` | `engine/cli.js:2423` | pool created |
 | `ip nat pool P1 10.0.0.1 10.0.0.9 netmask 255.255.255.0 flurbish` | `:8032`, `:8050` | pool created |
 | `spanning-tree priority 4096 flurbish` | `:1936`, `:1960` | `Bridge priority set to 4096` - the root election moved |
 | `channel-group 5 flurbish`, `channel-group 5 mode active flurbish` | `:5623-5633`, receipt `:5729` | `Interface Fa0/2 added to channel group 5 (mode active)` |

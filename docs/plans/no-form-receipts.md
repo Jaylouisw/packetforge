@@ -16,8 +16,8 @@ found, then `nothing changed`:
 
 | branch | evidence | when the value is already the default |
 |---|---|---|
-| `no vrrp <vrid> priority` / `preempt` / `timers advertise` | `engine/cli.js:2976-2995` | `VRRP group 10 priority is already 100 (the default), nothing changed` |
-| `no ip ospf cost` | `_ipOspf()`, `engine/cli.js:4000` | `OSPF cost on Gi0/0 is already the rate's own 1 (1G), nothing changed` |
+| `no vrrp <vrid> priority` / `preempt` / `timers advertise` | `engine/cli.js:3016-3035` | `VRRP group 10 priority is already 100 (the default), nothing changed` |
+| `no ip ospf cost` | `_ipOspf()`, `engine/cli.js:4040` | `OSPF cost on Gi0/0 is already the rate's own 1 (1G), nothing changed` |
 | `no ip ospf area` | `:4017` | `OSPF area on Gi0/0 is already the router-level area 0, nothing changed` |
 | `no ip ospf priority` | `:4053` | `OSPF priority on Gi0/0 is already 1 (the default), nothing changed` |
 | `no ip ospf passive`, and `ip ospf passive` twice | `:4075` | `OSPF on Gi0/0 is already active, nothing changed` |

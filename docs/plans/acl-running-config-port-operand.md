@@ -21,9 +21,9 @@ The two views are two code paths over the same entry:
 
 - `engine/acl.js:187-201` - `spellPorts(line)` rewrites the operand after `eq`/`gt`/`lt` and nothing
   else, so address form, padding and the `log` flag survive. Exported at `engine/acl.js:702`.
-- `engine/cli.js:9516` - the table calls it, on top of `aclLib.displayBody()` (`acl.js:529`).
-- `engine/cli.js:10586` - the config printer does not: `out.push('access-list ' + id + ' ' +
-  (e.line || e.action))`, inside the `running-config` branch of `_show()` (`cli.js:10441`). `e.line` is
+- `engine/cli.js:9556` - the table calls it, on top of `aclLib.displayBody()` (`acl.js:529`).
+- `engine/cli.js:10626` - the config printer does not: `out.push('access-list ' + id + ' ' +
+  (e.line || e.action))`, inside the `running-config` branch of `_show()` (`cli.js:10481`). `e.line` is
   the trimmed typed text, stored by `parseEntry` at `engine/acl.js:312` and `:383`.
 
 The gap is recorded, not guessed. `research/show-access-lists-port-names.md:116` calls the
@@ -49,14 +49,14 @@ already has the parse tree; it prints the input instead.
 |---|---|---|---|
 | 1 | the config's port operand is typed text, not the platform's name | none - two captures in #2197 | **S** |
 | 2 | the standard-entry address form is typed too: `access-list 10 deny host 10.1.1.1`, where the table prints `deny   10.1.1.1` (pinned at `test/show-access-lists-action-column.test.js:143-151`) | one `show run` capture of a standard list; td-p/339126 covers an extended line only | **S** after evidence |
-| 3 | a typed sequence number is echoed into the line: `access-list 120 10 permit ...` (`cli.js:10586`) | whether a box prints the seq in a numbered list's config line at all | **S** after evidence |
+| 3 | a typed sequence number is echoed into the line: `access-list 120 10 permit ...` (`cli.js:10626`) | whether a box prints the seq in a numbered list's config line at all | **S** after evidence |
 | 4 | the source address is not network-normalised, though td-p/339126 shows `128.121.0.0` -> `0.0.0.0`, the signature of a rebuilt line | a second capture - one article is not a rule | **M**, and needs Jay's approval: it changes what a pasted config means |
 
 Rank 1 is the whole plan; 2-4 are why it stays one line wide.
 
 ## Ordered steps
 
-1. **S - the config printer spells the operand.** At `engine/cli.js:10586`, send the entry through the
+1. **S - the config printer spells the operand.** At `engine/cli.js:10626`, send the entry through the
    helper the table already uses: `out.push('access-list ' + id + ' ' + aclLib.spellPorts(e.line ||
    e.action))`. No `displayBody()`: the table's rendering (`deny   10.1.1.1`, `10.0.0.0, wildcard bits
    0.0.0.255`) is a display form no box prints in its file, and rank 2 stays open until a capture says
@@ -82,7 +82,7 @@ Rank 1 is the whole plan; 2-4 are why it stays one line wide.
 
 ## Risks
 
-- **Counter keys.** Matches are keyed by the typed text (`tally.entries[key]`, `cli.js:9508`).
+- **Counter keys.** Matches are keyed by the typed text (`tally.entries[key]`, `cli.js:9548`).
   `spellPorts` is display-only and returns a new string, so nothing moves - assert it rather than assume:
   step 2 keeps the existing three-match flow check green.
 - **Paste-back.** `test/config-roundtrip.test.js:80,185-193` requires a printed config to replay and to be

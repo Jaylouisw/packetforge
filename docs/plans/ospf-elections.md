@@ -22,14 +22,14 @@ carried as a number rather than spelled into the table, "so the day the command 
 
 | fact | evidence |
 |---|---|
-| the setting is refused, by the usage line | `_ipOspf()` `engine/cli.js:2663-2705`; `ip ospf priority 200` in config-if answers `% Usage: ip ospf cost <n> ... ip ospf area <id> ... ip ospf passive` (`:2704`), measured |
-| what an interface override can hold | `ov = { name: iface.name }` pushed into `cfg.interfaces` (`engine/cli.js:2664-2670`), then `cost`, `area`, `passive` only |
+| the setting is refused, by the usage line | `_ipOspf()` `engine/cli.js:2703-2745`; `ip ospf priority 200` in config-if answers `% Usage: ip ospf cost <n> ... ip ospf area <id> ... ip ospf passive` (`:2744`), measured |
+| what an interface override can hold | `ov = { name: iface.name }` pushed into `cfg.interfaces` (`engine/cli.js:2704-2710`), then `cost`, `area`, `passive` only |
 | how the engine reads an override | `engine/simulator.js:1393-1406` - `cost`, `costSource`, `area`, `passive`, per interface name |
 | the role is the router ID and nothing else | `const aDr = aNum > bNum ...` `engine/simulator.js:1506`; the comment at `:1494-1499` names the default priority as the reason |
 | the neighbour's priority is a literal | `priority: 1,` `engine/simulator.js:1545`, commented as unmodelled |
-| the console already reads the field, with a 1 fallback | `const pri = (n.priority === null ...) ? 1 : n.priority` `engine/cli.js:4649`; the column is `pad('Pri', 3)` and `padStart(3)` (`:4615`, `:4650`) - three columns hold `0`-`255` unchanged |
+| the console already reads the field, with a 1 fallback | `const pri = (n.priority === null ...) ? 1 : n.priority` `engine/cli.js:4689`; the column is `pad('Pri', 3)` and `padStart(3)` (`:4655`, `:4690`) - three columns hold `0`-`255` unchanged |
 | a segment has at most two speakers | adjacencies are built from `topo.links` (`engine/simulator.js:1427`), one cable each - so priority is the only variable that can change the outcome today |
-| the interface view cannot read it back | `show ip ospf interface` prints Interface / IP Address / Area / Cost / Cost from / Adjacent / Passive (`engine/cli.js:4688-4697`) - no priority anywhere |
+| the interface view cannot read it back | `show ip ospf interface` prints Interface / IP Address / Area / Cost / Cost from / Adjacent / Passive (`engine/cli.js:4728-4737`) - no priority anywhere |
 | the docs promise the rule and admit the gap | `docs/CLI.md:1449-1462` (the Pri paragraph and the election sentence), `docs/SIMULATION.md:385` (the OSPF Approximate row: "Interface priority ... not modelled") |
 | a test asserts the constant | `test/show-ospf.test.js:156-158` - `every(n => n.priority === 1)`, "at the hardware default" |
 | the research file names the exact probe that would settle it | `research/show-ospf-neighbor-state.md:72-74` - `ip ospf priority 200` on one end of a two-router segment |
@@ -50,7 +50,7 @@ carried as a number rather than spelled into the table, "so the day the command 
 
 ## Steps
 
-**1. Console + engine: make the setting exist (S).** In `_ipOspf()` (`engine/cli.js:2663`), one branch beside
+**1. Console + engine: make the setting exist (S).** In `_ipOspf()` (`engine/cli.js:2703`), one branch beside
 `cost`: `priority <0-255>` stored as `ov.priority`, with `no ip ospf priority` deleting it. Range refusal in the
 voice the neighbours use (`% Cost must be 1..65535`, `:2680`), naming `0-255` and saying `0` is legal and means
 *never eligible* - the one value a reader will otherwise take for a typo. The usage line at `:2704` gains the form.
@@ -69,7 +69,7 @@ carries. Fold the research probe into `test/show-ospf.test.js`: `priority 200` o
 the both-`0` case prints `DROTHER` from both ends, and the default lab stays byte-identical to today's capture.
 
 **3. Console: read the value back on the box that set it (S).** `show ip ospf interface` gains a `Pri` column
-(`engine/cli.js:4688-4697`), same name and width as the neighbour table and sourced from the same
+(`engine/cli.js:4728-4737`), same name and width as the neighbour table and sourced from the same
 `ospfInterfaces` row step 1 publishes, so the two tables cannot disagree. The header comment at `:4525` and the
 command summary in `_help()` move with it. Depends on step 1.
 
@@ -98,7 +98,7 @@ the one still-inferred part. The `no` table's documented count (`docs/CLI.md:311
   the election change reached further than the role cell.
 - **Additive payload.** `ospfInterfaces[].priority` is a new field beside a neighbour field that already exists
   (both published by `server/index.js`), nothing in `web/app.js` reads `ospfInterfaces` yet, and no column reflows
-  the way the Area width once did (`engine/cli.js:4683-4688`) - so the API shape changes additively by construction.
+  the way the Area width once did (`engine/cli.js:4723-4728`) - so the API shape changes additively by construction.
 
 ## Test strategy
 

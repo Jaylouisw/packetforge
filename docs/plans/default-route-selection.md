@@ -3,7 +3,7 @@
 Status: forward plan, no code. Measured on `c4b00fe0`, 2026-11-27. Closes **no** open issue on its own;
 it is the first half of `#30`'s P3/P4 in [`docs/UPSTREAM-DESIGN.md:658-684`](../UPSTREAM-DESIGN.md) with
 no new device, no new field and no tracking. Scope: `engine/device.js:1078`, `:1311`, `:1368`, `:1507-1532`,
-`engine/cli.js:7164-7172`, `test/route-selection.test.js`, `test/show-ip-route.test.js`. No healthy lab changes.
+`engine/cli.js:7204-7212`, `test/route-selection.test.js`, `test/show-ip-route.test.js`. No healthy lab changes.
 
 ## What exists today
 
@@ -13,7 +13,7 @@ no new device, no new field and no tracking. Scope: `engine/device.js:1078`, `:1
 |---|---|---|
 | forwarding | `Device.routeTo()` `engine/device.js:1078` | longest prefix, then lowest distance; a static at 255 is skipped (`:1105`); **never asks whether the row can carry** |
 | `installed` and `(not installed: ...)` | `routesTable()` `engine/device.js:1507-1522` | *"Strictly lower wins; a tie keeps the earlier row, which is the order routeTo() tries them in"* - distance only |
-| `Gateway of last resort is ...` | `engine/cli.js:7167` | a third filter: distance-sorted, drops `r.unusable` and `>= 255`, and deliberately ignores `shadow` (`:7165`: *"it is the one `routeTo()` would fall through to once the unusable row cannot be used"*) |
+| `Gateway of last resort is ...` | `engine/cli.js:7207` | a third filter: distance-sorted, drops `r.unusable` and `>= 255`, and deliberately ignores `shadow` (`:7205`: *"it is the one `routeTo()` would fall through to once the unusable row cannot be used"*) |
 
 That last sentence is false. Measured on `generic/generic-router` - `Gi0/0` 10.0.0.1/24, `Gi0/1` 10.1.0.1/24,
 a PC at 10.1.0.2 as the distance-1 default and a PC at 10.0.0.2 as the distance-5 default:
@@ -44,7 +44,7 @@ panel-to-console on `unusable`; nothing pins console to data plane.
    default fails over to nothing.
 2. **`installed` is decided by distance alone** (`:1519`), so `show ip route` prints a row it calls "not
    installed" as the gateway of last resort.
-3. **The rule has three homes**, and `cli.js:7165` documents a fall-through the code does not perform.
+3. **The rule has three homes**, and `cli.js:7205` documents a fall-through the code does not perform.
 4. Out of scope: **far-end silence must still not fail over** (no port fault, no cable fault). That is
    tracking, `UPSTREAM-DESIGN.md` P4, and needs Jay's approval.
 
@@ -61,7 +61,7 @@ panel-to-console on `unusable`; nothing pins console to data plane.
    today's answer and says so in the comment. Then the distance-5 default carries the ping in both measured
    shapes. Add the shut-port and link-down labs to `route-selection.test.js` and assert all three surfaces
    name one gateway.
-3. **One filter, not three (S).** `cli.js:7167`'s `fallback` becomes "the installed default"; `:7164`'s
+3. **One filter, not three (S).** `cli.js:7207`'s `fallback` becomes "the installed default"; `:7204`'s
    claim becomes true or is deleted. Pin the reworded row in `show-ip-route.test.js` as a golden.
 4. **Note for RIP (S).** `rip-distance-vector.md:81` adds a `ripRoutes` branch to `routeTo()` after OSPF;
    it must obey the can-carry rule rather than become a fourth filter.

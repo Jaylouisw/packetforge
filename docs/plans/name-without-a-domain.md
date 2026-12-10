@@ -39,10 +39,10 @@ Router-d1# show hosts
 |---|---|
 | the resolver asks the name as typed, nothing appended | `resolveName(src, qname, family)` `engine/simulator.js:338`; `qname` used unchanged at the zone walk (`dnsLib.resolve(zone, qname, asked)`, `:358`) |
 | a lookup result already carries server, status and qtype | `{ok, address, status, server, serverIp, rcode, answers, qtype}` `engine/simulator.js:373-375`; the three failures at `:403`, `:408`, `:414-419` |
-| the client side is configurable by one command only | `ip name-server` branch `engine/cli.js:2591` (one to six addresses, all-or-nothing), default `config.dnsServers: []` `engine/device.js:291`, printed `engine/cli.js:10342`, saved `:1657`, restored `:1831` |
+| the client side is configurable by one command only | `ip name-server` branch `engine/cli.js:2631` (one to six addresses, all-or-nothing), default `config.dnsServers: []` `engine/device.js:291`, printed `engine/cli.js:10382`, saved `:1657`, restored `:1831` |
 | no domain anywhere in the tree | `grep -rn "domainName" engine/ server/ web/ test/` finds nothing; `ip domain-name` answers "Unrecognized config command" |
-| no static host table | no `config.hosts` in `engine/device.js:275-330`; `ip host` is not in the `ip` chain of `_configMode()` (`engine/cli.js:2591` onward) |
-| nothing prints the client side | `show ip dns` prints zones, then `Name servers this device asks:` (`engine/cli.js:7387`, `:7421`, `:7433`); `show hosts` falls through to `% Invalid show command` (`:10682`) |
+| no static host table | no `config.hosts` in `engine/device.js:275-330`; `ip host` is not in the `ip` chain of `_configMode()` (`engine/cli.js:2631` onward) |
+| nothing prints the client side | `show ip dns` prints zones, then `Name servers this device asks:` (`engine/cli.js:7427`, `:7461`, `:7473`); `show hosts` falls through to `% Invalid show command` (`:10722`) |
 | the console's index has no row for it | `show ?` table `engine/cli.js:1212` lists version, interfaces, running-config, vlan, spanning-tree, etherchannel, lldp, access-lists, vrrp, arp, mac address-table, power inline |
 | the docs record the resolver, not the gap | `docs/SIMULATION.md:641` (Approximate row: server selection only); `docs/CLI.md:39` (`show ip dns`) and `:391-396` (DNS zones, name servers) never mention a default domain |
 
@@ -61,13 +61,13 @@ Router-d1# show hosts
    name: labels 1-63, whole name at most 253, no leading or trailing dot, no space (the vendor says "do
    not include the initial period"). Store `config.domainName: null` beside `dnsServers`
    (`engine/device.js:291`), receipt `Default domain: lab`, the `no` form restores null and says so.
-   Print it in `show running-config` immediately above `ip name-server` (`engine/cli.js:10342`); save
+   Print it in `show running-config` immediately above `ip name-server` (`engine/cli.js:10382`); save
    and restore it with `dnsServers` (`:1657`, `:1831`) so a reopened lab keeps it.
 2. **M - the suffix search, in `resolveName()`.** When `qname` has no dot, ask `qname` first and then
    `qname + '.' + config.domainName`; stop at the first server that answers either, and return
    `askedNames: ['www','www.lab']` and `resolvedName: 'www.lab'` alongside today's fields. A qualified
    query takes exactly today's path. `ping` and `traceroute` keep quoting what was typed, and the
-   failure tail (`_resolveFailureLines()`, `engine/cli.js:6991`) gains `- tried "www" and "www.lab"`
+   failure tail (`_resolveFailureLines()`, `engine/cli.js:7031`) gains `- tried "www" and "www.lab"`
    only when a domain is configured, so a lab with none reads exactly as it does now.
 3. **S - `show hosts`.** Four fixed lines in the vendor's wording, then the table header:
    `Default domain is lab` (or `Default domain is not set`), `Name/address lookup uses domain service`,

@@ -22,7 +22,7 @@ at the source and not two hops away, cannot be built, seen or taught here.
 | and does not print it | `show interfaces Gi0/0` prints status, ip, peer, `speed … duplex`, switchport and counters — no MTU. There is no full `show ip interface`, only `brief` (`engine/cli.js:560-561`) |
 | it does not survive a save | the port block of `Device.serialize()` (`engine/device.js:1374`) writes `duplex`, `vlan`, `lagId`, `role`, `bridgeGroup`, the hardware block — no `mtu`. Probe: `mtu = 9000` in memory, `Topology.serialize()` contains no `9000`, `fromJSON()` returns 1500 |
 | the one way to get a narrow path today | assigning the field in JavaScript — what `test/flow.test.js:143` does to prove MSS follows the path MTU |
-| the probe cannot be sized | `ping` prints a hard-coded `100-byte ICMP Echos` (`engine/cli.js:4175`, `:4203`); `ping 10.0.0.1 size 2000` → `% Unrecognized "size" (ping <address\|name> [<count 1-50>] [at <ms>])` |
+| the probe cannot be sized | `ping` prints a hard-coded `100-byte ICMP Echos` (`engine/cli.js:4215`, `:4243`); `ping 10.0.0.1 size 2000` → `% Unrecognized "size" (ping <address\|name> [<count 1-50>] [at <ms>])` |
 | the engine already prices a size nobody sends | `opts.payloadSize` → `latency.pingFrameBits()` (`engine/simulator.js:661`, `:2430`; `engine/latency.js:186`), default 56 bytes (`:120`) — the arithmetic behind the printed 100 |
 | a frame carries no length | `ethFrame()` `engine/simulator.js:142-150` returns macs, etherType, ip, icmp, arp, l4, flow, vid; size lives only in `l4.length` (flows) or the latency call (echoes) |
 | no frag-needed, in either family | `engine/net.js:155-160` defines 0, 3, 8, 11; `engine/ipv6.js:21-27` defines 128, 129, 133-136 — no Packet Too Big (2), and `grep -c 1280 engine/*.js` is 0 |
@@ -53,17 +53,17 @@ number is printed, the other is not.
 ## Steps
 
 **1. The field gets a door and a save (S).** One arm beside `ip address` in the interface dispatcher
-(`engine/cli.js:2191`): `ip mtu <68-9000>` and `no ip mtu`, the range refused by name (`% ip mtu must be
+(`engine/cli.js:2230`): `ip mtu <68-9000>` and `no ip mtu`, the range refused by name (`% ip mtu must be
 68-9000: "67" is below the IPv4 minimum`), the refusal shape `speed`/`duplex` already use. The port block of
 `Device.serialize()` (`engine/device.js:1374`) writes `mtu` only when it differs from 1500 — the optional-field
 rule `voiceVlan` and `mediaDeclared` follow — and the restore path (`engine/device.js:1600-1625`) reads it
-back. `show interfaces <port>` gains `MTU <n>` beside the rate line (`_linkRateLine()`, `engine/cli.js:5137`,
+back. `show interfaces <port>` gains `MTU <n>` beside the rate line (`_linkRateLine()`, `engine/cli.js:5177`,
 printed `:6579`). New `test/mtu-config.test.js`: 68 and 9000 accepted, 67 and 9001 refused with the bound
 named, `no ip mtu` restores 1500, the value survives serialize/fromJSON, the block prints it, and a board saved
 before this change still loads (absent means 1500). No delivery change: `pathMtu()` already reads the field.
 
 **2. A probe with a size (S).** `ping <ip> size <bytes>` and `ping6 … size <bytes>`, parsed in `_ping()`
-(`engine/cli.js:4099`) beside `at`, passed as `opts.payloadSize` to `Simulator.ping()`/`ping6()` — the option
+(`engine/cli.js:4139`) beside `at`, passed as `opts.payloadSize` to `Simulator.ping()`/`ping6()` — the option
 exists and already reaches `pingFrameBits()` at `:661`/`:2430`, so only the console is missing. The echo frame
 must carry the size too (`ethFrame()` has no byte field; add `frame.bytes` or `icmp.bytes`) — step 3 needs it
 and nothing else can supply it. The sentence becomes computed and stays byte-identical at the default (56-byte

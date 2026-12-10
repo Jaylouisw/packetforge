@@ -31,12 +31,12 @@ fact about a role the box does not have.
 | and nothing reads it | `grep -rn "dhcpLease" engine/ server/ web/` returns **one** line - that write. The only four readers are tests: `test/dhcp-in-path.test.js:92-94`, `test/dhcp-bindings.test.js:160`, `test/dhcp-pool-line-ends-at-its-value.test.js:198`, `test/dhcp-range-is-optional.test.js:96` |
 | the one field the model *does* use | `dev.dhcpGateway` (`engine/device.js:259`), read by default-route selection (`:1185-1186`) and by the `S 0.0.0.0/0` row (`:1471-1472`) - a leased router has to reach the route table |
 | a test that calls the rest a promise | `test/dhcp-in-path.test.js:93` asserts the gateway was kept "so `show` can report the gateway" |
-| what the console prints of the method | `(dhcp)` suffix `engine/cli.js:10334`; `DHCP` in `show ip interface brief`'s Method column (`docs/CLI.md:1327`) |
+| what the console prints of the method | `(dhcp)` suffix `engine/cli.js:10374`; `DHCP` in `show ip interface brief`'s Method column (`docs/CLI.md:1327`) |
 | no `dhcp` view word | `SHOW_VIEW_WORDS` `engine/cli.js:222-236` (14 words, no `dhcp`); `SHOW_VIEW_TAILS` `:1271` is `{mac, power}` |
-| `lease` already means the server's table | `_showDhcp()` `engine/cli.js:7576` accepts `lease|leases` as a synonym of `binding` (`:7595`), and answers `% This device is not a DHCP server` at `:7597` |
+| `lease` already means the server's table | `_showDhcp()` `engine/cli.js:7616` accepts `lease|leases` as a synonym of `binding` (`:7635`), and answers `% This device is not a DHCP server` at `:7637` |
 | the server half was published, the client half not | `dhcpLeases: d.config.dhcpPools.length ? sim.dhcpBindings(d.id) : []` `server/index.js:406-408`, whose own comment says "the two halves of one fact, only one published" (#1429, #1433) |
 | the clock exists, but not on the client's copy | `ack.expiresStep` `engine/dhcp.js:766`; the server table carries it (`leaseTable` `:933-956`); the lease at `:1503` does not copy it |
-| no clock is a sentence this file already has | `_dhcpNowSec()` `engine/simulator.js:1388` returns null unless a run pinned an instant; `show ip dhcp binding` says so at `engine/cli.js:7664` |
+| no clock is a sentence this file already has | `_dhcpNowSec()` `engine/simulator.js:1388` returns null unless a run pinned an instant; `show ip dhcp binding` says so at `engine/cli.js:7704` |
 
 Measured on a two-hop lab (r1 pool `LAN` on 10.1.0.0/24, `default-router 10.1.0.1`, `dns-server 8.8.8.8`,
 `lease 0 12 0`; h1 `ip address dhcp`; one `ping 10.1.0.1`): `show interfaces eth0` prints `10.1.0.2/24 (dhcp)`
@@ -57,7 +57,7 @@ and `h1.interfaces.get('eth0').dhcpLease` is
    printed nowhere. `mask` is visible only as the `/24` the address carries.
 2. **`show dhcp lease` is not a word here.** Every other client-visible outcome in this repo has a view; the
    one thing a DHCP client *is* does not.
-3. **`show ip dhcp lease` denies the client exists** (`engine/cli.js:7597`): true about the server role, and an
+3. **`show ip dhcp lease` denies the client exists** (`engine/cli.js:7637`): true about the server role, and an
    answer to a question nobody asked. This console's rule elsewhere is to name the view that does answer.
 4. **The client's copy has no expiry**, so the two halves can only disagree: the server computes
    `remainingSec`/`state` from `expiresStep` (`engine/dhcp.js:945-956`), while the client holds a `leaseSec`

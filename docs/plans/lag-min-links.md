@@ -14,7 +14,7 @@ suite. Steps 3 and 4 change answers two existing suites pin; they are called out
 it, and falls back to `DEFAULT_MIN_LINKS = 2` (`engine/lag.js:99`, `:156-160`). It is only reached
 from `validateLag()` (`engine/lag.js:427`). The console never calls either on the object it writes:
 `channel-group` builds `const g = existing || { mode: mode, hashPolicy: 'l2', members: [] }`
-(`engine/cli.js:3823`) and stores it (`:3844`). The group a real session holds has no such key —
+(`engine/cli.js:3863`) and stores it (`:3884`). The group a real session holds has no such key —
 read back after the lab below:
 
 ```
@@ -29,7 +29,7 @@ operator can build.
 **The key prints a state the table cannot reach.** `ETHERCHANNEL_FLAGS` carries
 `M - not in use, minimum links not met` (`engine/cli.js:447`), transcribed from the device's own
 legend. Nothing emits it: the bundle cell is `'S' + (live.length ? 'U' : 'D')`
-(`engine/cli.js:6939`) — two states, in use or down — and no member letter in the table means "the
+(`engine/cli.js:6979`) — two states, in use or down — and no member letter in the table means "the
 group is short of links". The key was copied faithfully and one of its nine letters is decoration.
 
 **One live member is "up", and the traffic agrees.** Measured, two members, then the first one taken
@@ -43,9 +43,9 @@ a# ping 10.0.0.10
 !!!!!   Success rate is 100 percent (5/5)
 ```
 
-`_lagMemberStates()` (`engine/cli.js:5657`) decides `live` from "can this member carry", and both
+`_lagMemberStates()` (`engine/cli.js:5697`) decides `live` from "can this member carry", and both
 the summary (`:6923-6983`) and the bundle row in `show ip interface brief`
-(`engine/cli.js:6273`, `live.length ? 'up' : 'down'`) read that one predicate. The data plane does
+(`engine/cli.js:6313`, `live.length ? 'up' : 'down'`) read that one predicate. The data plane does
 the same: `live = lagLib.eligibleMembers(members, canCarry)` (`engine/simulator.js:3704`) and the
 frame is hashed across whatever is left. The `lag` event's `degraded` flag compares against
 *capacity*, not a threshold — `live.length < Math.min(members.length, MAX_ACTIVE_LINKS)`
@@ -64,7 +64,7 @@ s1# show running-config
 ```
 
 The vendor's grammar is `port-channel min-links <n>` in the *bundle's* interface mode; this console
-has no `interface Port-channelN` mode (the show-side refusal at `engine/cli.js:7232-7240` says so in
+has no `interface Port-channelN` mode (the show-side refusal at `engine/cli.js:7272-7280` says so in
 words). `show running-config` therefore has no line to print and a save/reload round-trip cannot
 lose what was never stored.
 
@@ -96,7 +96,7 @@ never mentions a minimum.
 | # | step | size | closes |
 |---|---|---|---|
 | 1 | Research capture: the vendor's `port-channel min-links` semantics — default value, range, whether the bundle goes down or merely stops forwarding, the flag the Port-channel cell carries when the minimum is not met, and whether members stay `P`. One `research/lag-min-links.md`, sources only, no code. | S | 5 |
-| 2 | Put the number on the thing the console stores: `minLinks` survives `channel-group` (a new group is built through `lagLib.normalizeLag()` instead of the literal at `engine/cli.js:3823`), absent means "no threshold" rather than `2`, and the default constant is whatever step 1 measured — flagged **needs Jay's approval** if it is 1, because `test/lag.test.js:34` pins the 2 and would
+| 2 | Put the number on the thing the console stores: `minLinks` survives `channel-group` (a new group is built through `lagLib.normalizeLag()` instead of the literal at `engine/cli.js:3863`), absent means "no threshold" rather than `2`, and the default constant is whatever step 1 measured — flagged **needs Jay's approval** if it is 1, because `test/lag.test.js:34` pins the 2 and would
 change meaning. | S | 2, 5 |
 | 3 | One predicate read everywhere: `lagLib.bundleState(cfg, live)` in `engine/lag.js` returning `{ met, minLinks }`, consulted by `_lagMemberStates()` so the summary cell, the member letters' context and the `show ip interface brief` row cannot disagree. This is the step that changes two pinned answers: `test/brief-port-channel-row.test.js:16` ("one live member is enough for `up up`") gains "unless the group states a minimum", and `test/lag-member-down.test.js:105` keeps the `running on 1 of 2` sentence only when no threshold is configured. | S | 3, 4 |
 | 4 | The console verb: `port-channel <id> min-links <n>` in config mode plus its `no` form, validated against the range step 1 measured, refused with the group's name when the group does not exist, and printed by `show running-config` on the group's existing line only when set. Deviation from IOS (no `interface Port-channelN` mode) stated in the receipt and in `docs/CLI.md` — **needs Jay's approval** on the spelling. | M | 1 |
@@ -109,17 +109,17 @@ change meaning. | S | 2, 5 |
   link will drop frames once a threshold is set. Every PR must quote the before/after `show
   etherchannel summary` and name the labs whose ping stops.
 - **A default of 2 breaks works-in-progress.** A group is built one port at a time
-  (`engine/cli.js:3866-3871` deliberately suppresses `E_LAG_TOO_FEW` for exactly this reason); a
+  (`engine/cli.js:3906-3911` deliberately suppresses `E_LAG_TOO_FEW` for exactly this reason); a
   default threshold would report every half-typed bundle as down. Absent must mean unset, and step 1
   must settle whether the vendor's 1 is modelled as unset or as an explicit 1.
 - **Stand-alone members are not a shortfall.** `memberSuspension()` and the `(I)` letter describe a
   port that left the bundle and still carries as a single link. The minimum-links verdict must not
   double-count them, and must not turn a two-member bundle of stand-alone ports into "two links
-  dropped" — the sentence at `engine/cli.js:6989` gets that right today and step 5 must not lose it.
+  dropped" — the sentence at `engine/cli.js:7029` gets that right today and step 5 must not lose it.
 - **Two copies of the state.** The brief row (`:6273`) and the summary cell (`:6939`) both compute
   `live.length`; if step 3 patches only the summary the two views disagree, which is the defect this
   plan exists to remove.
-- **`hashPolicy` has the same disease** — `engine/cli.js:3823` defaults it to `l2` while
+- **`hashPolicy` has the same disease** — `engine/cli.js:3863` defaults it to `l2` while
   `engine/lag.js:98` defaults to `l3l4`, and the console never normalises it either. Out of scope
   here, but step 2's `normalizeLag()` call will silently adopt `l3l4` for new groups; the PR must
   say so or pass the console's default explicitly.
