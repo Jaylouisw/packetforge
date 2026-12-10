@@ -1,0 +1,463 @@
+{
+  "vendor": "arista",
+  "model": "7170-32CD",
+  "label": "Arista 7170-32CD",
+  "aliases": [
+    "DCS-7170-32CD"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7170 series 1RU programmable 100G leaf, the deeper-pipeline twin of the 32C: 32x QSFP100 cages (Ethernet1/1-32/1) that also run 40G, 2x 50G, 4x 25G or 4x 10G, plus 2x 1/10G SFP+ (Ethernet33-34); 6.4 Tbps, 2.4 Bpps, 800 ns, 20 MB buffer, 16 GB DRAM / 30 GB flash; 221 W typical / 490 W maximum, 747 W AC or 1900 W DC PSUs.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "interfaces": [
+    {
+      "name": "Ethernet1/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet2/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet3/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet4/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet5/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet6/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet7/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet8/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet9/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet10/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet11/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet12/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet13/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet14/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet15/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet16/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet17/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet18/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet19/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet20/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet21/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet22/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet23/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet24/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet25/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet26/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet27/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet28/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet29/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet30/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet31/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet32/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        10000,
+        25000,
+        40000,
+        50000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet33",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Ethernet34",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "notes": "Ports cell: \"32x QSFP100, 2x SFP+\"; 1RU. Interface names: the Q&A's port-mode table prints the 7170-32CD as \"Ports 1 - 32\" for the 10/25/40/50/100G mode and \"Ports 33 - 34\" for the 1/10G mode, so the SFP+ pair carries the numbers that follow the cages. EOS prints a multi-lane cage as Ethernet<port>/<lane> and a single-lane cage flat - the convention Arista states in aristanetworks/sonic#78 (\"EthernetX for ports with only 1 lane (e.g SFP, RJ45), EthernetX/Y for ports with multiple lanes\") - and the DCS-7170-64C SONiC port definition in aristanetworks/sonic#75 gives the pair the aliases Ethernet65 / Ethernet66 (index 65 and 66 in the PORT table). So the cages are Ethernet1/1-Ethernet32/1 and the pair is flat Ethernet33 / Ethernet34. Ports, maxima (100G 32, 50G 64, 40G 32, 25G 128, 10G 130, 1G 2), power (221 W / 490 W), memory (16 GB, 32 GB optional) and rack size are identical to the 32C's columns; the rows that separate the two are pipeline capacity (prose only) and the SSD option, printed \"30 GB\" for the 32C and \"No\" for this box. Nothing in the port census turns on either, so the two files carry the same interfaces and the difference lives in this note. Minimum EOS 4.21.3F (the 32C is 4.21.0F, the 64C 4.20.5FX); Group 2 licences. Footnote \"E - subject to an End of Sale notice\".",
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7170-Datasheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7170-Datasheet.pdf",
+    "https://www.arista.com/assets/data/pdf/Datasheets/7170-QA.pdf",
+    "https://github.com/aristanetworks/sonic/issues/75",
+    "https://github.com/aristanetworks/sonic/issues/78",
+    "https://www.arista.com/assets/data/pdf/Whitepapers/7170_White_Paper.pdf"
+  ]
+}

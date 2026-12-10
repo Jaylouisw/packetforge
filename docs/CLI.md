@@ -238,9 +238,9 @@ so `show ip route bgp` on a box running no BGP prints the legend and the gateway
 carries the captures.
 
 The same for `show arp <address>`, `show vlan <id>`, `show spanning-tree <port>`, `show lldp neighbors <port>`,
-`show ip interface brief <port>`, `show running-config interface <port>`, `show access-lists <n>`,
-`show etherchannel <word>`, `show vrrp <group>`, `show version <x>`, `show ip bgp <word>` and
-`show ip bgp summary <word>`. Where a narrower question has an answer, the refusal names the command that gives it:
+`show ip interface brief <port>`, `show running-config interface <port>`, `show etherchannel <word>`,
+`show vrrp <group>`, `show version <x>`, `show ip bgp <word>` and `show ip bgp summary <word>`. Where a narrower
+question has an answer, the refusal names the command that gives it:
 
 ```
 sw1#show ip interface brief Gi1/0/1
@@ -267,6 +267,25 @@ sw1#show lldp neighbors Gi0/1
 ```
 
 A word no box takes - `show lldp flurbish` - keeps `does not take`, with the same two commands beside it.
+
+Two tables narrow by a selector their box has and this console does not print, so each selector is refused as a
+form rather than as a word the command lacks - what a box prints with it, what this console prints instead, and
+the command that prints it:
+
+```
+sw1#show access-lists 101
+% show access-lists 101 has no per-list form here: a box prints one list by its number or name, and this console prints every list - `show access-lists` prints them all, each block headed by its number
+
+sw1#show vlan id 20
+% show vlan id 20 has no per-VLAN form here: a box prints one VLAN by its id, and this console prints every VLAN - `show vlan` prints them all, and the Id column is the VLAN number
+```
+
+`show access-lists 101` answered `does not take "101"` and `show vlan id 20` answered `does not take "id 20"`, the
+sentence `show etherchannel 1` used to answer before that number became a filter - and the fault named there: a
+refusal that teaches an operator their box lacks a word it has. Only a selector moves; a tail no box takes keeps
+`does not take`, as `show vlan 999` (the vendor's syntax is `id 999`), `show vlan brief 20` and
+`show access-lists 101 extra` do. Printing the selected rows is `docs/plans/table-selectors.md`'s work and waits
+on Jay's approval there; these tables still print every row.
 
 Two kinds of answer are **not** refusals even though they begin with `%`, and the difference matters: a
 device-level fact that holds whatever was typed. `show access-lists` on a device with no lists says
@@ -3309,7 +3328,7 @@ port), are in `research/show-spanning-tree-port-order.md`.
 A topology with **no bridges at all has no root**, and `engine/stp.js` answers `null` for it rather than a root
 object with a default priority and no identity. That object is how `root bridge undefined priority 32768` reached
 the console on the models in the catalogue that are not bridges — 1,026 of the 2,038 when #1399 was fixed, and
-1,044 of the 2,468 at this tree — the report was naming a hole. The count is taken on a console with no simulator
+1,044 of the 2,472 at this tree — the report was naming a hole. The count is taken on a console with no simulator
 behind it, by asking each model for `show spanning-tree` and reading the ones that answer `No spanning tree
 instance exists.`: a bridge that has a simulator and no operational port answers that same sentence since #1971
 (`research/stp-no-instance-wording.md`), so the sentence alone no longer separates a router from an unpatched
@@ -5194,14 +5213,14 @@ network converges again. See [LINK-STATE.md](LINK-STATE.md).
 
 A row here is a promise an operator relies on before they ever open the app. `test/docs-show-commands.test.js` reads
 this file, splits the alternatives (`show vlan [brief] | spanning-tree`), fills the placeholders with real values from
-a real lab, and types each form at a router and a switch — 103 forms, 206 commands today, including the
+a real lab, and types each form at a router and a switch — 107 forms, 214 commands today, including the
 `show ?` and `show ipv6 ?` examples in the section on the help key and the six uppercase spellings of views that the
 case rule made legal (`show ip ROUTE` and its five siblings), each typed as a form of its own — and fails on the
 three answers that mean the documentation and the parser disagree: `% Invalid show command`, `% Unrecognized …`, or a throw.
 
 A *legitimate* refusal is not a failure, and the distinction is the whole point: a box with no OSPF configured has no
 `show ip ospf` to give and says so in a sentence (`% OSPF is not enabled (use "ospf router-id <ip>" in config mode)`),
-which means this page is right and the box is the wrong one to ask. 126 of the 206 answers are refusals of
+which means this page is right and the box is the wrong one to ask. 134 of the 214 answers are refusals of
 that kind today, and none of them complains about the command itself. All three numbers are printed by the guard on
 every run, and compared with this sentence by `test/docs-show-commands.test.js`, so they are a reading of it
 rather than a memory of it.

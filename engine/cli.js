@@ -9553,6 +9553,9 @@ class CliSession {
       out.push('Total entries displayed: ' + rows.length);
     } else if (what === 'access-lists' || what === 'access-list') {
       if (tokens.length > 1) {
+        // A list number (or name) is a selector a box has and this console does not print: named as a
+        // missing form, never as a word the command lacks. Two words are not a selector at all (#2209).
+        if (tokens.length === 2) return perListFormRefusal(tokens.slice(1));
         return showNoTail('show access-lists', tokens.slice(1), 'every list is printed',
           'each list is headed by its number');
       }
@@ -9642,6 +9645,11 @@ class CliSession {
       const shortVlan = tokens.length > 1 ? shortenedKeyword(tokens[1], 'brief') : null;
       if (shortVlan) { tokens = tokens.slice(0, 1).concat([shortVlan], tokens.slice(2)); kw[1] = shortVlan; }
       if (tokens.length > 1 && String(tokens[1]).toLowerCase() !== 'brief') {
+        // `id <n>` and `name <name>` are the vendor's own selectors and this console prints neither, so each
+        // is refused as a form. A bare word no box takes keeps the typo sentence (#2209).
+        if (/^(id|name)$/.test(String(tokens[1]).toLowerCase()) && tokens.length === 3) {
+          return perVlanFormRefusal(tokens.slice(1));
+        }
         return showNoTail('show vlan', tokens.slice(1), 'every VLAN is listed',
           'the Id column is the VLAN number');
       }
@@ -11258,6 +11266,28 @@ function badMaskLine(ip, mask) {
   const netLib = require('./net');
   const hex = (netLib.maskToInt(mask) >>> 0).toString(16).toUpperCase().padStart(8, '0');
   return 'Bad mask 0X' + hex + ' for address ' + ip;
+}
+
+// Two tables narrow by a selector a box has and this console does not print, and both used to say the command
+// lacked the word (#2209): `show access-lists 101` answered `does not take "101"`, and `show vlan id 20`
+// answered `does not take "id 20"`, though `show access-lists [access-list-number | access-list-name]` and
+// `show vlan {brief | id vlan-id | name vlan-name | mtu vlan-id}` are the vendor's own syntax lines. The
+// sentence `does not take` is kept for a word no box takes (`show lldp flurbish`); a selector is refused as a
+// form, in the shape `show lldp neighbors <port>` uses - what a box prints with it, what this console prints
+// instead, and the command that prints it. Adding the selectors themselves is docs/plans/table-selectors.md's
+// work, and it needs Jay's approval on the spelling.
+function perListFormRefusal(tail) {
+  return ['% show access-lists ' + tail.join(' ') + ' has no per-list form here: a box prints one list by ' +
+    'its number or name, and this console prints every list - `show access-lists` prints them all, each ' +
+    'block headed by its number'];
+}
+
+// `id` and `name` are two spellings of one question - which VLAN - so the sentence names the selector typed.
+function perVlanFormRefusal(tail) {
+  const sel = String(tail[0]).toLowerCase();
+  return ['% show vlan ' + tail.join(' ') + ' has no per-VLAN form here: a box prints one VLAN by its ' +
+    (sel === 'id' ? 'id' : 'name') + ', and this console prints every VLAN - `show vlan` prints them all, ' +
+    'and the Id column is the VLAN number'];
 }
 
 // resolvePortName / portKey are exported so the naming test can pin the alias
