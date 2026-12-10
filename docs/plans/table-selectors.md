@@ -6,6 +6,12 @@ forms the vendor has always had, over tables that already exist and already hold
 **needs Jay's approval** on the spelling (every spelling below is quoted from the vendor's own syntax line).
 Step 5 is docs and tests only.
 
+*2026-12-10 (#2209): the sentence for the two VLAN selectors and for `show access-lists <n>` changed. They were
+refused with `does not take` - the shape `show etherchannel 1` answered before that number became a filter - and
+now name the form (`% show vlan id 20 has no per-VLAN form here: ...`). Nothing else here moved: none of the
+selectors prints yet, so every measurement and step below stands, and step 5 no longer has to explain the old
+sentence.*
+
 This console's documented rule for a word a table cannot use is `docs/CLI.md:199`: the word is refused,
 *"and where a narrower question has an answer, the refusal names the command that gives it"*. The rule is
 sound, and the three tables below cannot follow it, because the narrower question has no command here at

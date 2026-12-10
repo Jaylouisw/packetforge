@@ -152,9 +152,12 @@ console.log('the positions where an image may hold a rival keep their refusal:')
   // `show vlan i` would be `id` here and `id | ifindex` elsewhere, so only `brief` gets a completion.
   const vid = say(sw, 'show vlan i');
   ok(vid.length === 1 && /^% show vlan does not take "i"/.test(vid[0]), '`show vlan i` is not resolved to `id`', vid.join(' | '));
+  // The whole word reaches the selector refusal, not the typo one: `id 1` is a form a box has, and #2209
+  // moved that answer from `does not take` to the form sentence. What this line still pins is that `i` did not
+  // become `id` by abbreviation.
   const vidFull = say(sw, 'show vlan id 1');
-  ok(vidFull.length === 1 && /^% show vlan does not take "id 1"/.test(vidFull[0]),
-    'while the whole word `id` behaves exactly as it did', vidFull.slice(0, 1).join(' | '));
+  ok(vidFull.length === 1 && /^% show vlan id 1 has no per-VLAN form here/.test(vidFull[0]),
+    'while the whole word `id` reaches the selector refusal, not the typo sentence', vidFull.slice(0, 1).join(' | '));
   // A tail that is no prefix of anything is unchanged, at every position this run touched.
   const none = [['show vlan zzz', /does not take "zzz"/], ['show lldp zzz', /does not take "zzz"/],
     ['show ether zzz', /does not take "zzz"/]];
