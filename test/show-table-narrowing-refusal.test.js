@@ -7,6 +7,7 @@
 //
 //   sw1#show vlan id 20
 //   % show vlan does not take "id 20": every VLAN is listed - the Id column is the VLAN number
+//     (a column `show vlan` has not got: its header is `VLAN Name Status Ports`, and #2229 fixed the pointer)
 //
 // A box takes both. `show access-lists [access-list-number | access-list-name]` selects one list, and
 // `show vlan {brief | id vlan-id | name vlan-name | mtu vlan-id}` is the 2960-X's own syntax line
@@ -101,6 +102,53 @@ const BAD = [
 for (const b of BAD) {
   const out = show(b[0]);
   ok(out.length === 1 && out[0].indexOf('% ' + b[1]) === 0, 'still `' + b[1] + '`', out.join(' | '));
+}
+
+console.log('');
+console.log('The third selector a box has is named as a form, not as a word the command lacks');
+{
+  // The vendor's syntax line is `show vlan {brief | id vlan-id | name vlan-name | mtu vlan-id}`
+  // (research/show-tail-abbreviation.md:84), so `mtu <id>` is the same fault #2209 fixed for `id` and `name`:
+  // the command was said not to take a word it takes. The MTU is not in this console's brief table at all, so
+  // the sentence names the view that does print it instead of pointing at a column that is not there.
+  const out = show('show vlan mtu 20');
+  const said = out.join(' | ');
+  ok(out.length === 1 && out[0].indexOf('% show vlan mtu 20 has no per-VLAN form here') === 0,
+    '`show vlan mtu 20` is refused as a form, naming it as typed', said);
+  ok(out[0] && out[0].indexOf('does not take') === -1,
+    '  without claiming the command lacks `mtu`', said);
+  ok(out[0] && /MTU/.test(out[0]) && out[0].indexOf('`show vlan`') !== -1,
+    '  saying where the MTU is printed and naming that command', said);
+  ok(!/Standard IP access list|VLAN\s+Name/.test(said), '  and no table under it', said);
+}
+
+console.log('');
+console.log('A selector with no operand is incomplete, not a word the command lacks');
+for (const pair of [['show vlan id', 'id', 'vlan-id'], ['show vlan name', 'name', 'vlan-name'],
+  ['show vlan mtu', 'mtu', 'vlan-id']]) {
+  const out = show(pair[0]);
+  const said = out.join(' | ');
+  ok(out.length === 1 && out[0].indexOf('% Incomplete command: show vlan ' + pair[1] + ' <' + pair[2]) === 0,
+    '`' + pair[0] + '` asks for the operand it is missing', said);
+  ok(out[0] && out[0].indexOf('does not take') === -1,
+    '  without saying the command does not take `' + pair[1] + '`', said);
+}
+
+console.log('');
+console.log('A refusal points at a column the table it names actually prints');
+{
+  // The header `show vlan` prints, read from the table itself rather than written down here.
+  const header = show('show vlan')[0] || '';
+  const cols = header.trim().split(/\s{2,}|\s+/).filter(Boolean);
+  for (const cmd of ['show vlan id 20', 'show vlan name SALES', 'show vlan 999']) {
+    const said = show(cmd).join(' | ');
+    const named = said.match(/([A-Za-z]+) column/g) || [];
+    const words = named.map(function (n) { return n.split(' ')[0]; });
+    ok(words.length > 0, '`' + cmd + '` names the column to read', said);
+    ok(words.every(function (w) { return cols.indexOf(w) !== -1; }),
+      '  and every column it names is a header word (' + words.join(', ') + ' vs ' + cols.join(', ') + ')', said);
+    ok(said.indexOf('Id column') === -1, '  never an `Id` column, which this table has not got', said);
+  }
 }
 
 console.log('');

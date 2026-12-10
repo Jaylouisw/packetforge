@@ -9664,13 +9664,23 @@ class CliSession {
       const shortVlan = tokens.length > 1 ? shortenedKeyword(tokens[1], 'brief') : null;
       if (shortVlan) { tokens = tokens.slice(0, 1).concat([shortVlan], tokens.slice(2)); kw[1] = shortVlan; }
       if (tokens.length > 1 && String(tokens[1]).toLowerCase() !== 'brief') {
-        // `id <n>` and `name <name>` are the vendor's own selectors and this console prints neither, so each
-        // is refused as a form. A bare word no box takes keeps the typo sentence (#2209).
-        if (/^(id|name)$/.test(String(tokens[1]).toLowerCase()) && tokens.length === 3) {
-          return perVlanFormRefusal(tokens.slice(1));
+        // `id <n>`, `name <name>` and `mtu <n>` are the vendor's own selectors - the syntax line is
+        // `show vlan {brief | id vlan-id | name vlan-name | mtu vlan-id}` (research/show-tail-abbreviation.md:84)
+        // - and this console prints none of them, so each is refused as a form. A bare word no box takes keeps
+        // the typo sentence (#2209). `mtu` was the one the form sentence missed: `show vlan mtu 20` answered
+        // `does not take "mtu 20"`, teaching an operator their box lacks a selector it has, which is the fault
+        // #2209 named. A selector with no operand is a third shape again - `show vlan id` said the command does
+        // not take `id`, when what is missing is the id.
+        const vlanSel = String(tokens[1]).toLowerCase();
+        if (/^(id|name|mtu)$/.test(vlanSel)) {
+          if (tokens.length === 2) {
+            return ['% Incomplete command: show vlan ' + vlanSel + ' <' +
+              (vlanSel === 'name' ? 'vlan-name' : 'vlan-id') + '> - `show vlan` prints every VLAN'];
+          }
+          if (tokens.length === 3) return perVlanFormRefusal(tokens.slice(1));
         }
         return showNoTail('show vlan', tokens.slice(1), 'every VLAN is listed',
-          'the Id column is the VLAN number');
+          'the VLAN column of `show vlan` is the VLAN number');
       }
       if (tokens.length > 2) {
         return showNoTail('show vlan brief', tokens.slice(2), 'every VLAN is listed');
@@ -11312,11 +11322,21 @@ function perListFormRefusal(tail) {
 }
 
 // `id` and `name` are two spellings of one question - which VLAN - so the sentence names the selector typed.
+// The column it points at has to be one the table prints: `show vlan`'s header is `VLAN Name Status Ports`, and
+// every one of these sentences used to send the reader to an `Id` column that is not on the page.
+// `mtu <n>` is the vendor's third selector and has no column here at all: the brief table this console prints
+// carries no MTU, and the MTU lives in the media table only the full `show vlan` prints - so that sentence
+// names the view that holds the answer instead of a column nothing prints.
 function perVlanFormRefusal(tail) {
   const sel = String(tail[0]).toLowerCase();
-  return ['% show vlan ' + tail.join(' ') + ' has no per-VLAN form here: a box prints one VLAN by its ' +
-    (sel === 'id' ? 'id' : 'name') + ', and this console prints every VLAN - `show vlan` prints them all, ' +
-    'and the Id column is the VLAN number'];
+  const head = '% show vlan ' + tail.join(' ') + ' has no per-VLAN form here: ';
+  if (sel === 'mtu') {
+    return [head + "a box prints one VLAN's MTU by its id; this console prints every VLAN - the MTU is in " +
+      'the media table the full `show vlan` prints, and `show vlan brief` carries no such field'];
+  }
+  return [head + 'a box prints one VLAN by its ' + (sel === 'id' ? 'id' : 'name') +
+    ', and this console prints every VLAN - `show vlan` prints them all, and the ' +
+    (sel === 'id' ? 'VLAN' : 'Name') + ' column holds the ' + (sel === 'id' ? 'id' : 'name')];
 }
 
 // resolvePortName / portKey are exported so the naming test can pin the alias
