@@ -42,6 +42,11 @@
 // undefined removed" - a JavaScript value printed as an object's name, for a list that does not exist, with
 // a receipt for work it did not do.
 //
+// Two branches were left behind by that fix (#2285). `no ip route` kept the one next hop and the one distance it
+// could use and skipped the rest, so `no ip route 10.0.0.0 255.0.0.0 192.168.1.1 flurbish` removed the route; and
+// `no ip nat pool P1 flurbish` removed the pool a rule can still draw from. Both forms take a fixed number of slots
+// (`docs/CLI.md`, the config-mode table and the NAT list), so the words past them are the same parse error.
+//
 // What is pinned here is the refusal sentence, the object surviving it, and the correct line still working.
 const { test } = require('node:test');
 const assert = require('node:assert');
@@ -219,4 +224,59 @@ test('the help key keeps its own refusal, which names the form and not the erase
     assert.doesNotMatch(out, /and nothing after it/, 'and is not answered as a surplus word: ' + out);
   }
   assert.ok(L.dev.config.vlans[30], 'nothing was removed by any of the three');
+});
+
+// #2262 read six branches and missed two. `no ip route` walked the words after the mask, kept the one next hop and
+// the one distance it could use, and skipped everything else - then filtered the table, so
+// `no ip route 10.0.0.0 255.0.0.0 192.168.1.1 flurbish` removed the route and said `Route removed`. `no ip nat pool`
+// read the name and dropped the rest, so `no ip nat pool P1 flurbish` removed a pool a rule can still draw from.
+// `docs/CLI.md` spells both forms with no trailing slot, and the NAT pool is five words that end with the mask.
+test('no ip route with a word after the next hop refuses, and the route survives', function () {
+  const L = lab('2811');
+  L.run('ip route 10.0.0.0 255.0.0.0 192.168.1.1');
+  const out = L.run('no ip route 10.0.0.0 255.0.0.0 192.168.1.1 flurbish');
+  refusesSurplus(out, 'flurbish', 'no route was removed');
+  const held = L.dev.config.routes.filter(function (r) { return r.dest === '10.0.0.0' && r.mask === '255.0.0.0'; });
+  assert.strictEqual(held.length, 1, 'the route is still in the table');
+  assert.strictEqual(held[0].gw, '192.168.1.1', 'with its next hop');
+  assert.match(L.run('show running-config'), /^ip route 10\.0\.0\.0 255\.0\.0\.0 192\.168\.1\.1$/m,
+    'and is still a line of the running-config');
+  assert.match(L.run('show ip route static'), /10\.0\.0\.0\/8/, 'and a row of the static table');
+  // The word is read before the table is filtered, so a prefix nobody configured is answered about the line.
+  assert.match(L.run('no ip route 10.44.0.0 255.255.0.0 192.168.1.1 flurbish'),
+    /takes .* and nothing after it/, 'a prefix with no route behind it gets the same parser reading');
+  assert.strictEqual(L.run('no ip route 10.0.0.0 255.0.0.0 192.168.1.1'), 'Route removed',
+    'and the correct line still removes it');
+});
+
+test('no ip route refuses a surplus word in the fully specified order and with a distance', function () {
+  const L = lab('2811');
+  L.run('ip route 10.9.0.0 255.255.0.0 Fa0/0 10.0.0.254 200');
+  const out = L.run('no ip route 10.9.0.0 255.255.0.0 Fa0/0 10.0.0.254 200 flurbish');
+  refusesSurplus(out, 'flurbish', 'no route was removed');
+  const held = L.dev.config.routes.filter(function (r) { return r.dest === '10.9.0.0'; });
+  assert.strictEqual(held.length, 1, 'the fully specified route is still in the table');
+  assert.strictEqual(held[0].iface, 'Fa0/0', 'with its port, in the spelling that was typed');
+  assert.strictEqual(Number(held[0].distance), 200, 'and its distance');
+  assert.match(L.run('show running-config'), /^ip route 10\.9\.0\.0 255\.255\.0\.0 10\.0\.0\.254 Fa0\/0 200$/m,
+    'and is still printed in the order the parser takes back');
+  // Two next hops on one line is the same fault: the second has no slot, so nothing moves.
+  assert.match(L.run('no ip route 10.9.0.0 255.255.0.0 10.0.0.254 10.0.0.253'),
+    /takes .* and nothing after it/, 'a second next hop is surplus too');
+  assert.strictEqual(L.run('no ip route 10.9.0.0 255.255.0.0 Fa0/0 10.0.0.254 200'), 'Route removed',
+    'and the correct line still removes it');
+});
+
+test('no ip nat pool <name> with a word after it refuses, and the pool survives', function () {
+  const L = lab('2811');
+  L.run('ip nat pool P1 10.0.0.1 10.0.0.10 netmask 255.255.255.0');
+  const out = L.run('no ip nat pool P1 flurbish');
+  refusesSurplus(out, 'flurbish', 'pool P1 was not removed');
+  assert.match(L.run('show running-config'), /^ip nat pool P1 10\.0\.0\.1 10\.0\.0\.10 netmask 255\.255\.255\.0$/m,
+    'the pool is still configured');
+  // Read before the lookup: a pool nobody created is an answer about the line, not a list of the pools that exist.
+  const missing = L.run('no ip nat pool P9 flurbish');
+  assert.match(missing, /pool P9 was not removed/, 'a pool that does not exist gets the same sentence: ' + missing);
+  assert.doesNotMatch(missing, /configured:/, 'and is not answered as a failed lookup');
+  assert.strictEqual(L.run('no ip nat pool P1'), 'NAT pool "P1" removed', 'and the correct line still removes it');
 });

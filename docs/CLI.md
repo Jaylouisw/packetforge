@@ -710,7 +710,7 @@ being put into a VLAN, the refusal stands.
 | `interface <port>.<n>` | create a subinterface, or open an existing one, on that parent port - the prompt is `(config-subif)#`, as a box prints it (`research/subinterface-prompt.md`). `<n>` is the subinterface *number*, 1-4294967293, not a VLAN id (`research/subinterface-number.md`) |
 | `no interface <port>.<n>` | remove a subinterface and its block; a physical port is refused, because a port is not something the console created |
 | `ip route <dest> <mask> <gw> [iface] [<distance 1-255>]` | add static route, at that administrative distance (default 1). The vendor's fully specified order puts the interface first - `ip route <dest> <mask> <iface> <gw> [<distance>]` - and is accepted too (`research/ip-route-fully-specified.md`); a next hop that is one of this box's own addresses is refused in the box's words, `%Invalid next hop address (it's this router)` (`research/static-route-own-next-hop.md`) |
-| `no ip route <dest> <mask> [gw\|iface] [gw] [<distance>]` | remove static route, in the words that made it (`no ip route <dest> <mask> <iface> <gw> <distance>` for a fully specified one) - with a distance, only that one |
+| `no ip route <dest> <mask> [gw\|iface] [gw] [<distance>]` | remove static route, in the words that made it (`no ip route <dest> <mask> <iface> <gw> <distance>` for a fully specified one) - with a distance, only that one. A word that fits no slot - a third address, a second distance - is refused and no route is removed (`% no ip route takes ... and nothing after it`, #2285) |
 | `ip default-gateway <gw>` | set default gateway (hosts). **One** address: a word after it is refused and nothing is stored, and a line with no address at all is `% Incomplete command` rather than a clear (`research/ip-default-gateway-arguments.md`) |
 | `no ip default-gateway [<gw>]` | clear it. The bare form is the vendor's own removal step; an address is taken only when it is the one in force, and a word that is not an address is `% Invalid address` - neither clears anything. Over a box with no gateway it answers `No default gateway is set, nothing changed`, the words the IPv6 sibling uses |
 | `no vlan <id>` | remove a VLAN. A trunk that carries it does not refuse the line: the switchport configuration is left exactly as typed and the trunk simply stops carrying it, and the receipt names those ports (`ge1 stops carrying VLAN 22: the switchport configuration is unchanged (vlan 22 brings it back)`), marking a native VLAN `(native)`. It is refused while a port only **stores** a trunk parameter naming it (a port not in trunk mode yet) or holds it as its voice VLAN - `% VLAN 22 is still referenced by 1 port(s): ge1 (trunk allowed, stored) - clear that first` |
@@ -3089,7 +3089,9 @@ refuses while a rule still uses the pool, and says how many. With no name at all
 command: no ip nat pool <name> (nothing was removed)` - it used to look the empty string up and answer `% No NAT
 pool called ""`, listing the pools it does hold as though one of them had been named (#2276).
 
-A pool is five words - name, first, last, `netmask`, mask - and the fifth ends the line. The handler read those six
+A pool is five words - name, first, last, `netmask`, mask - and the fifth ends the line, so a word after the name
+on the `no` line is the same syntax error and the pool stays (`% no ip nat pool takes the pool name and nothing
+after it: the word "flurbish" was not used, and pool P1 was not removed`, #2285). The handler read those six
 and dropped the rest, so `ip nat pool WAN 203.0.113.1 203.0.113.9 netmask 255.255.255.0 flurbish` created the pool
 the next rule would draw addresses from, and said nothing about the word (#2032). It is a parse error now, so it
 answers before "already exists", while a bad address or a non-contiguous mask still answers first, because those are
@@ -3587,7 +3589,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6238`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6259`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5905,6 +5907,29 @@ is an error about the line, not a report that VLAN 77 is missing - and it is rea
 operand, so `no vlan 1 flurbish` is a syntax error rather than `%Default VLAN 1 may not be deleted.` What the
 sentence ends on is "was not removed", never "is still here": a list of 199 may never have been written, and a
 refusal that asserted it exists would be a lie of its own.
+
+Two more branches read their slots and skipped the rest, and they erase the two objects whose words are hardest to
+retype from memory (#2285). `no ip route` walked the words after the mask, kept the one next hop and the one
+distance it could use, ignored anything else, and filtered the table; `no ip nat pool` read the name and dropped
+the rest. Both take a fixed number of slots - a prefix, a mask, one next hop or port in either order and one
+optional distance, or the pool name alone - so anything past them is the same syntax error:
+
+```
+r1(config)#ip route 10.0.0.0 255.0.0.0 192.168.1.1
+Route added: 10.0.0.0/8 via 192.168.1.1
+r1(config)#no ip route 10.0.0.0 255.0.0.0 192.168.1.1 flurbish
+% no ip route takes a prefix, a mask, one next hop or port (both, in either order) and one optional distance and
+  nothing after it: the word "flurbish" was not used, and no route was removed
+r1(config)#no ip route 10.0.0.0 255.0.0.0 192.168.1.1 10.0.0.3
+% no ip route takes a prefix, a mask, one next hop or port (both, in either order) and one optional distance and
+  nothing after it: the word "10.0.0.3" was not used, and no route was removed
+r1(config)#no ip nat pool P1 flurbish
+% no ip nat pool takes the pool name and nothing after it: the word "flurbish" was not used, and pool P1 was not
+  removed
+```
+
+A third address, a second distance and the pool's own mask are all surplus by the same reading. `no ip nat inside
+source` keeps the words after `source` on purpose: that form is a rule line, not a name followed by nothing.
 
 `no access-list` with no operand at all was the same hole from the other side: it deleted `config.acls[undefined]`
 and answered `Access list undefined removed`, printing a JavaScript value as a list's name. It now asks for the
