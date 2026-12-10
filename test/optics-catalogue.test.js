@@ -169,5 +169,58 @@ console.log('\nEvery 400G optic a QSFP-DD cage offers is a part a vendor sells:'
     'both are listed as fitting a QSFP-DD cage (' + optical.transceiversForCage('qsfpdd').length + ' parts)');
 }
 
+console.log('\nEvery 200G optic a QSFP56 or QSFP-DD cage offers is a part a vendor sells:');
+{
+  // The rung just below 400G, and the wider one: `CAGE_MEDIA.qsfp56` and `.qsfpdd` both name
+  // 200GBASE-DR4 and 200GBASE-FR4, and 2,662 ports across 27 models in devices/ sit behind a cage
+  // that offers one of them (2,574 QSFP-DD, 54 CFP2, 34 QSFP56). The catalogue could name a 40G,
+  // a 100G and a 400G module but not the 200G in between, so a 200G link was cabled at both ends
+  // and neither end had a part number.
+  const mediaModel = require('../engine/media');
+  const cages = ['qsfp56', 'qsfpdd'];
+  const offeredIds = [];
+  cages.forEach(function (cage) {
+    const fn = mediaModel.CAGE_MEDIA[cage];
+    if (typeof fn !== 'function') return;
+    (fn(200000) || []).forEach(function (id) {
+      const m = mediaModel.MEDIA[id];
+      if (m && m.family === 'fiber' && Number(m.speedMbps) === 200000 && offeredIds.indexOf(id) === -1) {
+        offeredIds.push(id);
+      }
+    });
+  });
+  ok(offeredIds.indexOf('200gbase-dr4') !== -1 && offeredIds.indexOf('200gbase-fr4') !== -1,
+    'the 200G cages offer both 200G fibre media (' + offeredIds.join(', ') + ')');
+
+  const missing = offeredIds.filter(function (id) {
+    const name = String(mediaModel.MEDIA[id].name).toUpperCase();
+    return !parts.some(function (t) {
+      return Number(t.speedMbps) === 200000 &&
+        String(t.standard || '').toUpperCase().split(/[\s/]/)[0] === name;
+    });
+  });
+  ok(missing.length === 0, 'and each of the ' + offeredIds.length + ' resolves to a real part' +
+    (missing.length ? ' (none for ' + missing.join(', ') + ')' : ''));
+
+  const dr4 = parts.filter(function (t) { return t.standard === '200GBASE-DR4'; })[0];
+  ok(!!dr4, 'the catalogue sells a 200GBASE-DR4 module' + (dr4 ? ' (' + dr4.partNumber + ')' : ''));
+  // Same ferrule rule one rung down: 200G-DR4 is MPO-12 APC (8 degree), and SR4 next door is UPC.
+  ok(!!dr4 && Number(dr4.reachM) === 500 && dr4.connector === 'mpo' && dr4.polish === 'apc' &&
+    Number(dr4.wavelengthNm) === 1310,
+    'and it is the MPO-12 APC / 1310 nm / 500 m part');
+
+  const fr4 = parts.filter(function (t) { return t.standard === '200GBASE-FR4'; })[0];
+  ok(!!fr4, 'the catalogue sells a 200GBASE-FR4 module' + (fr4 ? ' (' + fr4.partNumber + ')' : ''));
+  ok(!!fr4 && Number(fr4.reachM) === 2000 && fr4.connector === 'lc' && fr4.fiber === 'smf',
+    'and it is the duplex-LC / 2 km single-mode part');
+  // FR4 is four CWDM lanes in one module; the channels are part of the part, not a detail of the lamp.
+  ok(!!fr4 && /1270/.test(String(fr4.cwdmChannel || '')) && /1330/.test(String(fr4.cwdmChannel || '')),
+    'with its four CWDM channels recorded (' + (fr4 && fr4.cwdmChannel) + ')');
+
+  const in56 = optical.transceiversForCage('qsfp56').map(function (t) { return t.standard; });
+  ok(in56.indexOf('200GBASE-DR4') !== -1 && in56.indexOf('200GBASE-FR4') !== -1,
+    'both are listed as fitting a QSFP56 cage (' + optical.transceiversForCage('qsfp56').length + ' parts)');
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
