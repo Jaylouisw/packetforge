@@ -710,7 +710,7 @@ being put into a VLAN, the refusal stands.
 | `interface <port>.<n>` | create a subinterface, or open an existing one, on that parent port - the prompt is `(config-subif)#`, as a box prints it (`research/subinterface-prompt.md`). `<n>` is the subinterface *number*, 1-4294967293, not a VLAN id (`research/subinterface-number.md`) |
 | `no interface <port>.<n>` | remove a subinterface and its block; a physical port is refused, because a port is not something the console created |
 | `ip route <dest> <mask> <gw> [iface] [<distance 1-255>]` | add static route, at that administrative distance (default 1). The vendor's fully specified order puts the interface first - `ip route <dest> <mask> <iface> <gw> [<distance>]` - and is accepted too (`research/ip-route-fully-specified.md`); a next hop that is one of this box's own addresses is refused in the box's words, `%Invalid next hop address (it's this router)` (`research/static-route-own-next-hop.md`) |
-| `no ip route <dest> <mask> [gw\|iface] [gw] [<distance>]` | remove static route, in the words that made it (`no ip route <dest> <mask> <iface> <gw> <distance>` for a fully specified one) - with a distance, only that one. A word that fits no slot - a third address, a second distance - is refused and no route is removed (`% no ip route takes ... and nothing after it`, #2285) |
+| `no ip route <dest> <mask> [gw\|iface] [gw] [<distance>]` | remove static route, in the words that made it (`no ip route <dest> <mask> <iface> <gw> <distance>` for a fully specified one) - with a distance, only that one. A word that fits no slot - a third address, a second distance - is refused and no route is removed (`% no ip route takes ... and nothing after it`, #2285). A word in the next-hop slot is the add form's refusal, not a lookup - `no ip route 10.9.0.0 255.255.0.0 flurbish` answers `% 10.9.0.0/16: "flurbish" is neither a next-hop address nor an interface on ...` and the route stays - and a distance outside 1-255 is `administrative distance 300 must be 1-255` in whichever slot it sits |
 | `ip default-gateway <gw>` | set default gateway (hosts). **One** address: a word after it is refused and nothing is stored, and a line with no address at all is `% Incomplete command` rather than a clear (`research/ip-default-gateway-arguments.md`) |
 | `no ip default-gateway [<gw>]` | clear it. The bare form is the vendor's own removal step; an address is taken only when it is the one in force, and a word that is not an address is `% Invalid address` - neither clears anything. Over a box with no gateway it answers `No default gateway is set, nothing changed`, the words the IPv6 sibling uses |
 | `no vlan <id>` | remove a VLAN. A trunk that carries it does not refuse the line: the switchport configuration is left exactly as typed and the trunk simply stops carrying it, and the receipt names those ports (`ge1 stops carrying VLAN 22: the switchport configuration is unchanged (vlan 22 brings it back)`), marking a native VLAN `(native)`. It is refused while a port only **stores** a trunk parameter naming it (a port not in trunk mode yet) or holds it as its voice VLAN - `% VLAN 22 is still referenced by 1 port(s): ge1 (trunk allowed, stored) - clear that first` |
@@ -3594,7 +3594,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6254`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6290`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5124,7 +5124,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3497`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3533`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3358-3444`:
 
 ```
@@ -5935,6 +5935,29 @@ r1(config)#no ip nat pool P1 flurbish
 
 A third address, a second distance and the pool's own mask are all surplus by the same reading. `no ip nat inside
 source` keeps the words after `source` on purpose: that form is a rule line, not a name followed by nothing.
+
+A surplus word is not the only way a line stops parsing, and `no ip route` had the other one too: a word in the
+slot where the next hop goes fits no slot at all, and the branch kept it as the gateway to look for. So a typo
+came back as the table's sentence rather than the parser's, which sends the operator to look at `show ip route`
+for a route that is still there:
+
+```
+r1(config)#ip route 10.9.0.0 255.255.0.0 10.0.0.1
+Route added: 10.9.0.0/16 via 10.0.0.1
+r1(config)#no ip route 10.9.0.0 255.255.0.0 flurbish
+% Route not found                    <- before: the word was the gateway to search for
+r1(config)#no ip route 10.9.0.0 255.255.0.0 flurbish
+% 10.9.0.0/16: "flurbish" is neither a next-hop address nor an interface on Cisco 2811 integrated services router-d1
+```
+
+The sentence is the one the add form already prints for the same word - one grammar, one refusal - because the
+removal form repeats the add line: `no ip route prefix mask { ip-address | interface-type interface-number
+[ip-address] } [distance]` (Cisco IOS IP Routing: Protocol-Independent Command Reference, iri-cr-a1), the distance
+being 1-255. A bare number in the next-hop slot stays a distance here, as documented above, so 9999 is answered
+with the range sentence instead of a lookup that cannot match. `test/no-route-next-hop-word.test.js` holds it: the
+sentence is asserted equal to the add form's, the route is asserted still in the table and the running-config, the
+refusal is asserted to come before the lookup, and a real address that is not in the table still says
+`% Route not found`.
 
 `no access-list` with no operand at all was the same hole from the other side: it deleted `config.acls[undefined]`
 and answered `Access list undefined removed`, printing a JavaScript value as a list's name. It now asks for the

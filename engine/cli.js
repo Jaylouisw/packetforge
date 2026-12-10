@@ -3155,14 +3155,42 @@ class CliSession {
       let gw = tokens[5] || null;
       let iface = null;
       let distance = null;
+      // The prefix these refusals name, spelled the way the add form spells it - and, when the mask is not
+      // a mask at all (no ip route 10.9.0.0 bogus flurbish), the two words as typed: this branch validates
+      // neither slot before it looks the row up, so nothing here may throw on the way to a sentence that
+      // says the line could not be read.
+      let label = String(dest) + ' ' + String(mask);
+      try { label = dest + '/' + net.prefixOf(mask); } catch (err) { /* keep the typed text */ }
       if (gw) {
         const asPort = resolvePortName(this.device, gw);
         if (asPort) {
           iface = asPort;
           gw = null;
         } else if (/^\d+$/.test(gw)) {
-          distance = Number(gw);
+          // A bare number in this slot is the distance - the removal form's next hop is optional - and a
+          // distance is 1-255 on the box. The add form refuses 300 with these words, so the removal form
+          // refuses 300 the same way instead of filtering the table for a distance no row can carry and
+          // answering "% Route not found" for it (#2285 left this half behind).
+          const n = Number(gw);
+          if (!(n >= 1 && n <= 255)) {
+            return ['% ' + label + ': administrative distance ' + gw + ' must be 1-255 (the default is 1)'];
+          }
+          distance = n;
           gw = null;
+        } else if (!net.isIp(gw)) {
+          // A word in the next-hop slot names an interface, or it names nothing. It used to be kept as the
+          // gateway to look for, so a typo answered "% Route not found" - the sentence for a route that is
+          // NOT in the table - and sent the operator to the table instead of to the misspelled word. The add
+          // form has refused that same word with this same sentence since the port/gateway split, and the
+          // line the removal form repeats is the add line: "no ip route prefix mask { ip-address |
+          // interface-type interface-number [ip-address] } [distance]" (Cisco IOS IP Routing:
+          // Protocol-Independent Command Reference, iri-cr-a1), and "Use the no ip route prefix mask
+          // {address | interface} global configuration command to remove a static route" (Catalyst 2960-X
+          // Routing Configuration Guide, 15.2(2)E). A box reads the whole line before it runs any of it, so
+          // the word is refused at the caret (% Invalid input detected at '^' marker., Cisco IOS XE
+          // Fundamentals, Using the Cisco IOS Command-Line Interface) and the row stays.
+          return ['% ' + label + ': "' + gw + '" is neither a next-hop address nor an interface on ' +
+            this.device.name];
         }
       }
       // The line has four slots after `route` - prefix, mask, one next hop, one distance - and the removal reads
@@ -3174,7 +3202,15 @@ class CliSession {
       const surplus = [];
       for (const tok of tokens.slice(6)) {
         if (gw === null && net.isIp(tok)) { gw = tok; continue; }
-        if (distance === null && /^\d+$/.test(tok)) { distance = Number(tok); continue; }
+        if (distance === null && /^\d+$/.test(tok)) {
+          // Same rule one slot on: the distance holds 1-255, so 9999 here is not a distance to look for.
+          const n = Number(tok);
+          if (!(n >= 1 && n <= 255)) {
+            return ['% ' + label + ': administrative distance ' + tok + ' must be 1-255 (the default is 1)'];
+          }
+          distance = n;
+          continue;
+        }
         surplus.push(tok);
       }
       if (surplus.length) {

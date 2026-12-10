@@ -98,7 +98,8 @@ state that a word past the last slot is refused, nothing is removed, with the se
 
 `no ip route <dest> <mask> flurbish` - a junk **next hop in the fifth slot** answers `% Route not found` and
 leaves the route alone: a wrong value reported as a missing object, truthful about the table and a separate
-question from a surplus word. `no ip nat inside source` rule *matching* (a rule form, not a tail). The VLAN list
+question from a surplus word. **Taken up on its own as #2298** - the branch now refuses that word in the add
+form's sentence and holds the distance to 1-255 in every slot, so the fifth-slot case is no longer open here. `no ip nat inside source` rule *matching* (a rule form, not a tail). The VLAN list
 form (`no vlan 2-1024`, own plan) and anything about what a `no` *does*. No engine, test or workflow edit in this
 plan's own stream.
 
