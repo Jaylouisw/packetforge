@@ -24,7 +24,7 @@ LLDP neighbours on Catalyst 2960-sw1:
   `dev.activeInterfaces()` and skips only ports that are unplugged or are subinterfaces. There is no
   global off-switch, no `lldp run`, no per-interface transmit/receive, and `Device` always constructs the
   neighbour map (`this.lldp = new Map()`, `engine/device.js:199`).
-* **`show lldp` is the neighbour table**, not a status view (`engine/cli.js:3672-3688`); the two forms are
+* **`show lldp` is the neighbour table**, not a status view (`engine/cli.js:3684-3700`); the two forms are
   aliased, and `docs/CLI.md` section "Reading `show lldp`" documents that as the shape.
 * **The advertised hold time is 120 s** (`DEFAULT_TTL_S`, `engine/lldp.js:12`). No transmission timer is
   modelled: announcements happen at the start of a run, not every N seconds.

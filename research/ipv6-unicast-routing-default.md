@@ -91,7 +91,7 @@ Three things are visible in that transcript:
 2. **Nothing in `show running-config` distinguishes this router from one whose routing was enabled.**
    The capability is a catalogue fact (`engine/simulator.js:2665-2671`, `_sendRa()` returns for a device
    without `l3-forward`), not a configuration fact, so the backup has no line to carry.
-3. **`show ipv6 nd` calls the state "the default"** (`engine/cli.js:10918-10930`). For the interface that
+3. **`show ipv6 nd` calls the state "the default"** (`engine/cli.js:10952-10964`). For the interface that
    is the vendor's default; for the box it is the state the vendor reaches only after a global command
    the console does not have.
 

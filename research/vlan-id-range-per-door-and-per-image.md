@@ -114,8 +114,8 @@ sw1(config)#interface ?                        % Interface not found: ?
 sw1(config)#switchport ?                      % Unrecognized config command: switchport ?
 ```
 
-* One constant, `1-4094`, in `_vlanIdRefusal()` (`engine/cli.js:1255`) and again in `_encap()`
-  (`engine/cli.js:2940`) and the trunk-list check (`engine/cli.js:3800`). Behaviour matches the captures
+* One constant, `1-4094`, in `_vlanIdRefusal()` (`engine/cli.js:1267`) and again in `_encap()`
+  (`engine/cli.js:2952`) and the trunk-list check (`engine/cli.js:3812`). Behaviour matches the captures
   where it can be compared: nothing is created, the mode does not move, and the port keeps what it had.
 * **The `?` key is answered as a bad value in every config door measured** (`interface`, `vlan`,
   `switchport`, `ip`) while the EXEC side prints a view table. The captures above show a box printing a

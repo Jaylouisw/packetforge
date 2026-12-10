@@ -64,14 +64,14 @@ alone.
 ## What this console does today
 
 `duplex auto` is collapsed at config time into `full` - "what a link decides in this engine is full duplex"
-(`engine/cli.js:3043-3044`) - so the `auto` state is not stored anywhere: `speedMbps` has a `null` meaning
+(`engine/cli.js:3055-3056`) - so the `auto` state is not stored anywhere: `speedMbps` has a `null` meaning
 "automatic", `duplex` does not. Everything downstream therefore reads "full" as "full or auto":
 
 | Surface | Where | What it says for a defaulted port |
 | --- | --- | --- |
 | the port model | `Interface.duplex = 'full'` (`engine/device.js:85`), restored from a saved port at `:1604` | `full` |
-| `show interfaces` | `_linkRateLine()` appends `duplex: ' + (iface.duplex \|\| 'full')` (`engine/cli.js:5211`) | `duplex: full`, whether or not there is a link |
-| `show running-config` | prints the line only when it differs from `full` (`engine/cli.js:6809`) | (no line) - correct, `auto` is the default |
+| `show interfaces` | `_linkRateLine()` appends `duplex: ' + (iface.duplex \|\| 'full')` (`engine/cli.js:5223`) | `duplex: full`, whether or not there is a link |
+| `show running-config` | prints the line only when it differs from `full` (`engine/cli.js:6821`) | (no line) - correct, `auto` is the default |
 | link verdict | `W_DUPLEX_MISMATCH` compares the two ports' *configured* duplex strings (`engine/validation.js:889-898`, fed from `engine/topology.js:400-401`) | see below |
 | the API | `duplex: i.duplex` per port (`engine/device.js:1443`) | `full` |
 
@@ -121,7 +121,7 @@ Storing `auto` (rather than adding a second boolean) is one field-value change w
 * `engine/device.js:85` default `'full'` -> `'auto'`; `:1604` already accepts any string from a document, so a
   saved `duplex: "full"` keeps meaning *forced* full and loads as such - a behaviour change for every existing
   saved lab, which is the argument for doing this deliberately rather than in passing.
-* `engine/cli.js:3044` stops rewriting `auto` to `full` (and the acknowledgement at `:3047` loses its
+* `engine/cli.js:3056` stops rewriting `auto` to `full` (and the acknowledgement at `:3047` loses its
   `auto (full)` gloss); `:5175` and `:6752` read the resolved value and the configured value respectively.
 * `engine/validation.js:893` compares resolved duplices; `engine/lag.js:459` compares configured ones (a
   member at `auto` beside a member at `full` is not a bundle inconsistency on a box - both run full - but is
