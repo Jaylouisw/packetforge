@@ -217,6 +217,27 @@ console.log('\nA medium resolves to the parts that implement it:');
   ok((pf.partsForMedia('200gbase-fr4')[0] || {}).partNumber === 'QSFP-200G-FR4-S',
     'and a 200GBASE-FR4 run to the duplex-LC FR4 module');
 
+  // Fibre Channel had no parts at all, so a SAN ISL resolved to a rate class and nothing else.
+  // The resolver works off the standard's first token, which for FC is the class ("8GFC-SW"),
+  // so an FC media id resolves as soon as a module implements that class.
+  ok((pf.partsForMedia('32gfc-sw')[0] || {}).partNumber === 'DS-SFP-FC32G-SW',
+    'a 32GFC shortwave run resolves to the SFP28-class 32G module');
+  ok((pf.partsForMedia('32gfc-lw')[0] || {}).partNumber === 'DS-SFP-FC32G-LW',
+    'and its longwave twin to the 10 km part');
+  ok((pf.partsForMedia('8gfc-sw')[0] || {}).partNumber === 'DS-SFP-FC8G-SW',
+    'an 8GFC run resolves to the 8G module, not to an 8Gbit Ethernet one');
+  ok((pf.partsForMedia('10gfc-lw')[0] || {}).partNumber === 'DS-SFP-FC10G-LW',
+    'and the 10GFC ISL rate resolves to its own part');
+  // The ferrule and the rate are what a lab orders against: a 16G module is LC/UPC at 14.025
+  // Gbit/s, and the inspector must not print 16 or 16000 for either.
+  const fc16 = pf.partsForMedia('16gfc-sw')[0] || {};
+  ok(fc16.speedMbps === 14025 && fc16.ferrule === 'LC/UPC' && fc16.reachM === 100,
+    'a 16GFC-SW row quotes 14.025 Gbit/s, LC/UPC and 100 m (' +
+    [fc16.speedMbps, fc16.ferrule, fc16.reachM].join(', ') + ')');
+  // 64G stays empty on purpose: the cage table rates it at 30 m and the datasheet at 70/100 m.
+  ok(pf.partsForMedia('64gfc-sw').length === 0,
+    'and a 64G run still resolves to nothing until that reach disagreement is settled');
+
   // A medium nothing implements must come back empty, not with a neighbour's part.
   const none = ['docsis-31', 'moca-25', 'vdsl2-17a', 'adsl2plus', 'homeplug-av2',
     'wireless-ptp-60', '8p8c-console', '10base-t'];

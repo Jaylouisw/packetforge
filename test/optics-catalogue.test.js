@@ -222,5 +222,88 @@ console.log('\nEvery 200G optic a QSFP56 or QSFP-DD cage offers is a part a vend
     'both are listed as fitting a QSFP56 cage (' + optical.transceiversForCage('qsfp56').length + ' parts)');
 }
 
+console.log('\nEvery Fibre Channel rate a port declares has a module you can order:');
+{
+  // 304 ports in devices/ sit in an fc-* cage, and the catalogue sold no Fibre Channel module at
+  // all: docs/FIBRE-CHANNEL.md said so in as many words ("an FC link is described by its rate
+  // class rather than a vendor part"). Both ends of a SAN ISL could therefore be cabled and
+  // neither end named. The rates a port actually declares here are 8G (QLogic 5800V), 10G (its
+  // four ISL ports), 16G (Cisco MDS 9148S) and 32G (Brocade G610, HPE SN3600B, Dell DS-6630B).
+  const mediaModel = require('../engine/media');
+  const fc = parts.filter(function (t) { return /^[0-9]+GFC-(SW|LW)$/.test(String(t.standard || '')); });
+  // The engine hands back the raw catalogue rows; the media id is the first token of the standard's name.
+  function fcKey(t) { return String(t.standard || '').toLowerCase().split(/[\s/()]+/)[0]; }
+  ok(fc.length >= 8, 'the catalogue carries Fibre Channel modules (' + fc.length + ')');
+
+  const want = [
+    ['8GFC-SW', 'DS-SFP-FC8G-SW', 'fc-sfp', 850, 150],
+    ['8GFC-LW', 'DS-SFP-FC8G-LW', 'fc-sfp', 1310, 10000],
+    ['10GFC-SW', 'DS-SFP-FC10G-SW', 'fc-sfp', 850, 300],
+    ['10GFC-LW', 'DS-SFP-FC10G-LW', 'fc-sfp', 1310, 10000],
+    ['16GFC-SW', 'DS-SFP-FC16G-SW', 'fc-sfp', 850, 100],
+    ['16GFC-LW', 'DS-SFP-FC16G-LW', 'fc-sfp', 1310, 10000],
+    ['32GFC-SW', 'DS-SFP-FC32G-SW', 'fc-sfp28', 850, 70],
+    ['32GFC-LW', 'DS-SFP-FC32G-LW', 'fc-sfp28', 1310, 10000]
+  ];
+  const wrong = want.filter(function (w) {
+    const t = parts.filter(function (x) { return x.standard === w[0]; })[0];
+    return !t || t.partNumber !== w[1] || t.formFactor !== w[2] ||
+      Number(t.wavelengthNm) !== w[3] || Number(t.reachM) !== w[4];
+  });
+  ok(wrong.length === 0, 'a shortwave and a longwave part per rate, each with its own reach' +
+    (wrong.length ? ' (wrong: ' + wrong.map(function (w) { return w[0]; }).join(', ') + ')' : ''));
+
+  // The trap this whole block exists for: an FC rate is not the number in the name. 8G runs at
+  // 8.5 Gbit/s, 10G at 10.518, 16G at 14.025, 32G at 28.05. A part that copied the marketing
+  // number would be offered against a medium that runs at another rate, and the link validator
+  // would let a 16G optic negotiate with a port it shares no rate with.
+  const badRate = fc.filter(function (t) {
+    const m = mediaModel.mediaById(fcKey(t));
+    return !m || Number(t.speedMbps) !== Number(m.speedMbps);
+  });
+  ok(badRate.length === 0, 'every FC module declares the line rate of its class, not its name' +
+    (badRate.length ? ' - ' + badRate.map(function (t) { return t.partNumber; }).join(', ') : ''));
+
+  // The reach the inspector prints is the reach the validator enforces. These were two tables
+  // written from the same datasheet, so they are pinned to each other: a part quoted at 150 m
+  // for a medium the cage table caps at 30 m is a warning nobody can act on.
+  const badReach = fc.filter(function (t) {
+    const m = mediaModel.mediaById(fcKey(t));
+    return !m || Number(t.reachM) !== Number(m.maxRangeM);
+  });
+  ok(badReach.length === 0, 'and its quoted reach is the figure engine/media.js uses for that medium' +
+    (badReach.length ? ' - ' + badReach.map(function (t) {
+      const m = mediaModel.mediaById(fcKey(t)) || {};
+      return t.partNumber + ' ' + t.reachM + ' m vs ' + m.maxRangeM + ' m';
+    }).join('; ') : ''));
+
+  // A part filed under a cage that does not offer its medium is unbuyable: the picker would
+  // never show it, and transceiversForCage would advertise a module for a socket it does not fit.
+  const homeless = fc.filter(function (t) {
+    const fn = mediaModel.CAGE_MEDIA[t.formFactor];
+    return typeof fn !== 'function' || (fn(200000) || []).indexOf(fcKey(t)) === -1;
+  });
+  ok(homeless.length === 0, 'and each is filed under a cage whose table offers that medium' +
+    (homeless.length ? ' - ' + homeless.map(function (t) { return t.partNumber; }).join(', ') : ''));
+
+  ok(optical.transceiversForCage('fc-sfp').length >= 6 &&
+    optical.transceiversForCage('fc-sfp28').length >= 2,
+    'the FC cages can list what fits them (' + optical.transceiversForCage('fc-sfp').length +
+    ' in fc-sfp, ' + optical.transceiversForCage('fc-sfp28').length + ' in fc-sfp28)');
+
+  // Two rates in devices/ are deliberately still unnamed, and this pins that as a known gap
+  // rather than an oversight, so the next contributor does not "fix" it by inventing a row:
+  //   - 64G (80 ports: Brocade G720, Cisco MDS 9124V). engine/media.js rates 64gfc-sw at 30 m;
+  //     Cisco's table says 70 m on OM3 and 100 m on OM4. Recording the vendor figure would put
+  //     a reach in the inspector that the validator refuses at 31 m, and recording 30 m would
+  //     put a number in the catalogue that no datasheet states.
+  //   - 128G (8 ports: DS-6630B). media.js lists 128gfc-sw as duplex LC, but the only module
+  //     that implements it (DS-SFP-4X32G-SW) is MPO-12, and 128gfc-lw has no product at all.
+  // Both are media-table questions, not catalogue ones.
+  const unnamed = parts.filter(function (t) { return /^(64|128)GFC-(SW|LW)$/.test(String(t.standard || '')); });
+  ok(unnamed.length === 0, '64G and 128G stay unnamed until the cage table agrees with the datasheet' +
+    (unnamed.length ? ' - ' + unnamed.map(function (t) { return t.partNumber; }).join(', ') : ''));
+}
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

@@ -105,8 +105,14 @@ rather than one 20G port.
 
 - **Fabric services.** No FLOGI/PLOGI, no name server, no zoning, no FC-IP. A lab can cable a SAN
   but not configure one; the simulator's data path is Ethernet/IP.
-- **Optic part numbers.** `catalogue/optics/transceivers.json` has not been extended with FC
-  transceivers, so an FC link is described by its rate class (SW/LW) rather than a vendor part.
+- **Optic part numbers above 32G.** `catalogue/optics/transceivers.json` names the 8/10/16/32G
+  modules (DS-SFP-FC8G-SW/LW through DS-SFP-FC32G-SW/LW), so an 8G, 10G, 16G or 32G link quotes
+  the part that goes in each end - 216 of the 304 FC ports in `devices/`. 64G and 128G are still
+  described by their rate class only: `engine/media.js` rates `64gfc-sw` at 30 m where Cisco's
+  datasheet says 70 m on OM3 and 100 m on OM4, and it lists `128gfc-sw` as duplex LC where the
+  only module that implements it (DS-SFP-4X32G-SW) is MPO-12, while `128gfc-lw` has no product at
+  all. Those are media-table questions, not catalogue ones, and are recorded in
+  [research/fibre-channel-optics-parts.md](../research/fibre-channel-optics-parts.md).
 - **Credit-based flow control and BB credits.** An FC link's real carrying capacity depends on
   buffer-to-buffer credits, which the simulator does not count.
 
