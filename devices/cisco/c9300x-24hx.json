@@ -1,0 +1,49 @@
+{
+  "vendor": "cisco",
+  "model": "C9300X-24HX",
+  "label": "Catalyst 9300X-24HX",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9300X - 24x 100M/1G/2.5G/5G/10G Multigigabit copper, 90 W Cisco UPOE+ (735 W budget on the default 1100 W AC supply), modular uplink slot empty as shipped, 800 Gbps, 654.72 Mpps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "rj45",
+    "poeOut": true,
+    "poeOutClass": "PoE+++",
+    "speedCaps": [
+      100,
+      1000,
+      2500,
+      5000,
+      10000
+    ]
+  },
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf"
+  ],
+  "notes": "Census read 2026-12-10 from the Catalyst 9300 Series data sheet Table 2 (switch configurations), Table 3 (network modules), Table 4 (power supply models / available PoE), Tables 8-9 (performance and bandwidth), and the Hardware Installation Guide Product Overview Table 3. Every 9300X model is a modular-uplink chassis and the data sheet states the default switch configuration does not include the network module, so the port list here is the switch as it ships, with no uplink ports. The four 9300X modules are C9300X-NM-8M (8x 10G/1G multigigabit), C9300X-NM-8Y (8x 25G/10G/1G), C9300X-NM-2C (2x 100G/40G) and C9300X-NM-4C (4x 100G/40G); the 4C is cleared only for the 48HX, 48TX and 24Y, and a C9300X-NM-xx in a 48HXN is limited in port count (the 9300X-M data sheet prints that limit as ports 1-6 of an 8Y, ports 7-8 permanently disabled). 9300X modules do not fit C9300 models and C9300 modules do not fit 9300X models. Stacking is StackWise-1T at 1 Tbps, eight members; StackPower+ is supported. 24HX: data sheet Table 2 lists 24 ports Cisco UPOE+ as 24x 10G Multigigabit (10G/5G/2.5G/1G/100M), default supply PWR-C1-1100WAC-P. Table 4: 735 W available PoE on the default supply, 1085 W with a 350 W secondary, 1450 W with 715 W, 1835 W with 1100 W, and 2160 W with a 1900 W supply - asterisked limited by port number and port rating, which is 24 x 90 W = 2160 W exactly, so on this model the ports bind before the largest supply does. The HIG prints the same 735 W. Table 9: 800 Gbps switching capacity, 1880 Gbps with stacking, 654.72 Mpps (1398.72 Mpps stacked); 16 MB buffer. Architecture paper: single ASIC, uplink ceiling 2x 100G, which is why the 4x 100G C9300X-NM-4C is not offered here.",
+  "poe": {
+    "budgetW": 735,
+    "standard": "802.3bt",
+    "perPortW": 90,
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "note": "735 W on the default PWR-C1-1100WAC-P (data sheet Table 4; HIG: PoE budget of 735W with 1100WAC power supply). Secondary supplies give 1085 / 1450 / 1835 W, and a 1900 W unit 2160 W. 90 W per port (UPOE+ = 802.3bt Type 4); 24 x 90 W = 2160 W is the port-limited ceiling, so the 1900 W figures are capped by the hardware rather than by the supply."
+  }
+}

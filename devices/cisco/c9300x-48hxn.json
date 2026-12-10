@@ -1,0 +1,48 @@
+{
+  "vendor": "cisco",
+  "model": "C9300X-48HXN",
+  "label": "Catalyst 9300X-48HXN",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9300X - 48x Multigigabit copper with 90 W Cisco UPOE+ (690 W budget on the default 1100 W AC supply): the data sheet splits them 40 ports to 5G and 8 ports to 10G, and all 48 are modelled at the 5G floor because Cisco does not print which eight are the 10G pair. Modular uplink slot empty as shipped, 960 Gbps, 714.24 Mpps.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "Gi1/0/",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "5G",
+    "connector": "rj45",
+    "poeOut": true,
+    "poeOutClass": "PoE+++",
+    "speedCaps": [
+      100,
+      1000,
+      2500,
+      5000
+    ]
+  },
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf"
+  ],
+  "notes": "Census read 2026-12-10 from the Catalyst 9300 Series data sheet Table 2 (switch configurations), Table 3 (network modules), Table 4 (power supply models / available PoE), Tables 8-9 (performance and bandwidth), and the Hardware Installation Guide Product Overview Table 3. Every 9300X model is a modular-uplink chassis and the data sheet states the default switch configuration does not include the network module, so the port list here is the switch as it ships, with no uplink ports. The four 9300X modules are C9300X-NM-8M (8x 10G/1G multigigabit), C9300X-NM-8Y (8x 25G/10G/1G), C9300X-NM-2C (2x 100G/40G) and C9300X-NM-4C (4x 100G/40G); the 4C is cleared only for the 48HX, 48TX and 24Y, and a C9300X-NM-xx in a 48HXN is limited in port count (the 9300X-M data sheet prints that limit as ports 1-6 of an 8Y, ports 7-8 permanently disabled). 9300X modules do not fit C9300 models and C9300 modules do not fit 9300X models. Stacking is StackWise-1T at 1 Tbps, eight members; StackPower+ is supported. 48HXN: data sheet Table 2 lists 48 ports Cisco UPOE+ as 8x 10G Multigigabit (10G/5G/2.5G/1G/100M) + 40x 5G Multigigabit (5G/2.5G/1G/100M), default supply PWR-C1-1100WAC-P. The split is stated only as counts in all three Cisco documents read - Table 2, the HIG model table (40 x 100/1000 M or 2.5/5 GE and 8 x 100/1000 M or 2.5/5/10 GE) and the architecture paper (40x 100M,1G,2.5G,5G and 8x100M,1G,2.5G,5G and 10G) - and none says which port numbers carry the 10G-capable eight; the HIG front-panel figures skip this model. Rather than infer an ordering from the sibling 48UXM figure (ports 1-36 low-speed, 37-48 mGig), every port is modelled at the 5G speed all 48 are stated to support: that under-declares eight ports instead of inventing a position for them, and is the exact gap to close if Cisco publishes a 48HXN front-panel port map. Table 9: 960 Gbps switching capacity, 1960 Gbps with stacking, 714.24 Mpps (1458.24 Mpps stacked); 16 MB buffer. Single ASIC per the architecture paper, uplink ceiling 2x 100G.",
+  "poe": {
+    "budgetW": 690,
+    "standard": "802.3bt",
+    "perPortW": 90,
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "note": "690 W on the default PWR-C1-1100WAC-P (data sheet Table 4; HIG: PoE budget of 690W with 1100WAC power supply). 1040 / 1405 / 1790 W with 350 / 715 / 1100 W secondaries, 2590 W with 1900 W, and 1490 W from a 1900 W primary rising to 3390 W with a second 1900 W. 90 W per port is the UPOE+ / 802.3bt Type 4 rating on all 48 ports, which the supplies cannot cover simultaneously."
+  }
+}
