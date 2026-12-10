@@ -3542,7 +3542,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6118`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6134`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5072,7 +5072,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3382`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3398`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3358-3444`:
 
 ```
@@ -5380,6 +5380,19 @@ sw1(config)#vlan 10 20
 % `vlan 10 20` reads two ways: VLAN 10 named "20" (the one-line form this console prints), or two ids - nothing was changed
   one id per line: `vlan 10` then `vlan 20`; a name that is a number is `vlan 10 name 20`
 ```
+
+The second reading is the line `vlan <word>`, so it exists only when this console would take that line as an id. A run of
+digits no VLAN can have - `0`, `4095` and anything above it, and the reserved `1002`-`1005` - is therefore only a name, and
+the line says one thing:
+
+```
+sw1(config)#vlan 30 0
+VLAN 30 created (name: 0)
+```
+
+The refusal used to cover these too, suggesting `vlan 30` then `vlan 0` - a line this console answers
+"% VLAN id 0 is outside 1-4094", so the refusal's own advice could not be typed back. Such a name prints behind the
+keyword (`vlan 30 name 0`), like every other numeric name, and reads back as the VLAN it describes.
 
 The neighbouring spellings of two ids are refused as well - `vlan 10,20` and `vlan 10-20` are a list and a range, which
 this console does not model. A numeric name is still reachable behind the keyword, and `show running-config` prints it
