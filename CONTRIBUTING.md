@@ -23,7 +23,9 @@ and nothing new is merged into it. If you find a link to it, it is an old link �
 `docs/MIRRORING.md` records the move and what the archive is still good for.
 
 Every contributor works the same way: fork, branch, pull request, CI, review, merge. A pull request
-that closes an issue opens its body with `Fixes #N`, and GitHub closes the issue when it merges.
+that answers an issue opens its body with `Fixes #N`, and the issue is closed by hand when the pull
+request merges: GitHub records the link and has not closed one of these issues on its own since the
+move (`docs/CI.md`, *The close the platform does not make*).
 
 ## Ways to contribute
 
@@ -135,11 +137,15 @@ No trailing period, no scope prefixes.
 
 ### What a pull request body closes
 
-The tracker reads a close keyword followed by an issue number — `close`, `closes`, `closed`, `fix`,
-`fixes`, `fixed`, `resolve`, `resolves`, `resolved` — anywhere in a pull request's body, and it does
+The tracker read a close keyword followed by an issue number — `close`, `closes`, `closed`, `fix`,
+`fixes`, `fixed`, `resolve`, `resolves`, `resolved` — anywhere in a pull request's body, and it did
 not read the sentence around it. A sentence disclaiming the close, with the keyword and the number
-adjacent, closes the issue. So does a heading asking what *would* close it. Both shapes shipped on
-2026-11-17 and closed two device requests that had nothing built behind them.
+adjacent, closed the issue. So did a heading asking what *would* close it. Both shapes shipped on
+2026-11-17 and closed two device requests that had nothing built behind them. That parser is the
+archive's: GitHub reads the same keyword, links the issue and closes nothing (`docs/CI.md`, *The
+close the platform does not make*), which changes who acts on the body, not how to write it — a
+close is a person's reading of the body now, and a keyword sitting beside a disclaimed request still
+names the wrong one the moment anybody sweeps it.
 
 When the work records evidence and the issue must stay open, write `Refs #N`, and keep the number
 away from those nine words everywhere else in the body — including headings, tables and quoted

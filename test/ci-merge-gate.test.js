@@ -57,6 +57,31 @@ function armStep() {
   return body.join('\n');
 }
 
+// #2237: the merge this job makes is performed by `github-actions[bot]`, so the platform
+// closes a linked `Fixes #N` issue *as* that identity - and the job's `permissions:` block is
+// what that identity holds. It listed contents, pull-requests, checks, statuses and actions,
+// and no `issues`: 33 of 120 merged pull requests carried a closing keyword, the platform
+// linked every one of them (`closingIssuesReferences`), and not one issue was closed by it
+// (docs/CI.md, *The close the platform does not make*). The scope is one line and its absence
+// is silent, so the absence is what this test fails on rather than the presence.
+test('the merging job carries the scope a linked issue is closed with', () => {
+  const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
+  const job = jobBlocks(yml).find(function (j) { return j.name === 'arm'; });
+  assert.ok(job, 'ci.yml must still have the `arm` job');
+  const at = job.lines.findIndex(function (l) { return /^ {4}permissions:\s*$/.test(l); });
+  assert.notStrictEqual(at, -1, 'the arm job must declare its own `permissions:` block');
+  const block = [];
+  for (let i = at + 1; i < job.lines.length; i++) {
+    if (job.lines[i].trim() === '') continue;
+    if (!/^ {6}\S/.test(job.lines[i])) break;
+    block.push(job.lines[i]);
+  }
+  assert.ok(block.length > 0, "the arm job's permissions block reads empty");
+  assert.match(block.join('\n'), /^ {6}issues: write$/m,
+    'the arm job must hold `issues: write`: the platform closes a linked issue as the merger, ' +
+    'and without the scope the `Fixes #N` it just merged closes nothing (#2237)');
+});
+
 const GREEN = JSON.stringify([
   { name: 'Test (Node 22)', state: 'SUCCESS', bucket: 'pass' },
   { name: 'Test (Node 24)', state: 'SUCCESS', bucket: 'pass' },

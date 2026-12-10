@@ -26,7 +26,7 @@ different failure from a red check: the last section of this page separates the 
 | `.forgejo/workflows/auto-rebase.yml` | *(archive)* | Rebases open pull requests onto current `main` and re-arms auto-merge only for a head whose reported checks are all green (#1508, #2180). The green half now lives in `ci.yml`'s `Arm auto-merge`, which updates the branch and approves the held run its push starts, dispatching `ci.yml` on the new head only when that approval is refused (#1612, #1679); the half that touched a head whose checks were not green has not come over |
 | `.forgejo/workflows/pr-rebase.yml` | *(archive)* | The rebase that used to run on every push to a pull request. Not ported yet (`CONTRIBUTING.md` says what a contributor does instead) |
 | `.forgejo/workflows/closed-audit.yml` | *(archive)* | Matches recently closed requests against the catalogue; a report, never a red build. Not ported yet |
-| `.forgejo/workflows/close-merged-issues.yml` | *(archive)* | The issue sweep described under *What a merge closes*. Not ported yet: GitHub closes `Fixes #N` in a pull request body on its own, and the `[Device]:` sweep is the part still to bring over |
+| `.forgejo/workflows/close-merged-issues.yml` | *(archive)* | The issue sweep described under *What a merge closes*. Not ported yet, and the half the move to GitHub was supposed to inherit does not fire: `Fixes #N` in a merged pull request body links the issue and closes nothing (§ *The close the platform does not make*), so both sweeps are still to bring over |
 | `.forgejo/workflows/main-health.yml` | *(archive)* | Opens one tracking issue per red `main`. Not ported yet |
 | `.forgejo/workflows/wiki-sync.yml` | *(archive)* | Mirrors `docs/wiki/*.md` into the separate wiki repository. Not ported yet |
 
@@ -331,17 +331,21 @@ stale base and took `main` red for hours.
 
 ## What a merge closes
 
-> **Archived behaviour.** This section describes `close-merged-issues.yml`, which still
-> lives in `.forgejo/workflows/` and has not been ported to GitHub Actions yet. Nothing
-> here runs today. It is kept because the rule it encodes is the part that matters, and
-> because `scripts/check-closing-keywords.js` — the guard you run before pushing — is
-> unchanged. What changes on GitHub is the first mechanism: a merged pull request body
-> containing `Fixes #N` closes the issue on the platform, without a workflow, and the
-> `[Device]:` sweep is the half still to bring over.
+> **Archived behaviour, and a mechanism that never fires.** This section describes
+> `close-merged-issues.yml`, which still lives in `.forgejo/workflows/` and has not been
+> ported to GitHub Actions yet. Nothing here runs today. It is kept because the rule it
+> encodes is the part that matters, and because `scripts/check-closing-keywords.js` — the
+> guard you run before pushing — is unchanged. What was supposed to change on GitHub is the
+> first mechanism, *a merged pull request body containing `Fixes #N` closes the issue on the
+> platform, without a workflow*. Measured 2026-12-10, it does not: the platform records the
+> link and closes nothing (§ *The close the platform does not make*), so a run that merges a
+> `Fixes #N` pull request closes the issue itself, and both sweeps below are still to port.
 
-The forge closes an issue when a merged pull request body contains `Fixes #N` — #1635
-closed #1526 that way — but only if somebody remembered to write it, and never for a
-`[Device]:` request whose device lands in a later, unrelated pull request.
+In the archive, the forge closed an issue when a merged pull request body contained
+`Fixes #N` — #1635 closed #1526 that way — but only if somebody remembered to write it, and
+never for a `[Device]:` request whose device lands in a later, unrelated pull request. On GitHub
+the keyword half does not happen at all (§ *The close the platform does not make*), and the
+`[Device]:` sweep is still not ported.
 `close-merged-issues.yml` runs `scripts/close-merged-issues.js` on every push to `main`
 and finishes the job:
 
@@ -444,6 +448,44 @@ FORGEJO_TOKEN=... node scripts/close-merged-issues.js --apply
 `--explain` names each `[Device]:` request it left open and the subject it compared, so
 "nothing to do" is a reading rather than a silence. Set `FORGEJO_URL` to point it at an
 instance other than the default address.
+
+### The close the platform does not make
+
+The port skipped the keyword sweep on the argument that GitHub does it: *a merged pull request
+body containing `Fixes #N` closes the issue on the platform, without a workflow*. Measured on
+2026-12-10 (`main` at `444de6d3`), it does not. The platform reads the claim and records the
+link, and then the issue stays open:
+
+| what was measured | reading |
+|---|---|
+| 120 pull requests merged 2026-12-09T01:58:53Z → 2026-12-10T05:27:00Z | 33 of them open their body with a closing keyword |
+| `PullRequest.closingIssuesReferences` on #2233, #2211, #2206, #2088 | `[2229]`, `[2209]`, `[2204]`, `[2082]` — the keyword parsed, every time |
+| the repository's last 296 `closed` events, 2026-12-07T23:25 → 2026-12-10T05:27 | 244 are pull requests closing themselves at merge, all `github-actions[bot]`, all `__typename: PullRequest`; the other 52 are `Jaylouisw`'s closes |
+| issues closed by `github-actions[bot]` | none — 244 of the 244 bot closes answer `PullRequest` |
+| #2229 / #2209 / #2204 | merged 04:43:07 / 00:38:22 / 2026-12-09 23:15:02; closed by hand 04:45:48 / 00:59:38 / 00:59:45 |
+
+```bash
+# what the platform made of the keyword
+gh api graphql -f query='{repository(owner:"jaylouisw",name:"packetforge"){pullRequest(number:2233){closingIssuesReferences(first:10){nodes{number}}}}}'
+# who closed the issue, and when - a commit_id here would be the platform's close
+gh api repos/jaylouisw/packetforge/issues/2229/timeline --paginate --jq '.[] | select(.event=="closed") | "\(.created_at) \(.actor.login)"'
+```
+
+**The leading suspect** is the identity the merge runs as. `merged_by` is `github-actions[bot]`
+on every merge this repository makes, so the actor is the run's own `GITHUB_TOKEN`; the platform
+closes a linked issue *as the identity that merged it*, and the `arm` job in `ci.yml` declared
+`contents: write`, `pull-requests: write`, `checks: read`, `statuses: read` and `actions: write` —
+no `issues` key, which GitHub defaults to `none`. The 33 merges above were made with that token,
+so the close had no `issues` write to spend. #2237 adds `issues: write` and is the experiment:
+the first `Fixes #N` merge after it either closes its issue or does not, and the answer is the
+second command above, run on that issue.
+
+**Until it is answered, a close is a person's.** A run that merges its own `Fixes #N` pull
+request closes the issue in the same run — `gh issue close <n> --comment "Shipped in #<pr>."` —
+rather than reading it back later and finding it open. A pull request that answers no issue
+still says `Refs #N`, and `scripts/check-closing-keywords.js` still checks the adjacency rule,
+because a keyword that *does* start working again over-closes silently: that is what the three
+pull requests under *The forge's own parser* did.
 
 ## The runners
 

@@ -50,7 +50,7 @@ gh issue close 130 --comment "Shipped in #2601."
 # labels
 gh issue edit 130 --add-label blocked-on-build --remove-label needs-info
 
-# open a PR from the current branch, closing its issue on merge
+# open a PR from the current branch, naming the issue it answers
 gh pr create --base main --head <branch> --title "..." --body "Fixes #130"
 ```
 
@@ -59,14 +59,18 @@ Inside a checkout of this repository `gh pr create` needs no `--repo`; anywhere 
 
 ## Conventions
 
-- **One issue, one branch, one PR.** A PR that closes an issue opens its body with
-  `Fixes #N`; a PR that does not closes nothing and says `Refs #N`. GitHub closes the issue when
-  the PR merges into the default branch, which is the only close-out that survives review.
+- **One issue, one branch, one PR.** A PR that answers an issue opens its body with
+  `Fixes #N`; a PR that does not answers nothing and says `Refs #N`. The keyword is the record of
+  the claim — the platform links it — but it has not closed a single issue here since the move
+  (`docs/CI.md`, *The close the platform does not make*), so **the run that merges closes the
+  issue in the same run**, with the reason on the record:
+  `gh issue close 130 --comment "Shipped in #2601."`. That comment, not the keyword, is the
+  close-out a reader can find.
 - **PRs as a request surface: off.** External PRs are not a triage input; issues are.
 - Keep the close keyword and the number adjacent, and away from sentences that disclaim them:
   GitHub reads `Fixes #N` anywhere in the body — headings, tables, quoted comments — and does not
-  read the sentence around it. `CONTRIBUTING.md` records the two shapes that closed the wrong
-  issues.
+  read the sentence around it, so the link it records can point at a request the sentence says it
+  is not answering. `CONTRIBUTING.md` records the two shapes that closed the wrong issues.
 - Push with `git push`, or `git -c credential.helper= push` when you want to be explicit: the
   repository's helper is `!gh auth git-credential`, so neither should prompt.
 - Labels are part of the record — `device-request` and `blocked-on-build`, both defined in
