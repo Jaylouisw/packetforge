@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A merged `Fixes #N` closed nothing on GitHub, and four documents said it did.** `CONTRIBUTING.md`,
+  `docs/agents/issue-tracker.md` and `docs/CI.md` all taught the same mechanism - a pull request body
+  containing `Fixes #N` closes the issue when it merges into the default branch - and that is why the
+  port of `close-merged-issues.yml` skipped the keyword sweep. Measured on `main` at `444de6d3`: the
+  platform does read the claim, and does nothing with it. Of the 120 pull requests merged between
+  2026-12-09T01:58:53Z and 2026-12-10T05:27:00Z, 33 open their body with a closing keyword and every
+  one of them answers with the issue from `PullRequest.closingIssuesReferences` (#2233 → #2229, #2211
+  → #2209, #2206 → #2204, #2088 → #2082); the repository's last 296 `closed` events are 244 pull
+  requests closing themselves at the merge - all `github-actions[bot]`, all `__typename: PullRequest` -
+  and 52 closes by `Jaylouisw`, with no issue closed by the platform in either direction (#2229 merged
+  04:43:07, closed by hand 04:45:48; #2209 merged 00:38:22, closed by hand 00:59:38). The merger is the
+  run's own `GITHUB_TOKEN`, and the `arm` job's `permissions:` block held contents, pull-requests,
+  checks, statuses and actions - no `issues`, which GitHub defaults to `none` - so `issues: write` is
+  now declared there as the one-line experiment (#2237): the first `Fixes #N` merge after it either
+  closes its issue or does not, and the issue's own timeline is the answer. Until it does, a run that
+  merges closes the issue itself, which is what the docs now say; `test/ci-merge-gate.test.js` fails if
+  the scope is ever dropped again, since its absence is silent.
+
 - **`show vlan` refused two shapes of its own selectors as words the command lacks, and pointed at a column it
   does not print.** `show vlan mtu 20` answered `% show vlan does not take "mtu 20": every VLAN is listed - the Id
   column is the VLAN number`, though `mtu vlan-id` is the fourth spelling on the vendor's own syntax line -

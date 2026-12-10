@@ -1166,6 +1166,20 @@ jobs:
       # dispatches ci.yml on the base branch to verify the commit it just landed. Without
       # this permission that dispatch is a 403 and the notice says main went unverified.
       actions: write
+      # #2237: the platform closes a linked issue *as the merger*, and the merger here is
+      # `github-actions[bot]` - `merged_by` is that login on every merge this job makes. The
+      # issue side of that write was never granted, so `Fixes #N` opened a link that closes
+      # nothing: measured over 2026-12-09T01:58 -> 2026-12-10T05:27, 33 of the 120 merged
+      # pull requests carried a closing keyword, `closingIssuesReferences` names the issue on
+      # every one of them, and no issue was closed by the platform - all 244 bot `closed`
+      # events in that window answer `__typename: PullRequest`, and every issue close is a
+      # person's (docs/CI.md, *The close the platform does not make*).
+      #
+      # Untested, and cheap to test: a scope the merge does not read is a scope nothing uses.
+      # The first `Fixes #N` merge after this line either closes its issue or does not, and
+      # the answer is read back from the issue's own timeline. Until it does, a run that
+      # merges closes the issue itself - the docs say so in the same place.
+      issues: write
     env:
       # A merge performed with the run's own GITHUB_TOKEN does not start the `push` run on
       # `main`: GitHub does not start workflows for events authored by that token. A PAT
