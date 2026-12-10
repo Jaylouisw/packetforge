@@ -210,6 +210,13 @@ console.log('\nA medium resolves to the parts that implement it:');
   ok(pf.partsForMedia('400gbase-fr4')[0].partNumber === 'QDD-400G-FR4-S',
     'and a 400GBASE-FR4 run to the duplex-LC FR4 module');
 
+  // 200G sits between the two: the same resolver has to name the DR4 and FR4 modules, or a
+  // 200G link - the widest cage family in the fleet after 400G - shows a standard and no part.
+  ok((pf.partsForMedia('200gbase-dr4')[0] || {}).partNumber === 'GQS-SPO201-DR4CZ',
+    'a 200GBASE-DR4 run resolves to the MPO-12 APC QSFP56 module');
+  ok((pf.partsForMedia('200gbase-fr4')[0] || {}).partNumber === 'QSFP-200G-FR4-S',
+    'and a 200GBASE-FR4 run to the duplex-LC FR4 module');
+
   // A medium nothing implements must come back empty, not with a neighbour's part.
   const none = ['docsis-31', 'moca-25', 'vdsl2-17a', 'adsl2plus', 'homeplug-av2',
     'wireless-ptp-60', '8p8c-console', '10base-t'];

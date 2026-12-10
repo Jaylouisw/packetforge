@@ -2286,6 +2286,12 @@
     'QSFP-100G-SR4-S|qsfp28|100GBASE-SR4|100000|100|MPO/UPC|850',
     'QSFP28-LR4-100G|qsfp28|100GBASE-LR4|100000|10000|LC/UPC|1310',
     'QSFP28-IR4-100G|qsfp28|100GBASE-CWDM4|100000|2000|LC/UPC|1310',
+    // QSFP56 200G. The 200G cages offer 200GBASE-DR4 and 200GBASE-FR4, and 2,662 ports across
+    // 27 models sit behind a cage that offers one of them - the rung between 100G and 400G was
+    // the one the picker could not name. DR4 is a single-vendor part (no tier-1 200G DR4 exists)
+    // and is MPO-12 APC; FR4 is the Cisco duplex-LC module with four CWDM lanes inside it.
+    'GQS-SPO201-DR4CZ|qsfp56|200GBASE-DR4|200000|500|MPO/APC|1310',
+    'QSFP-200G-FR4-S|qsfp56|200GBASE-FR4|200000|2000|LC/UPC|1310',
     // QSFP-DD 400G. The cage table offers 400GBASE-DR4 and 400GBASE-FR4 and 2,690 ports
     // across 27 models run at 400G on that cage; these are the two modules Cisco publishes for
     // them, so a 400G link can name what is in each end. DR4 is MPO-12 and APC - the ferrule

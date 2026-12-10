@@ -626,5 +626,39 @@
     "standard": "400GBASE-FR4",
     "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/datasheet-c78-743172.html",
     "note": "4 CWDM lanes 1270/1290/1310/1330 nm muxed onto duplex LC PC/UPC SMF (G.652); 2 km with a 4 dB budget (TX -3.2 to 3.5 dBm, RX -7.3 to 3.5 dBm), 12 W. IEEE 802.3cu 400GBASE-FR4."
+  },
+  {
+    "partNumber": "GQS-SPO201-DR4CZ",
+    "vendor": "gigalight",
+    "formFactor": "qsfp56",
+    "connector": "mpo",
+    "polish": "apc",
+    "wavelengthNm": 1310,
+    "reachM": 500,
+    "fiber": "smf",
+    "speedMbps": 200000,
+    "biDi": false,
+    "pairWavelengthNm": null,
+    "cwdmChannel": null,
+    "standard": "200GBASE-DR4",
+    "sourceUrl": "https://www.gigalight.com/datasheets/200g-qsfp56-dr4-500m.pdf",
+    "note": "4x50G PAM4 lanes at 1304.5-1317.5 nm over four SMF pairs in an MPO-12 APC (8 degree) ferrule; 500 m, TX -5.1 to 4 dBm, RX -8.1 to 3 dBm (about 3 dB budget), 5.5 W, IEEE 802.3bs 200GBASE-DR4. No tier-1 vendor publishes a 200G DR4: Cisco's 200G QSFP56 portfolio is SR4/SL4/FR4, Arista's is SR4/FR4, and FS lists SR4/FR4/2SR4/LR4 - checked 2026-12-10 - so this is the module a 200GBASE-DR4 run can be quoted against. APC, not UPC: a flat MPO ferrule will not mate with it."
+  },
+  {
+    "partNumber": "QSFP-200G-FR4-S",
+    "vendor": "cisco",
+    "formFactor": "qsfp56",
+    "connector": "lc",
+    "polish": "upc",
+    "wavelengthNm": 1310,
+    "reachM": 2000,
+    "fiber": "smf",
+    "speedMbps": 200000,
+    "biDi": false,
+    "pairWavelengthNm": null,
+    "cwdmChannel": "1270/1290/1310/1330nm",
+    "standard": "200GBASE-FR4",
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/nb-06-200g-qsfp56-cables-trans-mod-ds-cte-en.html",
+    "note": "4 CWDM lanes 1270/1290/1310/1330 nm muxed onto duplex LC PC/UPC SMF (G.652); 2 km with a 4 dB budget (TX -4.2 to 4.7 dBm, RX -8.2 to 4.7 dBm), 5 W, IEEE 802.3cd 200GBASE-FR4. A QSFP56 module: it seats in a QSFP56 cage and, per Cisco's port-compatibility row, in a QSFP-DD cage too."
   }
 ]
