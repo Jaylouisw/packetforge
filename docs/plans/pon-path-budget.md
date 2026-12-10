@@ -42,7 +42,7 @@ against a GPON budget. Neither field appears in `docs/DEVICE_SCHEMA.md` (grep: n
 
 **The console promises optics it does not print.** `engine/cli.js:803` answers `show interfaces <port>
 transceiver` with "The cage and its optics are in `show interfaces <port>`". The block starts at
-`cli.js:7738` with `pon1/1 (pon, 10G), MAC …` and prints status, address, switchport and counters — no
+`cli.js:7778` with `pon1/1 (pon, 10G), MAC …` and prints status, address, switchport and counters — no
 cage, no media, no optics. Verified on `adtran/SDX 6312-4`, whose `pon1/1` is `connector: sc-apc`.
 
 **What is honest and should be left alone.** `optical.catalogueSplitterLossDb()` (`:310-319`) is read only

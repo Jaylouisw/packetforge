@@ -12,12 +12,12 @@ at both ends, one `generic-pc` behind each switch). Closes **no** open issue: th
 
 **The rule is written, and it is the validator's.** `validateLag()` reports `E_LAG_VLAN_MISMATCH` when any
 member's port record says `vlanCompatible === false` (`engine/lag.ts:649-657`), and the records come from
-`_lagMemberPorts()` (`engine/cli.js:4417-4438`), which asks `vlanLib.framesCompatible()` against the first
+`_lagMemberPorts()` (`engine/cli.js:4457-4478`), which asks `vlanLib.framesCompatible()` against the first
 member - the same predicate `mismatchReason()` (`engine/vlan.js:758`) already turns into a sentence for the
 cable inspector (`engine/validation.js:960`) and for a frame dropped by a mismatched cable
 (`engine/simulator.js:3840`).
 
-**It is asked exactly once, at the moment the port joins.** `_lagWarnings()` (`engine/cli.js:4393`) is the
+**It is asked exactly once, at the moment the port joins.** `_lagWarnings()` (`engine/cli.js:4433`) is the
 only caller. Measured, joining a member that is already on another VLAN:
 
 ```
@@ -55,7 +55,7 @@ Half the frames leave a member that files them in a VLAN the far end cannot answ
 so is nowhere: not the summary, not the port's own block, not the log.
 
 **The letter for this state is already printed in the key and cannot be produced.** `ETHERCHANNEL_FLAGS`
-(`engine/cli.js:536`) prints `I - stand-alone s - suspended`; `_lagMemberStates()` (`:6286`) computes
+(`engine/cli.js:536`) prints `I - stand-alone s - suspended`; `_lagMemberStates()` (`:6326`) computes
 `suspended` from negotiation only, and `(s)` is reachable in a row solely for a ninth member of a static group
 (`:7717`). `docs/CLI.md:32` therefore describes `(P)`, `(I)` and `(D)` and not the fourth state.
 
@@ -81,7 +81,7 @@ Each is one PR by one worker. Sizes are S/M/L.
 1. **S - one predicate, the validator's own.** `memberConfigMismatch(dev, ifaceName, group, topo)` in
    `engine/lag.ts` beside `memberSuspension()` (`:521`): resolve the bundle's reference member (the first
    member that has an `i.vlan`), and return `{ why }` from `vlanLib.mismatchReason(ref.vlan, iface.vlan)`
-   when it answers non-null. `_lagMemberPorts()`'s `vlanCompatible` (`engine/cli.js:4434`) is then this
+   when it answers non-null. `_lagMemberPorts()`'s `vlanCompatible` (`engine/cli.js:4474`) is then this
    predicate's answer rather than a second copy of the comparison, so the join-time warning and the new
    states cannot disagree. No caller changes behaviour in this step.
 2. **M - the frame path asks it.** `engine/simulator.js:3708` and `engine/segment.ts:165` add the predicate
@@ -89,7 +89,7 @@ Each is one PR by one worker. Sizes are S/M/L.
    stand-alone one: it does not fall back to carrying traffic as a single link, it carries nothing, so it
    must leave the pool rather than become its own egress. This is the step that changes answers, and it is
    the point of the plan.
-3. **S - the summary prints `(s)`.** In `_lagMemberStates()` (`engine/cli.js:6286`) collect mismatched
+3. **S - the summary prints `(s)`.** In `_lagMemberStates()` (`engine/cli.js:6326`) collect mismatched
    members into the existing `suspended` map with their reason, and in the table (`:7713-7717`) print
    `(s)` for them ahead of `(P)`/`(H)`/`(D)`. Under the row, one sentence in the shape the stand-alone note
    already uses (`:7738`): `Fa0/3 is suspended (access VLAN 1 against access VLAN 30) - it carries nothing`.
@@ -97,13 +97,13 @@ Each is one PR by one worker. Sizes are S/M/L.
    which they already do - verify, do not assume.
 4. **S - the port's block names its bundle and its state.** `show interfaces <port>` gains one line for a
    member: `channel group 1 (Po1), suspended: access VLAN 1 against access VLAN 30`, and
-   `channel group 1 (Po1), bundled` otherwise. Touch the block builder around `engine/cli.js:8089` and
+   `channel group 1 (Po1), bundled` otherwise. Touch the block builder around `engine/cli.js:8129` and
    `docs/CLI.md`'s `show interfaces <port>` row.
 5. **S - report it when it happens.** The `switchport access vlan`, `switchport mode` and
    `switchport trunk allowed vlan` doors re-run `_lagWarnings()` for every group the port is a member of, so
    a post-join mismatch is reported at the line that caused it, in the words the join-time warning already
    uses, and a repair says the member is bundled again. The `%` prefix and one-line limit are the existing
-   convention (`engine/cli.js:4405-4406`).
+   convention (`engine/cli.js:4445-4446`).
 6. **M - the suite.** `test/lag-member-suspension.test.js`: the three-lab measurement above as assertions -
    healthy bundle 5/5 and both members used; mismatch 0/5 with `Fa0/3` absent from the egress tally and
    `(s)` in the summary; repair returns to `(P)` and 5/5; a static (`mode on`) group is suspended the same
@@ -120,7 +120,7 @@ Steps 1, 3, 4, 5 and 7 change no forwarding answer. Step 2 is the only behaviour
   running box answer from one function; if `_lagMemberPorts()` keeps its own comparison, a later edit to
   `framesCompatible()` reintroduces the split.
 * **The undefined default.** `_lagMemberPorts()` only sets `vlanCompatible` for a port that has `i.vlan`
-  (`engine/cli.js:4432-4435`), so a member with no switchport config reports no opinion. Decide it out loud
+  (`engine/cli.js:4472-4475`), so a member with no switchport config reports no opinion. Decide it out loud
   in step 1 (a port with no VLAN files frames in VLAN 1, per `portPvid()`, `engine/simulator.js:167`) and pin it, or the suspended
   state will depend on how a lab was built.
 * **`mode on` differs on the wire.** The 12.2(35)SE rule puts an *incompatible* port independent, and the

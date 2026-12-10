@@ -17,7 +17,7 @@ refusal honest instead of false. What is still missing is the acting.
 
 | fact | evidence |
 |---|---|
-| the two global doors refuse a list in one sentence, before the per-id check | `_vlanListRefusal()` `engine/cli.js:1844-1849`; called `:2146` (`vlan`), `:2347` (`no vlan`) |
+| the two global doors refuse a list in one sentence, before the per-id check | `_vlanListRefusal()` `engine/cli.js:1844-1849`; called `:2185` (`vlan`), `:2386` (`no vlan`) |
 | the refusal fires on `/^[0-9]+([-,][0-9]+)+$/` and ignores the rest of the line | `vlan 10-12 extra` measured: same sentence, no mention of `extra` |
 | the whole per-id body is inline in the `vlan` branch - id checks, `name` keyword, default VLAN, help key, one-word rule, 32-char limit, held-rename, receipt | `:2145-2241`; `_vlanIdRefusal()` `:1813`; the reserved sentence is `engine/vlan.js:240`, printed by `_vlanRefusal()` `:1890` |
 | the `no vlan` body is inline too, with four per-id verdicts and three carriers | `:2346-2472`: `%Default VLAN 1/1002-1005 may not be deleted.`, `does not exist`, staged-reference refusal, trunk/access receipts |

@@ -51,7 +51,7 @@ Routing Process with ID 2.2.2.2
   Areas: 1, 2
 ```
 
-(`engine/cli.js:5462-5464` builds that list from the interfaces' own areas), while the route table
+(`engine/cli.js:5502-5504` builds that list from the interfaces' own areas), while the route table
 beside it prices area 3 as an extension of area 2.
 
 **`IA` is a legend entry with no emitter.** `IP_ROUTE_CODES_LEGEND` prints

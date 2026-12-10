@@ -18,12 +18,12 @@ is the smallest honest way to close that gap: config, distance vector, table, ti
 | fact | evidence |
 |---|---|
 | the roadmap says it is absent | `docs/ROADMAP.md:30`; `docs/SIMULATION.md` has §5.5 OSPF, §5.6 BGP and no RIP row at all |
-| and it is | `grep -rniE '\brip\b' engine/` returns three Cisco documentation URLs in comments (`engine/cli.js:1954`, `:1966`, `:6044`) and nothing else |
+| and it is | `grep -rniE '\brip\b' engine/` returns three Cisco documentation URLs in comments (`engine/cli.js:1954`, `:1966`, `:6084`) and nothing else |
 | no config word | `CONFIG_WORDS` `engine/cli.js:171-193` holds `router`, `bgp`, `ospf`; the `router` branch knows only BGP (`:1636`) |
-| the shape to copy | `router bgp <as>` is a flat config command, not a sub-mode (`:1636`, `_bgp()` `:2804`); OSPF's body is `ospf router-id/area/…` (`:1712`, `_ospfConfig()`); there is no `config-router` prompt anywhere (`grep -c config-router engine/cli.js` is 0) |
+| the shape to copy | `router bgp <as>` is a flat config command, not a sub-mode (`:1636`, `_bgp()` `:2844`); OSPF's body is `ospf router-id/area/…` (`:1712`, `_ospfConfig()`); there is no `config-router` prompt anywhere (`grep -c config-router engine/cli.js` is 0) |
 | the table has no source for it | `Device.routeTo()` `engine/device.js:1016` tries connected, static, BGP, OSPF, then the default gateway; `routesTable()` `:1285` emits codes `C`, `S`, `O`, `B` |
 | distances exist, RIP's does not | `Device.routeDistance()` `engine/device.js:1205-1219`: connected 0, static as configured, OSPF 110, BGP 20/200, default 254. 120 appears nowhere |
-| the legend has no `R` | `show ip route` prints `Codes: C - connected, S - static, O - OSPF, B - BGP, * - candidate default` (`engine/cli.js:5999`) |
+| the legend has no `R` | `show ip route` prints `Codes: C - connected, S - static, O - OSPF, B - BGP, * - candidate default` (`engine/cli.js:6039`) |
 | protocols run only at run start | `computeOspf()` `engine/simulator.js:1392`, `computeBgp()` `:1706`, called at `:626`, `:763`, `:2456`, `:4123` — every path a run can take |
 | timers are per process and there are four | `engine/convergence.js:254-268` exports `stpTimers`, `ospfTimers`, `vrrpTimers`, `dhcpTimers`; `buildSchedule()` emits one entry per running process |
 | a saved lab cannot carry a RIP block | the config whitelist in `Device.serialize()` `engine/device.js:1413-1435` names `ospf` and `bgp` and no `rip` |
@@ -62,7 +62,7 @@ version 1|2`, `rip auto-summary` / `rip no auto-summary` (the `no` inside the pr
 <vrid> preempt` already uses), `rip passive-interface <port>`), with the same `no`-form entries beside `no
 router bgp` and `no ospf` (`:733`, `:735`) and the same refusal-by-name shape. `rip network` stores the *major*
 network the address falls in — that is what IOS does and what makes `network 10.0.0.0` enable `10.1.2.0/24`; say
-so in the acknowledgement. Print the block from `show running-config` beside OSPF's (`engine/cli.js:6949-6956`)
+so in the acknowledgement. Print the block from `show running-config` beside OSPF's (`engine/cli.js:6989-6996`)
 and add `rip` to the serialize whitelist (`engine/device.js:1413`) with a restore path. `_help()` gains the
 line; `test/help-completeness.test.js`'s config list and `docs/CLI.md`'s command table move in the same PR or
 the suite goes red — that is the guard working, not an obstacle.

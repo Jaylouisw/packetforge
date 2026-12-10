@@ -16,7 +16,7 @@ Measured, not inferred. The duplicate half is fixed; the tie half is fixed in #1
 what the console printed before it.
 
 **Store - one statement, one row (landed).** `ip route` keys a line on its prefix, mask, next hop or
-interface and *normalised* distance, and refuses a repeat (`engine/cli.js:2539-2561`); `ipv6 route` does the
+interface and *normalised* distance, and refuses a repeat (`engine/cli.js:2579-2601`); `ipv6 route` does the
 same on prefix and next hop (`:3924-3932`):
 
 ```
@@ -41,7 +41,7 @@ Both rows pay distance 1. The second row lost on the tie-break - the table keeps
 the order `routeTo()` tries them in - and the sentence named a price neither row pays. That was #1793; since
 #1798 the loser reads `(not installed: no ECMP - the S route for this prefix is the one the table keeps)`.
 
-**Print.** Both families print one line per stored entry (`engine/cli.js:9419` IPv4, `:9124` IPv6), which is
+**Print.** Both families print one line per stored entry (`engine/cli.js:9459` IPv4, `:9164` IPv6), which is
 the property `test/config-roundtrip.test.js:1-9` exists to hold; after the shipped refusal the store holds one
 row per statement, so the paste-reproduces-itself property now depends only on the load path below.
 
@@ -55,7 +55,7 @@ install. Before #1798 every loss was priced from `shadowedBy.distance` unconditi
 loser was priced at the distance it already carried.
 
 **Remove.** `no ip route` filters every row matching the words that made the route
-(`engine/cli.js:2600-2608`) - correct for a stack, and now the safe side for a lab loaded from an old file.
+(`engine/cli.js:2640-2648`) - correct for a stack, and now the safe side for a lab loaded from an old file.
 `no ipv6 route <prefix>/<len> [<next-hop>]` is a branch of its own since #1785, and the bare family clear is
 reached only by the bare form.
 
@@ -69,7 +69,7 @@ Nothing normalises on load, and the next save rewrites the duplicate.
    (`engine/device.js:1570-1584`), with `test/route-selection.test.js` holding the tie, the 255 pair and the
    floating static that must not move.
 2. **A route's identity has no single home.** The predicate is inline twice in the command layer
-   (`engine/cli.js:2539`, `:3924`) and the load path would need a third reading. Hoist before collapsing.
+   (`engine/cli.js:2579`, `:3964`) and the load path would need a third reading. Hoist before collapsing.
 3. **Old labs keep their duplicates** (`engine/device.js:1825`, `:1835`). The store cannot create one now; a
    file from an earlier engine still brings one back, and a paste of that file doubles it.
 4. **No test holds a tie.** `test/route-selection.test.js:118` pins the losing row's shape with a strict
@@ -84,10 +84,10 @@ guard, then the property.
 **Landed**
 
 1. **The identity** (2026-11-28, #1657). Shipped as an inline predicate at both doors, not as the proposed
-   `Device.sameStaticRoute`: `engine/cli.js:2539` compares prefix, mask, next hop or interface and normalised
+   `Device.sameStaticRoute`: `engine/cli.js:2579` compares prefix, mask, next hop or interface and normalised
    distance; `:3924` compares prefix and next hop. Step 4 has to reconcile that.
 2. **The IPv4 door** (#1657). A repeat answers `... is already configured: nothing was added`
-   (`engine/cli.js:2551-2560`) and pushes nothing.
+   (`engine/cli.js:2591-2600`) and pushes nothing.
 3. **The IPv6 door and its undo** (2026-12-06, #1785). The same refusal (`:3924-3932`), plus
    `no ipv6 route <prefix>/<len> [<nh>]` and `no ipv6 gateway` as branches of their own.
 
@@ -122,14 +122,14 @@ tie sentence wherever the table's annotations are described.
 
 - **255 outranks the tie.** Two statics at 255 are a measured counter-example to the naive branch; a test in
   step 5 must hold it so a later reordering cannot turn "never installed" into "the table keeps it".
-- **`no ip route` deletes by filter, not by find-one** (`engine/cli.js:2600`). A stack can no longer be
+- **`no ip route` deletes by filter, not by find-one** (`engine/cli.js:2640`). A stack can no longer be
   created, but a lab loaded before step 4 can still hold one; keeping the filter is the safe side and costs
   nothing once duplicates are impossible.
 - **Learned routes are not configuration.** `bgpRoutes` and `ospfRoutes` are recomputed per pass and never
   enter `config.routes`, so any identity helper goes only at the two door sites and the two restore sites -
   never into `routesTable()`'s grouping, or the display layer stops printing what the protocol handed it.
 - **The normalised distance is a judgement call.** Folding unset into 1 keeps the printed config's original
-  shape (no `1` appears - `engine/cli.js:9419` prints a distance only when one was typed); the refusal
+  shape (no `1` appears - `engine/cli.js:9459` prints a distance only when one was typed); the refusal
   therefore leaves the file byte-identical.
 - **Phrase-pinned tests.** `test/static-route-own-next-hop.test.js:117` requires `Route removed`;
   `test/ip-route-fully-specified.test.js:132-158` pins three `no` forms; `test/static-route-distance.test.js`
@@ -216,12 +216,12 @@ edits are the status line, the line numbers my own change moved (`:1571-1584`, t
 
 ## Change note, 2026-12-07: the citations land on today's lines, and #1793 is closed
 
-Re-anchored on `252c3027`. Several pointers in the body above had drifted off their statements - `engine/cli.js:8823`
+Re-anchored on `252c3027`. Several pointers in the body above had drifted off their statements - `engine/cli.js:8863`
 now sits in `show spanning-tree`'s internal table, `:8535` in a spanning-tree comment, and
 `engine/device.js:1809` / `:1819` in the mesh parser, so a reader following them landed on code that has nothing to
 do with a static route. Each anchor in the body was followed by hand; the ones that moved:
 
-- `engine/cli.js` - the printers are `:9419` (`ip route`) and `:9124` (`ipv6 route`); `no ip route`'s filter is
+- `engine/cli.js` - the printers are `:9459` (`ip route`) and `:9164` (`ipv6 route`); `no ip route`'s filter is
   `:2600-2608`; #1807's slot parser moved the IPv6 identity check to `:3924-3932`. The IPv4 identity check and
   its refusal are still `:2539-2561`.
 - `engine/device.js` - grouping `:1535-1540`, selection and marks `:1541-1555`, the sentence `:1570-1584`; the

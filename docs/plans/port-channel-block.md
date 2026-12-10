@@ -16,7 +16,7 @@ summary; `show-interfaces-status.md` owns the one-row-per-port table;
 
 | fact | evidence |
 |---|---|
-| three views name the bundle | `Port-channel1 ... up up` in the brief table (`engine/cli.js:9278-9283`, `test/brief-port-channel-row.test.js`); `Po1(SU)` in the summary (`:10155-10185`); `Po1` in the MAC table's `Ports` column (`research/mac-table-port-channel-name.md`, landed); `Po1` in the STP port table |
+| three views name the bundle | `Port-channel1 ... up up` in the brief table (`engine/cli.js:9318-9323`, `test/brief-port-channel-row.test.js`); `Po1(SU)` in the summary (`:10195-10225`); `Po1` in the MAC table's `Ports` column (`research/mac-table-port-channel-name.md`, landed); `Po1` in the STP port table |
 | the block is refused in one careful sentence | `:10504-10510`; measured `% Port-channel1 is an EtherChannel bundle: this console has no block for one.` then the pointer at `show etherchannel summary` |
 | and the docs defend that refusal | `docs/CLI.md:1569-1580`: "no block is invented for a bundle, because a box's own block carries a hardware address, a status and counters that this model keeps on the members, not on the bundle" |
 | the sentence is reached only when the whole tail *is* the name | the bundle test sits after `INTERFACES_VIEW_KEYWORDS` and after `viewAfterPort()` fails (`:10506`), and `viewAfterPort()` (`:1113-1118`) requires `dev.interfaces.get(name)` |

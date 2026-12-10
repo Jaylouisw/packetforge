@@ -15,7 +15,7 @@ decide how many receipts a range prints. The sibling refusal `vlan 10-12` (`engi
 
 | fact | evidence |
 |---|---|
-| the range keyword is refused by name, at both doors and at both depths | `interfaceRangeRefusal()` `engine/cli.js:71`; called from the positive door `:2122`, the `no` door `:2083`, and reached from inside `(config-if)#` too |
+| the range keyword is refused by name, at both doors and at both depths | `interfaceRangeRefusal()` `engine/cli.js:71`; called from the positive door `:2161`, the `no` door `:2122`, and reached from inside `(config-if)#` too |
 | one port per line is the whole mode design | `MODE_IFACE` `:11`, `this.iface` set at `:2156-2157`, prompt at `:1351-1368`, dispatch at `:1388-1391` |
 | every line in the mode reads that one port | `_ifaceMode()` `:2873`, `const iface = this.device.interfaces.get(this.iface)` `:2875` |
 | a mode line may be a mode switch | `interface <name>` inside `(config-if)#` steps down to config mode and back up, restoring the mode if the name is refused (`:2925-2945`) |

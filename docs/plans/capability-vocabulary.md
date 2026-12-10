@@ -18,7 +18,7 @@ carries a static port address - measured with `loadCatalog('./devices')` over th
 `this.dhcp = false` unconditionally (`engine/device.js:69`); `spec.dhcp` is never read. Probed: a
 port spec built as `{name:'eth0',type:'ethernet',speed:'1G',dhcp:true}` loads with
 `iface.dhcp === false`. The flag therefore has exactly three writers, all post-load: the console
-(`ip address dhcp`, `engine/cli.js:2716`), a saved lab document (`engine/device.js:1829`), and the
+(`ip address dhcp`, `engine/cli.js:2756`), a saved lab document (`engine/device.js:1829`), and the
 server's reset (`server/index.js:1434`).
 
 **One reader, keyed on the flag, so the capability has no path to it.** `computeDhcp()` collects
@@ -83,7 +83,7 @@ two-`generic-pc` switch lab with no server produced exactly one event, `phase:'f
   `dhcp` event per run (`phase:'failed'` with no server). Suites that filter `type === 'dhcp'` -
   `test/dhcp-in-path.test.js` counts them - must be re-measured, not re-numbered blind.
 - **The two write paths disagree, and the operator should hear about it.** Setting a static address
-  removes the DHCP client and says so (`engine/cli.js:2785-2789`), while a pre-set flag would
+  removes the DHCP client and says so (`engine/cli.js:2825-2829`), while a pre-set flag would
   silently outrank a static address the lab document states. The catalogue states no static port
   address today (measured: 0), but the step-2 PR must say which one wins.
 - **Port choice is the whole risk.** "Every port asks" turns a 50-port switch into 50 lease attempts

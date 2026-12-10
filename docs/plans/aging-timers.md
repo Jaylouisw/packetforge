@@ -15,13 +15,13 @@ block's layout and already landed the `Aging Time` line; this one owns the numbe
 | both timers are module constants, not state | `MAC_AGE_MS = 300000` `engine/device.js:6`, `ARP_AGE_MS = 14400000` `:12` |
 | four readers, every one of them the constant | `arpLookup()` `:413`, `ageArps()` `:423`, `macLookup()` `:1004`, `ageMacs()` `:1017` |
 | both are exported and pinned by value in tests | `module.exports` `:1966`; `test/arp-ageing.test.js:67`, `test/mac-ageing.test.js:70` |
-| one view prints the MAC timer, straight from the import | `show spanning-tree` `Aging Time 300 sec`, `engine/cli.js:8619`, fed by `const { isConsoleLine, MAC_AGE_MS }` `:19`; pinned by `test/show-spanning-tree-header-block.test.js:83` |
-| the vendor's own word is already written in a comment | `engine/cli.js:8995` lists `aging-time` among `show mac address-table`'s words (`address`, `aging-time`, `count`, `dynamic`, `interface`, `multicast`, `notification`, `static`, `vlan`) |
+| one view prints the MAC timer, straight from the import | `show spanning-tree` `Aging Time 300 sec`, `engine/cli.js:8659`, fed by `const { isConsoleLine, MAC_AGE_MS }` `:19`; pinned by `test/show-spanning-tree-header-block.test.js:83` |
+| the vendor's own word is already written in a comment | `engine/cli.js:9035` lists `aging-time` among `show mac address-table`'s words (`address`, `aging-time`, `count`, `dynamic`, `interface`, `multicast`, `notification`, `static`, `vlan`) |
 | that word is refused by the very next branch | the filter at `:9006` accepts only `dynamic` or `interface`, so the console's comment names a word its own parser rejects; `research/mac-table-dynamic-view.md:120` already records it as still refused |
 | the MAC timer's vendor facts are already researched | `research/show-spanning-tree-aging-time.md`: `mac address-table aging-time {0, 10-1000000} [vlan vlan-id]`, **default 300 s**; TAC capture at `:80` shows `show mac address-table aging-time` giving `Global Aging Time: 300` |
 | the docs state both timers as fixed defaults | `docs/CLI.md:3718` (the IOS default `arp timeout 14400`), `docs/SIMULATION.md:330` |
 | the ARP cache already knows which port taught it the entry | `this.arpPorts` `engine/device.js:246` (`ip -> port name`), written by `learnArp()` `:396` |
-| the running-config has a global section and a per-port stanza to hold the lines | globals `engine/cli.js:9217-9220`; stanza `:9394-9395` (`ip address` is where `arp timeout` sits on a box) |
+| the running-config has a global section and a per-port stanza to hold the lines | globals `engine/cli.js:9257-9260`; stanza `:9434-9435` (`ip address` is where `arp timeout` sits on a box) |
 
 Measured, this box:
 

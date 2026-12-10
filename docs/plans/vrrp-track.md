@@ -12,11 +12,11 @@ protocol — `docs/SIMULATION.md:383` already names the gap this plan closes.
 |---|---|
 | the election is a pure function over a snapshot | `electMaster()` `engine/vrrp.js:379`, `candidateList()` `:334`, `effectivePriority()` `:373`; the header `:1-7` states the design: no advertisements, no timers, no held state |
 | a candidate's liveness is its own interface, and nothing else | `up: ifaceName.enabled !== false && !!(ifaceName.ip)` `engine/simulator.js:1080` — a second port, a cable, a route are all invisible to it |
-| the election has exactly two call sites | the packet path `Simulator.ping()` `engine/simulator.js:617`, and `_refreshControlPlane()` `engine/cli.js:5848-5860`, which every `show` calls (`:5920`) |
+| the election has exactly two call sites | the packet path `Simulator.ping()` `engine/simulator.js:617`, and `_refreshControlPlane()` `engine/cli.js:5888-5900`, which every `show` calls (`:5960`) |
 | a link change does **not** run it | `setLinkState()` `engine/simulator.js:498-556` rebuilds the tree, flushes MAC tables and re-bases the schedule, then returns |
-| the config vocabulary is five words | `_vrrpIfaceCommand()` `engine/cli.js:3875-3951`: `ip`, `priority`, `preempt`, `advertise`, `authentication`; the `no` forms at `:2255-2299` |
-| the view has seven columns and no tail | `_showVrrp()` `engine/cli.js:3966-4048`; `show vrrp <group>` is refused by `showNoTail()` `:6409-6413` |
-| a group survives a save | `toDoc()` deep-copies `config.vrrp` `engine/device.js:1595-1596`, `fromDoc()` restores it `:1675`, and `show running-config` prints it inside the interface block `engine/cli.js:7257-7266` |
+| the config vocabulary is five words | `_vrrpIfaceCommand()` `engine/cli.js:3915-3991`: `ip`, `priority`, `preempt`, `advertise`, `authentication`; the `no` forms at `:2294-2338` |
+| the view has seven columns and no tail | `_showVrrp()` `engine/cli.js:4006-4088`; `show vrrp <group>` is refused by `showNoTail()` `:6449-6453` |
+| a group survives a save | `toDoc()` deep-copies `config.vrrp` `engine/device.js:1595-1596`, `fromDoc()` restores it `:1675`, and `show running-config` prints it inside the interface block `engine/cli.js:7297-7306` |
 | the timer arithmetic exists, and only for skew | `vrrpTimers()` `engine/convergence.js:83-96` (Master_Down = 3 x advert + skew) |
 
 Measured, on a lab of `generic-*` devices — PC1 `10.0.0.50` and SW1 fronting R1 `10.0.0.1/24`
@@ -62,7 +62,7 @@ after shutdown on R1's Gi0/0 (the master, and the group's only port)
 1. **Re-elect when the wire moves** (S). One choke point: `Simulator.markTopologyChange()`
    (`engine/simulator.js:488-496`) gains `this.computeVrrp()`, and `setLinkState()` calls it instead of
    `this.topo.markChange(atMs)` directly (`:544`). Both operator doors reach that method:
-   the `link <id> down` command (`engine/cli.js:4619`) and `shutdown` / `no shutdown` through
+   the `link <id> down` command (`engine/cli.js:4659`) and `shutdown` / `no shutdown` through
    `_controlPlaneChanged()` (`:5675-5679`). Test: cut the master's only cable, assert the claim moves
    and the takeover emits its `garp` event; shut a master port and assert the same without a ping in
    between. Must not disturb `_converged()` — a takeover still waits for skew, as it should.
@@ -74,9 +74,9 @@ after shutdown on R1's Gi0/0 (the master, and the group's only port)
    and simply costs its decrement.
 3. **`show vrrp` says what the priority paid for** (S). A `Track` cell when a group has one, and a
    note naming the port and the decrement in force (`% VRRP group 10: priority 140, track Gi0/1 down
-   (-10)`), in the shape the owner note already uses (`engine/cli.js:4027-4031`).
+   (-10)`), in the shape the owner note already uses (`engine/cli.js:4067-4071`).
 4. **The track line survives a save, and can be unset** (S). Print `  vrrp 10 track Gi0/1 10` in the
-   interface block (`engine/cli.js:7257-7266`), accept it back, and add `no vrrp <vrid> track
+   interface block (`engine/cli.js:7297-7306`), accept it back, and add `no vrrp <vrid> track
    <interface>` to the `no` dispatcher (`:2255-2299`). `toDoc()`/`fromDoc()` need no change: they deep-copy.
 5. **`vrrp <vrid> preempt delay minimum <seconds>`** (M, new command word). Store `preemptDelaySec`;
    in `groupState()` gate the preempt branch (`engine/vrrp.js:460-466`) on the delay, and quote it in

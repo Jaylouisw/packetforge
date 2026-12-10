@@ -20,11 +20,11 @@ bgpLib.DEFAULT_LOCAL_PREF, med: 0, weight: 0` (`engine/simulator.js:1972`). `adv
 route-map data model, no `set`/`match` verb, no community attribute, no counters. `medComparable()` is the
 only policy-ish logic, and `always-compare-med` is documented as unmodelled (`engine/bgp.js:20`).
 
-**The console prints placeholders.** `show ip bgp` hardcodes `metric: '0'` (`engine/cli.js:6116`),
+**The console prints placeholders.** `show ip bgp` hardcodes `metric: '0'` (`engine/cli.js:6156`),
 `locPrf:` 100-or-blank (`:6127`) and `weight: '0'` (`:6128`) regardless of the path object. The LocPrf
 blank/100 split is deliberate and correct; the two `0`s are not a value the engine ever read.
 
-**The console can only say five things about BGP.** `_bgp()` (`engine/cli.js:3366`) accepts `router bgp`,
+**The console can only say five things about BGP.** `_bgp()` (`engine/cli.js:3406`) accepts `router bgp`,
 `bgp router-id`, `neighbor <ip> remote-as` and nothing else, ending in the `% Usage:` line at `:3413`.
 
 **Known compliance bug, not just a gap.** `advertise()` emits `localPreference` to eBGP peers
@@ -67,14 +67,14 @@ Each is one PR by one worker, in order; every earlier step leaves the tree green
    instead of deriving AS path/next hop inline (`simulator.js:2003-2009`), so §7.4's rewrite order lives in
    one place.
 8. **M — Make the table honest.** Feed `metric`/`locPrf`/`weight`/`path` from the path object instead of
-   `'0'`/`'0'`/`'100'` (`cli.js:6116-6128`); add `show ip bgp neighbors <ip>
+   `'0'`/`'0'`/`'100'` (`cli.js:6156-6168`); add `show ip bgp neighbors <ip>
    [advertised-routes|received-routes]`; print denial counts in `show ip bgp`.
 9. **S — Docs.** `docs/CLI.md` grammar rows, `docs/SIMULATION.md` policy phase description, flip
    `docs/BGP-POLICY.md`'s status from "not yet implemented", `_help()` additions (§9.4).
 
 ## Risks
 
-- **Line drift.** The spec's anchors (`cli.js:2009-2027`, `:8434`) are stale; every one must be re-found by
+- **Line drift.** The spec's anchors (`cli.js:2044-2062`, `:8474`) are stale; every one must be re-found by
   symbol, not number. The BGP config branch is now `:2017-2027` and `_help()` is `:8459`.
 - **Order matters.** Step 6 without step 1 leaks LOCAL_PREF to eBGP peers via a route map; steps 3-5 are
   harmless alone.

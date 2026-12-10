@@ -5,7 +5,7 @@ Status: forward plan; steps 1, 2 and 4 are **landed** (2026-11-24) - the audit i
 silent PSEs now declare `passthrough`, so `--strict` exits 0 and step 3 is unblocked. Steps 3 and 5-7 are
 open. Re-measured 2026-11-24 on `8bc5fbe5`. Closes **no** open issue — the
 open queue is one build item (#2477), which carries its own PR. Scope:
-`scripts/audit-poe-budget.js`, `engine/device.js:217-223`, `engine/cli.js:6440`, `web/app.js:2081`,
+`scripts/audit-poe-budget.js`, `engine/device.js:217-223`, `engine/cli.js:6480`, `web/app.js:2081`,
 `package.json:11`, `docs/DEVICE_SCHEMA.md`, four device specs, one new suite. No allocation rule
 changes a verdict.
 
@@ -138,7 +138,7 @@ same chassis note. **337 specs carry `poe.note`; a two-wattages-plus-a-condition
 or `web/` reads `poe.note` — the only reader is a human.
 
 **Provenance never reaches an operator.** `poeBudgetSource` is read at `device.js:311` and in the
-audit; `show power inline` opens with `Available:... Used:... Remaining:...` (`engine/cli.js:6440`)
+audit; `show power inline` opens with `Available:... Used:... Remaining:...` (`engine/cli.js:6480`)
 and names no source, so a research figure, a name-parsed guess and an explicit "unknown" print alike.
 The browser panel keeps its own copy of the rule (`web/app.js:2081-2097`, keyed on the scalar,
 returning `unknown: true` at 0), held to the engine only by `test/poe-agreement.test.js`.
@@ -180,7 +180,7 @@ sample description. `CONTRIBUTING.md` says nothing either.
    `budgetW`; `Device` exposes the array and still resolves `poeBudget` from `budgetW`. Data-only: no
    default changes, no picker. Start with the USW-Ultra triplet and ECS-24-PoE.
 7. **S — Say where the number came from.** One provenance clause on the summary line of
-   `show power inline` (`engine/cli.js:6440`) and the same field through `poeSummary`
+   `show power inline` (`engine/cli.js:6480`) and the same field through `poeSummary`
    (`web/app.js:2081`), with a variant-bearing case added to `test/poe-agreement.test.js` so the two
    cannot drift.
 
