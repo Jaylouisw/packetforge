@@ -1,0 +1,65 @@
+{
+  "vendor": "allied-telesis",
+  "model": "AT-x550-18XTQ",
+  "label": "Allied Telesis AT-x550-18XTQ",
+  "category": "l3-switch",
+  "description": "Allied Telesis AT-x550-18XTQ stackable L3 switch: 16x 1G/10G BaseT RJ-45, 2x 40G QSFP+ uplinks, no PoE, 480 Gbps switching fabric (full duplex), 357.1 Mpps, single fixed PSU.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "vlan",
+    "lacp",
+    "stp"
+  ],
+  "icon": "switch",
+  "color": "#b91c1c",
+  "portTemplate": {
+    "prefix": "port1.0.",
+    "start": 1,
+    "count": 16,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "rj45",
+    "speedCaps": [
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "port1.0.17",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "port1.0.21",
+      "type": "ethernet",
+      "connector": "qsfp+",
+      "speed": "40G",
+      "speedCaps": [
+        40000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "fabric": {
+    "capacityMbps": 480000,
+    "kind": "switching fabric",
+    "note": "Vendor switching-fabric figure (forwarding rate 357.1 Mpps), the full-duplex aggregate of the port rates: 2 x (240000 Mbit/s of line rate) - 16 x 10G + 2 x 40G = 240 Gbps one way."
+  },
+  "sourceUrl": "https://www.alliedtelesis.com/wp-content/uploads/2026/05/ati-x550series-ds.pdf",
+  "sources": [
+    "https://www.alliedtelesis.com/us/en/products/switches/x550-series",
+    "https://www.alliedtelesis.com/wp-content/uploads/2026/05/ati-x550series-ds.pdf",
+    "https://www.alliedtelesis.com/wp-content/uploads/2026/05/x550-standalone-switch-ig.pdf"
+  ],
+  "notes": "Census from the x550 Series datasheet and installation guide, read 2026-12-10: 16 x 1G/10G (RJ-45) copper ports, 2 x 40G QSFP ports, 0 SFP+ ports, maximum PoE-enabled ports '-' (none), 480 Gbps fabric, 357.1 Mpps. The copper ports are 1G or 10G only - the datasheet column is '1G/10G (RJ-45)' and the guide says '1Gbps or 10Gbps operation' - so 100M is not declared for them. 100 m maximum per port, auto-negotiation for speed, full duplex only. 210 x 346 x 44 mm, 3.1 kg (3.11 kg in guide Table 14), 128 W, 436 BTU/h, 50 dBA with no PoE load (there is no PoE load to quote), MTBF 250,000 hours, latency 3.9 us at 1G / 3.0 us at 10G / 2.2 us at 40G. Ordering AT-x550-18XTQ-xx, xx = 10 US cord, 20 no cord, 30 UK, 40 AU, 50 EU; this model carries no TAA footnote in the ordering table, where the 18XSQ and 18XSPQm carry footnote 5 (Trade Agreement Act compliant) - recorded as printed, not inferred backwards onto the XTQ. Port numbering is the platform's, not panel arithmetic: the front ports run 1-16, and the two 40G cages are slots 17 and 21 - the panel prints them 17/S3 and 21/S4, four apart because each QSFP+ is a four-lane port. The installation guide's Port Numbering section states it outright: a transceiver in slot 17 has the port number 17, one in slot 21 has 21, a breakout cable in slot 17 gives 17, 18, 19 and 20, and one in slot 21 gives 21, 22, 23 and 24. Breakout is recorded, not modelled: each cage is declared once, flat, at 40G, because the same four lanes cannot be a 40G port and four 10G ports at the same time - declaring both would put 24 data ports on a box with 18 cages and make a cabling plan that cannot be built. A 40G transceiver (AT-QSFPSR4/LR4/ER4) or an AT-QSFP-4SFP10G-3CU/5CU breakout is what lights the cage. VCStack takes up to four units with 160 Gbps of stacking bandwidth per unit, default trunk ports 17 and 21 (S3 and S4) or 10G ports 15 and 16 (S1 and S2) per the release-history table in the same guide; the stacking-capable ports are modelled as ordinary Ethernet because the VCStack feature is what turns them into trunk ports and the box ships without a stack. There is no dedicated management Ethernet port anywhere on these switches - the management panel carries only the RJ-45 RS-232 console, a USB port, the eco-friendly button and the Switch ID LED - so the only interface that is not a data port is the console. Console: RJ-45 (8P8C) RS-232, 9600 bps 8-N-1, no flow control, and the guide gives the adjustable range two ways - 9600 to 115200 bps on page 41, 1200 to 115200 bps on page 95 - both recorded here rather than reconciled. One fixed power supply, not field-replaceable, 100-240 VAC. Positioning: 44 mm high, so 1RU; the 18XTQ and 18XSQ are half-width (210 mm) and take the AT-RKMT-J15 kit to sit two side by side in a 19-inch rack, the 18XSPQm is full width (440 mm). Operating 0-45 C, storage -25 to 70 C, 5-90% non-condensing, and the operating altitude is quoted as 3,048 m (10,000 ft) in the datasheet against 3,000 m (9,842 ft) in installation guide Table 16 - recorded both ways. Layer 2: 4094 configurable VLANs, up to 16K MAC addresses, 256 multicast entries, up to 128 LAGs, 4 MB packet buffer, 12.3 KB jumbo frames at 1G/10G/40G (6.5 KB at 2.5G, 10.0 KB at 5G), 9 KB L3 jumbo, 1024 MB DDR SDRAM and 1024 MB flash. The datasheet is 617-000620 Rev ZZE and states AlliedWare Plus 5.5.6-1, where the installation guide it ships beside states 5.4.8-0.2 - the OS version is a software pairing, not hardware. Sources: product page, datasheet, installation guide for standalone switches (613-002431 Rev C)."
+}
