@@ -15,13 +15,18 @@
 // This console renamed in total silence: no line, and every surface - canvas label, inspector
 // header, prompt, `show running-config` - carrying a name a real box would have complained about.
 //
-// The second half of this file pins the *boundary* rather than the rule: every other breach shape
-// (leading digit, underscore, trailing dot, interior space, a vendor model string, a name past 63
-// characters) stays silent, because the documents show no outcome for any of them - the `\99`
-// sample prints the message but never shows the prompt that follows - and because half the
-// catalogue's default names are vendor model strings. Guessing would put a warning on every
-// replayed running-config. research/hostname-illegal-characters.md carries the open questions and
-// the evidence that would close each one.
+// The same sentence fires for the second shape a sighting covers - a character a host label has no
+// room for - and the sightings are three: the reference's own `hostname \99` example, a Cisco 1803
+// that took `<SCRIPT>alert("Hello` after the line, and a Catalyst 2960 that took
+// `thank_you_Leo_Laohoo!` after a differently worded warning (`%Warning!` / "Hostname should
+// contain at least one alphabet or '-' or '_' character", the 15.x switch wording). All three keep
+// the name; the router sentence is the one this console prints.
+//
+// What stays silent is the boundary no sighting covers: a leading digit, a leading or trailing
+// hyphen, an underscore, an interior space, and half the catalogue's default names - vendor model
+// strings - whose replay would otherwise warn on every running-config. research/
+// hostname-illegal-characters.md carries the open questions and the evidence that would close each.
+
 const path = require('path');
 const { Topology, Simulator, CliSession } = require('../engine');
 const { loadCatalog } = require('../devices/registry');
@@ -90,18 +95,43 @@ console.log('\nThe warning comes before the name is taken, and is not a refusal:
 
 console.log('\nEvery other breach shape stays silent - no document shows the outcome:');
 {
-  // Not a claim about real hardware: a claim about what is written down. The reference prints the
-  // same message for `hostname \99` and then stops, and says nothing at all about these. Widening
-  // the check to the whole rule is a separate increment with its own evidence to gather.
+  // Not a claim about real hardware: a claim about what is written down. No sighting covers a
+  // leading digit, an underscore or a leading hyphen, and the catalogue's own default names are
+  // vendor model strings, so these stay silent until one does.
   [['9r1', 'starts with a digit'],
    ['r1_r2', 'an underscore is not a letter, digit or hyphen'],
-   ['r1.', 'ends with a character that is not a letter or digit'],
    ['-edge', 'a leading hyphen breaks "must start with a letter"']].forEach(function (c) {
     const e = lab();
     const out = rename(e, c[0]);
     ok(out.length === 0, '`hostname ' + c[0] + '` (' + c[1] + ') prints nothing', JSON.stringify(out));
     ok(e.dev.config.hostname === c[0], 'and the name is taken as before', String(e.dev.config.hostname));
   });
+}
+
+console.log('\nA character a label has no room for: the vendor sentence, then the name is taken (three sightings):');
+{
+  // The reference shows the sentence for `hostname \99` and stops there; two captures show what
+  // happens next, and both prompts carry the name. A name is therefore taken whole, not cut at the
+  // first character the rule dislikes - the two forum transcripts look cut, but `<` survives the
+  // 1803's prompt and `_` does not, so the cuts are the posts' and not the box's.
+  [['r1!', 'the exclamation mark from the 2960 capture'],
+   ['thank_you_Leo_Laohoo!', "that capture's name, whole"],
+   ['\\99', "the reference's own example - a backslash is no label character"],
+   ['Why?Why?Why?', 'question marks, on a switch that took the name anyway'],
+   ['<SCRIPT>alert("Hello_Cisco")</SCRIPT>', 'the 1803 capture, every character intact'],
+   ['r1.', 'a trailing dot: labels are separated by dots, so none belongs inside one'],
+   ['r1@home', 'an at sign']].forEach(function (c) {
+    const e = lab();
+    const out = rename(e, c[0]);
+    ok(out.length === 1 && out[0] === WARNING,
+      '`hostname ' + c[0] + '` (' + c[1] + ') prints the vendor sentence', JSON.stringify(out));
+    ok(e.dev.config.hostname === c[0],
+      'and the name is taken whole, not truncated at the offending character', String(e.dev.config.hostname));
+  });
+  const e = lab();
+  ok(rename(e, 'core! router 1').length === 0,
+    'a multi-word name stays silent even with "!" in it - the space question is still open, and a run of words is this console\'s leniency');
+  ok(e.dev.config.hostname === 'core! router 1', 'and it is taken as before', String(e.dev.config.hostname));
 }
 
 console.log('\nCatalogue model names do not warn - the config replay guard depends on it:');

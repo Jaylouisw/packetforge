@@ -54,8 +54,9 @@ core switch 1(config)#
 The line is accepted with no output, the prompt becomes `core switch 1(config)#`, and `show running-config`
 prints `hostname core switch 1` as the first stanza - a line a real box would not have written and, by the
 grammar above, would not read back. The same silence covers `hostname two words`, and it is not a corner:
-`hostnameIsAllNumeric()` is the only shape the command checks (`engine/cli.js`), so a space is the one breach the
-console never mentions.
+the command checks an all-digit name and, since this note's second pass, a character a host label has no room
+for (`hostnameWarningLine()`, `engine/cli.js`) - a name holding a space is deliberately never checked, because
+the answer to the space is the answer this note has not got.
 
 **The default name has the shape too.** A device with no `hostname` takes its name from the catalogue entry
 (`<label>-<id>`), so `Catalyst 2960-SW1` is the *first* prompt a lab shows. Counting the catalogue's own labels:

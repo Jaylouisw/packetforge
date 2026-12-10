@@ -163,6 +163,27 @@ console.log('A quoted name: the one shape the evidence leaves open, pinned as it
   ok(out.includes("'\"VLAN 10\"'"), 'and the quoted value is shown in one pair of quotes', out);
   ok(!/""/.test(out), 'with no doubled quote anywhere in the sentence', out);
   ok(!vlans(env)[30], 'and creates nothing', JSON.stringify(vlans(env)));
+  // The sentence must not speak for the box on this shape. It used to say "a box takes one word here, and refuses
+  // the line at `10"`" - a claim about exactly the question the research file leaves open, and the word it named
+  // was one this console's whitespace split made, the trailing quote not being part of what was typed.
+  ok(!/a box takes one word/.test(out), "a quoted name does not borrow the box's measured sentence", out);
+  ok(/this console takes one word here/.test(out), 'it says what this console does, in its own voice', out);
+  ok(/unsettled \(research\/vlan-name-space\.md\)/.test(out), 'and sends the reader to the gap it leaves open', out);
+}
+{
+  // The discriminator: an apostrophe inside a word is not a quoted name, so that line keeps the measured sentence.
+  const env = lab();
+  const out = said(env, ["vlan 31 name lab's users"]);
+  ok(/a box takes one word here, and refuses the line at "users"/.test(out),
+    'an apostrophe inside a word is not a quoted name and keeps the measured sentence', out);
+  ok(!vlans(env)[31], 'and creates nothing', JSON.stringify(vlans(env)));
+}
+{
+  // Same door, keyword-less spelling: `vlan 32 lab "users x"` is the quoted shape too.
+  const env = lab();
+  const out = said(env, ['vlan 32 lab "users x"']);
+  ok(/this console takes one word here/.test(out), 'the keyword-less quoted spelling takes the same sentence', out);
+  ok(!vlans(env)[32], 'and creates nothing', JSON.stringify(vlans(env)));
 }
 
 console.log('');

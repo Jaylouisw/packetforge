@@ -17,7 +17,8 @@
 //
 // What is *not* changed, and is pinned below: a bare `hostname` is still an incomplete command (it is a short
 // line, not a keypress - #1497), and a question mark inside a longer name is still part of the name, because
-// only the whole value is the key.
+// only the whole value is the key - the name that results draws the host-label warning, which is a different
+// complaint and lives in research/hostname-illegal-characters.md.
 const path = require('path');
 const { Topology, Simulator } = require('../engine');
 const cli = require('../engine/cli');
@@ -78,7 +79,14 @@ section('2. the other refused, unchanged: a bare `hostname`, and a `?` inside a 
   const bare = e.say('hostname');
   ok(/Incomplete command: hostname/.test(bare), 'a bare `hostname` is still a short line, not a keypress', bare);
   const inner = e.say('hostname edge?1');
-  ok(!/^\s*%/.test(inner), 'a question mark inside a longer name is still part of the name', inner);
+  // The line that comes back is the host-label warning, not a refusal of the key: `?` is not a
+  // character a label holds, so a real box prints `% Hostname contains one or more illegal
+  // characters.` and takes the name (research/hostname-illegal-characters.md). What this section
+  // pins is that the key was not read as a key while a whole value was present.
+  ok(!/help key|Invalid input/.test(inner),
+    'a question mark inside a longer name is still part of the name, not the key', inner);
+  ok(/^% Hostname contains one or more illegal characters\.$/.test(inner),
+    'and the one line it prints is the label rule, not a complaint about the key', inner);
   ok(e.dev.config.hostname === 'edge?1', 'and it is stored as typed', String(e.dev.config.hostname));
   ok(/hostname edge\?1/.test(config(e)), 'and printed back by the running-config');
 }
