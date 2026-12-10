@@ -1,0 +1,715 @@
+{
+  "vendor": "aruba",
+  "model": "CX 6200M 36G 12SR5 CL6 PoE 4SFP+",
+  "label": "HPE Aruba Networking CX 6200M 36G 12SR5 Class 6 PoE 4SFP+ (R8Q71A)",
+  "aliases": [
+    "R8Q71A",
+    "R8V12A"
+  ],
+  "category": "l3-switch",
+  "description": "HPE Aruba Networking CX 6200M 36G 12SR5 Class 6 PoE 4SFP+ (R8Q71A) - 36x 1G PoE++ ports (1/1/1-1/1/36) and 12x 100M/1G/2.5G/5G Smart Rate PoE++ ports (1/1/37-1/1/48), 60 W each under 802.3bt Class 6 with 1440 W of published budget, plus 4x 1G/10G SFP+ cages (1/1/49-1/1/52). The one 6200M that is not 48x 1G.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "interfaces": [
+    {
+      "name": "1/1/1",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/2",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/3",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/4",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/5",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/6",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/7",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/8",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/9",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/10",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/11",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/12",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/13",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/14",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/15",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/16",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/17",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/18",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/19",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/20",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/21",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/22",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/23",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/24",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/25",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/26",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/27",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/28",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/29",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/30",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/31",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/32",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/33",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/34",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/35",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/36",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/37",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/38",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/39",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/40",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/41",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/42",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/43",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/44",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/45",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/46",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/47",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/48",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "5G",
+      "speedCaps": [
+        100,
+        1000,
+        2500,
+        5000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "1/1/49",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "1/1/50",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "1/1/51",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "1/1/52",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "poe": {
+    "budgetW": 1440,
+    "sourceUrl": "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+    "note": "R8Q71A: \"36x ports 10/100/1000BASE-T Class 6 PoE\" plus \"12x ports 100M/1G/2.5G/5G Smart Rate Class 6 PoE\" (Installation and Getting Started Guide, Table 4), \"Max PoE Power: 1440W\" (QuickSpecs and store page), and \"supports IEEE 802.3bt Class 6 PoE across all 48 access ports, delivering up to 60W per port\". 48 x 60 W is 2880 W, so the published 1440 W binds at half of what the ports could ask for - a lab cabling 48 x 60 W loads is refused past the budget, which is the box's own arithmetic rather than a modelling choice. Two hot-swappable supply slots, one required and none shipped, so the figure presumes both populated."
+  },
+  "sourceUrl": "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+  "notes": "HPE Aruba Networking CX 6200 Switch Series QuickSpecs (a00059762enw), Technical Specifications, R8Q71A: supplies \"2 field-replaceable, hot swappable power supply slots / 1 minimum power supply required (ordered separately) / Supported PSUs JL086A JL087A / Max PoE Power: 1440 W\", and the MACsec note \"For R8Q71A CX 6200M 36G 12SR5 Class6 PoE 4SFP+ Switch, MACsec 256 encryption for downlink ports is available only on ports 37-48 (SR5 ports)\". That note is also the numbering census for the two halves of the panel: the 1G ports are 1-36 and the 12 Smart Rate ports are 37-48, so the four SFP+ cages are 1/1/49-1/1/52 - the order the Installation and Getting Started Guide prints in \"Table 4: Network Ports for 6200M switches\": 36 in the 10/100/1000 column marked \"(CL6 PoE)\", 12 in the Smart Rate 100M/1G/2.5G/5G column marked \"(CL6 PoE)\", 4 in the SFP+ column. The store page repeats the split: \"includes 12 Smart Rate ports that negotiate 1G, 2.5G, or 5G over existing Cat 5e or better cabling\". The SR5 ports are modelled at [100, 1000, 2500, 5000] on an RJ-45, the same ceiling the 2930M Smart Rate ports in this catalogue carry; no 10G, since the 10G Smart Rate column of Table 4 is empty for this model. 802.3bt is declared because the vendor sentence names it; af and at are the classes a Type 3 PSE must still fund, and the 6200M descriptions in the same QuickSpecs print \"Supports PoE Standards IEEE 802.3af, 802.3at\". Ports are named the way AOS-CX numbers a fixed switch: member/slot/port, slot always 1, and the port number is the physical port (AOS-CX 10.17 VSF Guide, \"Identifying switch ports and interfaces\": \"member/slot/port ... the logical interface 1/1/4 in software is associated with physical port 4\"). The four SFP+ cages continue where the access ports stop, the same numbering the 6200F siblings in this catalogue already use. Console, USB, OOBM and the supply slots are not modelled as traffic ports. The TAA twin is the same box with a different order code (\"HPE Aruba Networking CX 6200M ... TAA Switch\"), so it is not a separate spec. sources: https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html ; https://arubanetworking.hpe.com/techdocs/hardware/switches/6200/IGSG/Aruba_6200_IGSG.pdf ; https://arubanetworking.hpe.com/techdocs/AOS-CX/10.17/PDF/vsf.pdf ; https://buy.hpe.com/us/en/networking/switches/fixed-port-l3-managed-ethernet-switches/hpe-networking-cx6200m-36g-12sr5-class6-poe-4sfp-switch/p/r8q71a",
+  "sources": [
+    "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+    "https://arubanetworking.hpe.com/techdocs/hardware/switches/6200/IGSG/Aruba_6200_IGSG.pdf",
+    "https://arubanetworking.hpe.com/techdocs/AOS-CX/10.17/PDF/vsf.pdf",
+    "https://buy.hpe.com/us/en/networking/switches/fixed-port-l3-managed-ethernet-switches/hpe-networking-cx6200m-36g-12sr5-class6-poe-4sfp-switch/p/r8q71a",
+    "https://arubanetworking.hpe.com/techdocs/new-central/content/cfg/profiles/intf-prof-mod-port-map.htm"
+  ]
+}
