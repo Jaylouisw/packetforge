@@ -61,11 +61,12 @@ Inside a checkout of this repository `gh pr create` needs no `--repo`; anywhere 
 
 - **One issue, one branch, one PR.** A PR that answers an issue opens its body with
   `Fixes #N`; a PR that does not answers nothing and says `Refs #N`. The keyword is the record of
-  the claim — the platform links it — but it has not closed a single issue here since the move
-  (`docs/CI.md`, *The close the platform does not make*), so **the run that merges closes the
-  issue in the same run**, with the reason on the record:
-  `gh issue close 130 --comment "Shipped in #2601."`. That comment, not the keyword, is the
-  close-out a reader can find.
+  the claim, and the platform acts on it — but only since 2026-12-10, when the merging job was
+  given the `issues` scope it had never held; 33 keyword merges before that closed nothing
+  (`docs/CI.md`, *The close the platform does not make*). So the keyword covers an issue a pull
+  request body cites, and nothing else: a `[Device]:` request whose device lands later has no
+  keyword pointing at it, and **the run that adds the device closes the request in the same run**,
+  with the reason on the record: `gh issue close 130 --comment "Modelled in #2601."`.
 - **PRs as a request surface: off.** External PRs are not a triage input; issues are.
 - Keep the close keyword and the number adjacent, and away from sentences that disclaim them:
   GitHub reads `Fixes #N` anywhere in the body — headings, tables, quoted comments — and does not

@@ -22,10 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   04:43:07, closed by hand 04:45:48; #2209 merged 00:38:22, closed by hand 00:59:38). The merger is the
   run's own `GITHUB_TOKEN`, and the `arm` job's `permissions:` block held contents, pull-requests,
   checks, statuses and actions - no `issues`, which GitHub defaults to `none` - so `issues: write` is
-  now declared there as the one-line experiment (#2237): the first `Fixes #N` merge after it either
-  closes its issue or does not, and the issue's own timeline is the answer. Until it does, a run that
-  merges closes the issue itself, which is what the docs now say; `test/ci-merge-gate.test.js` fails if
-  the scope is ever dropped again, since its absence is silent.
+  now declared there (#2237), and the scope was the whole of it: #2238, the merge carrying the line,
+  landed at 05:47:32 and #2237 was closed at 05:47:34 by `github-actions[bot]` with commit `dfee7c27` —
+  the first platform close in this repository's GitHub history, two seconds after the merge, against 33
+  consecutive merges without the scope that closed nothing. `test/ci-merge-gate.test.js` fails if the
+  scope is ever dropped again, since its absence is silent; a close is still typed by hand for what the
+  platform cannot act on — a `[Device]:` request whose device lands in a later pull request — which is
+  what `docs/CI.md` and `docs/agents/issue-tracker.md` now say.
 
 - **`show vlan` refused two shapes of its own selectors as words the command lacks, and pointed at a column it
   does not print.** `show vlan mtu 20` answered `% show vlan does not take "mtu 20": every VLAN is listed - the Id

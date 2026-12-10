@@ -23,9 +23,10 @@ and nothing new is merged into it. If you find a link to it, it is an old link �
 `docs/MIRRORING.md` records the move and what the archive is still good for.
 
 Every contributor works the same way: fork, branch, pull request, CI, review, merge. A pull request
-that answers an issue opens its body with `Fixes #N`, and the issue is closed by hand when the pull
-request merges: GitHub records the link and has not closed one of these issues on its own since the
-move (`docs/CI.md`, *The close the platform does not make*).
+that answers an issue opens its body with `Fixes #N`, and GitHub closes the issue when it merges —
+which it only started doing on 2026-12-10, once the merging job held `issues: write`
+(`docs/CI.md`, *The close the platform does not make*). A device request whose device lands in a
+later pull request has no keyword pointing at it, and is closed by hand.
 
 ## Ways to contribute
 
@@ -142,10 +143,11 @@ The tracker read a close keyword followed by an issue number — `close`, `close
 not read the sentence around it. A sentence disclaiming the close, with the keyword and the number
 adjacent, closed the issue. So did a heading asking what *would* close it. Both shapes shipped on
 2026-11-17 and closed two device requests that had nothing built behind them. That parser is the
-archive's: GitHub reads the same keyword, links the issue and closes nothing (`docs/CI.md`, *The
-close the platform does not make*), which changes who acts on the body, not how to write it — a
-close is a person's reading of the body now, and a keyword sitting beside a disclaimed request still
-names the wrong one the moment anybody sweeps it.
+archive's in one respect only: GitHub reads the same keyword, ignores the sentence around it and
+closes the issue too, but only while the job that merges holds `issues: write` — for 33 merges it
+did not, and the branch protection that does the merge is not where anybody would look (`docs/CI.md`,
+*The close the platform does not make*). The rest of this section stands unchanged: a keyword beside
+a disclaimed request still names the wrong issue the moment anything reads it.
 
 When the work records evidence and the issue must stay open, write `Refs #N`, and keep the number
 away from those nine words everywhere else in the body — including headings, tables and quoted
