@@ -1401,6 +1401,18 @@ jobs:
           # The reader. The reader has its own check, `pending` while it runs, and that is on
           # the change - it is this decision. Everything else on the head has to have
           # reported, and reported green.
+          # The four contexts branch protection requires. They are named here because the
+          # arm can only judge what it can see, and a check that has not been created yet is
+          # invisible in both reads. Measured on #2218 (head 5b722f99, run 48451985616): at
+          # 01:53:38 that commit carried green shard checks 1, 2, 4 and 5 of both legs and
+          # both gate jobs, and no `Typecheck` and no `Server smoke and Docker build` at all
+          # - those four jobs were created by the same run at 02:11. The arm counted what
+          # existed, called the head "every check is green", and the forge refused the merge
+          # with `the base branch policy prohibits the merge`: the safety net doing this
+          # gate's job, and a red run on a pull request that had done nothing wrong. A
+          # required context absent from the judgement is work that has not reported, not a
+          # check that passed.
+          REQUIRED="Test (Node 22),Test (Node 24),Typecheck,Server smoke and Docker build"
           reader='
             let d = "";
             process.stdin.on("data", (c) => { d += c; });
@@ -1432,6 +1444,13 @@ jobs:
                 if (at === -1) all.push(x);
                 else if (stuck(all[at])) all[at] = x;
               }
+              // A context branch protection requires and neither read has answered is not a
+              // green check: it is a job that has not been created yet. `others.length` alone
+              // only says "something reported, and everything that did passed", which a head
+              // three jobs into its wave satisfies.
+              const required = String(process.env.REQUIRED_CHECKS || "").split(",").map((x) => x.trim()).filter(Boolean);
+              const missing = required.filter((r) => !all.some((x) => String(x.name || "").trim() === r));
+              if (missing.length) { console.log("the required check(s) " + missing.join(", ") + " have not reported on this head"); return; }
               const others = all.filter((x) => !/^Arm auto-merge$/.test(x.name || ""));
               const legs = others.filter((x) => /^Test \(Node \d+\)$/.test(x.name || "")).length;
               const bad = others.filter((x) => x.bucket !== "pass");
@@ -1442,8 +1461,9 @@ jobs:
             });
           '
           judge() {   # $1 = the head check runs, when they are known; prints the verdict
-            printf '%s' "$checks" | HEAD_CHECKS="${1:-}" node -e "$reader"
+            printf '%s' "$checks" | HEAD_CHECKS="${1:-}" REQUIRED_CHECKS="$REQUIRED" node -e "$reader"
           }
+          head_checks=""   # the commit's own check runs, once they have been read
           verdict=$(judge "")
           # The head's own check runs, newest run per name. Read on two occasions, both of
           # them states a pull request rollup cannot answer on its own: a dispatched head,
@@ -1495,7 +1515,7 @@ jobs:
           # normal path.
           if [ "${DISPATCHED:-false}" = "true" ]; then
             case "$verdict" in
-              "no check has reported yet"|"only "[01]" of the two CI test legs have reported")
+              "no check has reported yet"|"only "[01]" of the two CI test legs have reported"|*" have not reported on this head")
                 if read_retry gh api "repos/${repo}/commits/${HEAD_SHA}/check-runs?per_page=100" --jq "$heads_filter"; then
                   head_checks="$READ"
                   echo "#${NUMBER}: the rollup is short of the test legs, so this head is judged on its own check runs as well - ${HEAD_SHA}"
@@ -1520,6 +1540,11 @@ jobs:
           pending_verdict() {
             case "${1:-}" in
               *"=pending"*|*"=queued"*) return 0 ;;
+              # A required context that has not been created yet is the same "not yet" as a
+              # pending one, and it is waited on in both shapes: a dispatched head's jobs
+              # appear over the seconds after its gates report, and this is the read that
+              # notices them arriving. The message is only ever printed by the reader above.
+              *" have not reported on this head") return 0 ;;
             esac
             # A pull request run reads its own legs, so a rollup short of both is a wave
             # that has not started rather than a head that cannot be judged. A dispatched
@@ -1536,6 +1561,10 @@ jobs:
           CHECK_POLL_SECONDS="${CHECK_POLL_SECONDS:-1}"
           waited=0
           poll_stalls=0
+          # What the wait was waiting on, kept for the line below: after the loop `verdict`
+          # is the answer it settled on, and the reason it had to wait at all is the part a
+          # reader of a slow merge needs.
+          waited_verdict="$verdict"
           while pending_verdict "$verdict" && [ "$waited" -lt "${CHECK_WAIT_ATTEMPTS}" ] && ! spent; do
             waited=$((waited + 1))
             sleep "${CHECK_POLL_SECONDS}"
@@ -1557,10 +1586,16 @@ jobs:
             else
               poll_stalls=0
             fi
-            verdict=$(judge "")
+            # A dispatched head is judged from the commit's check runs, so the wait has to
+            # re-read them: polling the rollup alone re-judges a list that is short of the
+            # legs by construction and would end the wait on its first pass.
+            if [ "${DISPATCHED:-false}" = "true" ] && read_retry gh api "repos/${repo}/commits/${HEAD_SHA}/check-runs?per_page=100" --jq "$heads_filter"; then
+              head_checks="$READ"
+            fi
+            verdict=$(judge "${head_checks:-}")
           done
           if [ "$waited" -gt 0 ]; then
-            echo "#${NUMBER}: ${waited} poll(s) of the rollup before it settled - ${verdict:-every check on ${HEAD_SHA} is green}"
+            echo "#${NUMBER}: ${waited} poll(s) before the checks settled (waited on: ${waited_verdict:-nothing}; now: ${verdict:-every check on ${HEAD_SHA} is green})"
           fi
           if [ -n "$verdict" ]; then
             note "#${NUMBER}: not merging - ${verdict}"
