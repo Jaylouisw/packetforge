@@ -1,0 +1,84 @@
+{
+  "vendor": "netgear",
+  "model": "M4300-48XF",
+  "label": "Netgear M4300-48XF (XSM4348FS)",
+  "category": "l3-switch",
+  "description": "Netgear M4300-48XF - 48x SFP+ plus 2x 10GBASE-T on shared positions, 960 Gbps non-blocking across 48 ports, full-width 1U, two PSU bays (APS250W shipped, second bay blank). No PoE.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "sfp+",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "connector": "sfp+",
+    "speed": "10G",
+    "speedCaps": [
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "port49",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "port50",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "10G",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "XSM4348FS",
+    "M4300-48XF (XSM4348FS)"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf"
+  ],
+  "fabric": {
+    "capacityMbps": 960000,
+    "kind": "switching fabric",
+    "note": "960,000 Mbps, the sheet's '960Gbps non-blocking fabric across 48 ports'. The two 10GBASE-T sockets are 'shared' with two of the cages, so the copper half is excluded from the offered total.",
+    "excludes": [
+      "port49",
+      "port50"
+    ]
+  },
+  "notes": "Page 2: 960 Gbps, 2 ports 100M;1G;10G 10GBASE-T '(shared)' and 48 SFP+ at 1G;10G; full width 1U; 2 PSU bays; 42.4 dB. Page 23 prose: '48-port 10GBASE-X (SFP+) / 2-port 10GBASE-T (RJ45) (shared) / 960Gbps non-blocking fabric across 48 ports'. Same reading as the M4300-48X: 48 x 10G doubled is 960, so the two copper sockets replace two cages. The sheet prints no pairing, so no comboWith is claimed. Out-of-band 1G management port and the RJ45 RS232 / Mini-USB console pair are modelled; the USB storage socket is not a network interface. Read 2026-12-10 from the M4300 series data sheet (DS-M4300-6Jan20): Hardware at a Glance pp.2-4 for the fabric, port split, PSU and PoE budget rows, Components and Modules pp.19-26 for the per-model port prose and the ordering information."
+}

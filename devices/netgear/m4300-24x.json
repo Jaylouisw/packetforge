@@ -1,0 +1,102 @@
+{
+  "vendor": "netgear",
+  "model": "M4300-24X",
+  "label": "Netgear M4300-24X (XSM4324CS)",
+  "category": "l3-switch",
+  "description": "Netgear M4300-24X - 24x 10GBASE-T plus 4x SFP+ on shared back-panel positions, 480 Gbps non-blocking across 24 ports, half-width 1U, one modular PSU bay (APS250W shipped). No PoE.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "connector": "rj45",
+    "speed": "10G",
+    "speedCaps": [
+      100,
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "sfp+25",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+26",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+27",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+28",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "XSM4324CS",
+    "M4300-24X (XSM4324CS)"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf"
+  ],
+  "fabric": {
+    "capacityMbps": 480000,
+    "kind": "switching fabric",
+    "note": "480,000 Mbps, the sheet's '480Gbps non-blocking fabric across 24 ports'. The four SFP+ cages are 'shared, back' and are not part of the 24, so they are excluded from the offered total: cabling a cage and the copper position it shares cannot both light up.",
+    "excludes": [
+      "sfp+*"
+    ]
+  },
+  "notes": "Page 2: 480 Gbps, 24 ports 100M;1G;10G 10GBASE-T, 4 SFP+ at 1G;10G marked '(shared, back)'; half-width 1-unit or 2-unit 1U; 1 PSU bay shipping APS250W; 37 dB. Page 21 prose: '24-port 10GBASE-T (RJ45) / 4-port 10GBASE-X (SFP+) (shared, back) / 480Gbps non-blocking fabric across 24 ports'. The fabric settles what 'shared' means: 24 x 10G doubled is 480, so the four cages are alternatives to four of the copper ports and add nothing. WHICH four is not printed: the Hardware at a Glance table and the page 32 Physical Interfaces table both say 'shared' with no port number, and page 32's rows are offset against their model column. No comboWith pairing is claimed, so the lab will let a cage and every copper port be cabled - that is the gap, not a reading. The cages are named sfp+25-28 to keep one numbering across the family, not to assert that they pair with ports 25-28. Out-of-band 1G management port and the RJ45 RS232 / Mini-USB console pair are modelled; the USB storage socket is not a network interface. Read 2026-12-10 from the M4300 series data sheet (DS-M4300-6Jan20): Hardware at a Glance pp.2-4 for the fabric, port split, PSU and PoE budget rows, Components and Modules pp.19-26 for the per-model port prose and the ordering information."
+}

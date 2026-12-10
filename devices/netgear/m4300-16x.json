@@ -1,0 +1,73 @@
+{
+  "vendor": "netgear",
+  "model": "M4300-16X",
+  "label": "Netgear M4300-16X (XSM4316PA)",
+  "category": "l3-switch",
+  "description": "Netgear M4300-16X - 16x 100M/1G/2.5G/5G/10GBASE-T, all PoE+ (30 W a port, 199 W budget on the shipped 299 W supply), 320 Gbps non-blocking, half-width 1U.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 16,
+    "type": "ethernet",
+    "connector": "rj45",
+    "speed": "10G",
+    "speedCaps": [
+      100,
+      1000,
+      2500,
+      5000,
+      10000
+    ],
+    "poeOut": 30,
+    "poeOutClass": "PoE+"
+  },
+  "interfaces": [
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "XSM4316PA",
+    "M4300-16X (XSM4316PA)"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf"
+  ],
+  "fabric": {
+    "capacityMbps": 320000,
+    "kind": "switching fabric",
+    "note": "320,000 Mbps, the sheet's '320Gbps non-blocking fabric across 16 ports' for M4300-16X."
+  },
+  "poe": {
+    "budgetW": 199,
+    "standard": "802.3at",
+    "perPortW": 30,
+    "sourceUrl": "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf",
+    "note": "199 W as shipped with the APS299W (XSM4316PA); 500 W with the APS600W (XSM4316PB). 16 x 30 W = 480 W of port ceiling, so the 199 W figure is the supply talking and the 500 W figure is the port sum."
+  },
+  "notes": "Page 2: 320 Gbps, 16 ports PoE+ 100M;1G;2.5G;5G;10G, no SFP+ and no QSFP+ column, half-width 1U, 1 PSU bay for either APS299W or APS600W, 35 dB. The budget rows sit inside the 16X block: '199W PoE Budget / 1 PSU included: APS299W' (XSM4316PA) and '500 W PoE Budget / 1 PSU included: APS600W' (XSM4316PB). This spec is the PA form; the PB differs only in the supply shipped and its budget, so it is recorded here rather than modelled as a second box. Page 9: 'provides up to 30W power per port using 2 pairs while offering backward compatibility with 802.3af', which is why both 802.3af and 802.3at are declared. Page 20 prose: '16-port 100M/1G/2.5G/5G/10GBASE-T with PoE+ (copper RJ45)'. Out-of-band 1G management port and the RJ45 RS232 / Mini-USB console pair are modelled; the USB storage socket is not a network interface. Read 2026-12-10 from the M4300 series data sheet (DS-M4300-6Jan20): Hardware at a Glance pp.2-4 for the fabric, port split, PSU and PoE budget rows, Components and Modules pp.19-26 for the per-model port prose and the ordering information."
+}

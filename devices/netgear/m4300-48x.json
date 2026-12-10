@@ -1,0 +1,102 @@
+{
+  "vendor": "netgear",
+  "model": "M4300-48X",
+  "label": "Netgear M4300-48X (XSM4348CS)",
+  "category": "l3-switch",
+  "description": "Netgear M4300-48X - 48x 10GBASE-T plus 4x SFP+ on shared positions, 960 Gbps non-blocking across 48 ports, full-width 1U, two PSU bays (APS250W shipped, second bay blank). No PoE.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "port",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "connector": "rj45",
+    "speed": "10G",
+    "speedCaps": [
+      100,
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "sfp+49",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+50",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+51",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "sfp+52",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "color": "#64748b",
+  "aliases": [
+    "XSM4348CS",
+    "M4300-48X (XSM4348CS)"
+  ],
+  "sourceUrl": "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf",
+  "sources": [
+    "https://www.downloads.netgear.com/files/GDC/datasheet/en/M4300.pdf"
+  ],
+  "fabric": {
+    "capacityMbps": 960000,
+    "kind": "switching fabric",
+    "note": "960,000 Mbps, the sheet's '960Gbps non-blocking fabric across 48 ports'. The four SFP+ cages are 'shared' with four of the copper ports, so the cages are excluded from the offered total.",
+    "excludes": [
+      "sfp+*"
+    ]
+  },
+  "notes": "Page 2: 960 Gbps, 48 ports 100M;1G;10G 10GBASE-T, 4 SFP+ '(shared)'; full width 1U; 2 PSU bays shipping one APS250W with a blank cover; 40.3 dB. Page 22 prose: '48-port 10GBASE-T (RJ45) / 4-port 10GBASE-X (SFP+) (shared) / 960Gbps non-blocking fabric across 48 ports'. As on the M4300-24X the fabric decides the reading - 48 x 10G doubled is 960, so the four cages are alternatives, not additions - and the sheet names no port numbers for them, so no comboWith pairing is claimed. The cages are named sfp+49-52 by family numbering only. Out-of-band 1G management port and the RJ45 RS232 / Mini-USB console pair are modelled; the USB storage socket is not a network interface. Read 2026-12-10 from the M4300 series data sheet (DS-M4300-6Jan20): Hardware at a Glance pp.2-4 for the fabric, port split, PSU and PoE budget rows, Components and Modules pp.19-26 for the per-model port prose and the ordering information."
+}
