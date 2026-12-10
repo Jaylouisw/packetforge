@@ -32,7 +32,7 @@ attribute rather than the container:
 (config-if)#no ip ospf passive      -> OSPF active on Gi1/0/1
 ```
 
-**VRRP reads the id and nothing after it.** `_vrrpIfaceCommand()` (`engine/cli.js:3029`) sets `priority`
+**VRRP reads the id and nothing after it.** `_vrrpIfaceCommand()` (`engine/cli.js:3069`) sets `priority`
 (3078), `preempt` (3086) and `advertise`. The removal is not there: it is a bare branch in interface mode,
 `engine/cli.js:1691-1700`, which parses `tokens[2]` as the vrid, drops every group with that vrid on the port,
 and never looks at `tokens[3]`:
@@ -45,9 +45,9 @@ Router#show vrrp                    -> % VRRP is not configured
 ```
 
 Two further facts make this worse than an awkward undo. `_vrrpIfaceCommand()`'s own `no` branch
-(`engine/cli.js:3046-3049`) is unreachable - the only call site is 1688, which fires on `head === 'vrrp'` - so
+(`engine/cli.js:3086-3089`) is unreachable - the only call site is 1688, which fires on `head === 'vrrp'` - so
 `group.preempt = !(tokens[0] === 'no')` (3088) is dead and **`preempt: false` cannot be produced from the
-console at all**. The printer writes for it anyway: `engine/cli.js:5916` emits `  no vrrp <vrid> preempt`
+console at all**. The printer writes for it anyway: `engine/cli.js:5956` emits `  no vrrp <vrid> preempt`
 whenever `preempt === false`. Replaying that text, measured against `generic-router` with the group at
 `priority 120`:
 
@@ -63,7 +63,7 @@ because no fixture reaches `preempt: false` and the rule at :263 only says the f
 not the default. The state is reachable through the API and a saved topology, which is where a paste-back
 matters most.
 
-**ACL entries.** `_accessList()` (`engine/cli.js:2950`) appends one entry. The removal at 1289-1300 deletes
+**ACL entries.** `_accessList()` (`engine/cli.js:2990`) appends one entry. The removal at 1289-1300 deletes
 `config.acls[n]`, its hit counters (`aclHits`) and every `aclBindings` in/out that names the list - three
 objects for one entry - and answers `Access list 10 removed`. `no access-list 10 permit 10.0.0.0 0.0.0.255`
 removes the whole list; there is no way to remove one entry.

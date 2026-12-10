@@ -13,14 +13,14 @@ the docs; step 5 has to move two of them).
 ## What exists today
 
 **The trunk is fully editable and only half readable.** Three verbs write the allowed list
-(`switchport trunk allowed vlan <list> | add | remove | except`, `engine/cli.js:3175-3330`), two write the
+(`switchport trunk allowed vlan <list> | add | remove | except`, `engine/cli.js:3215-3370`), two write the
 native VLAN and the mode (`:3007-3099`), and the stored shape is normalised in one place
 (`vlanLib.normalizePortConfig()`, `engine/vlan.js:371-425`: `mode`, `accessVlan`, `nativeVlan`,
 `allowedVlans: 'all' | Int[]`, `voiceVlan`).
 
 **What a port does with a frame is one sentence, printed per port.** `vlanLib.switchportSentence()`
 (`engine/vlan.js:436-477`) renders `trunk · native 1 · allowed 10,20`, and `_switchportLine()`
-(`cli.js:5040-5051`) prints it inside `show interfaces <port>` and inside every block of `show interfaces`
+(`cli.js:5080-5091`) prints it inside `show interfaces <port>` and inside every block of `show interfaces`
 (called at `:6487`). Measured on the 8-port `generic-switch` with `Fa0/1` as a trunk allowing 10,20:
 
 ```
@@ -46,7 +46,7 @@ and `docs/ARCHITECTURE.md:722`, `:738`, `:1260` and `:1290` carry the counts tha
 entries, twelve words, 97 checks).
 
 **The other view that could answer is deliberately empty for trunks.** `show vlan [brief]` prints access
-membership only (`cli.js:5955-5994`; `research/vlan-brief-trunk-ports.md`), so the measured table has a
+membership only (`cli.js:5995-6034`; `research/vlan-brief-trunk-ports.md`), so the measured table has a
 `VLAN 10` row with nothing in the Ports column:
 
 ```
@@ -94,10 +94,10 @@ own comment (`:380-382`) says the trunk half is "left alone until the evidence f
 | # | Step | Size | Closes |
 |---|---|---|---|
 | 1 | **Capture the shape, research only.** `research/show-interfaces-trunk-shape.md`: the four sections and their headers (`Port Mode Encapsulation Status Native vlan`, then the three `Port Vlans ...` blocks), the wrap width for a long VLAN list (the 9-column continuation `show vlan`'s Ports column already uses at `cli.js:365`, pinned by `test/show-vlan-ports-wrap.test.js`), **which ports appear** (configured `mode trunk`, or only those that are `trunking` — a shut trunk on a real box), the empty-table answer, and how `none` and 1002-1005 print. Sources: Cisco 4500 command reference `show1.html`, the 3850 `show interfaces trunk` sample with all four sections, plus the two captures already in the repo (`research/trunk-allowed-reserved-vlans.md:24-30`, `research/trunk-allowed-except.md:45-52`, which pin section 2 only). No code. | S | - |
-| 2 | **The view: sections 1 and 2.** `_showInterfacesTrunk(dev, tokens)` beside `_showDhcp()` (`cli.js:3580`), routed ahead of the keyword table in the `interfaces` branch (`:6376-6410`) so `trunk` stops being a refused view; drop the key at `:557`. Rows from `iface.vlan.mode === 'trunk'`, status from `dev.ifaceStatus(i, this.topo)` (`:5617`), native from `nativeVlan`, encapsulation the constant this model has, section 2 from the same `formatVlanList()`/`describeAllowed()` the port sentence uses (`vlan.js:327`, `:764`). `show interfaces Fa0/1 trunk` answers with that port's row, keeping the port-first lesson of `test/show-interfaces-view-keywords.test.js:99-120`. **needs Jay's approval.** | M | - |
-| 3 | **One VLAN database, then section 3.** Extract the set build inside `show vlan` (`cli.js:5955-5994`) into `vlanDatabase(dev)` — config VLANs, VLAN 1, the four reserved ids, and access membership where the caller needs it — and have `show vlan` and `Device.inactiveVlan()` (`device.js:382-395`) read it. Then `Vlans allowed and active in management domain` = allowed ∩ database, so 99 above appears in section 2 and not in section 3. Pinned by a test that also asserts the two views cannot disagree about which VLANs exist. | S | - |
+| 2 | **The view: sections 1 and 2.** `_showInterfacesTrunk(dev, tokens)` beside `_showDhcp()` (`cli.js:3620`), routed ahead of the keyword table in the `interfaces` branch (`:6416-6450`) so `trunk` stops being a refused view; drop the key at `:557`. Rows from `iface.vlan.mode === 'trunk'`, status from `dev.ifaceStatus(i, this.topo)` (`:5657`), native from `nativeVlan`, encapsulation the constant this model has, section 2 from the same `formatVlanList()`/`describeAllowed()` the port sentence uses (`vlan.js:327`, `:764`). `show interfaces Fa0/1 trunk` answers with that port's row, keeping the port-first lesson of `test/show-interfaces-view-keywords.test.js:99-120`. **needs Jay's approval.** | M | - |
+| 3 | **One VLAN database, then section 3.** Extract the set build inside `show vlan` (`cli.js:5995-6034`) into `vlanDatabase(dev)` — config VLANs, VLAN 1, the four reserved ids, and access membership where the caller needs it — and have `show vlan` and `Device.inactiveVlan()` (`device.js:382-395`) read it. Then `Vlans allowed and active in management domain` = allowed ∩ database, so 99 above appears in section 2 and not in section 3. Pinned by a test that also asserts the two views cannot disagree about which VLANs exist. | S | - |
 | 4 | **One carrier list, shared with `no vlan`.** `no vlan 20` builds its receipt inline (`cli.js`, the `head === 'vlan'` branch: `Fa0/4 stops carrying VLAN 20: the switchport configuration is unchanged ...`) by walking ports and testing native/allowed/access, and refuses only the ports that *reference* the VLAN without carrying it (`... still referenced by ...`). Return `{ port, kind }` from one helper used by both, so the receipt and section 3's `allowed ∩ database` cannot count different carriers. The research in #2056 landed - a deletion never rewrites an interface line, so the live-trunk refusal is gone; what remains is the third list, which needs step 2 first. | S | - |
-| 5 | **Docs, help and the counts.** `docs/CLI.md`: a row in the show table after `:39`, a transcript in the trunk section, and the paragraph at `:733` that lists views this console does not have. `_help()` (`cli.js:6959-6962`), `test/help-completeness.test.js`'s hand-written list, `docs/ARCHITECTURE.md:710-724` and the counts at `:738`, `:1260`, `:1290` (13 → 12 entries, 97 checks re-measured). | S | - |
+| 5 | **Docs, help and the counts.** `docs/CLI.md`: a row in the show table after `:39`, a transcript in the trunk section, and the paragraph at `:733` that lists views this console does not have. `_help()` (`cli.js:6999-7002`), `test/help-completeness.test.js`'s hand-written list, `docs/ARCHITECTURE.md:710-724` and the counts at `:738`, `:1260`, `:1290` (13 → 12 entries, 97 checks re-measured). | S | - |
 
 Steps 1, 3, 4 and 5 stand alone; 2 depends on 1, and 3 is only observable once 2 exists.
 

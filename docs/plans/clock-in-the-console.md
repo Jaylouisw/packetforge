@@ -11,15 +11,15 @@ would report it.
 | fact | evidence |
 |---|---|
 | the lab runs on one clock, and it is an **input** | `setRunTime()` `engine/simulator.js:495-498`, `runAtMs` `:227`; `Infinity` is "settled", a finite value is an instant mid-run |
-| three commands take that instant | `ping … at <ms>` `engine/cli.js:6353`, `:6365-6379`, `link up <id> at <ms>` and `link down <id> at <ms>` `:6776-6783`, `converge [<ms> or at <ms>]` `:6486-6489` (which saves and restores the session's value, `:6486`, `:6554`); grammar in `docs/CLI.md:4810` |
+| three commands take that instant | `ping … at <ms>` `engine/cli.js:6393`, `:6405-6419`, `link up <id> at <ms>` and `link down <id> at <ms>` `:6816-6823`, `converge [<ms> or at <ms>]` `:6526-6529` (which saves and restores the session's value, `:6526`, `:6594`); grammar in `docs/CLI.md:4810` |
 | the HTTP console can ask at an instant, and says which in JSON | `askedAt` -> `setRunTime` `server/index.js:1089-1090`; `runAtMs` in the envelope `:1107` |
 | the browser never sends one | `runConsoleCommand()` posts `{ commands: [cmd] }` and nothing else `web/app.js:2490` - **a typed session is always at the settled lab** |
 | six engine readers price facts against that instant | MAC learn/age `simulator.js:3831` (`_nowMs()`), `:4308` (`learnArp`); LLDP `:3891`; STP schedule `engine/convergence.js:209` (`bootedAt`); NAT idle `simulator.js:5049` (`_natNowSec`) |
 | the box's own boot is dated | `this.bootedAtMs = 0` `engine/device.js:266`, read by `bootedAt()` `convergence.js:209` - written by no run, only by `test/stp-adoption-window.test.js:51` |
 | `show clock` is not a view | `SHOW_VIEW_WORDS` `engine/cli.js:222-237` lists 14 doors, none of them `clock`; `show ?` is built from that table `:1137-1152` |
-| `show version` prints six catalogue facts and no uptime | `engine/cli.js:8374-8384` |
-| its build string is a literal | `'Simulator  : PacketForge 0.1.0'` `engine/cli.js:8384`, while `/api/version` reads `package.json` `server/index.js:766-780` - two answers to one question |
-| "what instant is this question at" is copied five times | `engine/cli.js:6758`, `:7254`, `:8820`, `:9473`, `:9566`, every one the same `Number.isFinite(this.sim.runAtMs)` |
+| `show version` prints six catalogue facts and no uptime | `engine/cli.js:8414-8424` |
+| its build string is a literal | `'Simulator  : PacketForge 0.1.0'` `engine/cli.js:8424`, while `/api/version` reads `package.json` `server/index.js:766-780` - two answers to one question |
+| "what instant is this question at" is copied five times | `engine/cli.js:6798`, `:7294`, `:8860`, `:9513`, `:9606`, every one the same `Number.isFinite(this.sim.runAtMs)` |
 | the docs already admit the instant is invisible | `docs/CLI.md:3917`: "there is no `show arp at <ms>` - the instant is the session's, set by the run" |
 
 Measured on an Aruba CX 6000 and two Raspberry Pi 5 hosts, one ping between them:
@@ -85,7 +85,7 @@ today (no other view word starts with `c`) and resolve to `clock`, which is what
 instant - and take the build string from `require('../package.json').version` instead of the literal at `:8384`, so
 it and `/api/version` (`server/index.js:766-780`) cannot disagree. The first line stays the simulator banner - it is
 the product's identity, and `test/show-argument-refusal.test.js:124` accepts either word - but stops appending the
-label's own SKU twice (`_banner()` `cli.js:10305-10308`), so it reads `PacketForge aruba CX 6000 24G CL4` instead of
+label's own SKU twice (`_banner()` `cli.js:10345-10348`), so it reads `PacketForge aruba CX 6000 24G CL4` instead of
 the same name three times. `show version` is in `report-sweep`'s `always` list (`test/report-sweep.test.js:62`), so
 no line may contain `undefined`, `NaN` or the sentinel.
 
@@ -97,11 +97,11 @@ into its two cases (nothing dated it / no instant to price it against) and say w
 ## Risks and tests
 
 - **Row slicers, not whole blocks.** `test/mac-ageing.test.js:56` reads rows between the `Vlan` heading and
-  `Total Mac Addresses for this criterion:` (printed at `cli.js:9659`), so step 3's footer must go *after* the
+  `Total Mac Addresses for this criterion:` (printed at `cli.js:9699`), so step 3's footer must go *after* the
   total, and the ARP footer after the last `Internet` row. Put either before and the slicers read prose as a row.
 - **Four couplings for a new view**, all checked in one suite: the hand-typed command list
   (`test/help-completeness.test.js:170`), the mechanism list (`:304`), the documented-`show` list (`:356`), plus the
-  table row at `docs/CLI.md:24` and the `_help()` index (`cli.js:10310`). Miss one and CI names it.
+  table row at `docs/CLI.md:24` and the `_help()` index (`cli.js:10350`). Miss one and CI names it.
 - **No sentinel in prose**: `test/report-sweep.test.js:40-43` flags `NaN`, `undefined`, `[object` and three
   `Infinity` phrasings across every model and 5,000+ reports. `test/replay-identical.test.js:176` fingerprints
   `show version` byte for byte between two runs of one lab, so a stable new line is fine and a clock that moves is

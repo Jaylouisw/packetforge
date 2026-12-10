@@ -6,8 +6,8 @@ hardware request (#130, UDW-PRO), unrelated. No step needs Jay's approval: every
 command to the view its own words already name. Nothing new is configured.
 
 `show ip bgp` is one door for every spelling - `summary`, `neighbors`, `regexp …`, a prefix - and
-`_showBgp(args)` (`engine/cli.js:5237`) never reads `args`. The dispatch hands it the tail
-(`engine/cli.js:6162`), the body never touches it, so `show ip bgp summary`, `show ip bgp neighbors`,
+`_showBgp(args)` (`engine/cli.js:5277`) never reads `args`. The dispatch hands it the tail
+(`engine/cli.js:6202`), the body never touches it, so `show ip bgp summary`, `show ip bgp neighbors`,
 `show ip bgp 10.0.0.0/24` and `show ip bgp bogus` print the same bytes as the bare command. The repo already
 wrote this down and then built on it: "One door, `_showBgp()` … serves `show ip bgp`, `show ip bgp summary`,
 `show ip bgp neighbors` and any other tail" (`research/bgp-not-active-refusal.md:13`). That sentence was
@@ -33,21 +33,21 @@ show ip bgp bogus            -> byte-identical  (a typo answered with a full tab
 
 | fact | evidence |
 |---|---|
-| the handler takes a tail and never reads it | `_showBgp(args)` `engine/cli.js:5237`; inside its 99-line body `args` appears only in the signature (measured) |
-| the tail is passed in | `this._showBgp(tokens.slice(2))` `engine/cli.js:6162` |
+| the handler takes a tail and never reads it | `_showBgp(args)` `engine/cli.js:5277`; inside its 99-line body `args` appears only in the signature (measured) |
+| the tail is passed in | `this._showBgp(tokens.slice(2))` `engine/cli.js:6202` |
 | the same door is documented | `research/bgp-not-active-refusal.md:13`; `docs/CLI.md:2644` ("`show ip bgp`, `show ip bgp summary` and every narrowed form") |
-| its siblings *do* read theirs | `_showOspf(args)` `engine/cli.js:4994` reads `args[0]` at `:5002` and resolves a port name; `_showDhcp` `:4785`; `_showDns` `:4688` |
-| a refusal helper already exists | `showNoTail()` `engine/cli.js:595`, used for `show version` `:5851`, `show lldp` `:6198`, `show lldp neighbors` `:6201` |
-| the header printed is the *summary* header | `engine/cli.js:5262` - `BGP router identifier …, local AS number …`; a box's `show ip bgp` opens with `BGP table version is …, local router ID is …` ([Cisco IOS BGP Command Reference, `show ip bgp` field table](https://www.cisco.com/c/en/us/td/docs/ios/iproute_bgp/command/reference/irg_book/irg_bgp5.html)) |
+| its siblings *do* read theirs | `_showOspf(args)` `engine/cli.js:5034` reads `args[0]` at `:5042` and resolves a port name; `_showDhcp` `:4825`; `_showDns` `:4728` |
+| a refusal helper already exists | `showNoTail()` `engine/cli.js:595`, used for `show version` `:5891`, `show lldp` `:6238`, `show lldp neighbors` `:6241` |
+| the header printed is the *summary* header | `engine/cli.js:5302` - `BGP router identifier …, local AS number …`; a box's `show ip bgp` opens with `BGP table version is …, local router ID is …` ([Cisco IOS BGP Command Reference, `show ip bgp` field table](https://www.cisco.com/c/en/us/td/docs/ios/iproute_bgp/command/reference/irg_book/irg_bgp5.html)) |
 | a box's `show ip bgp` is the RIB, not a neighbour list | same reference: fields are BGP table version, local router ID, Origin codes, then Network / Next Hop / Metric / LocPrf / Weight / Path |
-| the prefix rows are already built | `cells` at `engine/cli.js:5297-5322`, with the LocPrf rule from #1269 |
+| the prefix rows are already built | `cells` at `engine/cli.js:5337-5362`, with the LocPrf rule from #1269 |
 | "installed" is already data, not a recount | `installed === false` + `shadowedBy` `engine/device.js:1426-1441` |
 | a neighbour row carries no counters or timers | `dev.bgpNeighbors` `engine/simulator.js:1882-1890` - `address, remoteAs, session, state, established, code, reason`, nothing else |
 | the walk that could supply counts exists | `ESTABLISHMENT` four steps `engine/bgp.js:683-688`, `establishSession()` `:695` returning `events[]` |
 | hold time is already validated and stored | `parseHoldTime()` `engine/bgp.js:98`, `DEFAULT_HOLD_TIME = 180` `:57` |
 | one clock, and it can be `Infinity` | `setRunTime(atMs)` `engine/simulator.js:442` (`runAtMs`), default `Infinity` = converged |
 | the docs merge the two views into one row | `docs/CLI.md:35` - "BGP neighbours with their state and reason, and the prefixes installed" |
-| the help line merges them too | `engine/cli.js:7478` - `show ip bgp [summary]` |
+| the help line merges them too | `engine/cli.js:7518` - `show ip bgp [summary]` |
 | a test pins the shared door (correctly, for the off case) | `test/bgp-not-active.test.js:49` types four views and expects `% BGP not active` from each |
 | ten suites read this command | `test/bgp-*.test.js`, `test/route-selection.test.js`, `test/show-ip-spellings.test.js:120`, `test/help-completeness.test.js` (15 call sites; one reads the `N of M neighbour(s) established` line) |
 

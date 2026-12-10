@@ -19,7 +19,7 @@ marks line for a unicast run.
 | a receiver could not answer one if it arrived | `_handleLocalIp()` accepts an echo only when `dev.ownsIpOn(inIf4, frame.ip.dst)` (`engine/simulator.js:4005`), and `ownsIpOn()` is an address-ownership test (`engine/device.js:568`), so a broadcast or group destination is refused as `echo for unknown local IP` |
 | a router would forward one | `_tryProcessL3()` hands any flooded IPv4 frame whose destination it does not own to `_forwardL3()` (`engine/simulator.js:3623`). There is no `ip directed-broadcast` model, and `255.255.255.255` is routable in principle |
 | a reply has no identity | the reply is recorded as `{dst, id, seq, step}` (`engine/simulator.js:4028`) although the sender's address is in hand one line earlier (`from: frame.ip.src`, `:4029`), and `ping()` keeps only the first match per sequence (`:667`) |
-| the report is one character per echo | `_pingReplyLines()` `engine/cli.js:5268`; the IPv4 call is `:5165` and the IPv6 call `:5137`, so the renderer is shared |
+| the report is one character per echo | `_pingReplyLines()` `engine/cli.js:5308`; the IPv4 call is `:5205` and the IPv6 call `:5177`, so the renderer is shared |
 | the predicates are MAC-level only | `engine/net.js:118` `isBroadcastMac()`, `:119` `isMulticastMac()`; the IPv4 helpers are `broadcastOf()` `:83` and `sameSubnet()` `:84` - nothing classifies a *destination address* |
 | the docs already say all of this is absent | `docs/SIMULATION.md:134` ("Multicast is treated as broadcast") and `:641` ("Multicast is routed." -> never). `show ip igmp groups` answers `% Invalid show command` |
 
@@ -69,7 +69,7 @@ address the capture names (`Reply to request 0 from 192.168.0.2`).
 reader keeps its shape.
 
 **6. The report switches shape for a non-unicast target (S - needs Jay's approval).** In `_pingReplyLines()`
-(`engine/cli.js:5268`), when the result carries `broadcast`, print `Reply to request <n> from <addr>, <ms> ms` one line
+(`engine/cli.js:5308`), when the result carries `broadcast`, print `Reply to request <n> from <addr>, <ms> ms` one line
 per answer in arrival order, with no marks line and no success rate - the shape four independent pastes agree on. The
 unanswered run is the one case no capture settles (open question 1): it keeps today's `.....`, `Success rate is 0
 percent (0/5)` and `% Echoes lost` line, with a comment pointing at the research note, so the fallback is a decision

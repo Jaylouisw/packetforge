@@ -14,12 +14,12 @@ them is lying.
 
 | fact | evidence |
 |---|---|
-| the view is refused by name, with advice | `INTERFACES_VIEW_KEYWORDS.status` `engine/cli.js:923`, table `:920`, looked up at `:9098`, refused at `:9100` |
+| the view is refused by name, with advice | `INTERFACES_VIEW_KEYWORDS.status` `engine/cli.js:923`, table `:920`, looked up at `:9138`, refused at `:9140` |
 | the port-first spelling is refused by a second path | `viewAfterPort()` `:945`, which answers `show interfaces Fa0/1 status` as "a view of Fa0/1, not a port name" (`#1834`) |
 | three tests pin the refusal as the contract | `test/iface-type-prefix.test.js:120`, `test/port-channel-name-refusal.test.js:104`, `test/show-view-phrase.test.js:69` |
 | the four status words come from a state machine that already exists | `ifaceStatus()` `engine/device.js:490`, returning `reason` `shut down`, `no cable`, `link down`, `peer shut down`, `peer missing`, `inactive`, `parent … shut down` |
 | one of the words is already painted in the UI | `web/faceplate.js:499` returns `state: 'notconnect'` for an empty socket |
-| `Duplex` is decided in one function | `_reportedDuplex()` `engine/cli.js:7246`: `up` -> the configured duplex, otherwise `duplexMode` (`auto`) |
+| `Duplex` is decided in one function | `_reportedDuplex()` `engine/cli.js:7286`: `up` -> the configured duplex, otherwise `duplexMode` (`auto`) |
 | `Speed` is decided in one function | `_linkRateLine()` `:7209`: rated `iface.speed`, forced `iface.speedMbps`, and `link.negotiationFailed` |
 | `Vlan` is stored per port, voice and native included | `i.vlan` + `require('./vlan').switchportSentence()` `:7198`; `nativeVlan`/`voiceVlan` are normalised there |
 | `Type` is the cage, and "nothing fitted" is representable | `i.hardware.cage` (`rj45`/`sfp`), `i.hardware.media` = what the cage may hold, `mediaDeclared` = the spec named the fitted modules (`#1514`) `engine/device.js:1701` |

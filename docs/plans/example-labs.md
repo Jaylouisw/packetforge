@@ -89,7 +89,7 @@ Each step is one pull request by one worker, in this order.
 3. **`lab6-ospf-multi-area.json`.** `M`. Four routers, area 0 and area 1, one ABR, one passive
    interface, one `ip ospf cost`. Probe: a ping across the ABR plus `show ip ospf neighbor`
    containing `FULL`. Probed working today on `generic-router` with `ospf router-id 1.1.1.1` /
-   `ospf area 0` — the console's dialect, not IOS's `router ospf <pid>` (`engine/cli.js:3067`).
+   `ospf area 0` — the console's dialect, not IOS's `router ospf <pid>` (`engine/cli.js:3107`).
 4. **`lab7-ebgp-two-ases.json`.** `M`. Two ASes, one eBGP session each way, an ACL that denies the
    session and then permits it. Probe: `show ip bgp summary` on `1 of 1 neighbour(s) established`
    and the ACL's counter moving.

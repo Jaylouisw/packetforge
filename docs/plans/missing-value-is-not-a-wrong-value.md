@@ -31,7 +31,7 @@ the value".
 
 | door | code | what it printed for a bare line (all eight now answer `% Incomplete command: …`) |
 |---|---|---|
-| `ping` | `engine/cli.js:6789` | `% Invalid ping target: (none)` |
+| `ping` | `engine/cli.js:6829` | `% Invalid ping target: (none)` |
 | `traceroute` | `:7190` | `% Invalid traceroute target: (none)` |
 | `clock rate` | `:3793` | `% Invalid clock rate: (none) (give bits per second, e.g. 64000)` |
 | `ip access-group` | `:6104` | `% Invalid access list number: (none)` |
