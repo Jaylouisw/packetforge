@@ -155,7 +155,14 @@ console.log('No model in the catalogue rejects its own running-config:');
     // rule, is the impossible part: a real box's default hostname is short ("Switch"), never a 100-character
     // model description. Seed a legal one so the rest of the config is still exercised, and leave the printer
     // question (should an unrenamed device print a `hostname` line at all?) to its own run.
-    if (dev.name.length > 63) dev.config.hostname = 'rt-' + dev.id;
+    // The same call for the second name rule: 43 models carry a `+` in the model string - 42 MikroTik
+    // (`CCR1009-7G-1C-1S+`) and one Ubiquiti (`U6+`) - and a `+` is not a character a host label holds, so the name the printer
+    // writes is one the box now answers with `% Hostname contains one or more illegal characters.`
+    // (research/hostname-illegal-characters.md). A model with a space in its name is left alone: the
+    // multi-word shape stays silent. The fixture is the impossible part again, not the rule.
+    if (dev.name.length > 63 || (/[^A-Za-z0-9_-]/.test(dev.name) && !/\s/.test(dev.name))) {
+      dev.config.hostname = 'rt-' + dev.id;
+    }
     // Only a box that forwards can hold a route. Seeding one on a media converter was asking this sweep to replay
     // configuration the console refuses (#1387): the fixture, not the printer, was the impossible part.
     if (typeof dev.hasCap === 'function' && dev.hasCap('l3-forward')) {

@@ -3525,7 +3525,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6079`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6081`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5055,7 +5055,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3366`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3368`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3358-3444`:
 
 ```
@@ -5883,11 +5883,11 @@ appears in `show running-config`. The binding that was accepted and read by noth
 [plans/acl-binding-path.md](plans/acl-binding-path.md) is the write-up, and #1517 is fixed in both
 directions (`test/acl-vlan-interface.test.js`).
 
-## An all-numeric hostname is warned about, then taken - the vendor's own line
+## A hostname that breaks the label rule is warned about, then taken - the vendor's own line
 
 Every IOS and IOS XE `hostname` reference publishes the same rule — ARPANET host names: "They must
 start with a letter, end with a letter or digit, and have as interior characters only letters, digits,
-and hyphens" — and then states the outcome of one breach, with a transcript:
+and hyphens" — and then states the outcome of the numeric breach, with a transcript:
 
 ```
 Device(config)#hostname 123
@@ -5911,14 +5911,28 @@ carries it, `device.name` carries it, and `show running-config` prints `hostname
 the line is skipped. It is the vendor's sentence verbatim, full stop included, rather than this
 console's `% Warning:` prefix, because recognising the line is the reason to print it.
 
-**Only the numeric case is warned about, and that is deliberate.** The same reference prints the line for
-`hostname \99` and then stops — it never shows the prompt that follows — and says nothing at all about
-a leading digit, an underscore, a trailing dot or an interior space. Half the catalogue's own default
-names are vendor model strings (`ZenWiFi ET8`, `FRITZ!Box 7590`) that breach the rule, so extending the
-warning to the whole rule would put a line on every replayed running-config — a warning storm, which is
-how a warning stops being read. Those shapes stay silent and stay open;
-[research/hostname-illegal-characters.md](../research/hostname-illegal-characters.md) lists each one and
-the capture that would settle it. The length ceiling is not one of them: it is a **refusal**, below.
+**Two breach shapes are warned about, and both are witnessed.** The second is a character a host label
+has no room for — anything outside letters, digits, the hyphen and the underscore. The reference prints
+the same sentence for `hostname \99`, and two captures show what happens next: a Cisco 1803 on
+12.4(20)T renamed itself to `<SCRIPT>alert("Hello_Cisco")</SCRIPT>` and printed the prompt
+`<SCRIPT>alert("Hello(config)#`, and a Catalyst 2960 on IOS 15.x took `thank_you_Leo_Laohoo!` after its
+own wording of the complaint (`%Warning!` then `Hostname should contain at least one alphabet or '-' or
+'_' character`) — the 15.x switch sentence, which is also why the underscore is not a character this
+console complains about. Every sighting keeps the name, whole.
+
+```
+Router(config)#hostname r1!
+% Hostname contains one or more illegal characters.   <- now
+r1!(config)#
+```
+
+What stays silent is every shape no sighting covers — a leading digit, a leading or trailing hyphen, an
+interior space, and a name past 63 characters (that one is a **refusal**, below). Half the catalogue's
+own default names are vendor model strings (`ZenWiFi ET8`, `FRITZ!Box 7590`) that breach the rule, so
+warning on everything the rule names would put a line on every replayed running-config — a warning
+storm, which is how a warning stops being read.
+[research/hostname-illegal-characters.md](../research/hostname-illegal-characters.md) lists each open
+shape and the capture that would settle it.
 
 ## A name past 63 characters is refused — the ceiling is a rule, not a recommendation
 
