@@ -1,0 +1,720 @@
+{
+  "vendor": "dell",
+  "model": "N3048P",
+  "label": "Dell PowerSwitch N3048P",
+  "category": "l3-switch",
+  "description": "Dell PowerSwitch N3048P - 48x 1G RJ45 all PoE+ (34.2 W a port, 4-pair 60 W on ports 1-12), 2x 10G SFP+ uplinks and 2x 1G SFP combo cages, 950 W PoE budget on the shipped 1100 W supply (1900 W with two), 260 Gbps stated fabric.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "interfaces": [
+    {
+      "name": "Gi1/0/1",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/2",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/3",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/4",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/5",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/6",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/7",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/8",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/9",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/10",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/11",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/12",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 60,
+      "poeOutClass": "PoE++"
+    },
+    {
+      "name": "Gi1/0/13",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/14",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/15",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/16",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/17",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/18",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/19",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/20",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/21",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/22",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/23",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/24",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/25",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/26",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/27",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/28",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/29",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/30",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/31",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/32",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/33",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/34",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/35",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/36",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/37",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/38",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/39",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/40",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/41",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/42",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/43",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/44",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/45",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/46",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/47",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/48",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 34.2,
+      "poeOutClass": "PoE+"
+    },
+    {
+      "name": "Gi1/0/49",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "Gi1/0/50",
+      "type": "ethernet",
+      "connector": "sfp",
+      "speed": "1G",
+      "speedCaps": [
+        1000
+      ]
+    },
+    {
+      "name": "Te1/0/1",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "Te1/0/2",
+      "type": "ethernet",
+      "connector": "sfp+",
+      "speed": "10G",
+      "speedCaps": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "mgmt",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ],
+      "poeOut": 0
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "icon": "switch",
+  "aliases": [
+    "PowerSwitch N3048P",
+    "Dell Networking N3048P"
+  ],
+  "sourceUrl": "https://dl.dell.com/manuals/common/Networking_NxxUG_en-us.pdf",
+  "sources": [
+    "https://dl.dell.com/manuals/common/Networking_NxxUG_en-us.pdf",
+    "https://i.dell.com/sites/doccontent/shared-content/data-sheets/en/Documents/Dell-Networking-Campus-Quick-Reference-Guide.pdf",
+    "http://www.sws.cz/prod_img/dell/networking/dell-networking-n3000-series-spec-sheet.pdf"
+  ],
+  "fabric": {
+    "capacityMbps": 260000,
+    "kind": "switching fabric",
+    "note": "260,000 Mbps as printed for N3048/N3048P; the 48 PoE ports change no rate. Recorded, not used to infer ports. The same figures appear in Dell's own Campus Networking Quick Reference: the N3000 row prints switch capacity 212/260/212/212/260 Gbps and forwarding 158/193/158/158/193 Mpps for N3024/N3048/N3024F/N3024P/N3048P."
+  },
+  "poe": {
+    "budgetW": 950,
+    "standard": "802.3at",
+    "perPortW": 60,
+    "sourceUrl": "https://dl.dell.com/manuals/common/Networking_NxxUG_en-us.pdf",
+    "note": "950 W on the shipped single 1100 W supply. The budget table (p.159) prints 1900 W for two 1100 W supplies; the PSU prose two pages earlier (p.152) prints 1800 W for the same configuration - \"Dual-equipped switches will feed up to 48 PoE devices at full PoE+ power (1800W)\". The 100 W gap is not reconciled anywhere in the guide; one supply reads 950 W in both places, so that is what is modelled and the conflict is recorded rather than picked silently. perPortW is the 4-pair 60 W ceiling on ports 1-12 only (p.79); the other access ports top out at 34.2 W (p.78). 48 x 34.2 W = 1642 W, so even 1900 W cannot run every port at its PoE+ maximum."
+  },
+  "notes": "User guide p.148: 48 RJ45 10/100/1000BASE-T ports plus the N3000 PoE sentence \"PoE (15.4W) and PoE+ (34.2W)\"; p.79: \"The Dell EMC Networking N3024P/N3048P switches implement 4-pair PoE 60W on the first 12 1G ports\", manually configured. Spec sheet p.2: \"N3048P: 48x RJ45 10/100/1000 Mb PoE+ (up to 30.8W) auto-sensing ports, 2x SFP+ ports, 2x GbE combo media ports, 1x hot swap expansion module bay, 1x 1100W PSU included\" - the sheet's 30.8 W and the guide's 34.2 W are both on record, the discrepancy is noted, and no 60 W mode appears on the sheet at all. 802.3bt not claimed (see the N3024P note). PSU: \"For the Dell EMC Networking N3048P switch, a single 1100-watt power supply is supplied and another 1100 watt power supply can be added\" (p.152). The two combo positions are modelled as separate 1G positions beside the access block: the Dell SKU listing counts them apart from the 24 or 48 (spec sheet p.2), while the user guide says a combo port \"automatically selects the active media\" (p.148) - which front-panel position it shadows is printed nowhere, and the stated 212/260 Gbps fabric does not decompose to say (see the fabric note). No comboWith pairing is claimed, so a lab may cable a combo position and every access port at once: that is the gap, not a reading. Expansion bay empty; mini-SAS stacking ports and USB socket not modelled. Port names: Gi1/0/1-48, Gi1/0/49-50 combo, Te1/0/1-2 SFP+ - the indices for the two pairs are this catalogue's. Read 2026-12-10. The out-of-band management port carries `poeOut: 0`: it is \"connected directly to the switch CPU and dedicated to switch management\" and \"cannot be switched or routed to or from the operational network\" (p.149), so it sources nothing - without the explicit zero the engine's 802.3af default would put 15.4 W on it. The SKU line (port split, expansion bay, shipped PSU) is quoted from Dell's 2013 N3000 series spec sheet, which Dell no longer serves at a stable URL; the copy read here is the reseller mirror in `sources` (file Dell_Networking_N3000_Series_spec_sheet.pdf, November 2013, version 1.0). The user guide and the campus quick reference are Dell-hosted."
+}
