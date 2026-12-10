@@ -1880,6 +1880,25 @@ jobs:
             esac
             return 1
           }
+          # `GraphQL: Base branch was modified. Review and try the merge again.` is the
+          # forge's optimistic check on the base branch, not a verdict on the change: between
+          # the read that said `clean` and this call, `main` moved or a merge into it was in
+          # flight. Measured on #2248 (run 48497597122, comment 7578946292): every check on
+          # c3983c62 was `pass`, the merge answered this sentence at 07:40:43, the gate
+          # refused and went red - and the same head merged 5 s later with `main` not moved at
+          # all (its only new commit is 4f2455c5, that pull request's own merge commit, at
+          # 07:40:48). One refusal of this shape in the 100 merged pull requests of
+          # 2026-12-09T09:26 -> 2026-12-10T07:41; the other three classes in that window are
+          # handled elsewhere (`Merge already in progress`, `the base branch policy prohibits
+          # the merge`, and a `dirty` head read before the call). What this sentence needs is
+          # the state read *again*, because the read this step holds is the stale one that
+          # produced the refusal.
+          base_moved() {   # $1 = what the CLI said; returns 0 when the base moved under the call
+            case "$1" in
+              *"Base branch was modified"*|*"base branch was modified"*) return 0 ;;
+            esac
+            return 1
+          }
           settle_behind() {   # $1 = what the CLI said; returns 1 when that is not this refusal
             case "$1" in
               *"not up to date"*|*"behind the base"*|*"must be up to date"*|*"Update branch"*|*"required status checks are expected"*) ;;
@@ -2083,6 +2102,31 @@ jobs:
                 echo "#${NUMBER}: ${HEAD_SHA} is already merged - the call that merged it did not answer, so this run reports the merge it made"
                 merged=1
                 break
+              fi
+              # The base moved between the read and this call, so the state this step holds
+              # is the stale one. It is asked again and the answer decides: a head that is now
+              # behind goes down the update path (a fresh base, a new head, a run that
+              # verifies it), one that now conflicts is left to the merge call below, which
+              # refuses it with GitHub's own sentence, and one that is still clean was never
+              # anything but a lock - so the merge is asked again. Bounded by MERGE_ATTEMPTS,
+              # so a base that keeps moving while this runs ends in the refusal it always did.
+              if base_moved "$out" && [ "$attempt" -lt "$MERGE_ATTEMPTS" ] && ! spent; then
+                note "#${NUMBER}: the merge of ${HEAD_SHA} was refused because ${base} moved between the read and the call, which is not a verdict on the change - asking what the state is now: $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-200)"
+                if read_retry gh api "repos/${repo}/pulls/${NUMBER}" --jq '.mergeable_state'; then
+                  case "${READ:-}" in
+                    behind)
+                      echo "#${NUMBER}: ${HEAD_SHA} is behind ${base} now - updating the branch and verifying the new head"
+                      settle_behind "the head is behind the base" || true ;;
+                    dirty)
+                      echo "#${NUMBER}: the base that moved now conflicts with ${HEAD_SHA} - the merge call below asks again and refuses it with GitHub's own sentence" ;;
+                    *)
+                      echo "#${NUMBER}: ${HEAD_SHA} is still ${READ} against ${base} - the refusal was a lock on the base, not a verdict, so the merge is asked again" ;;
+                  esac
+                else
+                  echo "#${NUMBER}: the state of #${NUMBER} after ${base} moved could not be read (${READ_ERROR}) - asking the merge again rather than reading that as a refusal"
+                fi
+                sleep "$MERGE_RETRY_SECONDS"
+                continue
               fi
               # `mergeable_state` is computed asynchronously and lags a push by a few
               # seconds, so "clean" can still meet a base that moved. The refusal is read

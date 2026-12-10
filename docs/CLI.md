@@ -1262,8 +1262,8 @@ until they have, `show ipv6 nd` prints `(waiting for a router)`.
 
 ## Example session (two-subnet router)
 
-`Gi0/0` and `Gi0/1` are patched to a host on each subnet — `10.0.1.10` and `10.0.2.10` — and every change
-the console accepts prints what it did:
+`Gi0/0` and `Gi0/1` are patched to a host on each subnet — `10.0.1.10` and `10.0.2.10` — and every line
+the console accepts prints what it did - or that nothing moved:
 
 ```
 Router> enable
@@ -1274,7 +1274,7 @@ R1(config)# interface Gi0/0
 R1(config-if)# ip address 10.0.1.1 255.255.255.0
 IP address set on Gi0/0: 10.0.1.1/24
 R1(config-if)# no shutdown
-Gi0/0 up
+Gi0/0 is already open, nothing changed
 R1(config-if)# exit
 R1(config)# interface Gi0/1
 R1(config-if)# ip address 10.0.2.1 255.255.255.0
@@ -1302,6 +1302,12 @@ Sending 5, 100-byte ICMP Echos to 10.0.1.10, timeout is 2 seconds:
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 0.002/0.002/0.002 ms
 ```
+
+One line there is the receipt for a line that moved nothing: a port is open from the moment the board is
+placed, so the `no shutdown` a box's bring-up needs answers `Gi0/0 is already open, nothing changed` - the
+same sentence the `shutdown` / `no shutdown` row in "Interface-mode commands" gives for a port nobody shut.
+The receipt used to read `Gi0/0 up`, a claim about a line that had changed no state, which the port contradicted
+in its own `show interfaces`.
 
 The success-rate line is the vendor's, clause and all. When at least one echo comes back it goes on with
 `, round-trip min/avg/max = <min>/<avg>/<max> ms`; when none does it stops at the rate, because there is no round
