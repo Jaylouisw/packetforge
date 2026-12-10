@@ -1,0 +1,401 @@
+{
+  "vendor": "dell",
+  "model": "S4148T-ON",
+  "label": "Dell PowerSwitch S4148T-ON",
+  "category": "l3-switch",
+  "description": "Dell PowerSwitch S4148T-ON 1RU open-networking ToR switch for 10GBASE-T servers: 48x 10GBASE-T RJ45 access ports (100M/1G/10G, numbered 1-24 and 31-54), 4x 100G QSFP28 (25-26 and 29-30) and 2x 40G QSFP+ (27-28), 1.76 Tbps stated switching capacity at 1,320 Mpps, OS10 Layer 2/3 with VXLAN gateway, ONIE.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "icon": "switch",
+  "aliases": [
+    "PowerSwitch S4148T-ON",
+    "Dell EMC PowerSwitch S4148T-ON",
+    "Dell Networking S4148T-ON",
+    "Dell EMC Networking S4148T-ON"
+  ],
+  "portTemplate": {
+    "prefix": "ethernet1/1/",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "ethernet1/1/25",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        100000,
+        50000,
+        40000,
+        25000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/26",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        100000,
+        50000,
+        40000,
+        25000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/27",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/28",
+      "type": "ethernet",
+      "speed": "40G",
+      "connector": "qsfp+",
+      "speedCaps": [
+        40000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/29",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        100000,
+        50000,
+        40000,
+        25000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/30",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        100000,
+        50000,
+        40000,
+        25000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/31",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/32",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/33",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/34",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/35",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/36",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/37",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/38",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/39",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/40",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/41",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/42",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/43",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/44",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/45",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/46",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/47",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/48",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/49",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/50",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/51",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/52",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/53",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/54",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "rj45",
+      "speedCaps": [
+        100,
+        1000,
+        10000
+      ]
+    },
+    {
+      "name": "mgmt1/1/1",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "sourceUrl": "https://downloads.dell.com/topicspdf/networking-s4128f-on,networking-s4148f-on_Install-Guide_en-us.pdf",
+  "sources": [
+    "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell-networking-s4100-series-spec-sheet.pdf",
+    "https://downloads.dell.com/topicspdf/networking-s4128f-on,networking-s4148f-on_Install-Guide_en-us.pdf",
+    "https://downloads.dell.com/topicspdf/dell-emc-smartfabric-os10_Users-Guide10_en-us.pdf",
+    "https://www.delltechnologies.com/asset/nl-nl/products/networking/selling-competitive/dell-networking-quick-reference-guide.pdf",
+    "https://www.dell.com/support/manuals/en-us/networking-s4148f-on/s4100f_t_u_on_install_pub/led-behavior",
+    "https://dl.dell.com/manuals/common/dell-emc-vxrail-networking-guide-s4148-on-switch.pdf",
+    "https://dl.dell.com/manuals/all-products/esuprt_networking_int/esuprt_networking_mgmt_software/dell-openmanage-network_deployment-guide_en-us.pdf"
+  ],
+  "fabric": {
+    "capacityMbps": 1760000,
+    "kind": "switching capacity",
+    "note": "1,760,000 Mbps, the spec sheet's \"1.76Tbps\", and it does NOT balance. 48x10G plus 2x40G plus 4x100G is 960 Gbit/s of front-panel capacity, 1,920 Gbit/s duplex; Dell prints 1,760, which is exactly 2 x (48x10G + 4x100G) = 2 x 880 Gbit/s. The two 40G QSFP+ ports are therefore outside the headline capacity, and outside the 1,320 Mpps that goes with it (880,000 Mbps at 84-byte wire frames is 1,309 Mpps). The cages are real and Dell's profile-3 enables them at 40GE, so they are modelled; what this note records is that the vendor's number leaves 160 Gbit/s of duplex capacity out, where the S4112 at 840 and the S4128 at 960 both balance to the gigabit."
+  },
+  "notes": "Port numbers are Dell's own, not a reading of the panel: the OS10 guide's switch-port-profile text writes the S4148-ON Series membership as \"SFP+ 10G ports (1-24 and 31-54)\" and \"QSFP28 ports (25-26 and 29-30)\" with \"QSFP+ ports (27-28)\", so the six cages sit between the two SFP+ blocks and the 40G pair inside the 100G pairs. For the 28-port members the same guide's S4128 profile lines and Dell's VxRail switch guide - which sets the VLT interconnect to \"discovery-interface ethernet1/1/29-1/1/30\" on an S4128-ON - put the two QSFP28 cages at 29-30; three deployment guides that use ethernet1/1/49 as an ordinary 10G server link on an S4148F-ON agree with 49 falling in the 31-54 block. The copper ports sit on the same numbers as the S4148F-ON's SFP+ blocks (1-24 and 31-54): Dell's port-profile text is written for the series, and the S4148T-ON's configuration table - \"48 x 10GBaseT + 4 x 100G\" - differs from the fibre member only in the media of those 48 positions. [10GBase-T LED table: green 10G, yellow \"1G/100M\", so 100M/1G/10G are modelled.] Speeds carried per cage: SFP+ 1G/10G (the spec sheet says \"10GbE ports support 1GbE\", and the OS10 guide adds that 1GE is supported only on SFP+ ports); QSFP28 100G/50G/40G/25G/10G (\"100GE and 4x10G, 4x25G, and 2x50G breakouts\" plus 40GE with QSFP+ transceivers); QSFP+ 40G/10G (\"40GE and 4x10G breakouts\"). 1G is deliberately absent from both cage families - the guide states 1GE is not supported on QSFP+/QSFP28 ports - although the LED table also names a 4x1G QSFP+ mode, which is left unclaimed here because the port-profile text lists only 40GE and 4x10G for that cage. The two 40G cages are QSFP+, not QSFP28: profile-1 deactivates ports 27-28 while the four QSFP28 stay up at 100G, and profile-3 is the profile that brings 27-28 in at 40GE. They are modelled as 40G/10G ports, so a 100G optic in one of them is refused, as the hardware would refuse it. Management is the PSU-side \"RJ-45 10/100/1000 Base-T Ethernet management port\" (OS10: interface mgmt 1/1/1, modelled as mgmt1/1/1); console is RJ-45 on the PSU side plus micro-USB-B on the I/O side, modelled as one console line. No PoE: the S4100-ON has no PSE, no PoE budget and no PoE LED in any document read. Read 2026-12-10."
+}

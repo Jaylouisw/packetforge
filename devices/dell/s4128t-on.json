@@ -1,0 +1,91 @@
+{
+  "vendor": "dell",
+  "model": "S4128T-ON",
+  "label": "Dell PowerSwitch S4128T-ON",
+  "category": "l3-switch",
+  "description": "Dell PowerSwitch S4128T-ON 1RU open-networking ToR switch for 10GBASE-T servers: 28x 10GBASE-T RJ45 access ports (100M/1G/10G), 2x 100G QSFP28 uplinks (29-30) that break out to 4x25G, 2x50G or 4x10G, 960 Gbps stated switching capacity at 720 Mpps, OS10 Layer 2/3 with VXLAN gateway, ONIE.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "icon": "switch",
+  "aliases": [
+    "PowerSwitch S4128T-ON",
+    "Dell EMC PowerSwitch S4128T-ON",
+    "Dell Networking S4128T-ON",
+    "Dell EMC Networking S4128T-ON"
+  ],
+  "portTemplate": {
+    "prefix": "ethernet1/1/",
+    "start": 1,
+    "count": 28,
+    "type": "ethernet",
+    "speed": "10G",
+    "connector": "rj45",
+    "speedCaps": [
+      100,
+      1000,
+      10000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "ethernet1/1/29",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        100000,
+        50000,
+        40000,
+        25000,
+        10000
+      ]
+    },
+    {
+      "name": "ethernet1/1/30",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        100000,
+        50000,
+        40000,
+        25000,
+        10000
+      ]
+    },
+    {
+      "name": "mgmt1/1/1",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "rj45",
+      "speedCaps": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "sourceUrl": "https://downloads.dell.com/topicspdf/networking-s4128f-on,networking-s4148f-on_Install-Guide_en-us.pdf",
+  "sources": [
+    "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell-networking-s4100-series-spec-sheet.pdf",
+    "https://downloads.dell.com/topicspdf/networking-s4128f-on,networking-s4148f-on_Install-Guide_en-us.pdf",
+    "https://downloads.dell.com/topicspdf/dell-emc-smartfabric-os10_Users-Guide10_en-us.pdf",
+    "https://www.delltechnologies.com/asset/nl-nl/products/networking/selling-competitive/dell-networking-quick-reference-guide.pdf",
+    "https://www.dell.com/support/manuals/en-us/networking-s4148f-on/s4100f_t_u_on_install_pub/led-behavior",
+    "https://dl.dell.com/manuals/common/dell-emc-vxrail-networking-guide-s4148-on-switch.pdf",
+    "https://dl.dell.com/manuals/all-products/esuprt_networking_int/esuprt_networking_mgmt_software/dell-openmanage-network_deployment-guide_en-us.pdf"
+  ],
+  "fabric": {
+    "capacityMbps": 960000,
+    "kind": "switching capacity",
+    "note": "960,000 Mbps, the spec sheet's \"960Gbps\" for the S4128 pair, copper member included, and it balances exactly: 28x10G plus 2x100G is 480 Gbit/s of front-panel capacity, doubled for full duplex. The forwarding figure agrees with the same arithmetic - 480,000 Mbps at 84-byte wire frames is 714 Mpps, printed as 720 - so neither number is a marketing rounding of a larger ASIC, they are the ports."
+  },
+  "notes": "Port numbers are Dell's own, not a reading of the panel: the OS10 guide's switch-port-profile text writes the S4148-ON Series membership as \"SFP+ 10G ports (1-24 and 31-54)\" and \"QSFP28 ports (25-26 and 29-30)\" with \"QSFP+ ports (27-28)\", so the six cages sit between the two SFP+ blocks and the 40G pair inside the 100G pairs. For the 28-port members the same guide's S4128 profile lines and Dell's VxRail switch guide - which sets the VLT interconnect to \"discovery-interface ethernet1/1/29-1/1/30\" on an S4128-ON - put the two QSFP28 cages at 29-30; three deployment guides that use ethernet1/1/49 as an ordinary 10G server link on an S4148F-ON agree with 49 falling in the 31-54 block. The copper ports occupy the same numbers as the S4128F-ON's SFP+ block (1-28) because the profile text that numbers this platform is written for the pair. Their link modes come from the 10GBase-T RJ45 LED table: green is 10G, yellow is \"a lower speed, autonegotiated/forced or 1G/100M\", so 100M/1G/10G are modelled. Speeds carried per cage: SFP+ 1G/10G (the spec sheet says \"10GbE ports support 1GbE\", and the OS10 guide adds that 1GE is supported only on SFP+ ports); QSFP28 100G/50G/40G/25G/10G (\"100GE and 4x10G, 4x25G, and 2x50G breakouts\" plus 40GE with QSFP+ transceivers); QSFP+ 40G/10G (\"40GE and 4x10G breakouts\"). 1G is deliberately absent from both cage families - the guide states 1GE is not supported on QSFP+/QSFP28 ports - although the LED table also names a 4x1G QSFP+ mode, which is left unclaimed here because the port-profile text lists only 40GE and 4x10G for that cage. Management is the PSU-side \"RJ-45 10/100/1000 Base-T Ethernet management port\", configured in OS10 as \"interface mgmt 1/1/1\" and modelled as mgmt1/1/1; the console is an RJ-45 socket on the PSU side and a micro-USB-B socket on the I/O side - Dell fits both and either can be used - modelled as one console line. No PoE: the S4100-ON has no PSE, no PoE budget and no PoE LED in any document read. Read 2026-12-10."
+}
