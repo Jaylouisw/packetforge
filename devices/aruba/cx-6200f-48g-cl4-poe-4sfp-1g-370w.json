@@ -1,0 +1,91 @@
+{
+  "vendor": "aruba",
+  "model": "CX 6200F 48G CL4 PoE 4SFP 370W (S0M84A)",
+  "label": "HPE Aruba Networking CX 6200F 48G Class 4 PoE 4SFP 370W (S0M84A)",
+  "aliases": [
+    "S0M84A",
+    "S0G16A"
+  ],
+  "category": "l3-switch",
+  "description": "HPE Aruba Networking CX 6200F 48G Class 4 PoE 4SFP 370W (S0M84A) - 48x 1G Class 4 PoE RJ45 (1/1/1-1/1/48, 30 W each, 370 W from a fixed supply) plus 4x 100M/1G SFP cages (1/1/49-1/1/52). The 1G-SFP uplink variant of the JL727A/JL727B panel.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
+  ],
+  "portTemplate": {
+    "prefix": "1/1/",
+    "start": 1,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": 30,
+    "poeOutClass": "PoE+"
+  },
+  "interfaces": [
+    {
+      "name": "1/1/49",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/50",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/51",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/52",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "poe": {
+    "budgetW": 370,
+    "sourceUrl": "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+    "note": "S0M84A: \"Up to 370W of Class 4 PoE Power\" from the fixed supply, 48 ports at \"supporting up to 30W per port\", per the QuickSpecs Technical Specifications; the model name carries the same 370W."
+  },
+  "sourceUrl": "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+  "notes": "HPE Aruba Networking CX 6200 Switch Series QuickSpecs (a00059762enw), Technical Specifications, S0M84A: \"48x ports 10/100/1000BASE-T Class 4 PoE Ports, supporting up to 30W per port\" / \"4x 100M/1G SFP ports\". The name on the SKU is the field that matters: HPE writes \"4SFP\" (no plus) for this row and the QuickSpecs configuration section offers \"Min=0 Max = 4 SFP 1G Transceiver\" against it, so the four cages are 1G SFP, not the 1/10G SFP+ group on JL724A-JL728B; speedCaps [100,1000] follows HPE's \"100M/1G\" wording rather than the narrower 1G-only reading. The Installation and Getting Started Guide states it in the footnote under the front-panel figure: \"48G Class 4 PoE 4SFP 370W Switch (S0M84A) and 48G Class 4 PoE 4SFP 370W TAA-compliant Switch (S0G16A) have 4p 1G SFP ports.\" Numbering is AOS-CX member/slot/port with slot always 1, and the VSF guide reserves 49 and 50 for auto-stacking on this 48-port 6200F row - the first two of the four cages - so copper is 1/1/1-1/1/48 and the cages are 1/1/49-1/1/52. S0G16A is the TAA-compliant twin of the same panel and is recorded as an alias, not a second spec. PoE arithmetic: 370 W funds 24 of the 48 ports at Class 3 (48 x 15.4 W = 739.2 W of offered load); the Class 4 ceiling (48 x 30 W = 1440 W) is further out of reach.",
+  "sources": [
+    "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+    "https://arubanetworking.hpe.com/techdocs/hardware/switches/6200/IGSG/Aruba_6200_IGSG.pdf",
+    "https://arubanetworking.hpe.com/techdocs/AOS-CX/10.17/PDF/vsf.pdf"
+  ]
+}

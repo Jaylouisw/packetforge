@@ -1,0 +1,81 @@
+{
+  "vendor": "aruba",
+  "model": "CX 6200F 24G 4SFP (S0M81A)",
+  "label": "HPE Aruba Networking CX 6200F 24G 4SFP (S0M81A)",
+  "aliases": [
+    "S0M81A",
+    "S0G13A"
+  ],
+  "category": "l3-switch",
+  "description": "HPE Aruba Networking CX 6200F 24G 4SFP (S0M81A) - 24x 1G RJ45 (1/1/1-1/1/24) plus 4x 100M/1G SFP cages (1/1/25-1/1/28). The 1G-SFP uplink variant of the 24-port 6200F panel; the same copper count with 1/10G SFP+ uplinks is JL724A/JL724B.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "http-server"
+  ],
+  "portTemplate": {
+    "prefix": "1/1/",
+    "start": 1,
+    "count": 24,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "1/1/25",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/26",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/27",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "1/1/28",
+      "type": "ethernet",
+      "speed": "1G",
+      "connector": "sfp",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#f59e0b",
+  "sourceUrl": "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+  "notes": "HPE Aruba Networking CX 6200 Switch Series QuickSpecs (a00059762enw), Technical Specifications, S0M81A: \"24x ports 10/100/1000BASE-T Ports\" / \"4x 100M/1G SFP ports\". The name on the SKU is the field that matters: HPE writes \"4SFP\" (no plus) for this row and the QuickSpecs configuration section offers \"Min=0 Max = 4 SFP 1G Transceiver\" against it, so the four cages are 1G SFP, not the 1/10G SFP+ group on JL724A-JL728B; speedCaps [100,1000] follows HPE's \"100M/1G\" wording rather than the narrower 1G-only reading. The Installation and Getting Started Guide states it in the footnote under the front-panel figure: \"24G 4SFP Switch (S0M81A) and 24G 4SFP TAA-compliant Switch (S0G13A) have 4p 1G SFP ports.\" Numbering is AOS-CX member/slot/port with slot always 1, and the VSF guide reserves 25 and 26 for auto-stacking on this 24-port 6200F row - the first two of the four cages - so copper is 1/1/1-1/1/24 and the cages are 1/1/25-1/1/28. S0G13A is the TAA-compliant twin of the same panel and is recorded as an alias, not a second spec. No PoE: the guide prints \"-\" in the Class 4 PoE column for this row and the QuickSpecs give it a fixed supply with no PoE ceiling.",
+  "sources": [
+    "https://www.hpe.com/us/en/collaterals/collateral.a00059762enw.html",
+    "https://arubanetworking.hpe.com/techdocs/hardware/switches/6200/IGSG/Aruba_6200_IGSG.pdf",
+    "https://arubanetworking.hpe.com/techdocs/AOS-CX/10.17/PDF/vsf.pdf"
+  ]
+}
