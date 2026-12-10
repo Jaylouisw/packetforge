@@ -2360,8 +2360,15 @@ class CliSession {
       const rest = tokens.slice(3).map(function (t) { return String(t).toLowerCase(); });
       if (rest[0] === 'pool') {
         const name = tokens[4];
-        if (!name || !nat.pools || !nat.pools[name]) {
-          return ['% No NAT pool called "' + (name || '') + '"' +
+        // `no ip nat pool` with no name printed a pair of quotes where a name goes and then listed the pools
+        // the box does hold - `% No NAT pool called "" (configured: P1)`, which reads as though one of them
+        // had been named, and says nothing about the line being short. The name is a required argument of the
+        // vendor's `no ip nat pool name` (Cisco NAT Commands, `ip nat pool`:
+        // https://www.cisco.com/c/en/us/td/docs/routers/sdwan/command/iosxe/qualified-cli-command-reference-guide/m-NAT-commands.html),
+        // so the line is refused the way every other missing operand here is, before the lookup.
+        if (!name) return ['% Incomplete command: no ip nat pool <name> (nothing was removed)'];
+        if (!nat.pools || !nat.pools[name]) {
+          return ['% No NAT pool called "' + name + '"' +
             (nat.pools && Object.keys(nat.pools).length ? ' (configured: ' + Object.keys(nat.pools).join(', ') + ')' : '')];
         }
         const users = (nat.rules || []).filter(function (r) { return r.pool === name; }).length;
@@ -2588,9 +2595,21 @@ class CliSession {
         return [interfaceRangeRefusal(tokens.slice(3).join(' '), 'nothing was removed')];
       }
       const typed = tokens.slice(2).join(' ');
+      // `no interface` with no name looked the empty string up in the port table and printed the lookup's
+      // failure as the answer - `% Interface not found: `, a sentence that ends in a space and names a port
+      // whose name is nothing. A box never looks anything up without the argument the syntax requires: this
+      // branch answers with the same missing-operand sentence its siblings speak (`no access-list <number>`,
+      // `no vlan <id>`, `no ip dhcp pool <name>`), and the grammar is the vendor's - `no interface type
+      // number.subinterface-number` carries the interface name outside any brackets, and IOS's own definition
+      // of `% Incomplete command.` is "You did not enter all of the keywords or values required by this
+      // command" (Using the Cisco IOS Command-Line Interface,
+      // https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/syst-mgmt/b-system-management/m_cf-cli-basics.html;
+      // `interface`, Cisco IOS Interface and Hardware Component Command Reference,
+      // https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/interface/command/ir-cr-book/ir-i1.html).
+      if (!typed) return ['% Incomplete command: no interface <name> (nothing was removed)'];
       const name = resolvePortName(this.device, typed);
       const vi = name ? this.device.interfaces.get(name) : null;
-      if (!vi) return ['% Interface not found: ' + (typed || '')];
+      if (!vi) return ['% Interface not found: ' + typed];
       if (!vi.parent) return ['% ' + typed + ' is a physical interface and cannot be removed'];
       this.device.interfaces.delete(name);
       // A native subinterface takes its claim on the parent's untagged VLAN with it, because the parent's PVID
@@ -2937,6 +2956,21 @@ class CliSession {
     } else if (head === 'ospf') {
       out.push.apply(out, this._ospfConfig(tokens.slice(1)));
     } else if (head === 'no' && tokens[1] === 'ospf') {
+      // This branch read no word at all and never looked at the process it was erasing, so `no ospf flurbish`
+      // and `no ospf 5` both answered `OSPF disabled` - taking the process off the box over a word nobody
+      // wrote it to take - and `no ospf` on a router where OSPF was never configured printed the same receipt
+      // for work that did not happen (`config.ospf` was null before and after). The surplus word gets the
+      // sentence the other no-argument `no` forms speak (`no hostname`, `no scion`; #2262), read before
+      // anything moves, and a box with no process to remove says so, the way `no neighbor` answers on a router
+      // that runs no BGP (`% BGP is not enabled`).
+      const surplusOspf = tokens.slice(2).join(' ');
+      if (surplusOspf) {
+        return ['% `no ospf` takes no argument: it removes the OSPF process this box runs (the word "' +
+          surplusOspf + '" was not used, and the process is unchanged)'];
+      }
+      if (!this.device.config.ospf) {
+        return ['% OSPF is not enabled (there is no process to remove)'];
+      }
       this.device.config.ospf = null;
       this.device.ospfRoutes = [];
       out.push('OSPF disabled');

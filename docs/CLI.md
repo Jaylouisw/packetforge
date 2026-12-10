@@ -3566,7 +3566,7 @@ group number does not rescue a view: `show etherchannel 1 detail` is refused as 
 is the view without the filter. `show port-channel detail` refuses under that spelling. `protocol` is pointed at
 the column that already carries its fact — the `Protocol` cell of the summary — rather than given a second page of
 its own, and `load-balance` points nowhere, because no console verb reads or sets the policy - not because there is none
-to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6215`;
+to read. The group carries `hashPolicy` (`'l2'` written when `channel-group` creates the bundle, `engine/cli.js:6249`;
 `lag.ts`'s own default is `l3l4`, `engine/lag.ts:239`) and the data path hashes every frame onto one member with it
 (`engine/simulator.js:4179`, `selectMember()` at `engine/lag.ts:407`), so the refusal's second clause - `nothing here
 hashes a frame across members` - overstates: what is missing is the view and the verb, not the hash.
@@ -5096,7 +5096,7 @@ records the evidence, the three findings from this console's own output, and the
 settle it.
 
 **A `no` that names a setting removes the setting; a bare `no` removes the group.** The interface-mode
-handler (`_ifaceMode()`, `engine/cli.js:3479`) reads the vrid, and then the word after it; its `no vrrp`
+handler (`_ifaceMode()`, `engine/cli.js:3513`) reads the vrid, and then the word after it; its `no vrrp`
 branch is at `:3358-3444`:
 
 ```
@@ -5934,6 +5934,53 @@ state each one left behind (`show vlan` still lists VLAN 42, the running-config 
 keeps its description), the other `no` heads that ignore trailing tokens, the four `switchport` leaves and the bare
 `no switchport ?` beside them, `no network ?` and `no pool ?` in pool mode, the whole-token rule, the bare `no ?`,
 and an unrecognised head. 114 checks; against the old table 10 of them failed.
+
+### A `no` that names nothing says so
+
+The surplus-word rule above is about words the line should not have. The other half is a line that has too few:
+`no interface` and `no ip nat pool` looked the empty string up in their tables and printed the lookup's failure
+as the answer - `% Interface not found: `, which ends in a space and names a port whose name is nothing, and
+`% No NAT pool called "" (configured: P1)`, which prints a pair of quotes where a name goes and then lists the
+pools the box does hold, as though one of them had been named.
+
+```
+sw1(config)#no interface
+% Incomplete command: no interface <name> (nothing was removed)
+r1(config)#no ip nat pool
+% Incomplete command: no ip nat pool <name> (nothing was removed)
+```
+
+The name is a required argument on both, outside the brackets of the vendor's grammar - `no interface type
+number.subinterface-number` and `no ip nat pool name` - and IOS's own definition of the sentence is "You did not
+enter all of the keywords or values required by this command" (Using the Cisco IOS Command-Line Interface 17.x).
+The chapter's transcript shows the same answer for a line that simply stops early (`clock set 13:32:00`), so a
+line that ends before a required value is incomplete, not invalid: the caret belongs to a word that is wrong, not
+to one that is absent. The refusal also says what still holds, the way the surplus-word sentences do.
+
+`no ospf` had the same two faults from the other side. It read no word at all - `no ospf flurbish` and `no ospf 5`
+both answered `OSPF disabled`, taking the process off the box over a word nobody had written it to take - and it
+never looked at the process it was erasing, so `no ospf` on a router that never ran OSPF printed the same receipt
+for work that did not happen (`config.ospf` was `null` before and after):
+
+```
+r1(config)#ospf router-id 1.1.1.1
+OSPF enabled, router-id 1.1.1.1 area 0
+r1(config)#no ospf flurbish
+% `no ospf` takes no argument: it removes the OSPF process this box runs (the word "flurbish" was not used, and
+  the process is unchanged)
+r1(config)#no ospf
+OSPF disabled
+r1(config)#no ospf
+% OSPF is not enabled (there is no process to remove)
+```
+
+The surplus sentence is the one the other no-argument `no` lines speak (`no hostname flurbish`, `no scion
+flurbish`), and a box with nothing to remove says so - the shape `no neighbor` uses on a router that runs no BGP
+(`% BGP is not enabled`). `test/erase-with-no-operand.test.js` holds the seven cases (40 checks, six of them red
+before the change): both short lines and the abbreviation `no int`, the pool and the OSPF process surviving the
+refusal, `show running-config` and `show ip ospf` still reporting them, the second `no ospf` not being a second
+receipt, and every correct line - `no interface Fa0/0.10`, `no interface range`, `no ip nat pool P1`, `no ospf` -
+still working.
 
 ## A stated range is the range the check applies
 

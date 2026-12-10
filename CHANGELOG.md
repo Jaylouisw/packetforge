@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A `no` line that named nothing printed the empty name back, and `no ospf` erased a process it never looked
+  at.** `no interface` and `no ip nat pool` with no operand looked the empty string up in their tables and printed
+  the lookup's failure as the answer - `% Interface not found: `, a sentence ending in a space that names a port
+  whose name is nothing, and `% No NAT pool called "" (configured: P1)`, a pair of quotes where a name goes
+  followed by the pools the box does hold, which reads as though one of them had been named. The name is a
+  required argument in both vendor grammars (`no interface type number.subinterface-number`, `no ip nat pool
+  name`), so both now answer `% Incomplete command: no interface <name> (nothing was removed)` and
+  `% Incomplete command: no ip nat pool <name> (nothing was removed)` - the sentence this console already speaks
+  for `no access-list`, `no vlan` and `no ip dhcp pool`, and the one IOS defines as "You did not enter all of the
+  keywords or values required by this command" (its own CLI chapter prints it for a line that simply stops early,
+  `clock set 13:32:00`). `no ospf` was the same pair of faults from the other side: it read no word, so
+  `no ospf flurbish` and `no ospf 5` both answered `OSPF disabled` and took the process off the box, and it never
+  looked at the process it was erasing, so `no ospf` on a router that never ran OSPF printed that receipt for work
+  that did not happen (`config.ospf` was `null` before and after). A surplus word now gets the no-argument
+  sentence (`no hostname`, `no scion`), and a box with nothing to remove says `% OSPF is not enabled (there is no
+  process to remove)`, the shape `no neighbor` uses on a router that runs no BGP. Measured on `main` at
+  `30934e7d`, a generic L2 switch and a 2811; `test/erase-with-no-operand.test.js` holds seven cases (40 checks,
+  six of them red without the change), and `docs/CLI.md` shows the refusals beside the surplus-word ones #2262 added.
+
 - **A word after the object on a `no` line was never read, and the object named before it was erased anyway.**
   Six erase branches read the operand they needed and dropped the rest, so `no vlan 30 flurbish` removed VLAN 30,
   `no access-list 101 flurbish` removed a list Fa0/0 had applied in, `no hostname flurbish` cleared the name,
