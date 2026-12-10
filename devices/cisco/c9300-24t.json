@@ -97,5 +97,25 @@
     }
   ],
   "icon": "switch",
-  "color": "#0ea5e9"
+  "color": "#0ea5e9",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf"
+  ],
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "fabric": {
+    "capacityMbps": 208000,
+    "kind": "switching fabric",
+    "note": "208 Gbps switching capacity (688 Gbps with StackWise-480), 154.76 Mpps forwarding (511.90 Mpps stacked) - data sheet Table 9."
+  },
+  "notes": [
+    "Port census and capacity: data sheet Table 1 (\"C9300-24T | 24 ports data | Modular uplinks | 350W AC\") and Table 9 (208 Gbps / 688 Gbps stacked, 154.76 Mpps / 511.90 Mpps stacked); Hardware Installation Guide Product Overview Table 1 prints the same chassis.",
+    "No PoE on this SKU: data sheet Table 2, row \"C9300-24T | PWR-C1-350WAC-P*** | Default | No PoE\", every secondary column also \"No PoE\"; footnote *** adds \"Upgrade options for 715W and 1100W PSUs are available\", so a larger supply can be fitted but no port can source power.",
+    "Downlinks are 10/100/1000BASE-T on RJ-45 (hardware installation guide, \"10/100/1000 Ports\"), which is the ladder this spec declares.",
+    "Network module slot: data sheet Table 3 lists C9300-NM-4G, C9300-NM-4M, C9300-NM-8X, C9300-NM-2Q and C9300-NM-2Y, and states \"The default switch configuration does not include the network module\". The eight Gi1/1/1-8 cages in this spec are therefore a stated configuration (a C9300-NM-8X fitted), not a shipped default.",
+    "Stacking: StackWise-480, 480 Gbps, up to eight members (data sheet Table 5 and the Resiliency section). StackPower is supported on the C9300 modular-uplink SKUs; the 9300X SKUs run StackWise-1T.",
+    "Power supplies: two field-replaceable PSU slots; PWR-C1-350WAC-P is the default in data sheet Table 1 and Table 2 gives the available PoE for the primary and for 350 W / 715 W / 1100 W / 1900 W secondaries."
+  ]
 }

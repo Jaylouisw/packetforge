@@ -7,7 +7,10 @@
   "capabilities": [
     "l2-forward",
     "l3-forward",
-    "cli"
+    "cli",
+    "poe-pse",
+    "802.3af",
+    "802.3at"
   ],
   "portTemplate": {
     "prefix": "Gi1/0/",
@@ -22,7 +25,9 @@
       2500,
       5000,
       10000
-    ]
+    ],
+    "poeOut": true,
+    "poeOutClass": "PoE++"
   },
   "interfaces": [
     {
@@ -99,5 +104,31 @@
     }
   ],
   "icon": "switch",
-  "color": "#0ea5e9"
+  "color": "#0ea5e9",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf"
+  ],
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "fabric": {
+    "capacityMbps": 640000,
+    "kind": "switching fabric",
+    "note": "640 Gbps switching capacity (1120 Gbps with StackWise-480), 476.19 Mpps forwarding (833.33 Mpps stacked) - data sheet Table 9."
+  },
+  "poe": {
+    "budgetW": 560,
+    "standard": "802.3at",
+    "perPortW": 60,
+    "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "note": "560 W on the default PWR-C1-1100WAC-P; 910 W with a 350 W secondary, 1275 W with 715 W, 1440 W with 1100 W (data sheet Table 2, row \"C9300-24UX | PWR-C1-1100WAC-P | Default | 560W 910W 1275W 1440W* 1440W*\"). 60 W per port is Cisco UPOE; 24 x 60 = 1440 W is the port ceiling."
+  },
+  "notes": [
+    "Correction: until this pass the spec declared the NBASE-T ladder but no PoE at all - no poeOut on the template, no poe block - on a SKU whose only reason to exist is 60 W UPOE. 24 ports now declare PoE++ and the 560 W budget, per data sheet Table 2 and Hardware Installation Guide Product Overview Table 1 (\"Stackable 24 Multigigabit Ethernet (100 Mbps or 1/2.5/5/10 Gbps) UPOE ports; PoE budget of 560 W with 1100 WAC power supply\").",
+    "Port census and capacity: data sheet Table 1 (\"C9300-24UX | 24 ports Multigigabit Cisco UPOE (10G/5G/2.5G/1G/100M) | Modular uplinks | 1100W AC\") and Table 9 (640 Gbps / 1120 Gbps stacked, 476.19 / 833.33 Mpps).",
+    "Network module slot: data sheet Table 3 lists C9300-NM-4G, C9300-NM-4M, C9300-NM-8X, C9300-NM-2Q and C9300-NM-2Y, and states \"The default switch configuration does not include the network module\". The eight Gi1/1/1-8 cages in this spec are therefore a stated configuration (a C9300-NM-8X fitted), not a shipped default.",
+    "Stacking: StackWise-480, 480 Gbps, up to eight members (data sheet Table 5 and the Resiliency section). StackPower is supported on the C9300 modular-uplink SKUs; the 9300X SKUs run StackWise-1T.",
+    "Power supplies: two field-replaceable PSU slots; PWR-C1-1100WAC-P is the default in data sheet Table 1 and Table 2 gives the available PoE for the primary and for 350 W / 715 W / 1100 W / 1900 W secondaries."
+  ]
 }

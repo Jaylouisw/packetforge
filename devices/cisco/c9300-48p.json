@@ -109,5 +109,22 @@
     "perPortW": 30,
     "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
     "note": "Cisco Catalyst 9300 data sheet, Table 1: \"C9300-48P | 48 POE+ | Modular Uplinks | 715W AC | 437W\", and Table 3: 437 W on the default PWR-C1-715WAC, 787 W with a 350 W secondary, 1152 W with a 715 W secondary, 1440 W with a 1100 W secondary. 30 W per port (\"PoE+ on all ports (30W per port)\"); the 1440 W ceiling is the footnote's \"limited by port number and port rating\"."
-  }
+  },
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.pdf",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/hardware/install/b_c9300_hig/Product-overview.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-architecture-cte-en.pdf"
+  ],
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html",
+  "fabric": {
+    "capacityMbps": 256000,
+    "kind": "switching fabric",
+    "note": "256 Gbps switching capacity (736 Gbps with StackWise-480), 190.47 Mpps forwarding (547.62 Mpps stacked) - data sheet Table 9."
+  },
+  "notes": [
+    "Port census and capacity: data sheet Table 1 (\"C9300-48P | 48 ports PoE+ | Modular uplinks | 715W AC\", ENERGY STAR certified, footnote 2) and Table 9 (256 Gbps / 736 Gbps stacked, 190.47 / 547.62 Mpps).",
+    "Network module slot: data sheet Table 3 lists C9300-NM-4G, C9300-NM-4M, C9300-NM-8X, C9300-NM-2Q and C9300-NM-2Y, and states \"The default switch configuration does not include the network module\". The eight Gi1/1/1-8 cages in this spec are therefore a stated configuration (a C9300-NM-8X fitted), not a shipped default.",
+    "Stacking: StackWise-480, 480 Gbps, up to eight members (data sheet Table 5 and the Resiliency section). StackPower is supported on the C9300 modular-uplink SKUs; the 9300X SKUs run StackWise-1T."
+  ]
 }
