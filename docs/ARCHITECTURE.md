@@ -348,6 +348,17 @@ entries goes with it, and with the `ip access-group` lines that applied it: an e
 No verdict moves, because an entry with no match arm could never match; `test/acl-load-unmodelled-op.test.js`
 asserts the door, the report and every field.
 
+The operand is read the same way, one field over. `portMatches()` answers `false` for any value that is not a whole
+number in 0-65535, so a document stating `permit tcp any any eq eighty` - a line the console refuses at the prompt
+with `% bad port value "eighty"`, which is why nothing here can write one - is the identical fault: printed as a
+rule, matching nothing. Such an entry is dropped and reported the same way, naming the value the document spelled;
+a port a document writes as a string (`"22"`) is a port and is kept, because that is how a number reads, and an
+absent value is refused rather than taken as 0 (`Number(null)` is 0 and 0 is a port). The entries that survive a
+drop are numbered by their new position, which is what a box that is saved and reloaded prints - the sequence
+numbers are not nvgened, so a reload renumbers from 10 by 10
+(`research/acl-restored-entry-numbering.md`); `test/acl-port-value-not-a-port.test.js` asserts the value rule and
+the boundaries.
+
 A port name in a link is resolved, not string-matched. `cableProblem()` — the pre-check that runs before
 `connect()` — asks the same `ifaceName.resolvePortName()` the console and `connect()` use, so `ether1` on a device
 whose port is `eth1`, a name in the wrong case, and a subinterface spelled through its parent's alias are all the

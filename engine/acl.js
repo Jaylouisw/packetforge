@@ -225,7 +225,23 @@ function aclEntryProblem(entry) {
   const port = entry.port;
   if (!port || typeof port !== 'object' || Array.isArray(port)) return null;
   const op = port.op === undefined || port.op === null ? '' : String(port.op);
-  if (PORT_OPS.indexOf(op) !== -1) return null;
+  if (PORT_OPS.indexOf(op) !== -1) {
+    // The second way an entry can never match, and the same class of fault: `portMatches()` answers `false` for a
+    // port that is not a whole number in 0-65535, so `eq eighty` - a value no door here writes, but a hand-edited
+    // file can - is a rule that permits nothing while `show running-config` prints it. `Number(null)` and
+    // `Number('')` are both 0, which is a legal port, so an absent value is refused before the conversion.
+    const value = port.value;
+    if (value === undefined || value === null || String(value).trim() === '' ||
+        !Number.isInteger(Number(value)) || Number(value) < 0 || Number(value) > 65535) {
+      return {
+        code: 'E_PORT',
+        op: op,
+        message: 'port value "' + String(value) + '" is not a port number (0-65535), so no packet can match ' +
+          'the entry as written'
+      };
+    }
+    return null;
+  }
   return {
     code: 'E_PORT_OP',
     op: op,

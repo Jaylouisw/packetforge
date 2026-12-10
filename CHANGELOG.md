@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A saved lab read back an access-list entry whose port was not a port number.** #2223 stopped restoring an
+  entry with a port *operator* this console has no match arm for (`range`, `neq`), but the check stopped reading at
+  the operator: `portMatches()` also answers `false` for a value that is not a whole number in 0-65535, so a
+  hand-edited or foreign document stating `access-list 100 permit tcp any any eq eighty` - a line the console
+  refuses at the prompt with `% bad port value "eighty"` - was restored, printed by `show running-config` and
+  `show access-lists`, and permitted nothing. The same door now reads the value: such an entry is dropped and
+  reported as `E_ACL_ENTRY_NOT_RESTORED`, naming the value the document spelled. A port a document writes as a
+  string is a port and is kept; an absent value is refused rather than read as 0, and 0 and 65535 are kept because
+  they are ports. A standard entry's `port` is still left alone, since the matcher never reads it and dropping it
+  would move a verdict. research/acl-restored-entry-numbering.md records why the surviving entries are numbered by
+  position (a reload renumbers; the sequence numbers are not nvgened) rather than handed the numbers the dropped
+  entry's neighbours printed. test/acl-port-value-not-a-port.test.js (24 checks); docs/ARCHITECTURE.md.
+
 - **A saved lab read back an access-list entry this console cannot enforce.** `range` and `neq` are refused at
   the prompt as operators with no match arm, so the parser cannot write one - but a hand-edited or foreign
   document can carry one, and the load door copied `config.acls` through untouched. The board then showed
