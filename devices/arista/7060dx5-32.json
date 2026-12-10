@@ -1,0 +1,385 @@
+{
+  "vendor": "arista",
+  "model": "7060DX5-32",
+  "label": "Arista 7060DX5-32",
+  "aliases": [
+    "DCS-7060DX5-32"
+  ],
+  "category": "l3-switch",
+  "description": "Arista 7060X5 series 1RU 400G leaf or fixed spine: 32x 400G QSFP-DD cages (Ethernet1/1-32/1) plus one 1/10G SFP+ port (Ethernet33), 12.8 Tbps / 5.3 Bpps. Each QSFP-DD runs 400G, 200G or 100G; the datasheet's 128x 100G and 64x 200G ceilings are 4-way and 2-way breakouts of the same 32 cages.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "interfaces": [
+    {
+      "name": "Ethernet1/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet2/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet3/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet4/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet5/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet6/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet7/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet8/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet9/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet10/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet11/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet12/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet13/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet14/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet15/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet16/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet17/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet18/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet19/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet20/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet21/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet22/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet23/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet24/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet25/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet26/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet27/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet28/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet29/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet30/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet31/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet32/1",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        400000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet33",
+      "type": "ethernet",
+      "speed": "10G",
+      "connector": "sfp+",
+      "speedCaps": [
+        10000,
+        1000
+      ]
+    }
+  ],
+  "sourceUrl": "https://www.arista.com/assets/data/pdf/Datasheets/7060X5-Datasheet.pdf",
+  "sources": [
+    "https://www.arista.com/assets/data/pdf/Datasheets/7060X5-Datasheet.pdf",
+    "https://www.arista.com/en/um-eos/eos-ethernet-ports"
+  ],
+  "notes": "Census read 2026-12-09 from the 7060X5 datasheet (03-0059-24, Oct 9 2025): the Ports cell on p.7 reads \"32 x 400G QSFP-DD\" over \"1x SFP+\", the Model Overview on p.2 states the modes as \"400GbE, 200GbE or 100GbE\", and the ordering block on p.14 names DCS-7060DX5-32-F/-R/#. The cage names follow the EOS rule (multi-lane ports are Ethernet<port>/<lane>, single-lane ports are flat): every QSFP-DD is Ethernet1/1-Ethernet32/1 and the lone SFP+ is Ethernet33 - no Arista document in hand prints these names, so they are derived from the datasheet's port count plus the rule, and the SFP+ number follows panel order after the cages. The table's Max 50GbE, 25GbE and 10GbE rows print 128 each (10G: 128 + 1) and are recorded rather than read per port, because no 50G, 25G or 10G mode is named for these cages in the Model Overview; 200G is 2x32 and 100G is 4x32, which the rows do explain. 1RU, 289 W / 799 W (the Quick Start Guide prints 793 W max for the same SKU - the datasheet is newer and is followed, the conflict recorded), 43.99 x 4.37 x 59.2 cm, 11.06 kg, PWR-1511-AC/DC, FAN-7011H-F/R, front-to-rear and rear-to-front airflow, minimum EOS 4.32.0. The datasheet footnotes this SKU \"E\" - subject to an End of Sale announcement."
+}
