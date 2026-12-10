@@ -1,0 +1,126 @@
+{
+  "vendor": "edgecore",
+  "model": "AS4630-54PE",
+  "label": "AS4630-54PE (EPS202) 1G PoE access switch",
+  "aliases": [
+    "EPS202"
+  ],
+  "category": "switch",
+  "description": "Edgecore AS4630-54PE (sold as EPS202) 1RU open-network PoE access switch: 48x 10/100/1000BASE-T RJ-45 all PoE (802.3af/at/bt Type 3/4, up to 90 W per port), 4x 10G/25G SFP28 uplinks and 2x 100G QSFP28 stacking ports, 1500 W PoE budget on the two shipped 1200 W supplies, 348 Gbps switching capacity. ONIE only.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli",
+    "poe-pse",
+    "802.3af",
+    "802.3at",
+    "802.3bt"
+  ],
+  "portTemplate": {
+    "prefix": "Ethernet",
+    "start": 0,
+    "count": 48,
+    "type": "ethernet",
+    "speed": "1G",
+    "connector": "rj45",
+    "speedCaps": [
+      10,
+      100,
+      1000
+    ],
+    "poeOut": 90
+  },
+  "interfaces": [
+    {
+      "name": "Ethernet48",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet49",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet50",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet51",
+      "type": "ethernet",
+      "connector": "sfp28",
+      "speed": "25G",
+      "speedCaps": [
+        10000,
+        25000
+      ]
+    },
+    {
+      "name": "Ethernet52",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Ethernet56",
+      "type": "ethernet",
+      "connector": "qsfp28",
+      "speed": "100G",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "mgmt0",
+      "type": "ethernet",
+      "connector": "rj45",
+      "speed": "1G",
+      "speedCaps": [
+        100,
+        1000
+      ]
+    },
+    {
+      "name": "console",
+      "type": "console"
+    }
+  ],
+  "sourceUrl": "https://www.edge-core.com/product/eps202/",
+  "sources": [
+    "https://www.edge-core.com/product/eps202/",
+    "https://www.edge-core.com/download/eps202-as4630-54p-ds-r08/?wpdmdl=1081",
+    "https://raw.githubusercontent.com/sonic-net/sonic-buildimage/master/device/accton/x86_64-accton_as4630_54pe-r0/Accton-AS4630-54PE/port_config.ini"
+  ],
+  "poe": {
+    "budgetW": 1500,
+    "sourceUrl": "https://www.edge-core.com/download/eps202-as4630-54p-ds-r08/?wpdmdl=1081",
+    "note": "Datasheet Power block, \"PoE Budget (with 30W guard band)\": low-line 750 W for 1 PSU / 1500 W for 2 PSU, high-line 750 W / 1500 W. The box is ordered with dual AC PSUs (\"AS4630-54PE-O-AC-F ... Dual AC PSUs\"), so 1500 W is the shipped budget and 750 W is what is left if one supply is lost."
+  },
+  "fabric": {
+    "capacityMbps": 348000,
+    "kind": "switching fabric",
+    "note": "348 Gbps, the datasheet's \"Switching Capacity: 348 Gbps (696 Gbps)\" read one-directionally (48 x 1G + 4 x 25G + 2 x 100G); 696 Gbps counts both directions. Forwarding rate 744 Mpps."
+  },
+  "notes": "Census from the EPS202/AS4630-54PE datasheet (EC-DS-1025-R10), read 2026-12-10: \"48 x 10/100/1000BASE-T RJ-45 ports, 4 x 10G/25G SFP28 uplink ports, and 2 x 100G QSFP28 stacking ports ... plus the 48 x 10/100/1000BASE-T ports fully support IEEE 802.3at and IEEE 802.3bt Power-over-Ethernet\". PoE: \"up to 90 Watts (depending on the PoE power budget) of power per port\"; the features list calls it \"IEEE 802.3af/at/bt Type 3/4 PoE\", so every copper port is declared at its 90 W ceiling (bt Type 4), not a typical load. 48 x 90 W = 4320 W of socket capacity against a 1500 W budget: the allocator, not the port, is what refuses the 17th 90 W load. Port names are the platform's own: Accton-AS4630-54PE/port_config.ini prints Ethernet0-Ethernet47 (alias thousandE1-48, 1G, autoneg on), Ethernet48-Ethernet51 (alias twentyfiveGigE49-52, 25G) and Ethernet52 / Ethernet56 (alias hundredGigE53/54, 100G, lanes 73-76 and 69-72) - the uplinks are identical to the -54TE's and named the same way. Maximum system power consumption is 1710 W on both line ranges (2 x 1200 W PSUs, 80 PLUS Platinum, front-to-back airflow only); the sheet prints that and the 1500 W PoE budget and neither is derived here. 7.67 kg, 43.8 x 44.2 x 4.37 cm, 0-45 C, 5-90% RH. Models AS4630-54PE-O-AC-F[-US/-UK/-JP/-EU/-TW/-CN], all dual AC, front-to-back. The switch ships as bare metal with ONIE and no NOS: the datasheet lists Arrcus ArcOS, BISDN Linux, Pica8 PicOS and SONiC as software the buyer installs. Sources: https://www.edge-core.com/download/eps202-as4630-54p-ds-r08/?wpdmdl=1081, https://raw.githubusercontent.com/sonic-net/sonic-buildimage/master/device/accton/x86_64-accton_as4630_54pe-r0/Accton-AS4630-54PE/port_config.ini."
+}
