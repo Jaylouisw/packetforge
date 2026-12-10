@@ -2188,6 +2188,25 @@ class CliSession {
       // that asks what a name is. Refused before the VLAN is made, so nothing is left behind either.
       const keyed = this._helpKeyRefusal(text, 'vlan <id> name <text>', 'nothing was changed');
       if (keyed) return [keyed];
+      // A VLAN name is **one word**. Both grammars spell the operand as a single token - `vlan {vlan-id [name
+      // vlan-name]}`, "vlan-name - Specifies the VLAN name. (range: 1-32 characters)", with the sub-mode `name
+      // string`, "a unique name ... (Length: 1-32 characters)" (Catalyst 1300 CLI Guide, VLAN Commands) - and a
+      // real box's parser refuses the second word:
+      // `Switch(config-vlan)#Name VLAN 10` answers `% Invalid input detected at '^' marker.` with the caret under
+      // the `10` (Network Engineering Stack Exchange #53767). This door joined every word after the id into the
+      // name, so `vlan 30 name lab users` stored a name no box holds and printed it in `show vlan` as though it
+      // had been taken. Refused before anything is written: on a box the whole line fails to parse, so the VLAN is
+      // not created and an existing VLAN keeps the name it had rather than being renamed to the first word. The
+      // sentence is this console's own, not the box's caret line - this console prints no caret lines (the policy
+      // at the top of this file), and the one thing an operator needs from it is which word stopped the line.
+      // research/vlan-name-space.md has the capture, and the one shape it leaves open (a quoted name).
+      const words = text.split(/\s+/).filter(Boolean);
+      if (words.length > 1) {
+        return ['% VLAN name ' + quotedValue(text) + ' is ' + words.length + ' words: a box takes one word ' +
+          'here, and refuses the line at ' + quotedValue(words[1]) + ' - nothing was changed',
+          '  a VLAN name is 1-' + vlanLib.VLAN_NAME_MAX + ' characters and one word: `vlan ' + id +
+          ' name <word>`'];
+      }
       // A VLAN name is 1 to 32 characters, and the Name column of `show vlan` is exactly those 32: the field and
       // the limit are one fact. This door had no length rule at all, so `vlan 4094 name <40 characters>` stored a
       // name the table could not print - the row ran 8 columns past its cell and pushed `Status` and the ports list
@@ -11186,6 +11205,16 @@ function reservationLine(name) {
 // `192.168.1.5 lan` are all reservations-as-mistyped, while a name with no address in it (`core switch 1`,
 // `lab uplink`) is left to the multi-word rule. The pool's shape test is the address test here too
 // (net.isIp, which is IPv4 in this engine), so the two doors cannot disagree about what an address is.
+// A value quoted back to the operator. Double quotes are the house style, but a value that already carries one is
+// wrapped in single quotes instead: `vlan 30 name "VLAN 10"` answered `% VLAN name ""VLAN 10"" is 2 words ... at
+// "10""` - four quotes where two facts were meant, and the operator cannot tell which pair is the console's. The
+// quoted spelling is the one shape this rule leaves unresolved (research/vlan-name-space.md), so it is the shape
+// most likely to reach the message.
+function quotedValue(v) {
+  const str = String(v === undefined || v === null ? '' : v);
+  return str.indexOf('"') === -1 ? '"' + str + '"' : "'" + str + "'";
+}
+
 function reservationDraft(name) {
   const t = String(name).trim().split(/\s+/);
   if (t.length !== 2 || t[0] === '' || t[1] === '') return null;
