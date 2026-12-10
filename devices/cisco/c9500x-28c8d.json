@@ -1,0 +1,415 @@
+{
+  "vendor": "cisco",
+  "model": "C9500X-28C8D",
+  "label": "Catalyst 9500X-28C8D",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9500X-28C8D - 28x 40/100G QSFP28 at ports 1-14 and 23-36 plus 8x 40/100/200/400G QSFP-DD at ports 15-22, no PoE, no module slot, 12 Tbps and 8 Bpps, 1500 W supplies.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "interfaces": [
+    {
+      "name": "Hu1/0/1",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/2",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/3",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/4",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/5",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/6",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/7",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/8",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/9",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/10",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/11",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/12",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/13",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/14",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/15",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/16",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/17",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/18",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/19",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/20",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/21",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/22",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "Hu1/0/23",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/24",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/25",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/26",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/27",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/28",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/29",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/30",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/31",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/32",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/33",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/34",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/35",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    },
+    {
+      "name": "Hu1/0/36",
+      "type": "ethernet",
+      "speed": "100G",
+      "connector": "qsfp28",
+      "speedCaps": [
+        40000,
+        100000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "fabric": {
+    "capacityMbps": 12000000,
+    "kind": "switching fabric",
+    "note": "12 Tbps switching capacity and 8 Bpps forwarding (data sheet Table 16). 28 x 100G plus 8 x 400G is 6.0 Tbps of port, and 12 Tbps is that block full duplex; the sheet's 12.8 Tbps is the Q200 ASIC ceiling, not this chassis."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.pdf",
+    "http://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b-c9500x-hig/9500x_product-overview.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b-c9500x-hig/9500x_technical-specs.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-17/configuration_guide/ha/b_1717_ha_9500_cg/configuring_cisco_stackwise_virtual.html"
+  ],
+  "notes": [
+    "Port census and numbering: data sheet Table 2, row C9500X-28C8D - 28 x 100 + 8 x 400 Gigabit Ethernet, printed as 40/100G port density 36 and 400G port density 8; HIG Table 1 prints \"28x100G QSFP28 and 8x400G QSFP-DD ports; 2 power supply slots\". The HIG port map (\"Native Port Numbering for C9500X-28C8D\") is the only place the interleave is stated: \"100G native ports 1-14, 23-36 / 400G native ports 15-22\". The eight QSFP-DD therefore sit in the middle of the front panel, and a spec that numbered the 400G cages 29-36 would strand the cable on the wrong socket.",
+    "Speed caps from HIG Table 2: \"28x100G/40G QSFP28 and 8x400G/200G/100G/40G QSFP-DD modules. The switch also supports 10G with QSA on QSFP28 and QSFP-DD ports.\" The QSFP28 cages negotiate 40/100 and the QSFP-DD cages 40/100/200/400. Table 2's 10/25/50G density for this model is \"-\", which is why no cage declares 10G or 25G natively: 10G here is a QSA adapter in a 40G cage, not a port rate.",
+    "No breakout lanes declared: Table 2 prints \"10/25G port density with breakout cable: 88 (120 hardware capable)\", and the HIG restricts which cages can do it - \"Breakout cables are only supported on the odd numbered QSFP28 ports of C9500X-28C8D. However, you can use breakout cables in any of the QSFPDD ports.\" The 88 is derivable: 14 odd QSFP28 x 4 = 56 plus 8 QSFP-DD x 4 = 32. The parenthesised 120 is four lanes on thirty ports, and this panel has 36 cages of which 22 are breakout-capable, so the hardware-capable figure is left out of the spec rather than reconciled by guesswork. Breakout is also a name-shape change (Hu1/0/1 becomes Hu1/0/1/1-4) that no spec in this catalogue represents yet.",
+    "No PoE and no slot: all 36 cages are optical, Table 2 carries no PoE column, and data sheet Table 5 (network module matrix) prints \"No\" for both C9500-NM-8X and C9500-NM-2Q on this model, so there is nothing to fill module 1.",
+    "Fabric: data sheet Table 16 - \"Up to 12 Tbps\" switching capacity and 8 Bpps forwarding for the C9500X-28C8D. That is exactly the port block full duplex: 28 x 100G + 8 x 400G = 6.0 Tbps of port, doubled. The prose in the same sheet (\"up to 12.8 Tbps full duplex with 8 Bpps\") is the Silicon One Q200 ASIC's ceiling, not this chassis, so the spec carries 12 Tbps.",
+    "Power: C9K-PWR-1500WAC or C9K-PWR-1500WDC only (HIG Table 6), two slots, one supply fitted as shipped. Table 11 prints 4,034 BTU/hr for this model on either supply - read through the sheet's own \"1000 BTU/hr = 293 W\", about 1,182 W. The 1500 W AC inlet is a C21, not the C14/C16 the rest of the 9500 family uses (Table 10, footnote 1).",
+    "Chassis: 1 RU, 1.73 x 17.5 x 21.8 in (4.39 x 44.45 x 55.37 cm) including fan tray handles, 29.27 lb (13.28 kg) with two supplies and fans (data sheet Table 23; HIG technical specifications Table 3). Fan trays C9500X-FAN-1U-R/-F, six fan modules. 32 GB DRAM, 32 GB flash, Intel 2.3 GHz 8-core x86, optional 240/480/960 GB SATA SSD (Table 16; HIG \"SATA SSD Module\").",
+    "StackWise Virtual: data sheet Table 1 prints \"Cisco StackWise Virtual: Yes\" for the 9500X column, and the 17.17 HA guide records the feature as introduced on the C9500X-28C8D in Dublin 17.10.1 - later than the platform's own 17.7.1 minimum (Table 22) - adding that on 9500X the stack may be formed over a 400G link. Not a stacking-cable model: no StackWise or StackPower port exists on the chassis."
+  ]
+}

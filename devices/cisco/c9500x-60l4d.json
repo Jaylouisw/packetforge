@@ -1,0 +1,748 @@
+{
+  "vendor": "cisco",
+  "model": "C9500X-60L4D",
+  "label": "Catalyst 9500X-60L4D",
+  "category": "l3-switch",
+  "description": "Cisco Catalyst 9500X-60L4D - 60x 10/25/50G SFP56 at ports 1-30 and 35-64 plus 4x 40/100/200/400G QSFP-DD at ports 31-34, no PoE, no module slot, 9.2 Tbps and 8 Bpps, 1500 W supplies.",
+  "capabilities": [
+    "l2-forward",
+    "l3-forward",
+    "cli"
+  ],
+  "interfaces": [
+    {
+      "name": "FiftyGigE1/0/1",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/2",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/3",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/4",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/5",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/6",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/7",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/8",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/9",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/10",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/11",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/12",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/13",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/14",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/15",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/16",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/17",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/18",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/19",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/20",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/21",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/22",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/23",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/24",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/25",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/26",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/27",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/28",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/29",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/30",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/31",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/32",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/33",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "FourHundredGigE1/0/34",
+      "type": "ethernet",
+      "speed": "400G",
+      "connector": "qsfpdd",
+      "speedCaps": [
+        40000,
+        100000,
+        200000,
+        400000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/35",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/36",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/37",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/38",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/39",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/40",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/41",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/42",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/43",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/44",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/45",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/46",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/47",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/48",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/49",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/50",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/51",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/52",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/53",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/54",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/55",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/56",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/57",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/58",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/59",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/60",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/61",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/62",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/63",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    },
+    {
+      "name": "FiftyGigE1/0/64",
+      "type": "ethernet",
+      "speed": "50G",
+      "connector": "sfp56",
+      "speedCaps": [
+        10000,
+        25000,
+        50000
+      ]
+    }
+  ],
+  "icon": "switch",
+  "color": "#0ea5e9",
+  "fabric": {
+    "capacityMbps": 9200000,
+    "kind": "switching fabric",
+    "note": "9.2 Tbps switching capacity and 8 Bpps forwarding (data sheet Table 16). 60 x 50G plus 4 x 400G is 4.6 Tbps of port; 9.2 Tbps is that block full duplex, so no port here is oversubscribed against the stated fabric."
+  },
+  "sourceUrl": "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+  "sources": [
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.html",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9500-series-switches/nb-06-cat9500-ser-data-sheet-cte-en.pdf",
+    "http://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b-c9500x-hig/9500x_product-overview.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/hardware/install/b-c9500x-hig/9500x_technical-specs.html",
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-17/configuration_guide/ha/b_1717_ha_9500_cg/configuring_cisco_stackwise_virtual.html"
+  ],
+  "notes": [
+    "Port census and numbering: data sheet Table 2, row C9500X-60L4D - 60 x 50 + 4 x 400 Gigabit Ethernet, printed as 10/25/50G port density 60, 40/100G 4 and 400G 4; HIG Table 1 prints \"60x50G SFP56 and 4x400G QSFP-DD ports; 2 power supply slots\". HIG \"Native Port Numbering for C9500X-60L4D\" gives the interleave: \"50G native ports 1-30, 35-64 / 400G native ports 31-34\" - the four QSFP-DD sit between the two banks of thirty SFP56, and the panel ends at 64, not 60.",
+    "Speed caps from HIG Table 2: \"60x50G/25G/10G SFP56 and 4x400G/200G/100G/40G QSFP-DD modules. The switch also supports 10G with QSA on QSFP-DD ports.\" Each SFP56 cage therefore declares 10/25/50 and each QSFP-DD 40/100/200/400. Note for whoever cables a 10G link here: engine/media.js's sfp56 cage offers 50GBASE-SR/LR, 25GBASE-SR/LR and a 25G DAC, and no 10G optic, so 10G is declared because Cisco declares it but has no medium to plug in yet - a media-table gap, not a port claim.",
+    "1 Gbps is real but not a per-port rate: Table 2 prints a 1G port density of 8 with footnote 2, \"C9500X-60L4D only supports SFP-1G-SX/LH optics for 1 Gbps\", and HIG Table 1 footnote 1 states the same limit as \"a maximum of eight SFP-1G-LH and/or SFP-1G-SX transceiver modules in SFP56 ports ... per system\". An eight-port system ceiling is not a property of one cage, so no port declares 1000.",
+    "No breakout lanes declared: Table 2 prints 76 (92 hardware capable) at 10/25G with breakout, 60 (92) at 50G, 4 (16) at 40G and 16 at 100G. The 40G column is the four QSFP-DD x 4 lanes, and 76 is the 60 SFP56 ports at 25G plus those same 16 lanes - both hold. The parenthesised 92 is 23 ports' worth of lanes and no bank on this panel is 23 wide, so nothing is modelled from it. HIG \"Support for Breakout Cables\" is narrower than all of it - \"Breakout cables are only supported on the QSFPDD ports of C9500X-60L4D\" - and a broken-out port changes the name shape, which no spec here represents yet.",
+    "No PoE and no slot: every cage is optical, Table 2 carries no PoE column, and Table 5 prints \"No\" for both network modules on this model.",
+    "Fabric: data sheet Table 16 - \"Up to 9.2 Tbps\" and 8 Bpps for the C9500X-60L4D. 60 x 50G plus 4 x 400G is 4.6 Tbps of port; 9.2 Tbps is that full duplex, which is why this number is not the Q200's 12.8 Tbps ceiling.",
+    "Power: C9K-PWR-1500WAC or C9K-PWR-1500WDC only (HIG Table 6), two slots, one supply fitted as shipped. Table 11 prints 3,412 BTU/hr on either supply - about 1,000 W through \"1000 BTU/hr = 293 W\" - the lower of the two 9500X models. Same C21 AC inlet as the 28C8D.",
+    "Chassis: 1 RU, 1.73 x 17.5 x 21.8 in (4.4 x 44.5 x 55.4 cm), 28.04 lb (12.72 kg) with two supplies and fans (HIG technical specifications Table 3). The rear panel adds an RJ-45 sync timing port the 28C8D does not have (HIG \"Rear Panel\"). 32 GB DRAM, 32 GB flash.",
+    "StackWise Virtual: data sheet Table 1 prints Yes for the 9500X column; footnote 3 on that table gives the 9500X minimum release as 17.10.1 for the C9500X-28C8D and 17.11.1 for a model it misprints as \"C9600X-60L4D\", with ISSU from 17.12.1. This platform's own minimum is 17.10.1 (Table 22), so StackWise Virtual here is a software-gated feature, not a port on the box - and no stacking-cable port exists on the chassis."
+  ]
+}
