@@ -737,8 +737,8 @@ tree `4586` is `no ip ospf cost`'s "is this cost mine, or the one OSPF derived?"
 check below it, both inside `_ipOspf()` (from 4571), so a reader following them learned how an OSPF interface is
 configured instead of how a rate is forced. At `4d4cf59f` the branches are `3585-3613`, `_speed()` is `4851-4938`
 and `_duplex()` is `4958-4997`; the symbols are the ones the row named before and no behaviour changed. Those were
-right at that tree and are not any more: 23 `engine/cli.js` fixes have landed since, the last of them #2131, and each
-pushed the cells down - the branches to `3810-3835`, `_speed()` to `5096`, `_duplex()` to `5203`. The row above
+right at that tree and are not any more: 29 `engine/cli.js` commits have landed since, the last of them #2218, and
+each pushed the cells down - the branches to `3829-3854`, `_speed()` to `5115`, `_duplex()` to `5222`. The row above
 carries the numbers read off `origin/main` today, and `test/doc-citation-pairs.test.js` now pins them: the two
 backtick-paired cells are judged by `scripts/check-doc-citations.js` on every run, and the console branch is
 required to hold the `speed`/`duplex` dispatch lines themselves.
