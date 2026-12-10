@@ -165,5 +165,59 @@ console.log('The keyword path is untouched, and a third word is still refused:')
 }
 
 console.log('');
+console.log('A run of digits that cannot be a VLAN id reads one way only - as the name:');
+{
+  // The refusal's second reading is the line `vlan <word>`, so it exists exactly when this console would take
+  // that line. It was printed for every run of digits: `vlan 30 0` answered "one id per line: `vlan 30` then
+  // `vlan 0`", and `vlan 0` is refused ("% VLAN id 0 is outside 1-4094") - as are 4095 and above, and
+  // 1002-1005 ("% VLAN id 1002 is reserved"). A refusal whose own suggestion cannot be typed back is the
+  // pasteability fault this project's rule names, and the ambiguity it claimed was not there: only the name
+  // reading survives, so the word is the name, printed behind the keyword like every other numeric name.
+  const words = ['0', '4095', '4096', '99999', '1002'];
+  for (const w of words) {
+    const env = lab();
+    const out = env.run(['vlan 30 ' + w]).join('\n');
+    ok(!/reads two ways/.test(out), '`vlan 30 ' + w + '` is not refused as two ids', out);
+    ok(env.name(30) === w, 'VLAN 30 is called ' + w, String(env.name(30)));
+    ok(out.indexOf('created (name: ' + w + ')') !== -1, 'with a receipt that says what it did', out);
+    const printed = env.vlanLines();
+    ok(printed.length === 1 && printed[0] === 'vlan 30 name ' + w,
+      'and the config prints it behind the keyword', printed.join(' | '));
+    const fresh = lab();
+    const echoed = fresh.run(printed).join('\n');
+    ok(!/%/.test(echoed), 'the printed line is taken back with no refusal', echoed);
+    ok(fresh.name(30) === w, 'and rebuilds VLAN 30 called ' + w, String(fresh.name(30)));
+  }
+}
+
+console.log('');
+console.log('A word that this console does take as an id keeps the two-ways refusal, and both lines work:');
+{
+  const env = lab();
+  const out = env.run(['vlan 30 20']).join('\n');
+  ok(/reads two ways/.test(out), '`vlan 30 20` is still refused', out);
+  ok(env.name(30) === undefined, 'and nothing is stored', String(env.name(30)));
+  // Every command the refusal puts in backticks must be typeable into the session that printed it.
+  const suggested = (out.match(/`vlan [0-9]+( name [0-9]+)?`/g) || []);
+  ok(suggested.length >= 2, 'the refusal still prints the lines that work', suggested.join(' '));
+  for (const line of suggested) {
+    const cmd = line.slice(1, -1);
+    const echoed = env.run([cmd]).join('\n');
+    ok(!/reads two ways|Incomplete command/.test(echoed), '`' + cmd + '` is typeable', echoed);
+  }
+}
+
+console.log('');
+console.log('Renaming an existing VLAN to such a word is a rename, and prints the keyword form:');
+{
+  const env = lab();
+  env.run(['vlan 30 sales']);
+  const out = env.run(['vlan 30 0']).join('\n');
+  ok(/renamed \(name: 0, was sales\)/.test(out), 'the receipt names the old name and the new', out);
+  ok(env.vlanLines()[0] === 'vlan 30 name 0', 'and the config prints the keyword form',
+    env.vlanLines().join(' | '));
+}
+
+console.log('');
 if (failed) { console.error('vlan-numeric-second-word: ' + passed + ' passed, ' + failed + ' FAILED'); process.exit(1); }
 console.log('vlan-numeric-second-word: ' + passed + ' passed, 0 failed');

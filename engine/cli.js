@@ -2177,11 +2177,27 @@ class CliSession {
       // #2246 fixed one command over, on `switchport trunk allowed vlan`. The name is still reachable, behind
       // the keyword the grammar puts it behind, and the sentence prints both lines so the next keystroke is
       // unambiguous. Nothing is stored, so a VLAN that already exists keeps the name it had.
+      //
+      // The second reading is `vlan <word>`, so it exists exactly when that line would be a command this console
+      // takes. It wrote the sentence for every run of digits, including ones no VLAN can have: `vlan 30 0`
+      // answered "one id per line: `vlan 30` then `vlan 0`", and `vlan 0` is refused ("% VLAN id 0 is outside
+      // 1-4094"), as is 4095 and every id above it, and 1002-1005 ("% VLAN id 1002 is reserved"). A refusal whose
+      // own suggestion cannot be typed back is the one thing this file's pasteability rule forbids, and it was
+      // claiming an ambiguity the console does not have: for those words only the name reading survives, so the
+      // line says one thing. They are stored as the name they are and print behind the keyword - the form the
+      // printer already uses for a name that is a number - so `vlan 30 name 0` reads back as the VLAN it describes.
+      // The id gate is the same call the line above makes on the first word, so "could be an id" means exactly
+      // "`vlan <word>` would be taken" and the two sentences cannot drift apart.
       if (!usedKeyword && rest.length === 1 && /^[0-9]+$/.test(String(rest[0]))) {
-        return ['% `vlan ' + id + ' ' + String(rest[0]) + '` reads two ways: VLAN ' + id + ' named "' +
-          String(rest[0]) + '" (the one-line form this console prints), or two ids - nothing was changed',
-          '  one id per line: `vlan ' + id + '` then `vlan ' + String(rest[0]) + '`; a name that is a number ' +
-          'is `vlan ' + id + ' name ' + String(rest[0]) + '`'];
+        const twinText = String(rest[0]);
+        const twinBad = this._vlanIdRefusal(twinText, 'a VLAN id');
+        const twinChk = twinBad ? null : require('./vlan').validatePortConfig({ accessVlan: parseInt(twinText, 10) });
+        if (!twinBad && twinChk && twinChk.ok) {
+          return ['% `vlan ' + id + ' ' + twinText + '` reads two ways: VLAN ' + id + ' named "' + twinText +
+            '" (the one-line form this console prints), or two ids - nothing was changed',
+            '  one id per line: `vlan ' + id + '` then `vlan ' + twinText + '`; a name that is a number ' +
+            'is `vlan ' + id + ' name ' + twinText + '`'];
+        }
       }
       const text = (usedKeyword ? rest.slice(1) : rest).join(' ').trim();
       if (usedKeyword && !text) {

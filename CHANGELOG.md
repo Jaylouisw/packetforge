@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A refusal that told the operator to type a line the console refuses.** The two-ways sentence for a numeric word
+  after a VLAN id printed, for every run of digits, "one id per line: `vlan 30` then `vlan 0`" - and `vlan 0` answers
+  "% VLAN id 0 is outside 1-4094", as do 4095 and above and the reserved 1002-1005. The refusal's own advice could not
+  be typed back into the session that printed it. Its second reading is the line `vlan <word>`, so it only exists when
+  this console would take that line as an id; a word no VLAN can carry is only a name, and `vlan 30 0` now stores
+  VLAN 30 named `0`, with `show running-config` printing `vlan 30 name 0` (the keyword form every numeric name already
+  uses) so the saved line still replays. A word the console does take as an id keeps the refusal and both suggested
+  lines. `test/vlan-numeric-second-word.test.js` covers both directions (27 assertions red without the change).
+
 - **A numeric word after the id became a VLAN's name, and the line that name printed could not be typed back.**
   `vlan <id> <name>` is this console's one-line form - it has no vlan sub-mode, so a saved config has to replay that
   way - which makes a word that is only digits the one shape that reads two ways. Measured on `main` at `4f2455c5`, a
