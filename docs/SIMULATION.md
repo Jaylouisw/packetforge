@@ -461,14 +461,14 @@ older readings.
 | Verdict | Behaviour | Where |
 |---|---|---|
 | **Modelled** | Hop limit starts at 64, decrements per router, expiry drops the packet. | `engine/simulator.js:2560` (an echo sources at 64), `engine/simulator.js:2886-2889` (the decrement and the drop) |
-| **Modelled** | Static IPv6 routes and an IPv6 default gateway, longest prefix wins. | `engine/device.js:1238-1263` (`route6To()`), `engine/cli.js:4764-4796` (`_ipv6Route()`) |
+| **Modelled** | Static IPv6 routes and an IPv6 default gateway, longest prefix wins. | `engine/device.js:1238-1263` (`route6To()`), `engine/cli.js:4785-4817` (`_ipv6Route()`) |
 | **Approximate** | IPv6 route selection has **no administrative distance**: connected is installed first and only a strictly longer static prefix displaces it, so there is no OSPFv3/BGP-v6 to rank. | `engine/device.js:1242-1253` |
 | **Absent** | ICMPv6 errors (time exceeded, destination unreachable, packet too big), fragmentation, OSPFv3, MP-BGP for IPv6, IPv6 ACLs (see [§5.3](#53-acls)), IPv6 NAT. | — |
 
 Both IPv6 routing cells once pointed at the IPv4 resolver: the tail of `routeTo()` (its DHCP-lease default and its
 `ip default-gateway` fallback) and the `no clock` branch in the interface handler stood in for the IPv6 route doors.
 The row is about the single comparison `r.prefix > best.prefix` at `engine/device.js:1249`, after the connected loop
-at `1242-1246`, inside `route6To()` `1238-1263`; the console door is `_ipv6Route()` `engine/cli.js:4764-4796`. The
+at `1242-1246`, inside `route6To()` `1238-1263`; the console door is `_ipv6Route()` `engine/cli.js:4785-4817`. The
 `4407-4439` this note used to certify was ahead of its own tree: at `2a7ec6b7` the function is `4345-4377`, and
 #1986, an hour later, is what put it at `4407`; the `engine/cli.js` commits since have carried it 104 lines
 further, to `4511`, and 75 more to `4586` across five CLI fixes (#2065, #2066, #2079, #2085, #2088).
@@ -736,7 +736,7 @@ printed that range backwards, `6665-6634`), and the
 | **Modelled** | `W_SPEED_DOWNGRADE` warns when the link runs below **either** port's maximum — both ends (two 10G cages with a 1G module), or one end against a slower peer (10G RJ45 into 1G RJ45 negotiates 1000). A link running at an installed module's own rate is exempt, because the part was chosen. | `engine/validation.js:904-949` |
 | **Modelled** | `E_NO_COMMON_SPEED` blocks a pair with no shared rate. | `engine/media.js:1509-1515` `canMate()` (the `if (speed === null)` refusal) |
 | **Approximate** | A radio association deliberately does **not** require an exact match: the client takes the best rate both sides and the band can sustain. | `engine/media.js:1315-1331` `negotiateSpeed()` |
-| **Modelled** | A port's rate and duplex are pinnable from the console — `speed auto\|<mbps>` (`speed 100`, `speed 1G`; a rate the catalogue ladder has not got is refused, naming what the port does support) and `duplex auto\|full\|half` — and the write goes back through the same mating rule, so a forced rate no peer shares takes the link down instead of being ignored. `W_DUPLEX_MISMATCH` becomes reachable once one end is forced to half. | `engine/cli.js:3992-4017` (the dispatch branches), `engine/cli.js:5278-5365` `_speed()`, `engine/cli.js:5385-5424` `_duplex()`; the link is re-judged by `engine/topology.js:507-538` `renegotiate()` |
+| **Modelled** | A port's rate and duplex are pinnable from the console — `speed auto\|<mbps>` (`speed 100`, `speed 1G`; a rate the catalogue ladder has not got is refused, naming what the port does support) and `duplex auto\|full\|half` — and the write goes back through the same mating rule, so a forced rate no peer shares takes the link down instead of being ignored. `W_DUPLEX_MISMATCH` becomes reachable once one end is forced to half. | `engine/cli.js:4013-4038` (the dispatch branches), `engine/cli.js:5299-5386` `_speed()`, `engine/cli.js:5406-5445` `_duplex()`; the link is re-judged by `engine/topology.js:507-538` `renegotiate()` |
 | **Absent** | Autonegotiation as a process (no FLP bursts, no parallel detection), half-duplex collisions, duplex mismatch as anything but a warning. | `engine/validation.js:891-902` |
 
 The three `engine/cli.js` cells in the rate/duplex row had failed in two different ways. The dispatch cell,
