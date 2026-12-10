@@ -137,11 +137,15 @@ section('4. The VLAN name is the name, not the keyword');
   ok(ctx3.sw.config.vlans[20].name === 'VLAN0020', 'and a bare `vlan 20` still invents VLAN0020',
     ctx3.sw.config.vlans[20].name);
 
-  // A name with spaces keeps every word after the keyword.
+  // A name is one word. This used to assert the opposite - that the second word survived whole - which was a
+  // reading of this console's own leniency, not a measurement: a box's field is `name vlan-name`, and its parser
+  // stops at the second word (`Switch(config-vlan)#Name VLAN 10` / caret under `10` / `% Invalid input detected
+  // at '^' marker.`, https://networkengineering.stackexchange.com/questions/53767). What matters here is that the
+  // refused line creates nothing, so section 4 still ends with no VLAN 30 - research/vlan-name-space.md.
   const ctx4 = lab();
-  answer(ctx4, ['vlan 30 name lab users']);
-  ok(ctx4.sw.config.vlans[30].name === 'lab users', 'a two-word name survives whole',
-    JSON.stringify(ctx4.sw.config.vlans[30]));
+  const refused = answer(ctx4, ['vlan 30 name lab users']);
+  ok(/is 2 words/.test(refused), 'a two-word name is refused at the second word', refused);
+  ok(!ctx4.sw.config.vlans[30], 'and no VLAN 30 is created', JSON.stringify(ctx4.sw.config.vlans));
 
   // The word "name" is only a keyword in front. A VLAN actually called "name-lab" is still nameable.
   const ctx5 = lab();

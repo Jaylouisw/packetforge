@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A VLAN name with a space in it was stored as though a box would take one.** `vlan 30 name lab users` stored
+  `lab users` and `show vlan` printed it, so the one table an operator holds against a change record carried a
+  name no switch holds. The field is a single token in both grammars - `vlan {vlan-id [name vlan-name]}`,
+  "vlan-name - Specifies the VLAN name. (range: 1-32 characters)", and the sub-mode `name string`, "a unique
+  name ... (Length: 1-32 characters)" (Catalyst 1300 CLI Guide, VLAN Commands) - and a box's parser stops at the
+  second word:
+  `Switch(config-vlan)#Name VLAN 10` answers `% Invalid input detected at '^' marker.` with the caret under the
+  `10`, and the accepted answer is `name VLAN_10`. The line is now refused before anything is written - no
+  creation, no rename, no receipt - naming the whole typed name, its word count, the word the line stops at, and
+  the one-word form for that id; the keyword-less spelling `vlan 30 lab users` is the same field and the same
+  answer. A *quoted* name is left unresolved rather than guessed: one comment on that thread says
+  `name "VLAN 10"` works on some images and no capture settles it. research/vlan-name-space.md;
+  test/vlan-name-is-one-word.test.js (30 checks); docs/CLI.md.
+
 - **An IOS port operand this console cannot model was refused as a syntax error.** `access-list 100 permit tcp
   any any range 80 443` answered `% unexpected token "range"`, `neq 443` the same, and `any eq 80 any` - the
   ordinary way to filter a *source* port - answered `% invalid IPv4 address "eq"`, the sentence a misspelt
