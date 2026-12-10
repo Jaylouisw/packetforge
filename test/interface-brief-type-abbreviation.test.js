@@ -63,8 +63,8 @@ console.log('A name that fits is printed in full, even when it is a high-speed t
   const lines = env.say('show ip interface brief');
   ok(lines.some(function (l) { return /^TwentyFiveGigE1\/0\/1\s/.test(l); }),
     'TwentyFiveGigE1/0/1 (19 characters) is spelled out');
-  ok(lines.some(function (l) { return /^HundredGigE1\/0\/1\s/.test(l); }),
-    'HundredGigE1/0/1 (16) is spelled out');
+  ok(lines.some(function (l) { return /^HundredGigE1\/0\/25\s/.test(l); }),
+    'HundredGigE1/0/25 (17) is spelled out');
   ok(!lines.some(function (l) { return /^(Twe|Hu)\d/.test(l); }),
     'and neither is abbreviated');
 
