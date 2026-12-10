@@ -431,6 +431,16 @@ jobs:
   # compared whole runs whose own spread was 40-54 s, which is more than the 4 s it was
   # looking for, and what it was measuring was four more draws of a 2-7 s checkout.
   #
+  # On the clock, two dispatch runs of this branch: 48573189549 and 48573557673 measured a
+  # pole of 30 and 28 s and a median shard of 24 and 24 s, with the suite step at 10-20 s
+  # (median 14) against 32-33 s and 27-28 s with suite steps of 18-26 s (median 20) on
+  # main's 48567445784, 48562721524 and 48561714881. The suite step lost the 5 s the model
+  # predicted; the pole lost 3, because it is now as often the box that spent 12-15 s
+  # before its first suite as the box with the most work - sixteen draws of a 1-15 s
+  # pre-suite cost, where six shards drew twelve. Every shard still reconciles its own
+  # count against the same 697-suite `--list`, and the two required check names and the
+  # sixteen-shard partition are the only things this change touches.
+  #
   # The shards are a partition by *prefix of the suite's file name* - one character, or
   # two where that one was cut - because that is the granularity `scripts/run-tests.js
   # --filter=` offers: it is a substring match on the path, not a regex. Bucket weights
