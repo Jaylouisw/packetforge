@@ -669,16 +669,16 @@ jobs:
           # swallow every row of the counts file as if it were a rate.
           rates=".github/workflows/test-shard-rates.txt"
           # Which column of the rate table this leg reads. The two legs do not scale a
-          # bucket the same way - pooled over the nine runs the table header names, `p` is
-          # 254 ms a suite on Node 22 against 215 on Node 24 and `f` 246 against 203, and
-          # `st` the other way round at 208 against 253 - so one weight shared by both
-          # legs puts the shard that draws `p f` at the pole of one leg and merely
-          # average on the other. Column 2 is Node 22, column 3 every other leg; the awk
-          # below falls back to column 2 for a row without a third field, so an older
-          # copy of this table reads exactly as it did instead of charging every bucket
-          # nothing. Measured out of sample over those nine runs: the pole over the
-          # sixteen shards goes 22.7 s mean / 25.4 s worst -> 18.1 s / 19.9 s on Node 22
-          # and 21.1 / 24.6 -> 17.0 / 19.0 on Node 24, better on all 18 leg-runs.
+          # bucket the same way - pooled over the eight runs the table header names, `p` is
+          # 205 ms a suite on Node 22 against 194 on Node 24 and `st` 143 against 226, the
+          # other way round - so one weight shared by both legs puts the shard that draws
+          # `p` at the pole of one leg and merely average on the other. Column 2 is Node 22,
+          # column 3 every other leg; the awk below falls back to column 2 for a row
+          # without a third field, so an older copy of this table reads exactly as it did
+          # instead of charging every bucket nothing. Measured out of sample over those
+          # eight runs: the pole over the sixteen shards goes 19.5 s mean / 21.8 s worst ->
+          # 17.4 / 19.5 on Node 22 and 19.1 / 20.8 -> 18.4 / 19.9 on Node 24, better on all
+          # eight Node 22 leg-runs and on six of eight on Node 24.
           case "${{ matrix.node }}" in
             22) rate_col=2 ;;
             *)  rate_col=3 ;;
