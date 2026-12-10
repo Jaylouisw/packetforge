@@ -167,6 +167,19 @@ one, reported as `E_IFACE_DUPLICATE_MAC`; an address no port can have (broadcast
 not adopted at all and is reported as `E_IFACE_BAD_MAC`. A subinterface states no address of its own - it borrows
 its parent's - which is why the field is written only for physical ports.
 
+An access list is restored or explained entry by entry, for the same reason. `config.acls` is copied into the live
+config whole, and the printer writes each entry's `line` back as configuration, so an entry the matcher cannot
+evaluate - `access-list 100 permit tcp any any range 80 443`, which the console refuses at the prompt as an operator
+with no match arm (#2202) - is a rule the board reports and does not enforce, in a line the console itself would not
+type back. `restoreAcls()` asks `aclEntryProblem()` - the one-entry form of the question `validateAcl()` answers for a
+whole list - and drops what it cannot match, reported as `E_ACL_ENTRY_NOT_RESTORED` with the list, the sequence
+number a box prints beside that entry, and the operand the document spelled. Entries kept around a drop are given
+the number they printed before it, because a deletion does not renumber a box's list. A list with nothing left goes
+too, and takes its `ip access-group` lines with it (`Device.unbindAcl()`, the method `no access-list` uses for the
+same job): an empty list prints no `access-list` line at all, so a binding left behind would be a group reference with
+no group in the file. That is `E_ACL_NOT_RESTORED`, and it says that interface filters nothing now - which is what a
+box with an empty group does, but is not what the file asked for.
+
 **A sweep over virgin labs cannot see a setting.** The first version of that test round-tripped a lab straight out of
 the catalogue, so every field sat at its default and the comparison was default-in, default-out: it agreed with
 itself about a file that carried nothing. `speedMbps` walked through that gap — `speed 100` was stored, printed by

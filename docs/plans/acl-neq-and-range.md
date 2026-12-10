@@ -86,7 +86,10 @@ keeps asserting that a refused shape files nothing. New `test/acl-range-and-neq.
 
 - **Silent implicit deny.** `portMatches()` returns `false` for an operator it does not know (`:213`), so a
   `range` entry that parses but does not match drops permitted traffic with no counter and no refusal. Every
-  test in steps 1-2 must assert a *forwarded frame*, not just an accepted line.
+  test in steps 1-2 must assert a *forwarded frame*, not just an accepted line. The load door no longer opens on
+  one: since #2219 a document entry with such an operator is dropped and reported as
+  `E_ACL_ENTRY_NOT_RESTORED` (`engine/acl.js` `aclEntryProblem()`, `test/acl-entry-not-restored.test.js`), so the
+  silent path is down to a list a caller builds in memory rather than one typed or loaded.
 - **One second operand, three homes.** `cloneEntry` (`:401`) drops unknown fields silently - measured,
   `normalizeAcl()` on a `{op:'range', value:80, high:443}` entry returns `{op:'range', value:80}`. A topology
   saved after step 1 and loaded after step 2 must still validate; the `cloneEntry` / `validateAcl` /

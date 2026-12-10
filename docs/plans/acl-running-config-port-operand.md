@@ -20,7 +20,7 @@ table row side by side:
 The two views are two code paths over the same entry:
 
 - `engine/acl.js:187-201` - `spellPorts(line)` rewrites the operand after `eq`/`gt`/`lt` and nothing
-  else, so address form, padding and the `log` flag survive. Exported at `engine/acl.js:702`.
+  else, so address form, padding and the `log` flag survive. Exported at `engine/acl.js:737`.
 - `engine/cli.js:9516` - the table calls it, on top of `aclLib.displayBody()` (`acl.js:529`).
 - `engine/cli.js:10586` - the config printer does not: `out.push('access-list ' + id + ' ' +
   (e.line || e.action))`, inside the `running-config` branch of `_show()` (`cli.js:10441`). `e.line` is

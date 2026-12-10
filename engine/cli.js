@@ -2502,11 +2502,11 @@ class CliSession {
       // A removed list takes its counters with it: leaving them behind would report traffic against a rule
       // that no longer exists, the moment a list of the same number is written again.
       if (this.device.aclHits) delete this.device.aclHits[String(n)];
-      const binds = this.device.aclBindings || {};
-      for (const k of Object.keys(binds)) {
-        if (String(binds[k].in) === String(n)) delete binds[k].in;
-        if (String(binds[k].out) === String(n)) delete binds[k].out;
-      }
+      // The bindings go with it, through the one method that knows where a list can be applied: the loader
+      // removes a list the same way when a document's turns out to hold nothing this console can match (#2219),
+      // and a binding the prompt forgot is the `ip access-group` line with no list in the file. The loop this
+      // replaces left a port's record behind as an empty `{}`, which the saving door then wrote out.
+      this.device.unbindAcl(n);
       out.push('Access list ' + n + ' removed');
     } else if (head === 'interface' || head === 'int') {
       if (!tokens[1]) return ['% Incomplete command'];

@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A saved board restored an access-list entry no packet could match, and printed it as configuration.**
+  `Topology.fromJSON()` handed a document's `config.acls` to `Device.hydrate()`, which copied every entry into the
+  live config, and `show running-config` wrote each one back from its typed `line`. A hand-edited or foreign file
+  carrying `access-list 100 permit tcp any any range 80 443` therefore loaded with a rule the matcher answers `false`
+  for - the two operators the console refuses at the prompt because it has no match arm for them (#2202) - and a
+  config line the console would not type back, so the lab could not be replayed from its own configuration. This is
+  the fault #1413 fixed for a port address, one table over. `acl.js` grew `aclEntryProblem()`, the one-entry form of
+  the question `validateAcl()` already answered for a whole list, and the loader now asks it of every entry it
+  restores: an entry no packet can match is dropped and reported as `E_ACL_ENTRY_NOT_RESTORED` - a warning, so the
+  board opens - naming the list, the sequence number a box prints beside that entry, and the operand the document
+  spelled. Entries kept around a drop keep the numbers they printed before it, because a deletion does not renumber
+  a box's list. A list with nothing left goes with its `ip access-group` lines (`Device.unbindAcl()`, which
+  `no access-list` now uses too): an empty list prints no `access-list` line at all, so the binding would have been a
+  group reference with no group in the file. `E_ACL_NOT_RESTORED` says what that interface does now - it filters
+  nothing - which is what a box with an empty group does, though not what the file asked for.
+  test/acl-entry-not-restored.test.js (52 checks); docs/ARCHITECTURE.md. The operators themselves are still not
+  modelled: `range` and `neq` stay refused at the prompt (docs/plans/acl-neq-and-range.md).
+
 - **A VLAN name with a space in it was stored as though a box would take one.** `vlan 30 name lab users` stored
   `lab users` and `show vlan` printed it, so the one table an operator holds against a change record carried a
   name no switch holds. The field is a single token in both grammars - `vlan {vlan-id [name vlan-name]}`,

@@ -685,6 +685,40 @@ function validateAcl(acl) {
   return { ok: errors.length === 0, errors: errors };
 }
 
+// Why the matcher cannot evaluate an entry, or null.
+//
+// `portMatches()` has an arm for three operators and answers `false` for everything else, which is the right
+// answer for a packet and the wrong thing to hold in a *configuration*: an entry carrying `range` or `neq`
+// permits nothing, denies nothing, and still prints as a rule. The prompt refuses both words (#2202 - a box
+// takes them, this console does not match them), so nothing typed here can make such an entry; a hand-edited
+// or foreign document can, and `Topology.fromJSON()` adopted it whole (#2219).
+//
+// `validateAcl()` already judges exactly this and answers `E_PORT: entry 1 (seq 10): unknown port operator
+// "range"`, but it takes a whole list and reports every fault in it; the loader asks one entry at a time and
+// needs the sentence, not the code. So this is the same verdict narrowed to one question - "can a packet ever
+// match this?" - and the two read the same table (`PORT_OPS`), so a rule cannot be restorable here and
+// unmatched there.
+//
+// The wording names the operand the way the document spells it, because that is the word the operator has to
+// find in the file. A port *value* is the second way an entry can never match (`portMatches()` answers false
+// for a number that is not an integer), and it is named the same way.
+function aclEntryProblem(entry) {
+  if (!entry || typeof entry !== 'object') return 'it is not an entry';
+  if (entry.error) return 'it did not parse: ' + String((entry.error && entry.error.message) || 'parser error');
+  if (!entry.port) return null;
+  const op = String(entry.port.op === undefined || entry.port.op === null ? '' : entry.port.op).toLowerCase();
+  if (PORT_OPS.indexOf(op) === -1) {
+    return 'a packet can never match its port operator "' + op + '", which this console does not model ' +
+      '(it matches eq, gt and lt on one destination port)';
+  }
+  const value = Number(entry.port.value);
+  if (!Number.isInteger(value) || value < 0 || value > 65535) {
+    return 'a packet can never match its port value "' + String(entry.port.value) +
+      '", which is not a port number (0-65535)';
+  }
+  return null;
+}
+
 module.exports = {
   aclKind,
   WILDCARDS,
@@ -695,6 +729,7 @@ module.exports = {
   matchEntry,
   evaluate,
   validateAcl,
+  aclEntryProblem,
   sortAcl,
   numberedEntries,
   displayBody,

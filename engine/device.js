@@ -1971,6 +1971,34 @@ class Device {
     }
     return d;
   }
+
+  // Take a list off every interface it is applied to, and say where it was.
+  //
+  // Two doors remove an access list - `no access-list <n>` at the prompt, and the loader when a document's list
+  // turns out to hold nothing this console can match (#2219) - and a binding left behind is a configuration line
+  // with no list behind it: `ip access-group 100 in` under a port whose list prints nothing at all, which is a
+  // group reference the console itself would refuse to type. One method, so neither door can miss a slot or
+  // leave an empty `{ }` on the port: the no-form of `ip access-group` already deletes the port's record when its
+  // last direction goes, and a removal has to leave the same shape.
+  //
+  // Answers `['Fa0/1 in', ...]` - the port and the direction, the words the running-config line would have said.
+  unbindAcl(number) {
+    const num = String(number);
+    const cleared = [];
+    const binds = this.aclBindings;
+    if (!binds || typeof binds !== 'object') return cleared;
+    for (const port of Object.keys(binds)) {
+      const slot = binds[port];
+      if (!slot || typeof slot !== 'object') continue;
+      for (const dir of ['in', 'out']) {
+        if (slot[dir] == null || String(slot[dir]) !== num) continue;
+        delete slot[dir];
+        cleared.push(port + ' ' + dir);
+      }
+      if (!Object.keys(slot).length) delete binds[port];
+    }
+    return cleared;
+  }
 }
 
 module.exports = { Device, Interface, CAPABILITIES, MAC_AGE_MS, ARP_AGE_MS, isConsoleLine };

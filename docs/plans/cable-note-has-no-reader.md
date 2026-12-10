@@ -17,7 +17,7 @@ than growing a second copy of the same table.
 | a cable carries a `label`, narrowed by one rule | `labelProblem()` `engine/link.ts:109`, `normaliseLabel()` `:122`, `this.label` `:186` |
 | it is written to the document only when set | `if (this.label) out.label = this.label` `engine/link.ts:235` |
 | two doors write it, and refuse a non-string with a code | `setLinkLabel()` `engine/topology.js:728`; `PATCH /topologies/:id/links/:linkId` `server/index.js:1023-1050`, `E_BAD_LABEL` |
-| the loader restores it, or explains the cable | `label: l.label` `engine/topology.js:910`; `E_LINK_BAD_LABEL` `docs/ARCHITECTURE.md:329` |
+| the loader restores it, or explains the cable | `label: l.label` `engine/topology.js:913`; `E_LINK_BAD_LABEL` `docs/ARCHITECTURE.md:329` |
 | a test pins that it survives a save | `test/link-roundtrip.test.js:158-179` |
 | **nothing reads it** | `.label` appears in `engine/cli.js` exactly twice (`:8807`, `:10790`), both `dev.label`; `link.label` and `l.label` appear nowhere in `web/app.js` or `web/canvas.js`; `renderLinkInspector()` (`web/app.js:2370-2466`) shows Type, Media, Rate, Duplex, Length, LAG, State, catalogue parts, endpoints — no Note |
 | the console can pull a cable and cannot measure one | `_link()` `engine/cli.js:7122`; `link length l5 400` answers `% Invalid input: link length l5 400 - expected up, down or state` |

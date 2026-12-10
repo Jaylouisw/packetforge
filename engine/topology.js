@@ -878,6 +878,9 @@ addDevice(spec, id) {
         const issue = restoreAddress(iface);
         if (issue) topo.loadIssues.push(issue);
       }
+      // The access lists, on the same terms: an entry is restored or explained (#2219). Inside this loop rather
+      // than beside it because it is the same walk, and a second one would be one more place to keep in step.
+      restoreAcls(dev, topo.loadIssues);
     }
 
     // Assign MACs: the ones the document states are kept, and anything it left unsaid is numbered, so the board is
@@ -1044,6 +1047,70 @@ function restoreAddress(iface) {
   }
   iface.mask = text;
   return null;
+}
+
+// Every access list a document states is either restored or explained, entry by entry (#2219).
+//
+// `Device.hydrate()` copies `config.acls` straight into the live config, and the printer writes each entry's
+// `line` back as configuration. For an entry the matcher can evaluate that is exactly right: it is the lab that
+// was saved. For one it cannot - `access-list 100 permit tcp any any range 80 443`, which the console refuses at
+// the prompt as an operator it has no match arm for (#2202) - the board reports a rule it does not enforce, and
+// the line it prints cannot be typed back, so the lab cannot be replayed from its own configuration. That is the
+// fault #1413 fixed for a port address, one table over, and it is answered the same way: the entry is dropped and
+// the document is told why, rather than adopted and denied quietly.
+//
+// Dropping an entry is a change to the list, so the numbers a box prints are kept: an entry that carried no
+// `sequence` is numbered by its position, and a deletion would otherwise renumber every rule behind it - `20` and
+// `30` becoming `10` and `20` in a change record that never saw a `no` line.
+//
+// A list every entry of which was refused goes with them, and takes the `ip access-group` lines that applied it:
+// an empty list is not printed at all, so the binding would be a group reference with no group in the file. A box
+// with an empty group filters nothing, which is what the port does after this - the report says so in as many
+// words, because the document asked for something else.
+function restoreAcls(dev, issues) {
+  const acls = dev && dev.config ? dev.config.acls : null;
+  if (!acls || typeof acls !== 'object' || Array.isArray(acls)) return;
+  const aclLib = require('./acl');
+  for (const key of Object.keys(acls)) {
+    const list = acls[key];
+    if (!Array.isArray(list)) {
+      delete acls[key];
+      issues.push({
+        severity: 'warning', code: 'E_ACL_NOT_RESTORED', device: dev.id, acl: key,
+        message: 'access-list ' + key + ' was not restored: the document states it as ' +
+          (list === null ? 'null' : typeof list) + ', not a list of entries, so nothing could be matched against it'
+      });
+      continue;
+    }
+    const kept = [];
+    let dropped = 0;
+    for (const slot of aclLib.numberedEntries(list)) {
+      const problem = aclLib.aclEntryProblem(slot.entry);
+      if (problem) {
+        dropped++;
+        issues.push({
+          severity: 'warning', code: 'E_ACL_ENTRY_NOT_RESTORED', device: dev.id, acl: key, sequence: slot.seq,
+          message: 'access-list ' + key + ' entry ' + slot.seq + ' was not restored: ' + problem
+        });
+        continue;
+      }
+      const entry = slot.entry;
+      kept.push(dropped && (entry.sequence === undefined || entry.sequence === null)
+        ? Object.assign({}, entry, { sequence: slot.seq })
+        : entry);
+    }
+    if (!dropped) continue;
+    if (kept.length) { acls[key] = kept; continue; }
+    delete acls[key];
+    const unbound = typeof dev.unbindAcl === 'function' ? dev.unbindAcl(key) : [];
+    issues.push({
+      severity: 'warning', code: 'E_ACL_NOT_RESTORED', device: dev.id, acl: key,
+      message: 'access-list ' + key + ' was not restored: every entry in it is one this console cannot match' +
+        (unbound.length
+          ? ', so it was unapplied from ' + unbound.join(' and ') + ' (that interface filters nothing now)'
+          : '')
+    });
+  }
 }
 
 module.exports = {
